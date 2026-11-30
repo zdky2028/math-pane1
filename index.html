@@ -857,12 +857,13 @@ body{
 /* KaTeX 保护：公式自有字体，禁止被上面的排版层影响 */
 .katex,.katex *{font-variant-numeric:normal;font-feature-settings:normal;letter-spacing:0}
 .katex{font-family:KaTeX_Main,'Times New Roman',serif}
-/* ---------- 卡面切换：轻过渡 ---------- */
+/* ---------- 卡面入场：从下方浮现并淡入 ---------- */
 #kcard{will-change:opacity,transform}
-@keyframes kcOut{to{opacity:0;transform:translateY(-6px) scale(.997)}}
-@keyframes kcIn{from{opacity:0;transform:translateY(calc(13px * var(--kd,1)))}to{opacity:1;transform:none}}
-#kcard.swapping-out{animation:kcOut .14s ease forwards;pointer-events:none}
-#kcard.swapping-in{animation:kcIn .30s cubic-bezier(.22,.68,.32,1) both}
+@keyframes cardFadeIn{
+  from{opacity:0;transform:translateY(15px)}
+  to{opacity:1;transform:translateY(0)}
+}
+#kcard.swap-in{animation:cardFadeIn .35s ease-out both}
 .cardnav{display:flex;gap:10px;margin-top:18px}
 .cardnav a{flex:1 1 0;min-width:0;max-width:none;display:block;padding:9px 13px 10px;border-radius:12px;
   white-space:normal;overflow:hidden;text-overflow:clip;line-height:1.5;transition:.18s}
@@ -871,7 +872,7 @@ body{
 .cardnav a[data-dir="next"]{text-align:right}
 .cardnav a:hover{transform:translateY(-1px)}
 @media (prefers-reduced-motion:reduce){
-  #kcard.swapping-out,#kcard.swapping-in{animation:none!important}
+  #kcard.swap-in{animation:none!important}
   .cardnav a:hover{transform:none}
 }
 </style>
@@ -1475,40 +1476,12 @@ function touchOpen(id){
   }
   S.knowledgeStatus[id]=st;save();
 }
-let swapTimer=null,swapTarget=null;
-function landOnCard(){
-  const hd=document.querySelector("header");
-  const hh=hd?hd.getBoundingClientRect().height:0;
-  const anchor=document.querySelector("#v-knowledge .crumb")||document.querySelector("#kcard");
-  if(!anchor){window.scrollTo(0,0);return;}
-  const y=anchor.getBoundingClientRect().top+window.scrollY-hh-10;
-  window.scrollTo(0,Math.max(0,Math.round(y)));
-}
-function swapCard(id,dir){
-  const card=$("#kcard");
-  if(!card){curKp=id;curCh=KP[id].chapter;buildTree();renderKnowledge();return;}
-  swapTarget=id;
-  card.style.setProperty("--kd",dir===-1?"-1":"1");
-  card.classList.remove("swapping-in");
-  card.classList.add("swapping-out");
-  clearTimeout(swapTimer);
-  swapTimer=setTimeout(function(){
-    const t=swapTarget;
-    if(!KP[t])return;
-    curKp=t;curCh=KP[t].chapter;
-    buildTree();renderKnowledge();
-    landOnCard();                   /* 落点对齐新卡面包屑，不再飞到页面最顶 */
-    const nc=$("#kcard");
-    if(nc){
-      nc.style.setProperty("--kd",dir===-1?"-1":"1");
-      nc.classList.add("swapping-in");
-      setTimeout(function(){if(nc)nc.classList.remove("swapping-in");},340);
-    }
-  },150);
+let cardAnim=false;
+function scrollTopSmooth(){
+  try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){window.scrollTo(0,0);}
 }
 function gotoKp(id,step,dir){
   if(!KP[id])return;
-  if(curView==="knowledge"&&curKp&&curKp!==id&&$("#kcard")){swapCard(id,dir);return;}
   if(curView!=="knowledge"){
     cameFrom=curView;
     rtPush({kind:"view",view:"knowledge"});
@@ -1516,9 +1489,12 @@ function gotoKp(id,step,dir){
   }else{
     cameFrom="knowledge";
   }
+  const switching=!!(curKp&&curKp!==id);      /* 真正换卡才播入场，点星星/改信心重渲染不播 */
   curKp=id;curCh=KP[id].chapter;
-  buildTree();showView("knowledge");renderKnowledge();
-  landOnCard();
+  buildTree();showView("knowledge");
+  cardAnim=switching;
+  renderKnowledge();
+  scrollTopSmooth();                          /* 立刻平滑回顶：新卡从标题开始读 */
   touchOpen(id);
   if(step!=null&&step>=0)setTimeout(function(){
     const li=document.querySelectorAll("#kcard .steps li.step")[step];
@@ -1879,6 +1855,14 @@ function renderKnowledge(){
   '</div>';
   renderMath($("#kcard"));
   initSections(k);
+  const kcAnim=$("#kcard");
+  if(kcAnim&&cardAnim){
+    cardAnim=false;
+    kcAnim.classList.remove("swap-in");
+    void kcAnim.offsetWidth;                  /* 强制重排，保证连续翻页也能重新触发 */
+    kcAnim.classList.add("swap-in");
+    setTimeout(function(){if(kcAnim)kcAnim.classList.remove("swap-in");},400);
+  }
   const bkB=$("#k-back");
   if(bkB)bkB.addEventListener("click",function(){
     if(cameFrom==="map"){cameFrom="knowledge";rtBack(function(){});}
