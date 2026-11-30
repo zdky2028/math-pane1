@@ -548,7 +548,7 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
   body.tree-open{overflow:hidden}
 }
 
-/* ========== 🗂️ 知识星图 · 帝国档案馆 ========== */
+/* ========== 🌌 星野 · 徽章网格 ========== */
 #v-map{position:relative;height:calc(100dvh - 196px);min-height:430px;max-width:none;margin:0;padding:0;
   overflow-y:auto;overflow-x:hidden;border:none;background:transparent;border-radius:0;touch-action:auto;cursor:auto;
   -webkit-overflow-scrolling:touch}
@@ -689,7 +689,7 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
   line-height:1.6;padding:10px 12px;border-radius:10px;border:1px solid rgba(200,155,90,.5);
   background:#fff;color:#37352F;outline:none}
 .explain-wrap textarea:focus{border-color:#C89B5A;box-shadow:0 0 0 3px rgba(200,155,90,.13)}
-/* ========== 修行战报 · 奖励系统 ========== */
+/* ========== 🌠 星历 · 奖励系统 ========== */
 .wb-hero{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:14px 16px;border-radius:14px;
   background:var(--glass);border:1px solid var(--line);margin-bottom:12px}
 .wb-hero .big{font-size:15px;font-weight:600;color:var(--ink)}
@@ -769,7 +769,7 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
 <header>
   <div class="hrow">
     <div class="logo">∫</div>
-    <div><h1>数学一 · 作战面板</h1><small>浙大能动学硕 · 数学一 · 按张宇 30 讲编排</small></div>
+    <div><h1>拾星</h1><small>2027 浙大能动 · 数学一</small></div>
     <div class="grow"></div>
     <div class="hstat"><span>考点 <b id="s-kp">120</b></span><span>错题 <b id="s-err">0</b></span><span>均信心 <b id="s-conf">—</b></span></div>
     <button class="btn mob-tree" id="btn-tree">目录</button>
@@ -778,11 +778,11 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
     <input type="file" id="file-import" accept=".json,application/json" hidden>
   </div>
   <div class="tabs">
-    <button class="tab on" data-view="knowledge">考点速查</button>
-    <button class="tab" data-view="errors">错题工作台</button>
-    <button class="tab" data-view="heat">薄弱热力图</button>
-    <button class="tab" data-view="map">🗺️ 知识星图</button>
-    <button class="tab" data-view="warband">🎁 修行战报</button>
+    <button class="tab on" data-view="knowledge">星谱</button>
+    <button class="tab" data-view="errors">暗礁</button>
+    <button class="tab" data-view="heat">光年</button>
+    <button class="tab" data-view="map">🌌 星野</button>
+    <button class="tab" data-view="warband">🌠 星历</button>
   </div>
 </header>
 
@@ -965,7 +965,7 @@ function toast(msg,ok){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("on"),2000);
 }
 
-/* ---------- 🗂️ 知识星图（帝国档案馆） ---------- */
+/* ---------- 🌌 星野（徽章网格） ---------- */
 const SM_DECAY_DAYS=30;
 let smDemo=(function(){try{return localStorage.getItem("zju_sm_mode")!=="real";}catch(e){return true;}})();
 let smBound=false;
@@ -1061,9 +1061,10 @@ function renderStarmap(){
     model.forEach(function(m){total+=m.nodes.length;litAll+=m.lit;decAll+=m.decayed;});
 
     let html='<div class="arch-top">'+
-      '<div class="arch-title">🗂️ 帝国档案馆 · 已收录 <b>'+litAll+'</b> / '+total+'</div>'+
-      '<div class="arch-legend"><span class="g1"><i></i>未归档</span>'+
-        '<span class="g2"><i></i>整理中</span><span class="g3"><i></i>已收录</span>'+
+      '<div class="arch-title">拾起遗漏的盲区，点亮属于你的星辰。</div>'+
+      '<div class="arch-legend"><span>已点亮 '+litAll+' / '+total+'</span>'+
+        '<span class="g1"><i></i>未点亮</span>'+
+        '<span class="g2"><i></i>整理中</span><span class="g3"><i></i>已点亮</span>'+
         (decAll?'<span style="color:#B07A2A">🩹 '+decAll+' 张待复述</span>':'')+'</div>'+
       '<button class="arch-mode'+(smDemo?" on":"")+'" data-mode="1">'+
         (smDemo?"演示数据 · 切真实":"真实数据 · 切演示")+'</button></div>'+
@@ -1089,9 +1090,9 @@ function renderStarmap(){
     box.innerHTML='<div class="arch-top"><div class="arch-title">🗂️ 档案馆加载异常，刷新一次试试</div></div>';
   }
 }
-/* ---------- 🎁 修行战报 · 奖励系统 ---------- */
+/* ---------- 🌠 星历 · 奖励系统 ---------- */
 /* 段位只看「累计有记录的天数」，XP 只当钱（13 个月长跑，按 XP 定段位必然通胀封顶） */
-const WB_DAY_RANKS=[{n:"凡人",min:0},{n:"练气期",min:7},{n:"筑基期",min:30},{n:"金丹期",min:90}];
+const WB_DAY_RANKS=[{n:"微光",min:0},{n:"晨星",min:7},{n:"耀星",min:30},{n:"恒星",min:90}];
 const WB_SHIELD_MAX=3;
 const WB_QUOTES=[
  "今晚修补的漏洞，都会变成考场上的子弹。",
@@ -1217,20 +1218,20 @@ function renderWarband(){
     }).join("");
     const dd=wbDaysTo(WB_TARGET);
     box.innerHTML=
-      '<div class="crumb">修行战报 · 记录你每天修补了多少漏洞，攒够了就换点真实的快乐</div>'+
-      '<div class="wb-hero"><div><div class="big">🔥 连续修行 '+w.streak+' 天</div>'+
-        '<div class="sub">🏅 当前境界：'+rank.n+'（'+w.activeDays+' 天）'+
-          (next?'　距「'+next.n+'」还差 '+Math.max(0,next.min-w.activeDays)+' 天':'　已至金丹，稳住')+'</div>'+
+      '<div class="crumb">星历 · 记录你每天修补了多少漏洞，攒够了就换点真实的快乐</div>'+
+      '<div class="wb-hero"><div><div class="big">🔥 连续记录 '+w.streak+' 天</div>'+
+        '<div class="sub">🏅 当前进度：'+rank.n+'（'+w.activeDays+' 天）'+
+          (next?'　距「'+next.n+'」还差 '+Math.max(0,next.min-w.activeDays)+' 天':'　已达最高，稳住')+'</div>'+
         '<div class="sub">🛡️ 护盾 '+w.shields+'/'+WB_SHIELD_MAX+' · 连续 7 天得 1 张，断签自动抵扣</div></div>'+
         '<div class="wb-xp"><b>'+w.xp+'</b><span>可用 XP</span></div></div>'+
       '<button class="wb-settle" id="wb-do"'+(settled?" disabled":"")+'>'+
-        (settled?"今日已收工，早点休息":"🌙 结束今日复盘，生成战报")+'</button>'+
-      '<div class="wb-sec"><h4>赛博修行日历 · 近 30 天</h4>'+
+        (settled?"今日已收工，早点休息":"🌙 结束今日复盘，生成记录")+'</button>'+
+      '<div class="wb-sec"><h4>近 30 天记录</h4>'+
         '<p class="tip">点任意格子看那天干了什么；颜色越深说明录得越多。</p>'+
         '<div class="wb-grid" id="wb-grid">'+cells+'</div>'+
         '<div class="wb-hint" id="wb-hint">今日待结算：录入 '+t.records+' 道 · 深度反思 '+t.reflects+' 道 · 彻底想通 '+t.aha+' 道 · 星级调整 '+t.starEdits+' 处 · 今日 +'+t.xp+' XP</div></div>'+
       '<div class="wb-sec"><h4>情绪交易所</h4>'+
-        '<p class="tip">XP 只当钱：约一周稳定努力换一次真奖励。境界看天数，花 XP 不会掉级。</p>'+items+'</div>'+
+        '<p class="tip">XP 只当钱：约一周稳定努力换一次真奖励。进度看天数，花 XP 不会掉级。</p>'+items+'</div>'+
       '<div class="wb-sec"><h4>最终试炼</h4>'+
         '<div class="wb-days"><b>'+dd+'</b><span>距离 '+WB_TARGET+' 还有 '+dd+' 天</span></div></div>';
     const g=$("#wb-grid");
@@ -1248,7 +1249,7 @@ function renderWarband(){
     if(doBtn)doBtn.addEventListener("click",wbOpenSettle);
   }catch(err){
     console.warn("renderWarband",err);
-    box.innerHTML='<div class="crumb">修行战报</div><div class="empty">战报数据加载异常，刷新一次试试。</div>';
+    box.innerHTML='<div class="crumb">星历</div><div class="empty">记录加载异常，刷新一次试试。</div>';
   }
 }
 let wbPlan=null;
@@ -1270,7 +1271,7 @@ function wbOpenSettle(){
     const w=wbWallet(),t=wbToday();
     if(w.lastSettleDate===today()){toast("今日已收工，早点休息");return;}
     if(t.records<=0&&(t.starEdits||0)<=0){
-      toast("🌙 今日没有战利品，休息也是修行，但不计入连续天数");
+      toast("🌙 今日没有新记录，不计入连续天数");
       return;
     }
     const p=wbMakePlan();wbPlan=p;
@@ -1285,7 +1286,7 @@ function wbOpenSettle(){
     const body=$("#night-body");
     if(!body)return;
     body.innerHTML='<div class="nhd"><h3>DAILY REPORT</h3><button class="nx" id="night-x" aria-label="关闭">✕</button></div>'+
-      '<div class="ttl">'+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 · 修行战报</div>'+
+      '<div class="ttl">'+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 · 星历</div>'+
       '<div class="line"><span>今日录入错题</span><b>'+t.records+' 道</b></div>'+
       '<div class="line"><span>其中深度反思</span><b>'+t.reflects+' 道</b></div>'+
       '<div class="line"><span>其中彻底想通</span><b>'+t.aha+' 道</b></div>'+
@@ -1293,7 +1294,7 @@ function wbOpenSettle(){
       '<div class="line"><span>今日星级调整</span><b>'+t.starEdits+' 处</b></div>'+
       shieldLines+
       '<div class="xpline">+'+t.xp+' XP</div>'+
-      '<div class="rank">🏅 当前境界：'+rankNext.n+'（'+(w.activeDays+1)+' 天）· 护盾 '+p.shieldsAfter+'/'+WB_SHIELD_MAX+'</div>'+
+      '<div class="rank">🏅 当前进度：'+rankNext.n+'（'+(w.activeDays+1)+' 天）· 护盾 '+p.shieldsAfter+'/'+WB_SHIELD_MAX+'</div>'+
       (up?'<div class="up">✨ 晋升「'+rankNext.n+'」！又往前走了一格</div>':'')+
       '<div class="quote">「'+q+'」</div>'+
       '<div class="gobtns"><button class="go ghost" id="wb-back">返回</button>'+
@@ -1325,7 +1326,7 @@ function wbSettle(){
     if(p.useShield)toast("🛡️ 消耗 "+p.useShield+" 个护盾，保住了连续记录！",true);
     else if(p.gainShield)toast("🛡️ 连续 "+w.streak+" 天，获得 1 张护盾",true);
     else if(p.reset)toast("连续记录中断，从今天重新开始",true);
-    else toast("战报已入账，晚安",true);
+    else toast("记录已入账，晚安",true);
   }catch(err){console.warn("wbSettle",err);}
 }
 
@@ -1545,7 +1546,7 @@ document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
 /* ---------- 考点卡 ---------- */
 function renderKnowledge(){
   const box=$("#v-knowledge"),ch=CH[curCh];
-  const backLabel=(cameFrom==="map")?"← 返回星图":"← 返回列表";
+  const backLabel=(cameFrom==="map")?"← 返回星野":"← 返回列表";
   if(!ch){box.innerHTML="";return;}
   if(!ch.kps.length){
     box.innerHTML='<div class="crumb">'+ch.subject.name+'</div>'+
@@ -1628,7 +1629,7 @@ function renderKnowledge(){
       S.knowledgeStatus[k.id]=s;
       try{wbToday().starEdits+=1;}catch(e){}
       save();renderKnowledge();buildTree();renderStats();
-      toast("🩹 收复失地：重新点亮【"+plain(k.title)+"】",true);
+      toast("🩹 已恢复：重新标记【"+plain(k.title)+"】",true);
       if($("#v-map")&&!$("#v-map").hidden)renderStarmap();
       return;
     }
@@ -1644,8 +1645,8 @@ function renderKnowledge(){
     }
     save();renderKnowledge();buildTree();renderStats();
     if(claimed){
-      addXP(50,"占领领地");
-      toast("✨ 探索成功！成功占领【"+plain(k.title)+"】领地，+50 XP",true);
+      addXP(50,"考点达标");
+      toast("✨ 已记录该考点，+50 XP。",true);
     }
     if($("#v-map")&&!$("#v-map").hidden)renderStarmap();
   });
@@ -1688,7 +1689,7 @@ function renderKnowledge(){
   renderStats();
 }
 
-/* ---------- 错题工作台 ---------- */
+/* ---------- 暗礁 ---------- */
 let filterType="全部";
 function kpOptions(){
   let opts="";
@@ -1740,7 +1741,7 @@ function submitEntry(){
     type:errType,note:note,source:$("#e-src").value.trim(),aha:ahaOk,explain:explainTxt,
     status:"未攻克",date:today(),step:null});
   save();autoBackup();closeEntry();buildTree();renderStats();
-  /* 修行战报：基础 +10；底层思维断裂类（方法误选/推导跳步/思维惯性）写了纠正 +20；勾选想通 +30 */
+  /* 星历：基础 +10；底层思维断裂类（方法误选/推导跳步/思维惯性）写了纠正 +20；勾选想通 +30 */
   try{
     const wt=wbToday();wt.records+=1;
     let gain=10;const why=["录入错题"];
@@ -1884,7 +1885,7 @@ function showAIResult(r,kpId){
 function renderErrors(){
   const box=$("#v-errors");
   box.innerHTML=
-  '<div class="crumb">错题工作台 · 记下讲义里做错的每一道题，标到「已掌握」才会从热力图上淡出</div>'+
+  '<div class="crumb">暗礁 · 记下讲义里做错的每一道题，标到「已掌握」才会从光年里淡出</div>'+
   (function(){
     if(!S.errors.length)return '';
     const at=localStorage.getItem(BK_AT);
@@ -1977,7 +1978,7 @@ function renderHeat(){
     return '<span class="hbar"><i style="width:'+Math.max(4,pct)+'%;background:'+col+'"></i></span>';
   };
   box.innerHTML=
-  '<div class="crumb">薄弱热力图 · 按讲聚合，展开到有问题的考点</div>'+
+  '<div class="crumb">光年 · 按讲聚合，展开到有问题的考点</div>'+
   '<div class="hcards">'+
     '<div class="hcard"><b>'+S.errors.filter(function(e){return e.status!=="已掌握";}).length+'</b><span>未掌握错题</span></div>'+
     '<div class="hcard"><b>'+marked+'<span style="font-size:12px;color:#77829c"> / '+ALL.length+'</span></b><span>已标记信心的考点</span></div>'+
@@ -2076,7 +2077,7 @@ function closeModal(){rtBack(function(){$("#modal").classList.remove("on");});}
 $("#m-close").addEventListener("click",()=>closeModal());
 $("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal();});
 $("#m-reset").addEventListener("click",()=>{
-  if(!confirm("清空本机所有记录？包括错题、信心标记，以及修行战报的 XP、连续天数、护盾。建议先下载 JSON 备份。"))return;
+  if(!confirm("清空本机所有记录？包括错题、信心标记，以及星历的 XP、连续天数、护盾。建议先下载 JSON 备份。"))return;
   if(!confirm("真的清空？此操作不可撤销。"))return;
   S=defaults();save();closeModal();
   buildTree();renderStats();showView("knowledge");renderKnowledge();toast("已清空本机记录");
@@ -2102,7 +2103,7 @@ $("#file-import").addEventListener("change",e=>{
       const d=JSON.parse(r.result);
       if(!d||typeof d!=="object"||!Array.isArray(d.errors))throw new Error("格式不对");
       if(!confirm("将用该文件覆盖当前浏览器里的记录，继续？"))return;
-      /* 导入不能把修行战报的历史冲掉：备份里没有的字段，沿用当前值 */
+      /* 导入不能把星历的历史冲掉：备份里没有的字段，沿用当前值 */
       const prev=S;
       S={version:d.version||1,updated:d.updated||today(),
          knowledgeStatus:d.knowledgeStatus||{},errors:(d.errors||[]).map(normErr),
