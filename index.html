@@ -239,10 +239,11 @@ textarea{resize:vertical;min-height:64px;line-height:1.7}
   border-left:2px solid rgba(110,168,255,.55);font-size:15px;line-height:1.8;color:#dfe7f7}
 .defbody p{font-size:15px;line-height:1.8;color:#d1d5db;margin:0 0 8px}
 .defbody p:last-child{margin-bottom:0}
-.fchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px;margin-top:14px}
-.fchip{display:flex;align-items:center;justify-content:center;padding:11px 10px;border-radius:8px;
-  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);font-size:14px;color:#dbe4f5}
-.fchip .katex{font-size:1em}
+.fchips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.fchip{display:flex;align-items:center;justify-content:center;padding:8px 8px;border-radius:7px;min-width:0;
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);font-size:13.5px;color:#dbe4f5}
+.fchip.wide{grid-column:1/-1}
+.fchip .katex{font-size:.94em}
 .typelist{margin:0;padding-left:20px;color:#cfd8ea;font-size:14.5px;line-height:1.9}
 .typelist li{margin-bottom:2px}
 .cond{display:grid;grid-template-columns:1fr;gap:10px;list-style:none;padding:0;margin:0}
@@ -253,7 +254,7 @@ textarea{resize:vertical;min-height:64px;line-height:1.7}
 .cond .cost::before{content:"⛔ 缺失后果：";color:#b0574f;font-size:12px}
 @media(min-width:769px){.cond{grid-template-columns:1fr 1fr}
   .cond li:last-child:nth-child(odd){grid-column:1/-1}
-  .fchips .fchip:last-child:nth-child(odd){grid-column:span 2}}
+  .fchips{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .trap{margin:0;padding-left:20px;font-size:14.5px;line-height:1.9}
 .myerr{display:grid;gap:8px}
 .myerr .row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;
@@ -285,7 +286,7 @@ textarea{resize:vertical;min-height:64px;line-height:1.7}
   .hm-row .hbar{grid-column:1/-1;margin-top:4px}
   .hm-row .val{text-align:left;font-size:10.5px}
   .kp{font-size:12.4px}
-  .fchips .fchip{padding:5px 10px;font-size:13px;line-height:1.5;min-height:0}
+  .fchips .fchip{padding:7px 6px;font-size:12.4px;line-height:1.45;min-height:0}
   .fchips{gap:6px}
   .sechint{display:block;font-size:10.5px}
 }
@@ -913,7 +914,7 @@ function renderKnowledge(){
       '<div class="qlook">'+mdInline(k.idea)+'</div></div>'+
     '<div class="card-section"><h4 class="section-title">核心定义与公式</h4>'+
       '<div class="defbody"><p>'+mdInline(k.def).replace(/\n/g,"</p><p>")+'</p></div>'+
-      ((k.formulas&&k.formulas.length)?'<div class="fchips">'+k.formulas.map(f=>'<span class="fchip">'+mdInline(f)+'</span>').join("")+'</div>':'')+
+      ((k.formulas&&k.formulas.length)?'<div class="fchips">'+k.formulas.map(f=>'<span class="fchip'+(f.length>30?' wide':'')+'">'+mdInline(f)+'</span>').join("")+'</div>':'')+
     '</div>'+
     '<div class="card-section"><h4 class="section-title">典型考法</h4><ol class="typelist">'+k.types.map(t=>"<li>"+mdInline(t)+"</li>").join("")+'</ol></div>'+
     ((k.cond&&k.cond.length)?'<div class="card-section"><h4 class="section-title">适用条件与缺失后果</h4><ul class="cond">'+
