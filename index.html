@@ -25,7 +25,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15.5px;line-height
 #stars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.7}
 .wrap{position:relative;z-index:2}
 /* 顶栏 */
-header{position:sticky;top:0;z-index:60;background:rgba(5,8,17,.82);
+header{position:sticky;top:0;z-index:100;background:rgba(5,8,17,.82);
   backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid var(--line)}
 .hrow{display:flex;align-items:center;gap:14px;padding:11px 22px}
 .hrow h1{font-size:15.5px;margin:0;font-weight:600;letter-spacing:.3px;white-space:nowrap}
@@ -147,7 +147,7 @@ main{flex:1;min-width:0;padding:26px 34px 90px;max-width:1080px}
 .scene .row{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:start;line-height:1.75}
 .scene .lab{font-size:11.5px;color:#8b96ab;padding-top:3px;letter-spacing:.4px}
 .depth{font-size:10.5px;padding:1px 8px;border-radius:10px;border:1px solid rgba(140,170,255,.3);color:#a9c2e8;margin-left:8px}
-.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);z-index:200;
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);z-index:400;
   background:rgba(18,28,50,.96);border:1px solid rgba(120,170,255,.45);border-radius:10px;
   padding:8px 16px;font-size:12.5px;color:#dfe9ff;box-shadow:0 12px 30px rgba(0,0,0,.5);
   opacity:0;pointer-events:none;transition:.22s}
@@ -216,7 +216,7 @@ textarea{resize:vertical;min-height:64px;line-height:1.7}
 .legend{display:flex;gap:14px;font-size:11px;color:var(--ink3);margin-top:14px}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
 /* 导出弹层 */
-.modal{position:fixed;inset:0;background:rgba(2,4,10,.84);backdrop-filter:blur(3px);z-index:100;display:none;
+.modal{position:fixed;inset:0;background:rgba(2,4,10,.84);backdrop-filter:blur(3px);z-index:300;display:none;
   align-items:center;justify-content:center;padding:20px}
 .modal.on{display:flex}
 .mbox{background:#0b1324;border:1px solid var(--line2);border-radius:16px;max-width:560px;
@@ -533,7 +533,7 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
 }
 @media(max-width:900px){
   .khint{display:none}
-  #treePanel{position:fixed;left:0;right:0;top:0;bottom:0;z-index:130;width:100%;height:100%;max-height:none;
+  #treePanel{position:fixed;left:0;right:0;top:0;bottom:0;z-index:330;width:100%;height:100%;max-height:none;
     background:#F7F7F5;border:none;border-radius:0;padding:0 16px 48px;box-shadow:none;display:none;overflow-y:auto}
   #treePanel.open{display:block}
   .tree-hd{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:6;
@@ -670,6 +670,15 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
   .node-grid{gap:10px}
   .node-item{width:42px;height:42px;font-size:14px}
 }
+/* 考点卡 · 移动端返回条 */
+.kbar{display:none}
+.kback{font-family:inherit;font-size:12.5px;color:#5b6673;background:#FFFFFF;border:1px solid #E7E9EC;
+  border-radius:99px;padding:7px 13px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.kback:active{background:#F3F4F6}
+@media(max-width:900px){
+  .kbar{display:flex;gap:8px;margin-bottom:12px}
+}
+
 /* 深度复盘勾选 */
 .ekcheck{display:flex;gap:10px;align-items:flex-start;margin:4px 0 14px;padding:11px 13px;cursor:pointer;
   border:1px dashed rgba(200,155,90,.55);border-radius:11px;background:rgba(200,155,90,.07);font-size:13.4px;line-height:1.55}
@@ -711,7 +720,7 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
 .wb-days{text-align:center;padding:4px 0 2px}
 .wb-days b{font-size:46px;line-height:1.15;color:#2C3038;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .wb-days span{display:block;font-size:11.5px;color:var(--ink3);letter-spacing:.16em}
-.night{position:fixed;inset:0;z-index:120;display:none;place-items:center;padding:16px;overflow-y:auto;
+.night{position:fixed;inset:0;z-index:320;display:none;place-items:center;padding:16px;overflow-y:auto;
   background:radial-gradient(680px 420px at 50% 0%,rgba(58,78,138,.5),rgba(10,13,22,.93))}
 .night.on{display:grid}
 .night .card2{width:100%;max-width:420px;background:#FBFAF7;border-radius:18px;padding:22px 20px;
@@ -728,10 +737,18 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
   border:1px solid rgba(200,155,90,.4);border-radius:11px;padding:10px;animation:shine 1.6s ease-in-out infinite alternate}
 @keyframes shine{from{box-shadow:0 0 0 rgba(200,155,90,0)}to{box-shadow:0 0 22px rgba(200,155,90,.35)}}
 .night .quote{margin:16px 0 2px;font-size:12.8px;color:#6b6a63;line-height:1.75;text-align:center}
-.night .go{margin-top:16px;width:100%;font-family:inherit;font-size:15px;padding:13px;border-radius:12px;
+.night .nhd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.night .nx{font-family:inherit;font-size:15px;line-height:1;color:#6b6a63;background:rgba(0,0,0,.04);
+  border:none;border-radius:99px;width:30px;height:30px;cursor:pointer;flex:none}
+.night .nx:hover{background:rgba(0,0,0,.09);color:#2C3038}
+.night .gobtns{display:flex;gap:10px;margin-top:16px}
+.night .gobtns .go{margin-top:0;flex:1}
+.night .go.ghost{background:transparent;color:#6b6a63;border:1px solid rgba(0,0,0,.12);font-weight:500}
+.night .go.ghost:hover{color:#2C3038;border-color:rgba(0,0,0,.22);background:rgba(0,0,0,.02)}
+.night .go{margin-top:0;width:100%;font-family:inherit;font-size:15px;padding:13px;border-radius:12px;
   border:none;background:#37352F;color:#fff;font-weight:600;cursor:pointer}
 @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
-#xptoast{position:fixed;right:13px;bottom:64px;z-index:130;display:flex;flex-direction:column;gap:8px;
+#xptoast{position:fixed;right:13px;bottom:64px;z-index:330;display:flex;flex-direction:column;gap:8px;
   align-items:flex-end;pointer-events:none;max-width:74vw}
 #xptoast div{background:rgba(44,48,56,.94);color:#fff;font-size:12.5px;padding:8px 13px;border-radius:11px;
   box-shadow:0 8px 24px rgba(0,0,0,.22);animation:xpIn .28s ease both;line-height:1.45}
@@ -1267,7 +1284,7 @@ function wbOpenSettle(){
     const d=new Date();
     const body=$("#night-body");
     if(!body)return;
-    body.innerHTML='<h3>DAILY REPORT</h3>'+
+    body.innerHTML='<div class="nhd"><h3>DAILY REPORT</h3><button class="nx" id="night-x" aria-label="关闭">✕</button></div>'+
       '<div class="ttl">'+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 · 修行战报</div>'+
       '<div class="line"><span>今日录入错题</span><b>'+t.records+' 道</b></div>'+
       '<div class="line"><span>其中深度反思</span><b>'+t.reflects+' 道</b></div>'+
@@ -1279,9 +1296,13 @@ function wbOpenSettle(){
       '<div class="rank">🏅 当前境界：'+rankNext.n+'（'+(w.activeDays+1)+' 天）· 护盾 '+p.shieldsAfter+'/'+WB_SHIELD_MAX+'</div>'+
       (up?'<div class="up">✨ 晋升「'+rankNext.n+'」！又往前走了一格</div>':'')+
       '<div class="quote">「'+q+'」</div>'+
-      '<button class="go" id="wb-go">收工</button>';
+      '<div class="gobtns"><button class="go ghost" id="wb-back">返回</button>'+
+      '<button class="go" id="wb-go">收工</button></div>';
     $("#night").classList.add("on");
+    if(!rtTopModal())rtPush({kind:"modal",close:function(){wbPlan=null;$("#night").classList.remove("on");}});
     $("#wb-go").addEventListener("click",wbSettle);
+    $("#wb-back").addEventListener("click",wbSettle);
+    $("#night-x").addEventListener("click",function(){rtBack(function(){wbPlan=null;$("#night").classList.remove("on");});});
   }catch(err){console.warn("wbOpenSettle",err);toast("结算失败，稍后再试");}
 }
 function wbSettle(){
@@ -1299,6 +1320,7 @@ function wbSettle(){
     w.activeDays=(Number(w.activeDays)||0)+1;
     w.lastSettleDate=d;
     save();wbPlan=null;$("#night")?.classList.remove("on");
+    if(rtTopModal()){try{history.back();}catch(e){}}
     wbToday();renderWarband();
     if(p.useShield)toast("🛡️ 消耗 "+p.useShield+" 个护盾，保住了连续记录！",true);
     else if(p.gainShield)toast("🛡️ 连续 "+w.streak+" 天，获得 1 张护盾",true);
@@ -1341,6 +1363,13 @@ function touchOpen(id){
 }
 function gotoKp(id,step){
   if(!KP[id])return;
+  if(curView!=="knowledge"){
+    cameFrom=curView;
+    rtPush({kind:"view",view:"knowledge"});
+    showView("knowledge");
+  }else{
+    cameFrom="knowledge";
+  }
   curKp=id;curCh=KP[id].chapter;
   buildTree();showView("knowledge");renderKnowledge();
   scrollTo({top:0,behavior:"smooth"});
@@ -1431,7 +1460,30 @@ $("#treePanel").addEventListener("click",function(e){
   }
 });
 
-let treeHist=false,viewHist=false,modalHist=false;
+/* ---------- 返回栈：手机物理返回键（History API） ---------- */
+let curView="knowledge";
+let cameFrom="knowledge";
+const RT=[{kind:"view",view:"knowledge"}];      /* 栈底 = 首屏 */
+function rtTop(){return RT[RT.length-1];}
+function rtTopModal(){const t=rtTop();return !!t&&t.kind==="modal";}
+function rtPush(e){
+  RT.push(e);
+  try{history.pushState({n:RT.length},"","#"+(e.view||curView));}catch(err){}
+}
+function rtBack(fallback){
+  if(rtTopModal()||RT.length>1){history.back();return;}
+  if(fallback)fallback();
+}
+function rtPop(){
+  if(RT.length<=1)return false;
+  const e=RT.pop();
+  if(e.kind==="modal"){try{e.close();}catch(err){}return true;}
+  const prev=rtTop();const v=(prev&&prev.view)||"knowledge";
+  if(v!==curView){showView(v);if(v==="knowledge")renderKnowledge();}
+  return true;
+}
+addEventListener("popstate",function(){rtPop();});
+
 function applyTree(on){
   const tp=$("#treePanel");
   tp.style.display="";
@@ -1440,21 +1492,14 @@ function applyTree(on){
 }
 function openTree(){
   applyTree(true);
-  if(innerWidth<=900&&!treeHist){history.pushState({p:"tree"},"");treeHist=true;}
+  if(innerWidth<=900)rtPush({kind:"modal",close:function(){applyTree(false);}});
 }
 function closeTree(){
-  if(treeHist){history.back();}else{applyTree(false);}
+  if(rtTopModal()){rtBack();}else{applyTree(false);}
 }
 function setTreeOpen(on){on?openTree():closeTree();}
 $("#btn-tree").addEventListener("click",()=>setTreeOpen(!$("#treePanel").classList.contains("open")));
 ["#tree-close","#tree-back"].forEach(function(sel){const el=$(sel);if(el)el.addEventListener("click",()=>setTreeOpen(false));});
-addEventListener("popstate",function(){
-  if(aiHist){aiHist=false;$("#ai").classList.remove("on");return;}
-  if(entryHist){entryHist=false;$("#entry").classList.remove("on");return;}
-  if(modalHist){modalHist=false;$("#modal").classList.remove("on");return;}
-  if(treeHist){treeHist=false;applyTree(false);return;}
-  if(viewHist){viewHist=false;showView("knowledge");renderKnowledge();}
-});
 addEventListener("resize",function(){if(innerWidth>900)document.body.classList.remove("tree-open");});
 
 document.addEventListener("keydown",function(e){
@@ -1479,6 +1524,7 @@ $("#q").addEventListener("keydown",function(e){
 /* ---------- 视图切换 ---------- */
 const VIEWS={knowledge:"#v-knowledge",errors:"#v-errors",heat:"#v-heat",map:"#v-map",warband:"#v-warband"};
 function showView(v){
+  curView=v;
   Object.entries(VIEWS).forEach(([k,sel])=>{$(sel).hidden=(k!==v);});
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.view===v));
   const tp=$("#treePanel");
@@ -1490,17 +1536,16 @@ function showView(v){
 }
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
   const v=t.dataset.view;
-  if(v==="knowledge"){
-    if(viewHist){history.back();}else{showView("knowledge");renderKnowledge();}
-    return;
-  }
-  if(!viewHist){history.pushState({p:"view"},"");viewHist=true;}
+  if(v===curView)return;
+  rtPush({kind:"view",view:v});
   showView(v);
+  if(v==="knowledge")renderKnowledge();
 }));
 
 /* ---------- 考点卡 ---------- */
 function renderKnowledge(){
   const box=$("#v-knowledge"),ch=CH[curCh];
+  const backLabel=(cameFrom==="map")?"← 返回星图":"← 返回列表";
   if(!ch){box.innerHTML="";return;}
   if(!ch.kps.length){
     box.innerHTML='<div class="crumb">'+ch.subject.name+'</div>'+
@@ -1513,7 +1558,8 @@ function renderKnowledge(){
   const rel=k.rel.filter(id=>KP[id]);
   const idx=ALL.indexOf(k),prev=ALL[idx-1],next=ALL[idx+1];
   const errs=S.errors.filter(e=>e.kpId===k.id);
-  box.innerHTML='<div class="crumb">'+ch.subject.name+' · 第 '+ch.no+' 讲 / '+esc(ch.name)+' / <span style="color:var(--ink2)">'+esc(k.title)+'</span></div>'+
+  box.innerHTML='<div class="kbar"><button class="kback" id="k-back">'+backLabel+'</button></div>'+
+  '<div class="crumb">'+ch.subject.name+' · 第 '+ch.no+' 讲 / '+esc(ch.name)+' / <span style="color:var(--ink2)">'+esc(k.title)+'</span></div>'+
   '<div class="card" id="kcard">'+
     '<div class="khead"><h3>'+esc(k.title)+'</h3><div class="badges">'+
       '<span class="badge bp p'+k.pri+'">'+(k.pri===3?"高频":k.pri===2?"中频":"低频")+'</span>'+
@@ -1567,6 +1613,12 @@ function renderKnowledge(){
   '</div>';
   renderMath($("#kcard"));
   initSections(k);
+  const bkB=$("#k-back");
+  if(bkB)bkB.addEventListener("click",function(){
+    if(cameFrom==="map"){cameFrom="knowledge";rtBack(function(){});}
+    else if(RT.length>1){rtBack(function(){});}
+    else{setTreeOpen(true);}
+  });
   $("#conf").addEventListener("click",e=>{
     const d=e.target.closest("[data-c]");if(!d)return;
     const v=+d.dataset.c, s=statusOf(k.id), before=s.confidence||0;
@@ -1647,7 +1699,7 @@ function kpOptions(){
   }));
   return opts;
 }
-let entryHist=false,entryKp=null;
+let entryKp=null;
 function openEntry(kpId,pre){
   entryKp=kpId||null;
   const sel=$("#e-kp");
@@ -1673,9 +1725,9 @@ function openEntry(kpId,pre){
     if(pre.type&&TYPES.indexOf(pre.type)>=0)$("#e-type").value=pre.type;
   }
   $("#entry").classList.add("on");
-  if(!entryHist){history.pushState({p:"entry"},"");entryHist=true;}
+  if(!rtTopModal())rtPush({kind:"modal",close:function(){$("#entry").classList.remove("on");}});
 }
-function closeEntry(){if(entryHist){history.back();}else{$("#entry").classList.remove("on");}}
+function closeEntry(){rtBack(function(){$("#entry").classList.remove("on");});}
 function submitEntry(){
   const kpId=entryKp||$("#e-kp").value;
   const note=$("#e-note").value.trim();
@@ -1703,7 +1755,7 @@ function submitEntry(){
   toast("记录已入库",true);
 }
 /* ---------- AI 批改 ---------- */
-let aiHist=false,aiImg=null,aiResult=null;
+let aiImg=null,aiResult=null;
 function openAI(){
   const sel=$("#ai-kp");
   if(!sel.dataset.filled){sel.innerHTML=kpOptions();sel.dataset.filled="1";}
@@ -1716,9 +1768,9 @@ function openAI(){
   $("#ai-stat").textContent="";
   $("#ai-run").disabled=false;$("#ai-run").textContent="开始批改";
   $("#ai").classList.add("on");
-  if(!aiHist){history.pushState({p:"ai"},"");aiHist=true;}
+  if(!rtTopModal())rtPush({kind:"modal",close:function(){$("#ai").classList.remove("on");}});
 }
-function closeAI(){if(aiHist){history.back();}else{$("#ai").classList.remove("on");}}
+function closeAI(){rtBack(function(){$("#ai").classList.remove("on");});}
 function fileToDataURL(file){
   return new Promise(function(res,rej){
     const url=URL.createObjectURL(file),img=new Image();
@@ -2018,11 +2070,9 @@ $("#btn-export").addEventListener("click",()=>{
   $("#bk-auto").checked=localStorage.getItem(BK_AUTO)==="1";
   updateBackupInfo();
   $("#modal").classList.add("on");
-  if(!modalHist){history.pushState({p:"modal"},"");modalHist=true;}
+  if(!rtTopModal())rtPush({kind:"modal",close:function(){$("#modal").classList.remove("on");}});
 });
-function closeModal(){
-  if(modalHist){history.back();}else{$("#modal").classList.remove("on");}
-}
+function closeModal(){rtBack(function(){$("#modal").classList.remove("on");});}
 $("#m-close").addEventListener("click",()=>closeModal());
 $("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal();});
 $("#m-reset").addEventListener("click",()=>{
@@ -2079,6 +2129,14 @@ renderStats();
 showView("knowledge");
 renderKnowledge();
 touchOpen(curKp);
+/* 刷新后按 URL 里的 #view 还原所在标签（不会额外写入历史） */
+(function(){
+  const v=(location.hash||"").replace("#","");
+  if(v&&VIEWS[v]&&v!=="knowledge"){
+    RT[0]={kind:"view",view:v};
+    showView(v);
+  }
+})();
 (async function(){
   const remote=await idbGet();
   if(!remote||!Array.isArray(remote.errors)){idbReady=true;idbPut(S);return;}
