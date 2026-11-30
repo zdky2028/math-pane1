@@ -861,11 +861,15 @@ body{
 #kcard{will-change:transform,opacity;backface-visibility:hidden}
 @keyframes pageOutF{
   0%{opacity:1;transform:none;box-shadow:0 0 0 rgba(0,0,0,0)}
+  55%{opacity:1;transform:perspective(1100px) rotateY(-9deg) translateX(-7%) scale(.98);
+      box-shadow:-10px 6px 26px rgba(60,50,35,.10)}
   to{opacity:0;transform:perspective(1100px) rotateY(-17deg) translateX(-13%) scale(.96);
      box-shadow:-18px 10px 40px rgba(60,50,35,.16)}
 }
 @keyframes pageOutB{
   0%{opacity:1;transform:none;box-shadow:0 0 0 rgba(0,0,0,0)}
+  55%{opacity:1;transform:perspective(1100px) rotateY(9deg) translateX(7%) scale(.98);
+      box-shadow:10px 6px 26px rgba(60,50,35,.10)}
   to{opacity:0;transform:perspective(1100px) rotateY(17deg) translateX(13%) scale(.96);
      box-shadow:18px 10px 40px rgba(60,50,35,.16)}
 }
@@ -883,6 +887,50 @@ body{
 #kcard.flip-out-b{animation:pageOutB .20s ease-in forwards;pointer-events:none}
 #kcard.flip-in-f{animation:pageInF .40s cubic-bezier(.2,.72,.3,1) both}
 #kcard.flip-in-b{animation:pageInB .40s cubic-bezier(.2,.72,.3,1) both}
+
+/* 翻页时随角度移动的暗部：纸转起来，光跟着扫过 */
+#kcard{position:relative}
+#kcard::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;z-index:3;
+  background:linear-gradient(90deg,
+    rgba(46,36,22,.50) 0%, rgba(46,36,22,.30) 10%,
+    rgba(46,36,22,.10) 30%, rgba(46,36,22,.02) 52%,
+    rgba(46,36,22,0) 64%, rgba(46,36,22,.20) 100%);
+}
+@keyframes shadeOutF{
+  0%{opacity:0}
+  40%{opacity:.55}
+  100%{opacity:.92}
+}
+@keyframes shadeInF{
+  0%{opacity:.92}
+  45%{opacity:.42}
+  100%{opacity:0}
+}
+#kcard.flip-out-f::after{animation:shadeOutF .20s ease-in forwards}
+#kcard.flip-in-f::after{animation:shadeInF .40s cubic-bezier(.2,.72,.3,1) both}
+#kcard.flip-out-b::after{animation:shadeOutF .20s ease-in forwards;transform:scaleX(-1)}
+#kcard.flip-in-b::after{animation:shadeInF .40s cubic-bezier(.2,.72,.3,1) both;transform:scaleX(-1)}
+
+/* 封面（本章扉页）与星图背景：同向轻微位移，整屏一起翻 */
+@keyframes coverOutF{to{opacity:0;transform:perspective(1300px) rotateY(-10deg) translateX(-9%) scale(.985)}}
+@keyframes coverOutB{to{opacity:0;transform:perspective(1300px) rotateY(10deg) translateX(9%) scale(.985)}}
+@keyframes coverInF{from{opacity:0;transform:perspective(1300px) rotateY(10deg) translateX(9%) scale(.985)}to{opacity:1;transform:none}}
+@keyframes coverInB{from{opacity:0;transform:perspective(1300px) rotateY(-10deg) translateX(-9%) scale(.985)}to{opacity:1;transform:none}}
+#v-knowledge .hero.flip-out-f{animation:coverOutF .20s ease-in forwards;transform-origin:0% 50%}
+#v-knowledge .hero.flip-out-b{animation:coverOutB .20s ease-in forwards;transform-origin:100% 50%}
+#v-knowledge .hero.flip-in-f{animation:coverInF .42s cubic-bezier(.2,.72,.3,1) both;transform-origin:0% 50%}
+#v-knowledge .hero.flip-in-b{animation:coverInB .42s cubic-bezier(.2,.72,.3,1) both;transform-origin:100% 50%}
+
+@keyframes bgOutF{to{transform:translateX(-10px)}}
+@keyframes bgOutB{to{transform:translateX(10px)}}
+@keyframes bgInF{from{transform:translateX(10px)}to{transform:translateX(0)}}
+@keyframes bgInB{from{transform:translateX(-10px)}to{transform:translateX(0)}}
+.wrap.flip-bg-out-f{animation:bgOutF .20s ease-in forwards}
+.wrap.flip-bg-out-b{animation:bgOutB .20s ease-in forwards}
+.wrap.flip-bg-in-f{animation:bgInF .40s cubic-bezier(.2,.72,.3,1) both}
+.wrap.flip-bg-in-b{animation:bgInB .40s cubic-bezier(.2,.72,.3,1) both}
+html{overflow-x:clip}
 .cardnav{display:flex;gap:10px;margin-top:18px}
 .cardnav a{flex:1 1 0;min-width:0;max-width:none;display:block;padding:9px 13px 10px;border-radius:12px;
   white-space:normal;overflow:hidden;text-overflow:clip;line-height:1.5;transition:.18s}
@@ -891,7 +939,11 @@ body{
 .cardnav a[data-dir="next"]{text-align:right}
 .cardnav a:hover{transform:translateY(-1px)}
 @media (prefers-reduced-motion:reduce){
-  #kcard.flip-out-f,#kcard.flip-out-b,#kcard.flip-in-f,#kcard.flip-in-b{animation:none!important}
+  #kcard.flip-out-f,#kcard.flip-out-b,#kcard.flip-in-f,#kcard.flip-in-b,
+  #kcard.flip-out-f::after,#kcard.flip-in-f::after,#kcard.flip-out-b::after,#kcard.flip-in-b::after,
+  #v-knowledge .hero.flip-out-f,#v-knowledge .hero.flip-in-f,
+  #v-knowledge .hero.flip-out-b,#v-knowledge .hero.flip-in-b,
+  .wrap.flip-bg-out-f,.wrap.flip-bg-out-b,.wrap.flip-bg-in-f,.wrap.flip-bg-in-b{animation:none!important}
   .cardnav a:hover{transform:none}
 }
 </style>
@@ -1502,9 +1554,14 @@ function doFlip(id,dir){
   const d=(dir===-1)?-1:1;
   if(!card){curKp=id;curCh=KP[id].chapter;buildTree();renderKnowledge();window.scrollTo(0,0);return;}
   flipTarget=id;flipDir=d;
+  const hero=$("#v-knowledge .hero"), sky=$(".wrap");
   card.classList.remove.apply(card.classList,FLIP_CLS);
+  if(hero)hero.classList.remove.apply(hero.classList,FLIP_CLS);
+  if(sky)sky.classList.remove("flip-bg-out-f","flip-bg-out-b","flip-bg-in-f","flip-bg-in-b");
   void card.offsetWidth;
   card.classList.add(d===1?"flip-out-f":"flip-out-b");
+  if(hero)hero.classList.add(d===1?"flip-out-f":"flip-out-b");
+  if(sky)sky.classList.add(d===1?"flip-bg-out-f":"flip-bg-out-b");
   clearTimeout(flipTimer);
   flipTimer=setTimeout(function(){
     const t=flipTarget;
@@ -1512,10 +1569,20 @@ function doFlip(id,dir){
     curKp=t;curCh=KP[t].chapter;
     buildTree();renderKnowledge();
     window.scrollTo(0,0);                       /* 换页瞬间归零，藏在翻页动作里，不显示滚动过程 */
-    const nc=$("#kcard");
+    const nc=$("#kcard"), nh=$("#v-knowledge .hero"), ns=$(".wrap");
     if(nc){
       nc.classList.add(flipDir===1?"flip-in-f":"flip-in-b");
       setTimeout(function(){if(nc)nc.classList.remove.apply(nc.classList,FLIP_CLS);},440);
+    }
+    if(nh){
+      nh.classList.add(flipDir===1?"flip-in-f":"flip-in-b");
+      setTimeout(function(){if(nh)nh.classList.remove.apply(nh.classList,FLIP_CLS);},460);
+    }
+    if(ns){
+      ns.classList.remove("flip-bg-out-f","flip-bg-out-b","flip-bg-in-f","flip-bg-in-b");
+      void ns.offsetWidth;
+      ns.classList.add(flipDir===1?"flip-bg-in-f":"flip-bg-in-b");
+      setTimeout(function(){if(ns)ns.classList.remove("flip-bg-in-f","flip-bg-in-b","flip-bg-out-f","flip-bg-out-b");},440);
     }
   },200);
 }
