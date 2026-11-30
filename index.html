@@ -548,53 +548,69 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
   body.tree-open{overflow:hidden}
 }
 
-/* ========== 🗺️ 知识星图 ========== */
-#v-map{max-width:940px;margin:0 auto}
-.sm-top{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;margin-bottom:18px}
-.sm-big{font-size:18px;font-weight:700;color:#2C3038;line-height:1.5}
-.sm-big b{color:var(--gold);font-size:23px;font-variant-numeric:tabular-nums;margin:0 2px}
-.sm-bar{height:8px;border-radius:99px;background:rgba(0,0,0,.07);overflow:hidden;margin:12px 0 10px}
-.sm-bar i{display:block;height:100%;border-radius:99px;transition:width .5s ease;
-  background:linear-gradient(90deg,#EBD2A6,#C89B5A)}
-.sm-cap{font-size:12px;color:var(--ink3);line-height:1.7}
-.sm-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:11.5px;color:var(--ink3);align-items:center}
-.sm-lg{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:#E5E7EB}
-.sm-lg.run{background:#BFDBFE}
-.sm-lg.held{background:#FCD34D;box-shadow:0 0 6px #FCD34D}
-.sm-sub{font-size:11.5px;letter-spacing:.16em;color:var(--ink3);margin:22px 0 10px}
-.sm-ch{border:1px dashed rgba(0,0,0,.16);border-radius:14px;padding:13px 14px 15px;margin-bottom:20px;
-  background:rgba(255,255,255,.55);transition:box-shadow .3s,border-color .3s}
-.sm-ch.done{border-style:solid;border-color:rgba(200,155,90,.7);
-  box-shadow:0 0 0 3px rgba(200,155,90,.1),0 0 22px rgba(200,155,90,.22)}
-.sm-chh{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-.sm-chn{font-size:13.4px;font-weight:600;color:#37352F;flex:1;min-width:0;line-height:1.5}
-.sm-chp{font-size:11.5px;color:var(--ink3);white-space:nowrap}
-.sm-cup{font-size:11.5px;color:#96702a;font-weight:600;white-space:nowrap}
-.sm-dots{display:flex;flex-wrap:wrap;gap:12px}
-.sm-dot{width:36px;height:36px;flex:none;border:none;border-radius:50%;padding:0;cursor:pointer;
-  display:grid;place-items:center;font-family:inherit;font-size:13px;font-weight:600;line-height:1;
-  background:#E5E7EB;color:#6B7280;transition:transform .15s ease,box-shadow .2s ease}
-.sm-dot:hover{transform:translateY(-2px) scale(1.06)}
-.sm-dot:active{transform:scale(.96)}
-.sm-dot.run{background:#BFDBFE;color:#2B4C7E;box-shadow:0 0 0 3px rgba(191,219,254,.4)}
-.sm-dot.held{background:#FCD34D;color:#7A5A12;box-shadow:0 0 8px #FCD34D}
-.sm-dot.lost{background:#BFDBFE;color:#2B4C7E;box-shadow:inset 0 0 0 2px rgba(43,76,126,.22);
-  opacity:.85;position:relative}
-.sm-dot.lost::after{content:"";position:absolute;inset:-4px;border-radius:50%;
-  border:1px dashed rgba(43,76,126,.35)}
-.sm-warn{color:#B4695F;font-weight:600}
-.sm-tip{position:fixed;z-index:140;max-width:210px;padding:7px 11px;border-radius:9px;
-  background:rgba(44,48,56,.95);color:#fff;font-size:12px;line-height:1.55;
-  opacity:0;pointer-events:none;transition:opacity .16s ease;box-shadow:0 8px 22px rgba(0,0,0,.22)}
-.sm-tip.on{opacity:1}
+/* ========== 🗺️ 知识星图（可拖拽领地地图） ========== */
+#v-map{position:relative;height:calc(100dvh - 196px);min-height:430px;max-width:none;margin:0;padding:0;
+  overflow:hidden;border-radius:16px;border:1px solid rgba(0,0,0,.07);touch-action:none;cursor:grab;
+  background:
+    radial-gradient(1100px 640px at 28% 10%,rgba(200,155,90,.075),transparent 62%),
+    radial-gradient(900px 560px at 80% 82%,rgba(124,150,177,.09),transparent 64%),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.014) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.01) 0 1px,transparent 1px 4px),
+    #FAFAF8}
+#v-map.drag{cursor:grabbing}
+.sm-canvas{position:absolute;left:0;top:0;width:1700px;height:1700px;transform-origin:0 0;will-change:transform}
+.sm-lines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.sm-plate{position:absolute;border:1px dashed rgba(0,0,0,.17);border-radius:18px;
+  background:linear-gradient(158deg,rgba(255,255,255,.74),rgba(255,255,255,.4));
+  box-shadow:0 2px 16px rgba(0,0,0,.035)}
+.sm-plate.held{border-style:solid;border-color:rgba(200,155,90,.6);
+  background:linear-gradient(158deg,rgba(252,211,77,.16),rgba(255,255,255,.52));
+  box-shadow:0 0 0 3px rgba(200,155,90,.09),0 0 28px rgba(200,155,90,.22)}
+.sm-plate .pn{position:absolute;left:12px;top:-11px;max-width:88%;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;font-size:12px;color:#6b6a63;background:#FAFAF8;padding:1px 8px;border-radius:99px}
+.sm-plate.held .pn{color:#96702a;font-weight:600}
+.sm-plate .pc{position:absolute;right:10px;bottom:5px;font-size:10.5px;color:#a09b92}
+.sm-node{position:absolute;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;border:none;padding:0;
+  display:grid;place-items:center;font-family:inherit;font-size:12px;font-weight:600;line-height:1;
+  background:#E5E7EB;color:#6B7280;cursor:pointer;transition:transform .15s ease,box-shadow .2s ease}
+.sm-node.run{background:#BFDBFE;color:#2B4C7E;box-shadow:0 0 0 3px rgba(191,219,254,.38)}
+.sm-node.held{background:#FCD34D;color:#7A5A12;box-shadow:0 0 10px #FCD34D}
+.sm-node.lost{background:#BFDBFE;color:#2B4C7E;opacity:.82;box-shadow:inset 0 0 0 2px rgba(43,76,126,.26)}
+.sm-node.unk{opacity:.55}
+.sm-node:hover{transform:scale(1.16)}
+.sm-node.sel{outline:2px solid #37352F;outline-offset:3px}
+.sm-hud{position:absolute;left:13px;top:13px;z-index:6;max-width:calc(100% - 26px);
+  background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border:1px solid rgba(0,0,0,.06);
+  border-radius:12px;padding:9px 13px;box-shadow:0 4px 18px rgba(0,0,0,.05)}
+.sm-hud .h1{font-size:13px;font-weight:700;color:#2C3038;white-space:nowrap}
+.sm-hud .h1 b{color:#C89B5A;font-size:16px;font-variant-numeric:tabular-nums}
+.sm-hud .h2{font-size:11px;color:#8B8B8B;margin-top:3px;line-height:1.5}
+.sm-ctl{position:absolute;right:13px;bottom:13px;z-index:6;display:flex;flex-direction:column;gap:8px}
+.sm-ctl button{width:40px;height:40px;border-radius:12px;border:1px solid rgba(0,0,0,.08);
+  background:rgba(255,255,255,.94);color:#37352F;font-size:18px;font-family:inherit;cursor:pointer;
+  display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.07);-webkit-tap-highlight-color:transparent}
+.sm-ctl button:active{background:#F0EFEC}
+.sm-ctl button.small{font-size:15px}
+.sm-card{position:absolute;z-index:9;width:216px;display:none;background:#fff;border-radius:14px;
+  padding:12px 13px;border:1px solid rgba(0,0,0,.07);box-shadow:0 16px 44px rgba(0,0,0,.17)}
+.sm-card.on{display:block;animation:pop .18s ease both}
+.sm-card h5{margin:0 0 4px;font-size:13.6px;color:#2C3038;line-height:1.45}
+.sm-card .st{font-size:11.5px;color:#8B8B8B;line-height:1.65}
+.sm-card .st b{color:#96702a}
+.sm-card .row{display:flex;gap:8px;margin-top:10px}
+.sm-card .row button{flex:1;font-family:inherit;font-size:12.5px;padding:8px 4px;border-radius:9px;
+  border:1px solid rgba(0,0,0,.09);background:#fff;color:#37352F;cursor:pointer}
+.sm-card .row button.pri{background:#37352F;color:#fff;border-color:#37352F;font-weight:600}
+.sm-hint{position:absolute;left:13px;bottom:13px;z-index:6;font-size:11px;color:#a09b92;
+  background:rgba(255,255,255,.84);padding:5px 10px;border-radius:9px}
 @media(max-width:520px){
-  .tabs{gap:9px;padding:0 12px 2px}
-  .tab{font-size:12.4px;white-space:nowrap;letter-spacing:-.2px}
-  .sm-big{font-size:16.5px}
-  .sm-big b{font-size:20px}
-  .sm-ch{padding:12px 12px 13px;margin-bottom:20px}
-  .sm-dots{gap:10px}
-  .sm-dot{width:34px;height:34px;font-size:12px}
+  .tabs{gap:7px;padding:0 10px 2px}
+  .tab{font-size:11.9px;white-space:nowrap;letter-spacing:-.3px}
+  #v-map{height:calc(100dvh - 176px);min-height:380px;border-radius:14px}
+  .sm-hud{padding:8px 11px}
+  .sm-hud .h1{font-size:12.5px}
+  .sm-card{width:186px}
+  .sm-hint{font-size:10.5px}
 }
 /* 深度复盘勾选 */
 .ekcheck{display:flex;gap:10px;align-items:flex-start;margin:4px 0 14px;padding:11px 13px;cursor:pointer;
@@ -874,100 +890,209 @@ function toast(msg,ok){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("on"),2000);
 }
 
-/* ---------- 🗺️ 知识星图 ---------- */
-function smScore(c){return c>=4?"held":(c>=2?"run":"unk");}
+/* ---------- 🗺️ 知识星图（领地地图：拖拽 / 缩放 / SVG 连线） ---------- */
+const SM_W=1700,SM_H=1700,SM_COLS=6;
 const SM_DECAY_DAYS=30;
+let smView={x:0,y:0,s:.62},smModel=null,smBound=false,smInit=false,smPointers=new Map(),smDrag=null,smPinch=null;
+
+function smHash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0)/4294967296;}
 function smDaySince(d){
   if(!d)return null;
   const a=new Date(d+"T00:00:00"),b=new Date(today()+"T00:00:00");
-  const n=Math.round((b-a)/864e5);
-  return isNaN(n)?null:n;
+  const n=Math.round((b-a)/864e5);return isNaN(n)?null:n;
 }
-/* 记忆衰减只影响显示与探索率，不改写你原来的 4/5 星记录 */
+/* 记忆衰减：只影响显示与计数，不改写原始星级 */
 function smEff(id){
   const st=statusOf(id),c=st.confidence||0;
-  if(c>=4){
-    const d=smDaySince(st.lastReview);
-    if(d!=null&&d>SM_DECAY_DAYS)return {c:3,decay:true,days:d,raw:c};
-  }
+  if(c>=4){const d=smDaySince(st.lastReview);if(d!=null&&d>SM_DECAY_DAYS)return {c:3,decay:true,days:d,raw:c};}
   return {c:c,decay:false,days:0,raw:c};
+}
+function smApply(){
+  const c=$("#sm-canvas");
+  if(c)c.style.transform="translate("+smView.x.toFixed(1)+"px,"+smView.y.toFixed(1)+"px) scale("+smView.s+")";
+}
+function smZoomAt(f,cx,cy){
+  const ns=Math.min(2.4,Math.max(.3,smView.s*f)),k=ns/smView.s;
+  smView.x=cx-(cx-smView.x)*k;smView.y=cy-(cy-smView.y)*k;smView.s=ns;smApply();
+}
+function smReset(){
+  const box=$("#v-map");if(!box)return;
+  const w=box.clientWidth,h=box.clientHeight,p=smModel&&smModel.plates[0];
+  /* 屏幕越大，初始比例越大，保证首屏能看到 2 列 × 2 行左右的领地 */
+  const rows=Math.max(1,Math.ceil((smModel?smModel.plates.length:30)/SM_COLS));
+  const cellW=SM_W/SM_COLS,cellH=SM_H/rows;
+  const s=Math.min(1.15,Math.max(.34,Math.min(w/(2.2*cellW),h/(2.3*cellH))));
+  const cx=p?p.x+p.w/2:SM_W/2,cy=p?p.y+p.h/2:SM_H/2;
+  smView={s:s,x:w/2-cx*s,y:h/2-cy*s};smApply();
+}
+function smCloseCard(){
+  const c=$("#sm-card");if(c)c.classList.remove("on");
+  document.querySelectorAll(".sm-node.sel").forEach(n=>n.classList.remove("sel"));
+}
+function smOpenCard(nd){
+  const card=$("#sm-card"),box=$("#v-map");
+  if(!card||!box)return;
+  smCloseCard();
+  nd.classList.add("sel");
+  const c=Number(nd.dataset.c)||0,dcy=Number(nd.dataset.dcy)||0;
+  const st=c>=4?"已掌握":(c>=2?"攻克中":"未知");
+  card.innerHTML='<h5>'+esc(nd.dataset.nm)+'</h5>'+
+    '<div class="st">当前状态：'+st+' · 信心 <b>'+(c?c+'★':'未标记')+'</b>'+
+      (dcy?'<br>🩹 已褪色，距上次复习 '+dcy+' 天':'')+'</div>'+
+    '<div class="row"><button class="pri" data-go="'+nd.dataset.kp+'">👁 查看详情</button>'+
+      '<button data-close="1">关闭</button></div>';
+  card.classList.add("on");
+  const vx=smView.x+Number(nd.dataset.x)*smView.s;
+  const vy=smView.y+Number(nd.dataset.y)*smView.s;
+  const cw=card.offsetWidth||216,ch=card.offsetHeight||116;
+  let left=vx+18,top=vy-ch/2;
+  if(left+cw>box.clientWidth-8)left=vx-cw-18;
+  if(left<8)left=8;
+  if(top+ch>box.clientHeight-8)top=box.clientHeight-ch-8;
+  if(top<8)top=8;
+  card.style.left=left+"px";card.style.top=top+"px";
+  card.querySelector("[data-go]").addEventListener("click",function(){gotoKp(nd.dataset.kp);});
+  card.querySelector("[data-close]").addEventListener("click",smCloseCard);
+}
+function smBuild(){
+  const chs=[];
+  DATA.subjects.forEach(function(sub){
+    (sub.chapters||[]).forEach(function(ch){if(ch.kps&&ch.kps.length)chs.push(ch);});
+  });
+  const rows=Math.max(1,Math.ceil(chs.length/SM_COLS));
+  const cellW=SM_W/SM_COLS,cellH=SM_H/rows;
+  let total=0,lit=0,decayed=0,doneCh=0;
+  const plates=[];
+  chs.forEach(function(ch,i){
+    const col=i%SM_COLS,row=Math.floor(i/SM_COLS),n0=ch.kps.length;
+    const w=Math.min(cellW-44,126+n0*21),h=Math.min(cellH-56,100+n0*13);
+    const jx=(smHash(ch.id+"x")-.5)*Math.max(0,cellW-w-26);
+    const jy=(smHash(ch.id+"y")-.5)*Math.max(0,cellH-h-26);
+    const x=col*cellW+(cellW-w)/2+jx;
+    const y=row*cellH+(cellH-h)/2+jy;
+    let held=0;
+    const nodes=ch.kps.map(function(k,j){
+      const ef=smEff(k.id);
+      total++;if(ef.c>=4){held++;lit++;}if(ef.decay)decayed++;
+      const n=ch.kps.length;
+      const ang=j*2.399963+smHash(ch.id)*6.2832;
+      const rr=(Math.min(w,h)/2-22)*(.42+.58*Math.sqrt((j+.5)/n));
+      const nx=x+w/2+Math.cos(ang)*rr*1.12;
+      const ny=y+h/2+Math.sin(ang)*rr*.84;
+      return {k:k,x:nx,y:ny,ef:ef};
+    });
+    const done=held===ch.kps.length&&ch.kps.length>0;
+    if(done)doneCh++;
+    plates.push({ch:ch,x:x,y:y,w:w,h:h,held:held,nodes:nodes,done:done});
+  });
+  return {plates:plates,total:total,lit:lit,decayed:decayed,doneCh:doneCh};
+}
+function smBind(){
+  const box=$("#v-map");if(!box||smBound)return;
+  box.addEventListener("pointerdown",function(e){
+    if(e.target.closest(".sm-ctl")||e.target.closest(".sm-hud")||e.target.closest(".sm-card"))return;
+    smPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(smPointers.size===1){
+      smDrag={x:e.clientX,y:e.clientY,ox:smView.x,oy:smView.y,moved:false,target:e.target};
+      smPinch=null;
+    }else if(smPointers.size===2){
+      const pts=[...smPointers.values()];
+      smPinch={d:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)||1,s:smView.s,
+        cx:(pts[0].x+pts[1].x)/2,cy:(pts[0].y+pts[1].y)/2,ox:smView.x,oy:smView.y};
+      smDrag=null;
+    }
+    try{box.setPointerCapture(e.pointerId);}catch(err){}
+    if(smPointers.size===1)box.classList.add("drag");
+  });
+  box.addEventListener("pointermove",function(e){
+    if(!smPointers.has(e.pointerId))return;
+    smPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(smPinch&&smPointers.size>=2){
+      const pts=[...smPointers.values()];
+      const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+      const ns=Math.min(2.4,Math.max(.3,smPinch.s*(d/smPinch.d)));
+      const r=box.getBoundingClientRect();
+      const cx=smPinch.cx-r.left,cy=smPinch.cy-r.top;
+      const k=ns/smPinch.s;
+      smView.x=cx-(cx-smPinch.ox)*k;smView.y=cy-(cy-smPinch.oy)*k;smView.s=ns;smApply();
+      return;
+    }
+    if(smDrag){
+      const dx=e.clientX-smDrag.x,dy=e.clientY-smDrag.y;
+      if(Math.abs(dx)+Math.abs(dy)>7)smDrag.moved=true;
+      if(smDrag.moved){
+        smView.x=smDrag.ox+dx;smView.y=smDrag.oy+dy;smApply();
+        if($("#sm-card"))$("#sm-card").classList.remove("on");
+      }
+    }
+  });
+  function end(e){
+    const wasDrag=smDrag;
+    smPointers.delete(e.pointerId);
+    if(smPointers.size<2)smPinch=null;
+    if(smPointers.size===0){
+      box.classList.remove("drag");
+      if(wasDrag&&!wasDrag.moved){
+        const nd=wasDrag.target&&wasDrag.target.closest?wasDrag.target.closest(".sm-node"):null;
+        if(nd)smOpenCard(nd);else smCloseCard();
+      }
+      smDrag=null;
+    }
+  }
+  box.addEventListener("pointerup",end);
+  box.addEventListener("pointercancel",end);
+  box.addEventListener("click",function(e){
+    const b=e.target.closest("[data-z]");if(!b)return;
+    const r=box.getBoundingClientRect();
+    const k=b.dataset.z;
+    if(k==="home"){smReset();return;}
+    smZoomAt(k==="in"?1.28:.78,r.width/2,r.height/2);
+  });
+  smBound=true;
 }
 function renderStarmap(){
   const box=$("#v-map");if(!box)return;
   try{
-    let total=0,lit=0,marked=0,doneCh=0,decayed=0;
-    const groups=[];
-    DATA.subjects.forEach(function(sub){
-      const chs=(sub.chapters||[]).filter(function(ch){return ch&&ch.kps&&ch.kps.length;});
-      if(chs.length)groups.push({name:sub.name,chs:chs});
-    });
-    groups.forEach(function(g){g.chs.forEach(function(ch){
-      ch.kps.forEach(function(k){
-        total++;
-        const ef=smEff(k.id);
-        if(ef.raw)marked++;
-        if(ef.decay)decayed++;
-        if(ef.c>=4)lit++;
-      });
-    });});
-    let html="";
-    groups.forEach(function(g){
-      html+='<div class="sm-sub">'+esc(g.name)+'</div>';
-      g.chs.forEach(function(ch){
-        let held=0;
-        const dots=ch.kps.map(function(k,ki){
-          const ef=smEff(k.id),c=ef.c;
-          if(c>=4)held++;
-          const nm=plain(k.title)||k.title||"?";
-          return '<button class="sm-dot '+smScore(c)+(ef.decay?" lost":"")+'" data-kp="'+k.id+'" data-nm="'+esc(nm)+'" data-c="'+c+'" data-dcy="'+(ef.decay?ef.days:0)+'" aria-label="'+esc(nm)+'">'+
-            (ki+1)+'</button>';
-        }).join("");
-        const done=held===ch.kps.length&&ch.kps.length>0;
-        if(done)doneCh++;
-        html+='<div class="sm-ch'+(done?" done":"")+'">'+
-          '<div class="sm-chh"><span class="sm-chn">📖 '+esc(ch.name)+'</span>'+
-          (done?'<span class="sm-cup">🏆 已彻底通关</span>'
-               :'<span class="sm-chp">探索度 '+held+'/'+ch.kps.length+'</span>')+'</div>'+
-          '<div class="sm-dots">'+dots+'</div></div>';
-      });
-    });
-    const pct=total?Math.round(lit*100/total):0;
-    box.innerHTML=
-      '<div class="crumb">知识星图 · 每一道错题，都是为你打下的江山</div>'+
-      '<div class="sm-top"><div class="sm-big">🗺️ 知识版图探索率：<b>'+lit+'</b> / '+total+'</div>'+
-        '<div class="sm-bar"><i style="width:'+pct+'%"></i></div>'+
-        '<div class="sm-cap">每一道错题，都是为你打下的江山。 · 已占领 '+lit+' 个考点 · 有记录 '+marked+' 个 · 通关 '+doneCh+' 讲'+
-          (decayed?'<br><b class="sm-warn">🩹 '+decayed+' 个领地已褪色（超过 '+SM_DECAY_DAYS+' 天没复习），去收复失地</b>':'')+'</div>'+
-        '<div class="sm-legend"><span><i class="sm-lg"></i>未知</span>'+
-          '<span><i class="sm-lg run"></i>攻克中 2–3★</span>'+
-          '<span><i class="sm-lg held"></i>已掌握 4–5★（计入探索率）</span></div></div>'+
-      html+'<div class="sm-tip" id="sm-tip"></div>';
-    const tip=$("#sm-tip");
-    box.querySelectorAll(".sm-dot").forEach(function(d){
-      function show(){
-        if(!tip)return;
-        const c=Number(d.dataset.c)||0;
-        const st=c>=4?"已掌握":(c>=2?"攻克中":"未知");
-        const dcy=Number(d.dataset.dcy)||0;
-        tip.textContent=d.dataset.nm+" - 当前状态："+st+(c?"（"+c+"★）":"")+
-          (dcy?" · 已褪色，距上次复习 "+dcy+" 天，点它去收复":"");
-        tip.classList.add("on");
-        const r=d.getBoundingClientRect();
-        const w=Math.min(210,innerWidth-24);
-        tip.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+"px";
-        tip.style.top=Math.max(8,r.top-42)+"px";
+    const M=smBuild();smModel=M;
+    let lines="";
+    M.plates.forEach(function(p){
+      for(let i=0;i<p.nodes.length-1;i++){
+        const a=p.nodes[i],b=p.nodes[i+1],m=Math.min(a.ef.c,b.ef.c);
+        if(m<2)continue;
+        const gold=m>=4;
+        lines+='<line x1="'+a.x.toFixed(1)+'" y1="'+a.y.toFixed(1)+'" x2="'+b.x.toFixed(1)+'" y2="'+b.y.toFixed(1)+
+          '" stroke="'+(gold?"#C89B5A":"#7FA8D9")+'" stroke-width="'+(gold?2.6:1.6)+'"'+
+          (gold?'':' stroke-dasharray="8 8"')+' opacity="'+(gold?".55":".45")+'" stroke-linecap="round"/>';
       }
-      d.addEventListener("mouseenter",show);
-      d.addEventListener("click",function(){
-        show();
-        setTimeout(function(){tip?.classList.remove("on");},600);
-        gotoKp(d.dataset.kp);
-      });
     });
-    if(tip)box.addEventListener("mouseleave",function(){tip.classList.remove("on");});
+    let html='<div class="sm-canvas" id="sm-canvas"><svg class="sm-lines" width="'+SM_W+'" height="'+SM_H+'">'+lines+'</svg>';
+    M.plates.forEach(function(p){
+      html+='<div class="sm-plate'+(p.done?" held":"")+'" style="left:'+p.x.toFixed(1)+'px;top:'+p.y.toFixed(1)+
+        'px;width:'+p.w+'px;height:'+p.h+'px">'+
+        '<div class="pn">📖 '+esc(p.ch.name)+'</div>'+
+        (p.done?'<div class="pc">🏆 通关</div>':'<div class="pc">'+p.held+'/'+p.ch.kps.length+'</div>')+
+        p.nodes.map(function(nd,idx){
+          const c=nd.ef.c;
+          const cls=(c>=4?"held":(c>=2?"run":"unk"))+(nd.ef.decay?" lost":"");
+          return '<button class="sm-node '+cls+'" style="left:'+(nd.x-p.x).toFixed(1)+'px;top:'+(nd.y-p.y).toFixed(1)+
+            'px" data-kp="'+nd.k.id+'" data-x="'+nd.x.toFixed(1)+'" data-y="'+nd.y.toFixed(1)+
+            '" data-nm="'+esc(plain(nd.k.title))+'" data-c="'+c+'" data-dcy="'+(nd.ef.decay?nd.ef.days:0)+'">'+(idx+1)+'</button>';
+        }).join("")+
+        '</div>';
+    });
+    html+='</div>'+
+      '<div class="sm-hud"><div class="h1">🗺️ 已占领：<b>'+M.lit+'</b> / '+M.total+'</div>'+
+        '<div class="h2">'+M.doneCh+' 讲通关'+(M.decayed?' · 🩹 '+M.decayed+' 处褪色':'')+'</div></div>'+
+      '<div class="sm-ctl"><button data-z="in" title="放大">＋</button><button data-z="out" title="缩小">－</button>'+
+        '<button data-z="home" class="small" title="居中重置">🎯</button></div>'+
+      '<div class="sm-hint">拖动平移 · 双指缩放 · 点节点看领地</div>'+
+      '<div class="sm-card" id="sm-card"></div>';
+    box.innerHTML=html;
+    smBind();
+    if(!smInit){smInit=true;smReset();}else{smApply();}
   }catch(err){
     console.warn("renderStarmap",err);
-    box.innerHTML='<div class="crumb">知识星图</div><div class="empty">星图加载异常，刷新一次试试。</div>';
+    box.innerHTML='<div class="sm-hud"><div class="h1">🗺️ 星图加载异常</div><div class="h2">刷新一次试试</div></div>';
   }
 }
 
