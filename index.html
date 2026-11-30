@@ -857,13 +857,32 @@ body{
 /* KaTeX 保护：公式自有字体，禁止被上面的排版层影响 */
 .katex,.katex *{font-variant-numeric:normal;font-feature-settings:normal;letter-spacing:0}
 .katex{font-family:KaTeX_Main,'Times New Roman',serif}
-/* ---------- 卡面入场：从下方浮现并淡入 ---------- */
-#kcard{will-change:opacity,transform}
-@keyframes cardFadeIn{
-  from{opacity:0;transform:translateY(15px)}
-  to{opacity:1;transform:translateY(0)}
+/* ---------- 卡面切换：翻页 ---------- */
+#kcard{will-change:transform,opacity;backface-visibility:hidden}
+@keyframes pageOutF{
+  0%{opacity:1;transform:none;box-shadow:0 0 0 rgba(0,0,0,0)}
+  to{opacity:0;transform:perspective(1100px) rotateY(-17deg) translateX(-13%) scale(.96);
+     box-shadow:-18px 10px 40px rgba(60,50,35,.16)}
 }
-#kcard.swap-in{animation:cardFadeIn .35s ease-out both}
+@keyframes pageOutB{
+  0%{opacity:1;transform:none;box-shadow:0 0 0 rgba(0,0,0,0)}
+  to{opacity:0;transform:perspective(1100px) rotateY(17deg) translateX(13%) scale(.96);
+     box-shadow:18px 10px 40px rgba(60,50,35,.16)}
+}
+@keyframes pageInF{
+  0%{opacity:0;transform:perspective(1100px) rotateY(17deg) translateX(13%) scale(.96)}
+  100%{opacity:1;transform:none}
+}
+@keyframes pageInB{
+  0%{opacity:0;transform:perspective(1100px) rotateY(-17deg) translateX(-13%) scale(.96)}
+  100%{opacity:1;transform:none}
+}
+#kcard.flip-out-f,#kcard.flip-in-f{transform-origin:0% 50%}
+#kcard.flip-out-b,#kcard.flip-in-b{transform-origin:100% 50%}
+#kcard.flip-out-f{animation:pageOutF .20s ease-in forwards;pointer-events:none}
+#kcard.flip-out-b{animation:pageOutB .20s ease-in forwards;pointer-events:none}
+#kcard.flip-in-f{animation:pageInF .40s cubic-bezier(.2,.72,.3,1) both}
+#kcard.flip-in-b{animation:pageInB .40s cubic-bezier(.2,.72,.3,1) both}
 .cardnav{display:flex;gap:10px;margin-top:18px}
 .cardnav a{flex:1 1 0;min-width:0;max-width:none;display:block;padding:9px 13px 10px;border-radius:12px;
   white-space:normal;overflow:hidden;text-overflow:clip;line-height:1.5;transition:.18s}
@@ -872,7 +891,7 @@ body{
 .cardnav a[data-dir="next"]{text-align:right}
 .cardnav a:hover{transform:translateY(-1px)}
 @media (prefers-reduced-motion:reduce){
-  #kcard.swap-in{animation:none!important}
+  #kcard.flip-out-f,#kcard.flip-out-b,#kcard.flip-in-f,#kcard.flip-in-b{animation:none!important}
   .cardnav a:hover{transform:none}
 }
 </style>
@@ -1476,12 +1495,33 @@ function touchOpen(id){
   }
   S.knowledgeStatus[id]=st;save();
 }
-let cardAnim=false;
-function scrollTopSmooth(){
-  try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){window.scrollTo(0,0);}
+let flipTimer=null,flipTarget=null,flipDir=1;
+const FLIP_CLS=["flip-out-f","flip-out-b","flip-in-f","flip-in-b"];
+function doFlip(id,dir){
+  const card=$("#kcard");
+  const d=(dir===-1)?-1:1;
+  if(!card){curKp=id;curCh=KP[id].chapter;buildTree();renderKnowledge();window.scrollTo(0,0);return;}
+  flipTarget=id;flipDir=d;
+  card.classList.remove.apply(card.classList,FLIP_CLS);
+  void card.offsetWidth;
+  card.classList.add(d===1?"flip-out-f":"flip-out-b");
+  clearTimeout(flipTimer);
+  flipTimer=setTimeout(function(){
+    const t=flipTarget;
+    if(!KP[t])return;
+    curKp=t;curCh=KP[t].chapter;
+    buildTree();renderKnowledge();
+    window.scrollTo(0,0);                       /* 换页瞬间归零，藏在翻页动作里，不显示滚动过程 */
+    const nc=$("#kcard");
+    if(nc){
+      nc.classList.add(flipDir===1?"flip-in-f":"flip-in-b");
+      setTimeout(function(){if(nc)nc.classList.remove.apply(nc.classList,FLIP_CLS);},440);
+    }
+  },200);
 }
 function gotoKp(id,step,dir){
   if(!KP[id])return;
+  if(curView==="knowledge"&&curKp&&curKp!==id&&$("#kcard")){doFlip(id,dir);return;}
   if(curView!=="knowledge"){
     cameFrom=curView;
     rtPush({kind:"view",view:"knowledge"});
@@ -1489,12 +1529,9 @@ function gotoKp(id,step,dir){
   }else{
     cameFrom="knowledge";
   }
-  const switching=!!(curKp&&curKp!==id);      /* 真正换卡才播入场，点星星/改信心重渲染不播 */
   curKp=id;curCh=KP[id].chapter;
-  buildTree();showView("knowledge");
-  cardAnim=switching;
-  renderKnowledge();
-  scrollTopSmooth();                          /* 立刻平滑回顶：新卡从标题开始读 */
+  buildTree();showView("knowledge");renderKnowledge();
+  window.scrollTo(0,0);
   touchOpen(id);
   if(step!=null&&step>=0)setTimeout(function(){
     const li=document.querySelectorAll("#kcard .steps li.step")[step];
@@ -1855,14 +1892,7 @@ function renderKnowledge(){
   '</div>';
   renderMath($("#kcard"));
   initSections(k);
-  const kcAnim=$("#kcard");
-  if(kcAnim&&cardAnim){
-    cardAnim=false;
-    kcAnim.classList.remove("swap-in");
-    void kcAnim.offsetWidth;                  /* 强制重排，保证连续翻页也能重新触发 */
-    kcAnim.classList.add("swap-in");
-    setTimeout(function(){if(kcAnim)kcAnim.classList.remove("swap-in");},400);
-  }
+
   const bkB=$("#k-back");
   if(bkB)bkB.addEventListener("click",function(){
     if(cameFrom==="map"){cameFrom="knowledge";rtBack(function(){});}
