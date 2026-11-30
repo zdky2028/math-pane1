@@ -857,6 +857,23 @@ body{
 /* KaTeX 保护：公式自有字体，禁止被上面的排版层影响 */
 .katex,.katex *{font-variant-numeric:normal;font-feature-settings:normal;letter-spacing:0}
 .katex{font-family:KaTeX_Main,'Times New Roman',serif}
+/* ---------- 卡面切换：轻过渡 ---------- */
+#kcard{will-change:opacity,transform}
+@keyframes kcOut{to{opacity:0;transform:translateY(-6px) scale(.997)}}
+@keyframes kcIn{from{opacity:0;transform:translateY(calc(13px * var(--kd,1)))}to{opacity:1;transform:none}}
+#kcard.swapping-out{animation:kcOut .14s ease forwards;pointer-events:none}
+#kcard.swapping-in{animation:kcIn .30s cubic-bezier(.22,.68,.32,1) both}
+.cardnav{display:flex;gap:10px;margin-top:18px}
+.cardnav a{flex:1 1 0;min-width:0;max-width:none;display:block;padding:9px 13px 10px;border-radius:12px;
+  white-space:normal;overflow:hidden;text-overflow:clip;line-height:1.5;transition:.18s}
+.cardnav a .k{display:block;font-size:10px;letter-spacing:.14em;opacity:.55;margin-bottom:3px}
+.cardnav a .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cardnav a[data-dir="next"]{text-align:right}
+.cardnav a:hover{transform:translateY(-1px)}
+@media (prefers-reduced-motion:reduce){
+  #kcard.swapping-out,#kcard.swapping-in{animation:none!important}
+  .cardnav a:hover{transform:none}
+}
 </style>
 </head>
 <body>
@@ -1458,8 +1475,32 @@ function touchOpen(id){
   }
   S.knowledgeStatus[id]=st;save();
 }
-function gotoKp(id,step){
+let swapTimer=null,swapTarget=null;
+function swapCard(id,dir){
+  const card=$("#kcard");
+  if(!card){curKp=id;curCh=KP[id].chapter;buildTree();renderKnowledge();return;}
+  swapTarget=id;
+  card.style.setProperty("--kd",dir===-1?"-1":"1");
+  card.classList.remove("swapping-in");
+  card.classList.add("swapping-out");
+  clearTimeout(swapTimer);
+  swapTimer=setTimeout(function(){
+    const t=swapTarget;
+    if(!KP[t])return;
+    curKp=t;curCh=KP[t].chapter;
+    buildTree();renderKnowledge();
+    window.scrollTo(0,0);           /* 淡出期间瞬间回到顶部，看不见跳动 */
+    const nc=$("#kcard");
+    if(nc){
+      nc.style.setProperty("--kd",dir===-1?"-1":"1");
+      nc.classList.add("swapping-in");
+      setTimeout(function(){if(nc)nc.classList.remove("swapping-in");},340);
+    }
+  },150);
+}
+function gotoKp(id,step,dir){
   if(!KP[id])return;
+  if(curView==="knowledge"&&curKp&&curKp!==id&&$("#kcard")){swapCard(id,dir);return;}
   if(curView!=="knowledge"){
     cameFrom=curView;
     rtPush({kind:"view",view:"knowledge"});
@@ -1616,7 +1657,7 @@ document.addEventListener("keydown",function(e){
   if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
     const i=ALL.findIndex(k=>k.id===curKp);if(i<0)return;
     const n=ALL[i+(e.key==="ArrowRight"?1:-1)];if(!n)return;
-    e.preventDefault();gotoKp(n.id);
+    e.preventDefault();gotoKp(n.id,null,e.key==="ArrowRight"?1:-1);
   }
 });
 $("#q").addEventListener("keydown",function(e){
@@ -1824,8 +1865,8 @@ function renderKnowledge(){
       '<span class="khint">← → 翻页 · / 搜索</span>'+
     '</div>'+
     '<div class="cardnav">'+
-      (prev?'<a href="javascript:void(0)" data-nav="'+prev.id+'">← '+esc(prev.title)+'</a>':'<span></span>')+
-      (next?'<a href="javascript:void(0)" data-nav="'+next.id+'" style="text-align:right">'+esc(next.title)+' →</a>':'<span></span>')+
+      (prev?'<a href="javascript:void(0)" data-nav="'+prev.id+'" data-dir="prev"><span class="k">← 上一张</span><span class="t">'+esc(prev.title)+'</span></a>':'<span style="flex:1"></span>')+
+      (next?'<a href="javascript:void(0)" data-nav="'+next.id+'" data-dir="next"><span class="k">下一张 →</span><span class="t">'+esc(next.title)+'</span></a>':'<span style="flex:1"></span>')+
     '</div>'+
   '</div>';
   renderMath($("#kcard"));
@@ -1900,7 +1941,7 @@ function renderKnowledge(){
     save();autoBackup();renderKnowledge();buildTree();renderStats();
     toast("已加入薄弱点："+ty+(had>0?"，信心 −1 星":""));
   }));
-  box.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",()=>gotoKp(el.dataset.nav)));
+  box.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",()=>gotoKp(el.dataset.nav,null,el.dataset.dir==="prev"?-1:1)));
   box.querySelectorAll("[data-jump]").forEach(el=>el.addEventListener("click",()=>gotoKp(el.dataset.jump)));
   renderStats();
 }
