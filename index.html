@@ -529,6 +529,84 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
 .fname{font-size:12px;color:#b0aba2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .aiprev{margin-top:8px}
 .aiprev img{max-width:100%;max-height:190px;border-radius:8px;border:1px solid rgba(0,0,0,.06)}
+
+/* ---------- 语音复盘（费曼他证 · Demo） ---------- */
+#ai .mbox-voice{max-width:600px;position:relative}
+#ai [hidden]{display:none!important}
+#ai .vm-row.idle{grid-template-columns:1fr}
+#ai .vm-row.idle #vm-again{display:none}
+.vm-head h3{font-family:var(--serif);font-size:19px;letter-spacing:.4px;color:#2C3038;margin:0 0 6px}
+.vm-head p{margin:0;font-size:12.5px;line-height:1.8;color:#8B8B8B}
+.vm-x{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;
+  border:1px solid rgba(0,0,0,.06);background:#FBFBF9;color:#9a958b;font-size:13px;line-height:1;
+  cursor:pointer;transition:all .3s ease}
+.vm-x:hover{background:#f2efe8;color:#5f5c55}
+.vm-kp{position:relative;z-index:3;display:inline-block;margin:13px 0 2px;padding:5px 11px;border-radius:999px;font-size:12px;
+  letter-spacing:.3px;color:#8a6a33;background:rgba(200,155,90,.10)}
+.vm-kp b{font-weight:600}
+
+.vm-mic{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:100%;height:176px;margin:6px 0 0;padding:0;border:0;background:transparent;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;user-select:none;touch-action:none}
+.vm-lens{position:relative;width:98px;height:98px;display:flex;align-items:center;justify-content:center}
+.vm-disc{position:relative;z-index:2;width:98px;height:98px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:38px;
+  background:radial-gradient(circle at 34% 28%,#fff 0%,#F7F2E8 58%,#EFE6D6 100%);
+  border:1px solid rgba(200,155,90,.42);
+  box-shadow:0 10px 26px rgba(160,130,80,.16),inset 0 1px 0 #fff;
+  transition:all .3s ease}
+.vm-mic .cap{margin-top:14px;font-size:13.5px;letter-spacing:1px;color:#6f6a61;transition:color .3s ease}
+.vm-disc.done{font-family:var(--serif);font-size:46px;color:var(--gold);font-weight:600}
+.vm-disc.think::after{content:"";position:absolute;inset:13px;border-radius:50%;
+  border:2px solid rgba(200,155,90,.22);border-top-color:var(--gold);animation:vmSpin .9s linear infinite}
+@keyframes vmSpin{to{transform:rotate(360deg)}}
+.vm-ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(200,155,90,.55);
+  opacity:0;pointer-events:none}
+.vm-mic.rec .vm-ring{animation:vmRing 1.9s cubic-bezier(.2,.6,.4,1) infinite}
+.vm-mic.rec .vm-ring:nth-child(2){animation-delay:.63s}
+.vm-mic.rec .vm-ring:nth-child(3){animation-delay:1.26s}
+@keyframes vmRing{0%{opacity:.5;transform:scale(1)}72%{opacity:0;transform:scale(1.9)}100%{opacity:0;transform:scale(1.9)}}
+.vm-mic.rec .vm-disc{transform:scale(1.05);border-color:rgba(196,106,106,.45);
+  box-shadow:0 0 0 10px rgba(196,106,106,.07),0 12px 30px rgba(160,130,80,.2)}
+.vm-mic.rec .cap{color:#C46A6A}
+.vm-mic.busy{pointer-events:none}
+.vm-mic.busy .vm-disc{animation:vmPulse 1.1s ease-in-out infinite}
+@keyframes vmPulse{0%,100%{transform:scale(1)}50%{transform:scale(.965)}}
+.vm-hint{text-align:center;font-size:11.5px;color:#a8a29a;letter-spacing:.2px;min-height:17px;transition:color .3s ease}
+
+.vm-chk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 12px}
+@media(min-width:700px){.vm-chk{grid-template-columns:1fr 1fr;gap:10px}}
+.vm-c{padding:10px 11px;border-radius:12px;background:#FBFBF9;border:1px solid rgba(0,0,0,.06);
+  transition:all .3s ease}
+.vm-ct{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#4a4740}
+.vm-ct b{font-weight:600}
+.vm-ct i{font-style:normal;font-size:11px;color:#b0aaa0}
+.vm-ic{flex:0 0 auto;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:10.5px;background:rgba(0,0,0,.05);color:#a8a29a;transition:all .3s ease}
+.vm-cs{margin-top:6px;font-size:11px;color:#a8a29a;transition:color .3s ease}
+.vm-c.pend{background:rgba(124,150,177,.06);border-color:rgba(124,150,177,.22)}
+.vm-c.pend .vm-ic{background:rgba(124,150,177,.18);color:#6E88A5}
+.vm-c.ok{background:rgba(143,169,143,.10);border-color:rgba(143,169,143,.4)}
+.vm-c.ok .vm-ic{background:#8FA98F;color:#fff}
+.vm-c.ok .vm-cs{color:#5f7c59}
+.vm-c.no{background:rgba(196,106,106,.07);border-color:rgba(196,106,106,.36)}
+.vm-c.no .vm-ic{background:#C46A6A;color:#fff}
+.vm-c.no .vm-cs{color:#a85858}
+
+.vm-diag{margin-top:2px;padding:12px 13px;border-radius:12px;background:#FBFBF9;border-left:2px solid var(--gold);
+  font-size:12.8px;line-height:1.85;color:#4a4740;animation:vmIn .32s ease both}
+.vm-diag em{font-style:normal;color:#B85C5C;font-weight:600}
+.vm-diag b{color:#4E6E8E;font-weight:600}
+.vm-xp{display:flex;align-items:baseline;gap:8px;margin-top:9px;padding:11px 13px;border-radius:12px;
+  background:linear-gradient(90deg,rgba(200,155,90,.14),rgba(200,155,90,.03));
+  border:1px solid rgba(200,155,90,.26);font-size:12.5px;color:#6b5528;
+  animation:vmIn .32s .06s ease both}
+.vm-xp strong{font-size:16px;color:#8a6a33;letter-spacing:.3px}
+.vm-xp em{font-style:normal;font-size:11px;color:#a0906a}
+@keyframes vmIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#ai .vm-row{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-top:16px}
+#ai .vm-row .btn{min-height:46px;font-size:15px;border-radius:10px;justify-content:center;margin:0}
+#ai .vm-row .btn:disabled{opacity:.45;cursor:not-allowed}
 .aistat{font-size:12px;color:#9a6b3f;min-height:18px;line-height:1.6}
 .aires{margin-top:6px;background:#FBFBF9;border:1px solid rgba(0,0,0,.06);border-radius:9px;padding:12px 14px;font-size:13px;line-height:1.8}
 .aires .r{display:grid;grid-template-columns:78px 1fr;gap:8px;margin-bottom:4px}
@@ -988,23 +1066,26 @@ html{overflow-x:clip}
 </div>
 
 <div class="modal" id="ai">
-  <div class="mbox">
-    <h3>AI 批改 · 拍一张解答</h3>
-    <p>照片会发到火山方舟识别，模型对照当前考点的标准步骤找第一个分歧点；结果先给你看，确认后才入库。</p>
-    <div class="ef"><label>火山方舟 API Key（只存本次会话）</label>
-      <input id="ai-key" type="password" placeholder="粘贴 API Key，关闭页面即清空" autocomplete="off"></div>
-    <div class="ef"><label>模型 ID</label>
-      <input id="ai-model" type="text" placeholder="例如 doubao-seed-2-1-pro-260915" autocomplete="off"></div>
-    <div class="ef"><label>对照考点</label><select id="ai-kp"></select></div>
-    <div class="ef"><label>解答照片</label>
-      <div class="filerow"><label class="filebtn" for="ai-file">选择照片</label>
-        <input id="ai-file" type="file" accept="image/*" hidden>
-        <span class="fname" id="ai-fname">未选择</span></div>
-      <div class="aiprev" id="ai-prev" hidden></div></div>
-    <div class="aistat" id="ai-stat"></div>
-    <div class="aires" id="ai-res" hidden></div>
-    <div class="erow"><button class="btn" id="ai-cancel">关闭</button>
-      <button class="btn primary" id="ai-run">开始批改</button></div>
+  <div class="mbox mbox-voice">
+    <button class="vm-x" id="vm-close" type="button" aria-label="关闭">✕</button>
+    <div class="vm-head">
+      <h3>语音复盘 · 讲给机器听</h3>
+      <p>合上卡片，把这道题讲一遍。机器只认四件事：前提、因果、顺序、边界。</p>
+    </div>
+    <div class="vm-kp" id="vm-kp">当前考点</div>
+    <button class="vm-mic" id="vm-btn" type="button" aria-label="按住说话">
+      <span class="vm-lens">
+        <span class="vm-ring"></span><span class="vm-ring"></span><span class="vm-ring"></span>
+        <span class="vm-disc" id="vm-disc">🎤</span>
+      </span>
+      <span class="cap" id="vm-cap">按住说话</span>
+    </button>
+    <div class="vm-hint" id="vm-hint">按住不放讲 30 秒左右，松手开始批改</div>
+    <div class="vm-chk" id="vm-chk"></div>
+    <div class="vm-diag" id="vm-diag" hidden></div>
+    <div class="vm-xp" id="vm-xp" hidden><span>本次复盘获得</span><strong>+15 XP</strong><em>部分达标（2/4）</em></div>
+    <div class="vm-row" id="vm-row"><button class="btn" id="vm-again">重新录音</button>
+      <button class="btn primary" id="vm-confirm" disabled>确认入库</button></div>
   </div>
 </div>
 
@@ -1702,8 +1783,11 @@ function rtPush(e){
   RT.push(e);
   try{history.pushState({n:RT.length},"","#"+(e.view||curView));}catch(err){}
 }
+let rtBackAt=0;
 function rtBack(fallback){
-  if(rtTopModal()||RT.length>1){history.back();return;}
+  const now=Date.now();
+  if(now-rtBackAt<250)return;                 /* 连点去抖：防止两次 history.back 把页面退出 */
+  if(rtTopModal()||RT.length>1){rtBackAt=now;history.back();return;}
   if(fallback)fallback();
 }
 function rtPop(){
@@ -2103,17 +2187,92 @@ function submitEntry(){
 }
 /* ---------- AI 批改 ---------- */
 let aiImg=null,aiResult=null;
+/* ---------- 语音复盘（Demo：判定写死，不接识别） ---------- */
+const VM_ITEMS=[{t:"触发条件",i:"适用前提"},{t:"为什么行",i:"因果逻辑"},
+                {t:"怎么用",i:"操作顺序"},{t:"边界在哪",i:"反例条件"}];
+const VM_RES=[{ok:true,s:"通过"},{ok:false,s:"缺失因果连接词"},
+              {ok:true,s:"通过"},{ok:false,s:"未提及反例"}];
+let vmPhase="idle",vmT0=0,vmTick=null,vmTimer=null;
+
+function vmCards(mode){
+  const box=$("#vm-chk");if(!box)return;
+  box.innerHTML=VM_ITEMS.map(function(it,i){
+    let st="",ic="?",cs="待检测";
+    if(mode==="thinking"){st="pend";ic="·";cs="检测中";}
+    if(mode==="result"){const r=VM_RES[i];st=r.ok?"ok":"no";ic=r.ok?"✓":"✗";cs=r.s;}
+    return '<div class="vm-c '+st+'"><div class="vm-ct"><span class="vm-ic">'+ic+'</span>'+
+      '<b>'+it.t+'</b><i>'+it.i+'</i></div><div class="vm-cs">'+cs+'</div></div>';
+  }).join("");
+}
+function vmReset(){
+  clearTimeout(vmTimer);clearInterval(vmTick);
+  vmPhase="idle";
+  const b=$("#vm-btn");if(!b)return;
+  b.classList.remove("rec","busy");
+  $("#vm-disc").className="vm-disc";$("#vm-disc").textContent="🎤";$("#vm-cap").textContent="按住说话";
+  $("#vm-row").classList.add("idle");
+  $("#vm-hint").textContent="按住不放讲 30 秒左右，松手开始批改";
+  vmCards("idle");
+  $("#vm-diag").hidden=true;$("#vm-diag").innerHTML="";
+  $("#vm-xp").hidden=true;
+  $("#vm-confirm").disabled=true;
+}
+function vmStart(){
+  if(vmPhase!=="idle")return;
+  vmPhase="rec";vmT0=Date.now();
+  const b=$("#vm-btn");b.classList.add("rec");
+  $("#vm-disc").textContent="🎙️";$("#vm-cap").textContent="正在听 · 松手结束";
+  clearInterval(vmTick);
+  vmTick=setInterval(function(){
+    const s=((Date.now()-vmT0)/1000).toFixed(1);
+    $("#vm-hint").textContent="录音中 "+s+"s · 松手开始批改";
+  },100);
+}
+function vmStop(){
+  if(vmPhase!=="rec")return;
+  clearInterval(vmTick);
+  vmPhase="think";
+  const b=$("#vm-btn");b.classList.remove("rec");b.classList.add("busy");
+  $("#vm-disc").className="vm-disc think";$("#vm-disc").textContent="";$("#vm-cap").textContent="识别中…";
+  $("#vm-hint").textContent="正在把这段话拆成四项体检（Demo：约 2 秒）";
+  vmCards("thinking");
+  clearTimeout(vmTimer);
+  vmTimer=setTimeout(vmResult,2000);
+}
+function vmResult(){
+  vmPhase="done";
+  const b=$("#vm-btn");if(b)b.classList.remove("busy");
+  $("#vm-disc").className="vm-disc done";$("#vm-disc").textContent="✓";$("#vm-cap").textContent="批改完成";
+  $("#vm-hint").textContent="2/4 通过 · 诊断见下，补讲一遍再入库";
+  vmCards("result");
+  const d=$("#vm-diag");
+  d.innerHTML='你漏掉了 <em>『如果…就失效』的边界句式</em>，请回顾卡片中的 <b>致命陷阱</b>。';
+  d.hidden=false;
+  $("#vm-xp").hidden=false;
+  $("#vm-confirm").disabled=false;
+  $("#vm-row").classList.remove("idle");
+}
+function vmConfirm(){
+  if(vmPhase!=="done")return;
+  vmPhase="saved";
+  $("#vm-confirm").disabled=true;
+  const kpId=(curKp&&KP[curKp])?curKp:ALL[0].id;
+  if(!KP[kpId])return;
+  S.errors.unshift({id:"e"+Date.now(),kpId:kpId,chapter:KP[kpId].chapter,type:"条件遗漏",
+    note:"语音复盘 2/4 通过：漏因果连接词、未提反例。",source:"语音复盘 · Demo",
+    aha:false,explain:"",status:"未攻克",date:today(),step:null});
+  save();autoBackup();
+  try{const wt=wbToday();wt.reflects+=1;}catch(e){}
+  addXP(15,"语音复盘 · 部分达标");
+  closeAI();buildTree();renderStats();
+  if(!$("#v-errors").hidden)renderErrors();
+  if(!$("#v-heat").hidden)renderHeat();
+  toast("已入库：+15 XP",true);
+}
 function openAI(){
-  const sel=$("#ai-kp");
-  if(!sel.dataset.filled){sel.innerHTML=kpOptions();sel.dataset.filled="1";}
-  sel.value=(curKp&&KP[curKp])?curKp:ALL[0].id;
-  $("#ai-key").value=sessionStorage.getItem("ark_key")||"";
-  $("#ai-model").value=localStorage.getItem("ark_model")||"doubao-seed-2-1-pro-260915";
-  $("#ai-file").value="";aiImg=null;aiResult=null;
-  $("#ai-prev").hidden=true;$("#ai-prev").innerHTML="";$("#ai-fname").textContent="未选择";
-  $("#ai-res").hidden=true;$("#ai-res").innerHTML="";
-  $("#ai-stat").textContent="";
-  $("#ai-run").disabled=false;$("#ai-run").textContent="开始批改";
+  const kp=(curKp&&KP[curKp])?KP[curKp]:ALL[0];
+  $("#vm-kp").innerHTML="当前考点 <b>"+esc(plain(kp.title))+"</b>";
+  vmReset();
   $("#ai").classList.add("on");
   if(!rtTopModal())rtPush({kind:"modal",close:function(){$("#ai").classList.remove("on");}});
 }
@@ -2241,7 +2400,7 @@ function renderErrors(){
       '，换链接会读不到。</span><button class="btn" id="e-bk">下载备份</button></div>';
   })()+
   '<div class="eact"><button class="btn primary" id="e-new">+ 手动录入错题</button>'+
-    '<button class="btn ghost" id="e-ai">AI 批改（拍照）</button>'+
+    '<button class="btn ghost" id="e-ai">语音复盘（讲给机器听）</button>'+
     '<span class="hint">来源写「张宇30讲 P45 T3」这种坐标，回书上好找</span></div>'+
   '<div class="filters" id="filters">'+["全部"].concat(TYPES).map(t=>
      '<button class="f'+(t===filterType?" on":"")+'" data-ft="'+t+'">'+t+
@@ -2373,18 +2532,13 @@ function renderStats(){
 }
 
 /* ---------- 导出 / 导入 ---------- */
-$("#ai-run").addEventListener("click",runAI);
-$("#ai-cancel").addEventListener("click",closeAI);
+$("#vm-close").addEventListener("click",closeAI);
+$("#vm-again").addEventListener("click",vmReset);
+$("#vm-confirm").addEventListener("click",vmConfirm);
+$("#vm-btn").addEventListener("pointerdown",function(e){e.preventDefault();vmStart();});
+window.addEventListener("pointerup",function(){if(vmPhase==="rec")vmStop();});
+window.addEventListener("pointercancel",function(){if(vmPhase==="rec")vmStop();});
 $("#ai").addEventListener("click",e=>{if(e.target.id==="ai")closeAI();});
-$("#ai-file").addEventListener("change",async function(e){
-  const f=e.target.files&&e.target.files[0];if(!f)return;
-  try{
-    aiImg=await fileToDataURL(f);
-    $("#ai-prev").innerHTML='<img src="'+aiImg+'" alt="解答预览">';
-    $("#ai-prev").hidden=false;
-    $("#ai-fname").textContent=f.name;
-  }catch(err){toast("图片读取失败，换一张试试");}
-});
 $("#e-save").addEventListener("click",submitEntry);
 $("#e-cancel").addEventListener("click",closeEntry);
 $("#entry").addEventListener("click",e=>{if(e.target.id==="entry")closeEntry();});
