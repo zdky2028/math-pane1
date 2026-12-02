@@ -712,6 +712,8 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
 .wb-recent .r{display:flex;justify-content:space-between;font-size:12px;color:#6f695f;
   padding:7px 2px;border-bottom:1px dashed rgba(0,0,0,.06)}
 .wb-recent .r b{font-weight:500;color:#3f3a33}
+.wx-e{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","EmojiOne Color",sans-serif;
+  font-size:14px;line-height:1;font-style:normal;vertical-align:-1px}
 /* ---------- 🗣 判卷人设 ---------- */
 .hpersona{margin:10px 0 0;padding:11px 14px;border-radius:10px;background:#FCFAF3;
   border-left:2px solid #D8C7A6;font-size:13px;line-height:1.85;color:#4a453d}
@@ -1802,7 +1804,7 @@ function renderWarband(){
     const wxOf=function(l){return (l&&l.weather)?l.weather:"";};
     const recent=(Array.isArray(S.dailyLogs)?S.dailyLogs:[]).slice().sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,7);
     const recentRows=recent.length?recent.map(function(l){
-      return '<div class="r"><span>'+l.date.slice(5)+' '+(wxOf(l)||'·')+'</span>'+
+      return '<div class="r"><span>'+l.date.slice(5)+' <i class="wx-e">'+(wxOf(l)||'·')+'</i></span>'+
         '<span><b>'+(Number(l.recordCount)||0)+'</b> 题 · +'+(Number(l.xpEarned)||0)+' XP</span></div>';
     }).join(""):'<div class="r"><span>还没有记录</span><span>今天开始</span></div>';
     const wishes=wbWishes();
@@ -1895,7 +1897,7 @@ function wbOpenSettle(){
     wbWeather="";
     const WXS=[["☀️","晴天"],["⛅","多云"],["🌧️","阴雨"],["🌪️","狂风"]];
     const wxHTML='<div class="wx"><span class="wx-l">今天的天色</span><div class="wx-opts" id="wx-opts">'+
-      WXS.map(function(w,i){return '<button data-w="'+w[0]+'">'+w[0]+'<span>'+w[1]+'</span></button>';}).join("")+
+      WXS.map(function(w,i){return '<button data-w="'+w[0]+'"><i class="wx-e" style="font-size:19px">'+w[0]+'</i><span>'+w[1]+'</span></button>';}).join("")+
       '</div></div>';
     const gbD=S.gate&&S.gate[today()]?S.gate[today()].n:0;
     const gateLine=gbD?'<div class="line"><span>⚠️ 结界被打破</span><b>'+gbD+' 次 · 不扣分，只记录</b></div>':'';
