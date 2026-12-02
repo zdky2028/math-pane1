@@ -625,6 +625,19 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
 .relayhelp pre{margin:0;background:#F4F1EA;border-radius:6px;padding:8px;font-size:10.5px;line-height:1.6;
   color:#5d5850;white-space:pre-wrap;word-break:break-all;max-height:150px;overflow:auto}
 .relayhelp .rhact{display:flex;gap:8px;align-items:center;margin-top:7px;font-size:11px;color:#9a968d}
+/* ---------- 私人心法 ---------- */
+.mytip{margin:18px 0 2px;padding:12px 13px;background:#FCFAF4;border:1px solid rgba(0,0,0,.055);border-radius:10px}
+.mytip .mt-lab{font-size:12px;color:#8d8880;margin-bottom:7px;letter-spacing:.02em}
+.mytip textarea{width:100%;min-height:74px;resize:vertical;border:1px solid rgba(0,0,0,.08);border-radius:8px;
+  background:#fff;padding:9px 11px;font:inherit;font-size:13.5px;line-height:1.75;color:#22201c;outline:none;box-sizing:border-box}
+.mytip textarea::placeholder{color:#c0bab0}
+.mytip textarea:focus{border-color:rgba(154,107,63,.42);box-shadow:0 0 0 3px rgba(154,107,63,.06)}
+.mytip .mt-hint{font-size:11px;color:#b3ada2;margin-top:5px;min-height:14px}
+.boxsrc{font-size:12px;color:#9a968d;margin:0 0 10px}
+.boxbody{border:1px solid rgba(0,0,0,.06);border-radius:9px;background:#FBFBF9;padding:12px 14px}
+.brow{display:grid;grid-template-columns:80px 1fr;gap:8px;margin-bottom:7px;font-size:13px;line-height:1.75}
+.brow b{font-weight:500;color:#9a968d;font-size:11.5px;padding-top:3px}
+.brow:last-child{margin-bottom:0}
 .aires{margin-top:6px;background:#FBFBF9;border:1px solid rgba(0,0,0,.06);border-radius:9px;padding:12px 14px;font-size:13px;line-height:1.8}
 .aires .r{display:grid;grid-template-columns:78px 1fr;gap:8px;margin-bottom:4px}
 .aires .r b{font-weight:500;color:#9a968d;font-size:11.5px;padding-top:2px}
@@ -1152,6 +1165,19 @@ html{overflow-x:clip}
     <div class="aires" id="ai-res" hidden></div>
     <div class="erow"><button class="btn" id="ai-cancel">关闭</button>
       <button class="btn primary" id="ai-run">开始批改</button></div>
+  </div>
+</div>
+
+<div class="modal" id="box">
+  <div class="mbox">
+    <h3>🎲 往日错题</h3>
+    <p>从暗礁里随机捞一道，别翻书，先在心里重做一遍。</p>
+    <div class="boxsrc" id="box-src"></div>
+    <div class="boxbody" id="box-body"></div>
+    <div class="erow">
+      <button class="btn" id="box-miss">又掉坑里了</button>
+      <button class="btn primary" id="box-hit">重做对了 (+20 XP)</button>
+    </div>
   </div>
 </div>
 
@@ -2102,6 +2128,9 @@ function renderKnowledge(){
       '<span style="margin-left:auto">上次复习：'+(st.lastReview||"—")+'</span>'+
       '<span class="khint">← → 翻页 · / 搜索</span>'+
     '</div>'+
+    '<div class="mytip"><div class="mt-lab">🗣️ 我的私人心法</div>'+
+      '<textarea id="mytip" rows="3" maxlength="800" placeholder="记下你自己的口诀、解题直觉或大白话">'+esc(st.myTip||"")+'</textarea>'+
+      '<div class="mt-hint" id="mytip-hint">离开输入框自动保存，只存在这台设备</div></div>'+
     '<div class="cardnav">'+
       (prev?'<a href="javascript:void(0)" data-nav="'+prev.id+'" data-dir="prev"><span class="k">← 上一张</span><span class="t">'+esc(prev.title)+'</span></a>':'<span style="flex:1"></span>')+
       (next?'<a href="javascript:void(0)" data-nav="'+next.id+'" data-dir="next"><span class="k">下一张 →</span><span class="t">'+esc(next.title)+'</span></a>':'<span style="flex:1"></span>')+
@@ -2109,6 +2138,23 @@ function renderKnowledge(){
   '</div>';
   renderMath($("#kcard"));
   initSections(k);
+  (function(){
+    const mt=$("#mytip"),hint=$("#mytip-hint");
+    if(!mt)return;
+    let saved=String(st.myTip||"").trim(),timer=null;
+    function persist(){
+      const v=mt.value.trim();
+      if(v===saved)return;
+      const s3=statusOf(k.id);s3.myTip=v;S.knowledgeStatus[k.id]=s3;save();
+      saved=v;
+      if(hint)hint.textContent=v?("已保存 · "+new Date().toTimeString().slice(0,5)):"已清空";
+    }
+    mt.addEventListener("blur",function(){if(timer){clearTimeout(timer);timer=null;}persist();});
+    mt.addEventListener("input",function(){
+      if(timer)clearTimeout(timer);
+      timer=setTimeout(function(){timer=null;persist();},700);
+    });
+  })();
 
   const bkB=$("#k-back");
   if(bkB)bkB.addEventListener("click",function(){
@@ -2360,6 +2406,41 @@ function clearAIKey(){
   localStorage.removeItem("zhipu_key");
   $("#ai-key").value="";aiKeyHint();toast("Key 已清除");
 }
+let boxPick=null;
+function openBox(){
+  if(!S.errors.length){toast("暗礁还是空的");return;}
+  const pool=S.errors.filter(function(e){return e.status!=="已掌握";});
+  const list=pool.length?pool:S.errors;
+  boxPick=list[Math.floor(Math.random()*list.length)];
+  const kp=KP[boxPick.kpId];
+  const pos=list.indexOf(boxPick)+1;
+  $("#box-src").textContent="第 "+pos+" / "+list.length+" 条 · 记于 "+(boxPick.date||"—");
+  const rows=[["来源",boxPick.source||"未记来源"],
+              ["关联知识点",kp?kp.title:"—"],
+              ["错误类型",boxPick.type||"—"],
+              ["纠正建议",boxPick.note||"—"]];
+  $("#box-body").innerHTML=rows.map(function(r){
+    return '<div class="brow"><b>'+r[0]+'</b><span>'+esc(r[1])+'</span></div>';}).join("");
+  if(!$("#box-hit").dataset.bound){
+    $("#box-hit").dataset.bound="1";
+    $("#box-hit").addEventListener("click",function(){
+      const pk=boxPick;
+      addXP(20,"错题盲盒 · 重做对了");
+      toast(pk&&pk.source?("翻篇："+pk.source):"翻篇了",true);
+      closeBox();
+    });
+    $("#box-miss").addEventListener("click",function(){
+      const pk=boxPick;
+      if(pk&&KP[pk.kpId])toast("先回「"+KP[pk.kpId].title+"」把这一步再过一遍");
+      else toast("先回原卡把这一步再过一遍");
+      closeBox();
+    });
+  }
+  $("#box").classList.add("on");
+  if(!rtTopModal())rtPush({kind:"modal",close:function(){$("#box").classList.remove("on");}});
+}
+function closeBox(){rtBack(function(){$("#box").classList.remove("on");});}
+
 function openAIV(){
   const sel=$("#ai-kp");
   if(!sel.dataset.filled){sel.innerHTML=kpOptions();sel.dataset.filled="1";}
@@ -2665,6 +2746,7 @@ function renderErrors(){
       '，换链接会读不到。</span><button class="btn" id="e-bk">下载备份</button></div>';
   })()+
   '<div class="eact"><button class="btn primary" id="e-new">+ 手动录入错题</button>'+
+    '<button class="btn ghost" id="e-box">🎲 随机抽一道往日错题</button>'+
     '<button class="btn ghost" id="e-ai">语音复盘（讲给机器听）</button>'+
     '<button class="btn ghost" id="e-ai-photo">拍照对解答</button>'+
     '<span class="hint">来源写「张宇30讲 P45 T3」这种坐标，回书上好找</span></div>'+
@@ -2676,6 +2758,7 @@ function renderErrors(){
   $("#e-new").addEventListener("click",()=>openEntry(null));
   const aiBtn=$("#e-ai");if(aiBtn)aiBtn.addEventListener("click",()=>openAI());
   const aiBtn2=$("#e-ai-photo");if(aiBtn2)aiBtn2.addEventListener("click",()=>openAIV());
+  const boxBtn=$("#e-box");if(boxBtn)boxBtn.addEventListener("click",()=>openBox());
   box.querySelectorAll("[data-ft]").forEach(b=>b.addEventListener("click",()=>{
     filterType=b.dataset.ft;
     box.querySelectorAll("[data-ft]").forEach(x=>x.classList.toggle("on",x===b));
