@@ -501,6 +501,41 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
 .ef label .vsub{font-size:11px;color:#b3ada2;letter-spacing:0}
 .ef textarea{min-height:72px}
 .fixedkp{padding:8px 12px;border:1px solid rgba(0,0,0,.06);background:#FBFBF9;border-radius:6px;font-size:13.5px;color:#4a4740}
+/* ---------- 关联知识点选择器 ---------- */
+.kp-open{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border:1px solid rgba(0,0,0,.08);background:#FBFBF9;border-radius:8px;
+  font-family:inherit;font-size:13.5px;color:#8d897f;text-align:left;cursor:pointer;transition:.2s}
+.kp-open:hover{border-color:rgba(200,155,90,.45);background:#fff}
+.kp-open.has{color:#37352F}
+.kp-open i{font-style:normal;color:#c0bab0;font-size:15px}
+#kpick{background:rgba(0,0,0,.2) !important;backdrop-filter:none;-webkit-backdrop-filter:none;
+  z-index:420;padding:0 12px;align-items:center !important;justify-content:center}
+.kp-sheet{width:100%;max-width:560px;height:80vh;max-height:80vh;background:#FFFFFF;
+  border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden}
+.kp-top{padding:14px 16px 12px;border-bottom:1px solid rgba(0,0,0,.05);flex:0 0 auto}
+#kp-q{width:100%;border:1px solid rgba(0,0,0,.08);background:#FBFBF9;border-radius:10px;
+  padding:10px 12px;font-family:inherit;font-size:13px;color:#37352F;outline:none;transition:.2s}
+#kp-q:focus{background:#fff;border-color:rgba(200,155,90,.6)}
+#kp-q::placeholder{color:#b7b2a8}
+.kp-list{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:4px 16px 14px}
+.kp-g{margin-top:14px}
+.kp-g h4{font-family:var(--serif);font-size:13px;font-weight:500;color:#8B8B8B;
+  letter-spacing:.4px;margin:0 0 9px;text-align:left;line-height:1.5}
+.kp-tags{display:flex;flex-wrap:wrap;gap:8px}
+.kp-tag{font-family:inherit;font-size:12.5px;line-height:1.4;color:#4a4740;background:#F4F2ED;
+  border:1px solid rgba(0,0,0,.05);border-radius:999px;padding:7px 13px;cursor:pointer;
+  transition:background .18s ease,color .18s ease,border-color .18s ease;-webkit-tap-highlight-color:transparent}
+.kp-tag:hover{background:#ECE7DC}
+.kp-tag.on{background:linear-gradient(120deg,#EBD8B2,#DFC08A);color:#5a4520;font-weight:600;
+  border-color:rgba(200,155,90,.55);box-shadow:0 2px 8px rgba(200,155,90,.18)}
+.kp-now{margin-top:9px;font-size:11.5px;color:#8a6a33;letter-spacing:.2px}
+.kp-now b{font-weight:600;color:#5a4520}
+.kp-empty{padding:38px 4px;text-align:center;font-size:12.5px;color:#b0aaa0}
+.kp-foot{flex:0 0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgba(0,0,0,.05);background:#fff}
+.kp-foot .btn{display:block;width:100%;padding:12px;border-radius:10px;font-size:13.5px;letter-spacing:.5px}
+.kp-foot .btn:disabled{background:#D8D4CC;color:#fff;opacity:1;cursor:not-allowed}
+
 .erow{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
 /* ---- 录入表单：移动端手感 ---- */
 .ef input[type=text],.ef select{min-height:46px;padding:11px 12px;font-size:16px;border-radius:10px}
@@ -1392,7 +1427,7 @@ html{overflow-x:clip}
     <div class="ef"><label>错题来源（选填）</label>
       <input id="e-src" type="text" placeholder="例如 张宇30讲 P45 T3" autocomplete="off"></div>
     <div class="ef" id="e-kp-wrap"><label>关联知识点</label>
-      <select id="e-kp"></select></div>
+      <button type="button" class="kp-open" id="e-kp-open"><span id="e-kp-show">选择知识点</span><i>›</i></button></div>
     <div class="ef" id="e-kp-fixed-wrap" hidden><label>关联知识点</label>
       <div class="fixedkp" id="e-kp-fixed"></div></div>
     <div class="ef"><label>错误类型</label>
@@ -1409,6 +1444,15 @@ html{overflow-x:clip}
     </div>
     <div class="erow"><button class="btn" id="e-cancel">取消</button>
       <button class="btn primary" id="e-save">存入错题台</button></div>
+  </div>
+</div>
+
+<div class="modal" id="kpick">
+  <div class="kp-sheet">
+    <div class="kp-top"><input id="kp-q" type="text" placeholder="🔍 搜索考点（如：洛必达）" autocomplete="off">
+      <div class="kp-now" id="kp-now" hidden></div></div>
+    <div class="kp-list" id="kp-list"></div>
+    <div class="kp-foot"><button class="btn primary" id="kp-ok" type="button" disabled>确认关联</button></div>
   </div>
 </div>
 
@@ -2497,18 +2541,57 @@ function kpOptions(){
   }));
   return opts;
 }
-let entryKp=null;
+let entryKp=null,kpDraft=null;
+function entryKpLabel(){
+  const el=$("#e-kp-show"),btn=$("#e-kp-open");
+  if(!el||!btn)return;
+  if(entryKp&&KP[entryKp]){el.textContent=KP[entryKp].title;btn.classList.add("has");}
+  else{el.textContent="选择知识点（共 "+ALL.length+" 个）";btn.classList.remove("has");}
+}
+function kpRender(q){
+  const box=$("#kp-list");if(!box)return;
+  q=String(q||"").trim().toLowerCase();
+  const parts=[];
+  DATA.subjects.forEach(function(sub){
+    sub.chapters.forEach(function(ch){
+      const ks=ch.kps.filter(function(k){return !q||String(k.title).toLowerCase().indexOf(q)>=0;});
+      if(!ks.length)return;
+      parts.push('<div class="kp-g"><h4>'+esc(sub.name.slice(0,4))+' · 第'+ch.no+'讲 '+esc(ch.name)+'</h4><div class="kp-tags">'+
+        ks.map(function(k){return '<button type="button" class="kp-tag'+(kpDraft===k.id?" on":"")+'" data-kp="'+k.id+'">'+esc(plain(k.title))+'</button>';}).join("")+
+        '</div></div>');
+    });
+  });
+  box.innerHTML=parts.length?parts.join(""):'<div class="kp-empty">没找到这个考点，换个词试试（比如「极限」「洛必达」）</div>';
+  const ok=$("#kp-ok");if(ok)ok.disabled=!kpDraft;
+  kpNow();
+}
+function kpNow(){
+  const el=$("#kp-now");if(!el)return;
+  if(kpDraft&&KP[kpDraft]){el.hidden=false;el.innerHTML="已选：<b>"+esc(plain(KP[kpDraft].title))+"</b>";}
+  else{el.hidden=true;el.innerHTML="";}
+}
+function openKpPick(){
+  kpDraft=entryKp;
+  const q=$("#kp-q");if(q)q.value="";
+  kpRender("");
+  const m=$("#kpick");if(!m||m.classList.contains("on"))return;
+  m.classList.add("on");
+  rtPush({kind:"modal",close:function(){m.classList.remove("on");}});
+}
+function closeKpPick(){rtBack(function(){$("#kpick").classList.remove("on");});}
+function kpConfirm(){
+  if(!kpDraft)return;
+  entryKp=kpDraft;entryKpLabel();closeKpPick();
+}
+
 function openEntry(kpId,pre){
   entryKp=kpId||null;
-  const sel=$("#e-kp");
-  if(!sel.dataset.filled){sel.innerHTML=kpOptions();sel.dataset.filled="1";}
   if(kpId&&KP[kpId]){
-    sel.value=kpId;
     $("#e-kp-wrap").hidden=true;$("#e-kp-fixed-wrap").hidden=false;
     $("#e-kp-fixed").textContent=KP[kpId].title;
     $("#e-title").textContent="记这道题 · "+KP[kpId].title;
   }else{
-    sel.value=(curKp&&KP[curKp])?curKp:ALL[0].id;
+    entryKpLabel();
     $("#e-kp-wrap").hidden=false;$("#e-kp-fixed-wrap").hidden=true;
     $("#e-title").textContent="记一道错题";
   }
@@ -2527,12 +2610,12 @@ function openEntry(kpId,pre){
 }
 function closeEntry(){rtBack(function(){$("#entry").classList.remove("on");});}
 function submitEntry(){
-  const kpId=entryKp||$("#e-kp").value;
+  const kpId=entryKp;
   const note=$("#e-note").value.trim();
   const errType=$("#e-type")?.value||"";
   const ahaOk=!!$("#e-aha")?.checked;
   const explainTxt=(($("#e-explain")?.value)||"").trim();
-  if(!KP[kpId])return;
+  if(!KP[kpId]){toast("先选一个关联知识点");openKpPick();return;}
   if(!note){toast("写一句错因再存");$("#e-note").focus();return;}
   S.errors.unshift({id:"e"+Date.now(),kpId:kpId,chapter:KP[kpId].chapter,
     type:errType,note:note,source:$("#e-src").value.trim(),aha:ahaOk,explain:explainTxt,
@@ -3222,6 +3305,24 @@ function renderStats(){
 
 /* ---------- 导出 / 导入 ---------- */
 $("#vm-close").addEventListener("click",closeAI);
+(function(){
+  const op=$("#e-kp-open");if(op)op.addEventListener("click",openKpPick);
+  const ok=$("#kp-ok");if(ok)ok.addEventListener("click",kpConfirm);
+  const list=$("#kp-list");
+  if(list)list.addEventListener("click",function(e){
+    const btn=e.target.closest?e.target.closest(".kp-tag"):null;if(!btn)return;
+    const id=btn.dataset.kp;
+    kpDraft=(kpDraft===id)?null:id;
+    list.querySelectorAll(".kp-tag.on").forEach(function(x){x.classList.remove("on");});
+    if(kpDraft)btn.classList.add("on");
+    const okb=$("#kp-ok");if(okb)okb.disabled=!kpDraft;
+    kpNow();
+  });
+  const q=$("#kp-q");let t=null;
+  if(q)q.addEventListener("input",function(){
+    const v=this.value;clearTimeout(t);t=setTimeout(function(){kpRender(v);},120);
+  });
+})();
 $("#ai-run").addEventListener("click",runAI);
 $("#ai-cancel").addEventListener("click",closeAIV);
 $("#aiv").addEventListener("click",e=>{if(e.target.id==="aiv")closeAIV();});
