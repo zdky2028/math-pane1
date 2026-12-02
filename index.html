@@ -679,6 +679,39 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
   text-shadow:0 2px 18px rgba(120,72,0,.55),0 0 34px rgba(255,196,84,.85);
   opacity:0;transition:opacity .55s ease}
 #eggtxt.on{opacity:1}
+/* ---------- 📅 时光书签 ---------- */
+.bm{margin:2px 0 12px;font-size:12px;line-height:1.9;color:#9c968b;letter-spacing:.01em;
+  font-family:var(--serif)}
+.bm em{font-style:normal;color:#6f695f}
+/* ---------- ✉️ 回音壁 ---------- */
+.wb-echo-card{margin:14px 0 2px}
+.echo-hint{font-size:11.5px;color:#a8a29a;text-align:center;margin-top:8px;line-height:1.8}
+#echo .mbox{max-width:520px}
+.ec-item{border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:11px 13px;margin-bottom:9px;background:#FCFAF3}
+.ec-item .top{display:flex;justify-content:space-between;font-size:11px;color:#a8a29a;margin-bottom:6px}
+.ec-item .txt{font-size:13px;line-height:1.95;color:#3f3a33;white-space:pre-wrap;word-break:break-word}
+.ec-item.locked{background:#F7F6F2;border-style:dashed}
+.ec-item.locked .txt{color:#a8a29a;font-size:12.5px}
+.ec-form{margin-top:6px;border-top:1px dashed rgba(0,0,0,.1);padding-top:14px}
+.ec-form textarea{width:100%;min-height:96px;border:1px solid rgba(0,0,0,.1);border-radius:8px;
+  background:#FBFBF9;padding:10px 12px;font-family:inherit;font-size:13px;line-height:1.9;color:#37352F;resize:vertical}
+.ec-row{display:flex;align-items:center;gap:10px;margin-top:10px;justify-content:space-between;flex-wrap:wrap}
+.ec-row label{font-size:12px;color:#8d8880;display:flex;align-items:center;gap:7px}
+.ec-row input[type=date]{font-family:inherit;font-size:12.5px;padding:6px 9px;border-radius:7px;
+  border:1px solid rgba(0,0,0,.1);background:#fff;color:#37352F}
+/* ---------- 🌦 气象站 ---------- */
+.wx{margin:14px 0 4px}
+.wx-l{font-size:12px;color:#9a968d;display:block;margin-bottom:8px}
+.wx-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.wx-opts button{font-family:inherit;border:1px solid rgba(0,0,0,.09);background:#FCFCFA;border-radius:9px;
+  padding:9px 4px 7px;font-size:18px;line-height:1.2;color:#5d5850;cursor:pointer;transition:.18s}
+.wx-opts button span{display:block;font-size:10px;margin-top:3px;color:#a8a29a;letter-spacing:.05em}
+.wx-opts button.on{background:#FFF9EC;border-color:#D8B97E;box-shadow:0 0 0 2px rgba(216,185,126,.18)}
+.wx-opts button.on span{color:#9a7b3f}
+.wb-recent{margin-top:10px}
+.wb-recent .r{display:flex;justify-content:space-between;font-size:12px;color:#6f695f;
+  padding:7px 2px;border-bottom:1px dashed rgba(0,0,0,.06)}
+.wb-recent .r b{font-weight:500;color:#3f3a33}
 /* ---------- 🗣 判卷人设 ---------- */
 .hpersona{margin:10px 0 0;padding:11px 14px;border-radius:10px;background:#FCFAF3;
   border-left:2px solid #D8C7A6;font-size:13px;line-height:1.85;color:#4a453d}
@@ -1294,6 +1327,22 @@ html{overflow-x:clip}
   <div class="ex-foot">翻卷声与笔尖沙沙由浏览器现场合成 · 不上传任何数据</div>
 </div>
 
+<div class="modal" id="echo">
+  <div class="mbox">
+    <h3>✉️ 回音壁</h3>
+    <p style="margin-bottom:14px">写给未来的自己。没到日子，谁也打不开——包括你。</p>
+    <div id="echo-list"></div>
+    <div class="ec-form">
+      <textarea id="echo-text" placeholder="想对那一天的你，说点什么？"></textarea>
+      <div class="ec-row">
+        <label>拆封日 <input type="date" id="echo-date" value="2027-12-24"></label>
+        <button class="btn primary" id="echo-save">封好</button>
+      </div>
+    </div>
+    <div class="erow"><button class="btn" id="echo-close">关上</button></div>
+  </div>
+</div>
+
 <div class="modal" id="gate">
   <div class="mbox">
     <h3>🕯 今日心不静</h3>
@@ -1745,10 +1794,17 @@ function renderWarband(){
       const lv=r>=5?" l3":(r>=2?" l2":"");
       const gb=(S.gate&&S.gate[ds])?S.gate[ds]:null;
       cells+='<div class="wb-cell'+(l?" on"+lv:"")+(isT?" today":"")+(gb?" broken":"")+'" data-d="'+ds+'" data-gb="'+(gb?gb.n:0)+'"'+
-        ' data-r="'+r+'" data-f="'+(l?(Number(l.reflectCount)||0):0)+'" data-x="'+(l?(Number(l.xpEarned)||0):0)+'">'+
+        ' data-r="'+r+'" data-f="'+(l?(Number(l.reflectCount)||0):0)+'" data-x="'+(l?(Number(l.xpEarned)||0):0)+'"'+
+        ' data-wx="'+((l&&l.weather)||"")+'">'+
         (gb?'<i class="wb-alert">⚠</i>':'')+'</div>';
     });
     /* 交易所 */
+    const wxOf=function(l){return (l&&l.weather)?l.weather:"";};
+    const recent=(Array.isArray(S.dailyLogs)?S.dailyLogs:[]).slice().sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,7);
+    const recentRows=recent.length?recent.map(function(l){
+      return '<div class="r"><span>'+l.date.slice(5)+' '+(wxOf(l)||'·')+'</span>'+
+        '<span><b>'+(Number(l.recordCount)||0)+'</b> 题 · +'+(Number(l.xpEarned)||0)+' XP</span></div>';
+    }).join(""):'<div class="r"><span>还没有记录</span><span>今天开始</span></div>';
     const wishes=wbWishes();
     const items=wishes.map(it=>{
       const price=wbPrice(it),cnt=wbBuyTimes(it.id),ok=w.xp>=price;
@@ -1773,8 +1829,11 @@ function renderWarband(){
         '<p class="tip">点任意格子看那天干了什么；颜色越深说明录得越多。</p>'+
         '<div class="wb-grid" id="wb-grid">'+cells+'</div>'+
         '<div class="wb-hint" id="wb-hint">今日待结算：录入 '+t.records+' 道 · 深度反思 '+t.reflects+' 道 · 彻底想通 '+t.aha+' 道 · 星级调整 '+t.starEdits+' 处 · 今日 +'+t.xp+' XP</div></div>'+
+      '<div class="wb-sec"><h4>最近记录</h4><div class="wb-recent">'+recentRows+'</div></div>'+
       '<div class="wb-sec"><h4>情绪交易所</h4>'+
         '<p class="tip">XP 只当钱：约一周稳定努力换一次真奖励。进度看天数，花 XP 不会掉级。</p>'+items+'</div>'+
+      '<div class="wb-echo-card"><button class="wb-exam" id="wb-echo">✉️ 回音壁 · 写给未来的自己</button>'+
+        '<div class="echo-hint" id="echo-hint">'+echoHint()+'</div></div>'+
       '<div class="wb-sec"><h4>最终试炼</h4>'+
         '<div class="wb-days"><b>'+dd+'</b><span>距离 '+WB_TARGET+' 还有 '+dd+' 天</span></div></div>';
     const g=$("#wb-grid");
@@ -1782,6 +1841,7 @@ function renderWarband(){
       const d=c.dataset.d;
       let txt=(Number(c.dataset.r)||0)+" 题 · 反思 "+(Number(c.dataset.f)||0)+" 道 · "+(Number(c.dataset.x)||0)+" XP";
       if(Number(c.dataset.gb))txt+=" · ⚠️ 结界被打破 "+c.dataset.gb+" 次";
+      if(c.dataset.wx)txt=" "+c.dataset.wx+" ·"+txt;
       c.title=d+"："+txt;
       c.addEventListener("click",()=>{
         const h=$("#wb-hint");
@@ -1791,6 +1851,8 @@ function renderWarband(){
     box.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>wbBuy(b.dataset.buy)));
     const doBtn=$("#wb-do");
     if(doBtn)doBtn.addEventListener("click",wbOpenSettle);
+    const echoBtn=$("#wb-echo");
+    if(echoBtn)echoBtn.addEventListener("click",openEcho);
     const exBtn=$("#wb-exam");
     if(exBtn)exBtn.addEventListener("click",exOpen);
     const repBtn=$("#wb-rep");
@@ -1814,6 +1876,7 @@ function wbMakePlan(){
   return {gap:gap,useShield:useShield,reset:reset,newStreak:newStreak,
           gainShield:gainShield,shieldsAfter:shieldsAfter+(gainShield?1:0)};
 }
+let wbWeather="";
 function wbOpenSettle(){
   try{
     const w=wbWallet(),t=wbToday();
@@ -1829,6 +1892,11 @@ function wbOpenSettle(){
       (p.useShield?'<div class="line"><span>🛡️ 补签</span><b>消耗 '+p.useShield+' 张护盾，连续记录保住</b></div>':'')+
       (p.reset?'<div class="line"><span>连续记录</span><b>断签 '+p.gap+' 天，从第 1 天重新来（护盾留着下次用）</b></div>':'')+
       (p.gainShield?'<div class="line"><span>🛡️ 奖励</span><b>连续 '+p.newStreak+' 天，+1 张护盾</b></div>':'');
+    wbWeather="";
+    const WXS=[["☀️","晴天"],["⛅","多云"],["🌧️","阴雨"],["🌪️","狂风"]];
+    const wxHTML='<div class="wx"><span class="wx-l">今天的天色</span><div class="wx-opts" id="wx-opts">'+
+      WXS.map(function(w,i){return '<button data-w="'+w[0]+'">'+w[0]+'<span>'+w[1]+'</span></button>';}).join("")+
+      '</div></div>';
     const gbD=S.gate&&S.gate[today()]?S.gate[today()].n:0;
     const gateLine=gbD?'<div class="line"><span>⚠️ 结界被打破</span><b>'+gbD+' 次 · 不扣分，只记录</b></div>':'';
     const q=WB_QUOTES[Math.floor(Math.random()*WB_QUOTES.length)];
@@ -1842,7 +1910,7 @@ function wbOpenSettle(){
       '<div class="line"><span>其中彻底想通</span><b>'+t.aha+' 道</b></div>'+
       '<div class="line"><span>今日消灭（标已掌握）</span><b>'+t.mastered+' 道</b></div>'+
       '<div class="line"><span>今日星级调整</span><b>'+t.starEdits+' 处</b></div>'+
-      gateLine+shieldLines+
+      gateLine+wxHTML+shieldLines+
       '<div class="xpline">+'+t.xp+' XP</div>'+
       '<div class="rank">🏅 当前进度：'+rankNext.n+'（'+(w.activeDays+1)+' 天）· 护盾 '+p.shieldsAfter+'/'+WB_SHIELD_MAX+'</div>'+
       (up?'<div class="up">✨ 晋升「'+rankNext.n+'」！又往前走了一格</div>':'')+
@@ -1851,6 +1919,13 @@ function wbOpenSettle(){
       '<button class="go" id="wb-go">收工</button></div>';
     $("#night").classList.add("on");
     if(!rtTopModal())rtPush({kind:"modal",close:function(){wbPlan=null;$("#night").classList.remove("on");}});
+    const wo=$("#wx-opts");
+    if(wo)wo.querySelectorAll("[data-w]").forEach(function(bb){
+      bb.addEventListener("click",function(){
+        wbWeather=bb.dataset.w;
+        wo.querySelectorAll("[data-w]").forEach(function(x){x.classList.toggle("on",x===bb);});
+      });
+    });
     $("#wb-go").addEventListener("click",wbSettle);
     $("#wb-back").addEventListener("click",wbSettle);
     $("#night-x").addEventListener("click",function(){rtBack(function(){wbPlan=null;$("#night").classList.remove("on");});});
@@ -1863,7 +1938,8 @@ function wbSettle(){
     const logs=Array.isArray(S.dailyLogs)?S.dailyLogs.filter(l=>l&&l.date!==d):[];
     logs.push({date:d,recordCount:t.records,reflectCount:t.reflects,xpEarned:t.xp,
       mastered:t.mastered,aha:t.aha,
-      gateBreaks:(S.gate&&S.gate[d]&&S.gate[d].n)||0});
+      gateBreaks:(S.gate&&S.gate[d]&&S.gate[d].n)||0,
+      weather:wbWeather||""});
     S.dailyLogs=logs.length>60?logs.slice(-60):logs;
     /* 护盾：先补签，再按 7 的倍数发新盾 */
     w.shields=Math.max(0,w.shields-p.useShield);
@@ -2214,6 +2290,7 @@ function heroHTML(){
     '<div class="hs">2027 浙大能动 · 数学一</div>'+
   '</div>'+
   '<div class="hday"><b>'+ds+' 周'+wd+'</b> · '+line+'</div>'+
+  bookmarkHTML()+
   personaBlock("hpersona");
 }
 
@@ -2273,6 +2350,7 @@ function renderKnowledge(){
   var isChapHead=(ch.kps[0]&&ch.kps[0].id===k.id);
   box.innerHTML=(isChapHead?heroHTML():personaBlock("hpersona"))+
   '<div class="kbar"><button class="kback" id="k-back">'+backLabel+'</button></div>'+
+  (isChapHead?"":bookmarkHTML())+
   '<div class="crumb">'+ch.subject.name+' · 第 '+ch.no+' 讲 / '+esc(ch.name)+' / <span style="color:var(--ink2)">'+esc(k.title)+'</span></div>'+
   '<div class="card" id="kcard">'+
     '<div class="khead"><h3>'+esc(k.title)+'</h3><div class="badges">'+
@@ -3276,7 +3354,27 @@ const PERSONA={
     "别怕落后，怕的是熬垮。",
     "今晚先当一个普通人，明天再当考研人。",
     "这一页翻过去就算今天的句号了，不追究。",
-    "睡够六小时，比多刷半小时题更能提分。"
+    "睡够六小时，比多刷半小时题更能提分。",
+    "今天错的那些题，明天会变成你的底气。",
+    "别把「没做完」当成失败，它只是还没到时间。",
+    "夜里适合想事情，不适合逼自己。",
+    "你把时间给了数学，也记得留一点给自己。",
+    "休息不是偷懒，是为了明天还能坐得住。",
+    "这一年的难，只有你自己知道。早点睡。",
+    "明天的你，会谢谢今晚没有硬撑的你。",
+    "睡前的最后一个念头，留给好消息。",
+    "不用向任何人证明什么，你只要对得起自己。",
+    "今天已经过去了，它不会再为难你。",
+    "把手机放下，把灯关掉，把心放平。",
+    "有些题，睡一觉反而会做。",
+    "你不是一个人在熬，很多人都在这个点合上书。",
+    "慢一点，稳一点，远一点。",
+    "身体是这十三个月的底盘，别拆它。",
+    "今晚不学习，也是一种复习——复习怎么照顾自己。",
+    "如果撑不住了，就先撑到明天。",
+    "你已经在路上了，别急着看终点。",
+    "今天的你，比昨天多懂一点点，够了。",
+    "晚安，组长。星星替你守着。"
   ],
   savage:[
     "这错题量，张宇看了都要连夜打车来骂你。",
@@ -3298,7 +3396,27 @@ const PERSONA={
     "再做十道同类型，直到它变成肌肉记忆。",
     "你不是缺天赋，你缺的是把一道题做到底的耐心。",
     "条件没写完就往下推，考场上这叫送分。",
-    "今天这道题，明天换个马甲你还认得吗？"
+    "今天这道题，明天换个马甲你还认得吗？",
+    "这道题的坑，你在同一页摔了两次。",
+    "不会就写不会，别在草稿纸上演努力。",
+    "公式记不住，是因为你从没亲手推过一遍。",
+    "你缺的不是时间，是把手机放下的决心。",
+    "五分钟一道题的野心，配不上三小时的走神。",
+    "别做会的题找安慰，去做不会的。",
+    "考场上没人等你「再想想」。",
+    "你的「差不多」，就是别人的分差。",
+    "错题不改，等于每天给对手让一分。",
+    "别问我难不难，问你练没练。",
+    "这一段你跳过三次了，第四次还是会跳。",
+    "草稿纸写得比答题卡还乱，思路能清楚吗？",
+    "你以为的粗心，是练得不够。",
+    "现在偷的懒，十二月会连本带利收走。",
+    "盯着答案点头，合上书就忘，这不叫学会。",
+    "一天错五道不算多，一天不改五道才要命。",
+    "别拿「状态不好」当借口，状态是练出来的。",
+    "你的对手已经在做第二遍了。",
+    "把「我懂了」改成「我写一遍」。",
+    "这道题你要是再错，就抄十遍步骤。"
   ],
   calm:[
     "今天少错一道，十二月少慌一次。",
@@ -3320,7 +3438,27 @@ const PERSONA={
     "一天不练手生，一天不复盘心虚。",
     "你不需要灵感，你需要流程。",
     "把一道题讲明白，胜过刷十道。",
-    "先做对，再做完，最后才做快。"
+    "先做对，再做完，最后才做快。",
+    "把今天的事做完，就是最好的规划。",
+    "一页一页翻，总会翻到最后。",
+    "方法比勤奋更值钱，但勤奋是入场券。",
+    "先把书读薄，再把题做厚。",
+    "会的别丢，丢的别怕。",
+    "把错题当朋友，它最知道你哪里虚。",
+    "今天比昨天少错一道，就是进步。",
+    "别追进度，追掌握。",
+    "手写一遍，胜过看十遍。",
+    "算到最后一步，再松手。",
+    "把每一次卡壳，都当成一次定位。",
+    "复习不是重看，是重做。",
+    "你只需要比昨天的自己清醒一点。",
+    "让每一道题都有归处。",
+    "题是做不完的，方法是能带走的。",
+    "慢慢来，比较快。",
+    "先想清楚，再动笔。",
+    "把「差不多」改成「再检查一遍」。",
+    "今天的专注，是明天的从容。",
+    "星光不问赶路人。"
   ]
 };
 const PERSONA_TAG={warm:"温柔战友 · 深夜",savage:"毒舌考官 · 今日错题 {}",calm:"今日一签"};
@@ -3351,6 +3489,89 @@ function personaBlock(cls){
   const m=personaMode();
   return '<div class="'+(cls||"pp")+" "+m+'"><span class="pp-tag">'+esc(personaTag(m))+'</span>'+
     esc(personaPick(m))+'</div>';
+}
+
+
+/* ================= 📅 时光书签 ================= */
+let _bmPicked=false,_bm=null;
+function bookmarkPick(){
+  if(_bmPicked)return _bm;
+  _bmPicked=true;
+  const cands=[],t=today();
+  (S.errors||[]).forEach(function(e){
+    if(!e||!e.date||!String(e.note||"").trim())return;
+    const g=gapDays(e.date,t);
+    if(g>=7&&g<=30)cands.push({gap:g,text:String(e.note)});
+  });
+  Object.keys(S.knowledgeStatus||{}).forEach(function(id){
+    const st=S.knowledgeStatus[id]||{},tip=String(st.myTip||"").trim();
+    const d=String(st.myTipAt||"").slice(0,10);
+    if(!tip||!d)return;
+    const g=gapDays(d,t);
+    if(g>=7&&g<=30)cands.push({gap:g,text:tip});
+  });
+  _bm=cands.length?cands[Math.floor(Math.random()*cands.length)]:null;
+  return _bm;
+}
+function bookmarkHTML(){
+  const c=bookmarkPick();if(!c)return "";
+  let txt=c.text.replace(/\s+/g," ").trim();
+  if(txt.length>46)txt=txt.slice(0,46)+"…";
+  return '<div class="bm">📅 时光书签：<em>'+c.gap+' 天前</em>，你写下了「'+esc(txt)+'」</div>';
+}
+
+/* ================= ✉️ 回音壁 ================= */
+function capsules(){
+  try{
+    const a=JSON.parse(localStorage.getItem("timeCapsule")||"[]");
+    return Array.isArray(a)?a:[];
+  }catch(e){return [];}
+}
+function saveCapsules(a){
+  try{localStorage.setItem("timeCapsule",JSON.stringify(a.slice(-60)));}catch(e){}
+}
+function capLeft(c){return gapDays(today(),c.unlock);}
+function echoHint(){
+  const list=capsules();if(!list.length)return "还没写过信 · 有些话现在写下来，比记在心里稳";
+  const open=list.filter(function(c){return capLeft(c)<=0;}).length;
+  if(open)return "有 "+open+" 封信到期了，可以拆";
+  const soon=list.slice().sort(function(a,b){return a.unlock<b.unlock?-1:1;})[0];
+  return "下一封信还有 "+Math.max(0,capLeft(soon))+" 天 · 封于 "+soon.created;
+}
+function renderEcho(){
+  const box=$("#echo-list");if(!box)return;
+  const list=capsules().slice().sort(function(a,b){return a.unlock<b.unlock?-1:1;});
+  if(!list.length){box.innerHTML='<div class="echo-hint" style="text-align:left;margin-bottom:10px">还没有信。写给 2027 年 12 月的自己吧。</div>';return;}
+  box.innerHTML=list.map(function(c){
+    const left=capLeft(c);
+    if(left>0){
+      return '<div class="ec-item locked"><div class="top"><span>🔒 未到拆封日</span><span>'+c.unlock+'</span></div>'+
+        '<div class="txt">距离拆开这封信还有 '+left+' 天</div></div>';
+    }
+    return '<div class="ec-item"><div class="top"><span>'+c.created+' 封 · '+c.unlock+' 拆</span><span>已到期</span></div>'+
+      '<div class="txt">'+esc(c.text)+'</div></div>';
+  }).join("");
+}
+function openEcho(){
+  const m=$("#echo");if(!m)return;
+  renderEcho();
+  const eh=$("#echo-hint");if(eh)eh.textContent=echoHint();
+  m.classList.add("on");
+  if(!rtTopModal())rtPush({kind:"modal",close:function(){m.classList.remove("on");}});
+  $("#echo-close").onclick=function(){m.classList.remove("on");rtBack();};
+  $("#echo-save").onclick=function(){
+    const txt=String($("#echo-text").value||"").trim();
+    const day=$("#echo-date").value||"";
+    if(!txt){toast("先写点什么再封");return;}
+    if(!day||gapDays(today(),day)<1){toast("拆封日要选在明天以后");return;}
+    const list=capsules();
+    list.push({id:"c"+Date.now(),text:txt,unlock:day,created:today()});
+    saveCapsules(list);
+    $("#echo-text").value="";
+    renderEcho();
+    const eh=$("#echo-hint");if(eh)eh.textContent=echoHint();
+    toast("✉️ 封好了，等到 "+day+" 才能拆",true);
+  };
 }
 
 /* ================= 📦 高危考点 · 共性错误 ================= */
