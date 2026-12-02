@@ -2617,7 +2617,7 @@ const VM_TYPE={cond:"条件遗漏",causal:"推导跳步",op:"方法误选",bound
 const VM_XP={4:20,3:16,2:12,1:6,0:0};
 
 let vmPhase="idle",vmT0=0,vmTick=null,vmRec=null,vmFinal="",vmInterim="",vmScore=0,vmHits={};
-let vmGuard=null;
+let vmGuard=null,vmBreaks=0;
 
 function vmAskMic(cb){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){cb("n/a");return;}
@@ -2711,7 +2711,7 @@ function vmShowLive(){
 }
 function vmStart(){
   if(vmPhase==="rec"||vmPhase==="think")return;
-  vmFinal="";vmInterim="";vmPhase="rec";vmT0=Date.now();
+  vmFinal="";vmInterim="";vmPhase="rec";vmT0=Date.now();vmBreaks=0;
   vmCards("idle");
   const live=$("#vm-live");if(live){live.hidden=false;live.innerHTML="";}
   const b=$("#vm-btn");if(b)b.classList.add("rec");
@@ -2741,11 +2741,20 @@ function vmStart(){
         "audio-capture":"没找到麦克风，检查一下耳机/设备",
         "no-speech":"没听到声音，靠近一点再说一遍",
         "network":"识别服务连不上网，打字也行"};
+      if(e.error==="no-speech"||e.error==="aborted"){return;}
+      if(e.error==="network"&&vmBreaks<3){vmBreaks++;return;}
       vmStopRec();
       vmTypeFallback(map[e.error]||("识别出错："+e.error));
     };
     vmRec.onend=function(){
-      if(vmPhase==="rec")vmStop();
+      if(vmPhase!=="rec")return;
+      // 安卓/ iOS 的识别引擎静音一会儿就自己结束，这里自动续上，只有用户点结束才真停
+      vmBreaks++;
+      if(vmBreaks>80){vmStop();return;}
+      setTimeout(function(){
+        if(vmPhase!=="rec"||!vmRec)return;
+        try{vmRec.start();}catch(e){}
+      },200);
     };
     vmRec.start();
     vmTick=setInterval(function(){
