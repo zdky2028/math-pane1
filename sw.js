@@ -1,6 +1,6 @@
 /* 拾星 · Service Worker —— 导航走网络优先（保证每次更新立刻可见），静态资源走缓存优先 */
-const V = "shixing-v4";
-const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./cover.jpg"];
+const V = "shixing-v5";
+const CORE = ["./", "./index.html", "./manifest.json", "./data.js", "./assets/katex.css", "./icon-192.png", "./icon-512.png", "./cover.jpg"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
