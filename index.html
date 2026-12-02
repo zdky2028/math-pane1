@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612030008">
+<link rel="stylesheet" href="assets/katex.css?v=202612030022">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -648,6 +648,21 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
 #ai .vm-row .btn{min-height:46px;font-size:15px;border-radius:10px;justify-content:center;margin:0}
 #ai .vm-row .btn:disabled{opacity:.45;cursor:not-allowed}
 /* ---------- 私人心法 ---------- */
+.mt-stamp{font-size:10px;color:#D1D5DB;letter-spacing:.03em;margin-top:6px;text-align:right;line-height:1.6}
+.e-stamp{font-size:10px;color:#D1D5DB;letter-spacing:.03em;margin-top:7px;line-height:1.5}
+/* 破晓微光：顶部一层几乎看不见的空气色 */
+#dawn{position:fixed;top:0;left:0;right:0;height:420px;z-index:0;pointer-events:none;
+  opacity:0;transition:opacity 1.6s ease;mix-blend-mode:multiply;background-repeat:no-repeat;
+  background-size:100% 100%}
+body[data-daypart="morning"] #dawn{opacity:1;background-image:
+  radial-gradient(78% 88% at 50% -34%,rgba(255,170,102,.20),rgba(255,196,146,.07) 55%,rgba(255,255,255,0) 78%)}
+body[data-daypart="day"] #dawn{opacity:1;background-image:
+  radial-gradient(78% 88% at 50% -34%,rgba(255,243,224,.55),rgba(255,248,236,.16) 55%,rgba(255,255,255,0) 78%)}
+body[data-daypart="dusk"] #dawn{opacity:1;background-image:
+  radial-gradient(78% 88% at 50% -34%,rgba(238,188,148,.18),rgba(232,206,186,.06) 55%,rgba(255,255,255,0) 78%)}
+body[data-daypart="midnight"] #dawn{opacity:1;background-image:
+  radial-gradient(78% 88% at 50% -34%,rgba(140,166,212,.20),rgba(160,182,220,.07) 55%,rgba(255,255,255,0) 78%)}
+@media(prefers-reduced-motion:reduce){#dawn{transition:none}}
 .mytip{margin:18px 0 2px;padding:12px 13px;background:#FCFAF4;border:1px solid rgba(0,0,0,.055);border-radius:10px}
 .mytip .mt-lab{font-size:12px;color:#8d8880;margin-bottom:7px;letter-spacing:.02em}
 .mytip textarea{width:100%;min-height:74px;resize:vertical;border:1px solid rgba(0,0,0,.08);border-radius:8px;
@@ -1222,6 +1237,7 @@ body{background-color:#FCFCFA!important}
 <body>
 <div id="boot" style="position:fixed;inset:0;z-index:9000;background:#FCFCFA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .4s ease;-webkit-tap-highlight-color:transparent"><div style="font-family:'Songti SC','Noto Serif SC',serif;font-size:13px;letter-spacing:.34em;color:#8d8880">拾星中…</div><div id="boot-s" style="font-size:11px;letter-spacing:.14em;color:#b7b2a8">正在取回 124 颗星</div></div>
 
+<div id="dawn"></div>
 <canvas id="stars"></canvas>
 <div class="wrap">
 <header>
@@ -1500,6 +1516,30 @@ DATA.subjects.forEach(sub=>sub.chapters.forEach(ch=>{
 
 /* ---------- 工具 ---------- */
 const $=s=>document.querySelector(s);
+function daypart(h){
+  if(h<6)return "深夜";
+  if(h<9)return "清晨";
+  if(h<12)return "上午";
+  if(h<14)return "午后";
+  if(h<18)return "下午";
+  if(h<23)return "夜里";
+  return "深夜";
+}
+function daypartKey(h){
+  if(h>=6&&h<10)return "morning";
+  if(h>=10&&h<18)return "day";
+  if(h>=18&&h<23)return "dusk";
+  return "midnight";
+}
+function applyDaypart(){
+  try{document.body.setAttribute("data-daypart",daypartKey(new Date().getHours()));}catch(e){}
+}
+function stampText(input){
+  var d=input?new Date(input):new Date();
+  if(isNaN(d.getTime()))d=new Date();
+  var p=function(n){return n<10?"0"+n:""+n;};
+  return "—— 写于 "+d.getFullYear()+"."+p(d.getMonth()+1)+"."+p(d.getDate())+" "+daypart(d.getHours());
+}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function mdInline(s){
   return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
@@ -2481,7 +2521,8 @@ function renderKnowledge(){
     '</div>'+
     '<div class="mytip"><div class="mt-lab">🗣️ 我的私人心法</div>'+
       '<textarea id="mytip" rows="3" maxlength="800" placeholder="记下你自己的口诀、解题直觉或大白话">'+esc(st.myTip||"")+'</textarea>'+
-      '<div class="mt-hint" id="mytip-hint">离开输入框自动保存，只存在这台设备</div></div>'+
+      '<div class="mt-hint" id="mytip-hint">离开输入框自动保存，只存在这台设备</div>'+
+      '<div class="mt-stamp" id="mytip-stamp"'+((String(st.myTip||"").trim()&&st.myTipAt)?"":' style="display:none"')+'>'+stampText(st.myTipAt||"")+'</div></div>'+
     memoryEchoHTML(st)+
     '<div class="cardnav">'+
       (prev?'<a href="javascript:void(0)" data-nav="'+prev.id+'" data-dir="prev"><span class="k">← 上一张</span><span class="t">'+esc(prev.title)+'</span></a>':'<span style="flex:1"></span>')+
@@ -2500,6 +2541,9 @@ function renderKnowledge(){
       const s3=statusOf(k.id);s3.myTip=v;s3.myTipAt=v?new Date().toISOString():"";S.knowledgeStatus[k.id]=s3;save();
       saved=v;
       if(hint)hint.textContent=v?("已保存 · "+new Date().toTimeString().slice(0,5)):"已清空";
+      const sp=$("#mytip-stamp");
+      if(sp){sp.textContent=v?stampText(new Date().toISOString()):stampText(st.myTipAt||"");
+        sp.style.display=v?"":"none";}
     }
     mt.addEventListener("blur",function(){if(timer){clearTimeout(timer);timer=null;}persist();});
     mt.addEventListener("input",function(){
@@ -2927,6 +2971,15 @@ function renderErrors(){
   }));
   paintList();
 }
+function ymd(d){var p=function(n){return n<10?"0"+n:""+n;};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());}
+function errStamp(e){
+  var m=/^e(\d{12,})$/.exec(String(e.id||"")),dt=null;
+  if(m){var t=new Date(parseInt(m[1],10));if(!isNaN(t.getTime()))dt=t;}
+  if(dt&&e.date&&ymd(dt)===e.date)return stampText(dt.toISOString());
+  if(e.date)return "—— 写于 "+e.date.replace(/-/g,".");
+  if(dt)return stampText(dt.toISOString());
+  return "";
+}
 function paintList(){
   const box=$("#elist");if(!box)return;
   const list=filterType==="全部"?S.errors:S.errors.filter(e=>e.type===filterType);
@@ -2945,6 +2998,7 @@ function paintList(){
       '<div class="note">'+esc(e.note)+'</div>'+
       '<div class="sub2"><span class="src">'+esc(e.source||"手动记录")+'</span> · '+e.date+' · '+
         (k?(esc(CH[k.chapter].name)+' / '+esc(k.title)):'未关联')+'</div>'+
+      '<div class="e-stamp">'+errStamp(e)+'</div>'+
       (gh?'<div class="revbtns"><button class="ok" data-rev="ok" data-id="'+e.id+'">✓ 又做对了</button>'+
            '<button class="bad" data-rev="bad" data-id="'+e.id+'">✗ 还是错了</button></div>':'')+
       '</div>'+
@@ -3727,6 +3781,8 @@ document.addEventListener("visibilitychange",function(){
 })();
 
 /* ---------- 启动 ---------- */
+applyDaypart();
+setInterval(applyDaypart, 600000);
 if(!KP[curKp]){curKp=ALL[0].id;}
 curCh=KP[curKp].chapter;
 buildTree();
@@ -3760,7 +3816,7 @@ maybeMonthly();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612030008";
+  var V="202612030022";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
