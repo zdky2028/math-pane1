@@ -1124,7 +1124,7 @@ html{overflow-x:clip}
       </div>
       <div class="keyhint" id="ai-keyhint"></div></div>
     <div class="ef"><label>中转地址<span class="vsub">（选填；智谱不让网页直连，填了 Cloudflare Worker 地址就走它转发）</span></label>
-      <input id="ai-relay" type="text" placeholder="https://你的名字.workers.dev" autocomplete="off">
+      <input id="ai-relay" type="text" placeholder="https://zdky.2158900336.workers.dev" autocomplete="off">
       <div class="keyhint" id="ai-relayhint"></div>
       <details class="relayhelp">
         <summary>还没有中转？三分钟建一个（Cloudflare Worker，免费）</summary>
@@ -2337,6 +2337,7 @@ function vmConfirm(){
 }
 const AI_VISION="glm-4v-flash",AI_JUDGE="glm-4-flash";
 const ZP_URL="https://open.bigmodel.cn/api/paas/v4/chat/completions";
+const ZP_RELAY="https://zdky.2158900336.workers.dev";
 function maskKey(k){const s=String(k||"");return s.length>8?("已存 "+"•".repeat(6)+s.slice(-4)):"";}
 function aiKeyHint(){
   const k=localStorage.getItem("zhipu_key")||"",box=$("#ai-keyhint");if(!box)return;
@@ -2365,11 +2366,11 @@ function openAIV(){
   sel.value=(curKp&&KP[curKp])?curKp:ALL[0].id;
   $("#ai-key").value=localStorage.getItem("zhipu_key")||"";
   $("#ai-model").value=localStorage.getItem("zhipu_model")||AI_VISION;
-  $("#ai-relay").value=localStorage.getItem("zhipu_relay")||"";
+  $("#ai-relay").value=localStorage.getItem("zhipu_relay")||ZP_RELAY;
   const rh=$("#ai-relayhint");
   if(rh){const rv=($("#ai-relay").value||"").trim();
     rh.className=rv?"keyhint ok":"keyhint";
-    rh.textContent=rv?"走中转："+rv:"留空＝直连智谱（浏览器会被 CORS 拦，实际用不了）。";}
+    rh.textContent=rv?("走中转："+rv):"留空＝直连智谱（浏览器会被 CORS 拦，实际用不了）。";}
   $("#ai-file").value="";aiImg=null;aiResult=null;
   $("#ai-prev").hidden=true;$("#ai-prev").innerHTML="";$("#ai-fname").textContent="未选择";
   $("#ai-res").hidden=true;$("#ai-res").innerHTML="";
