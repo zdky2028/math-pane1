@@ -6,6 +6,12 @@
 <title>拾星 | 2027 浙大能动 · 数学一</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23F7F7F5'/%3E%3Cpath d='M16 6.4l2.5 5.9 6.4.6-4.8 4.2 1.4 6.3L16 20.1l-5.5 3.3 1.4-6.3-4.8-4.2 6.4-.6z' fill='%23C8A96A'/%3E%3C/svg%3E">
 <meta name="apple-mobile-web-app-title" content="拾星">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0f18">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
 <meta property="og:title" content="拾星 | 2027 浙大能动 · 数学一">
 <meta property="og:description" content="拾起遗漏的盲区，点亮属于你的星辰。">
@@ -673,6 +679,45 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
   text-shadow:0 2px 18px rgba(120,72,0,.55),0 0 34px rgba(255,196,84,.85);
   opacity:0;transition:opacity .55s ease}
 #eggtxt.on{opacity:1}
+/* ---------- 🗣 判卷人设 ---------- */
+.hpersona{margin:10px 0 0;padding:11px 14px;border-radius:10px;background:#FCFAF3;
+  border-left:2px solid #D8C7A6;font-size:13px;line-height:1.85;color:#4a453d}
+.hpersona b,.hpersona .pp-tag{display:block;font-weight:500;font-size:10.5px;letter-spacing:.14em;color:#a98f5f;margin-bottom:3px}
+.hpersona.warm{border-left-color:#E3C79A;background:#FFFCF5}
+.hpersona.savage{border-left-color:#C08878;background:#FFFAF7}
+.hpersona.savage b{color:#B4796A}
+.pp{margin:0 0 12px;padding:11px 13px;border-radius:9px;background:#FCFAF3;border-left:2px solid #D8C7A6;
+  font-size:12.5px;line-height:1.85;color:#4a453d}
+.pp .pp-tag{display:block;font-size:10px;letter-spacing:.14em;color:#a98f5f;margin-bottom:3px}
+.pp.warm{border-left-color:#E3C79A}
+.pp.savage{border-left-color:#C08878;background:#FFFAF7}
+.pp.savage .pp-tag{color:#B4796A}
+/* ---------- ⏱ 模拟考场 ---------- */
+.exam{position:fixed;inset:0;z-index:600;background:#04070c;color:#E7E3D8;display:none;
+  align-items:center;justify-content:center;flex-direction:column;padding:28px 22px;
+  transition:opacity .35s ease}
+.exam.on{display:flex}
+.exam *{user-select:none;-webkit-user-select:none}
+.ex-tag{font-size:10.5px;letter-spacing:.34em;color:#7d7463;text-transform:uppercase}
+.ex-clock{font-variant-numeric:tabular-nums;font-size:72px;font-weight:200;letter-spacing:.02em;
+  margin:22px 0 6px;color:#F1E9D6;text-shadow:0 0 40px rgba(214,178,110,.22)}
+.ex-clock.warn{color:#E8B98E}
+.ex-sub{font-size:12px;color:#8b8474;letter-spacing:.05em;min-height:18px}
+.ex-dots{display:flex;gap:6px;margin:14px 0 0}
+.ex-dots i{width:5px;height:5px;border-radius:50%;background:#3a3730;transition:background .3s}
+.ex-dots i.broken{background:#B4796A;box-shadow:0 0 10px rgba(180,121,106,.7)}
+.ex-btns{display:flex;gap:10px;margin-top:38px;flex-wrap:wrap;justify-content:center}
+.ex-btns button{font-family:inherit;font-size:12.5px;letter-spacing:.06em;padding:9px 16px;border-radius:8px;
+  background:transparent;color:#C9C2B2;border:1px solid rgba(231,227,216,.18);cursor:pointer}
+.ex-btns button:active{background:rgba(231,227,216,.08)}
+.ex-btns button.main{border-color:rgba(214,178,110,.55);color:#EFDDB6}
+.ex-foot{position:absolute;bottom:26px;font-size:10.5px;color:#5d5749;letter-spacing:.06em}
+#gate{z-index:680}
+#gate .mbox{display:flex;flex-direction:column;justify-content:center}
+#gate .erow{padding-top:18px;justify-content:flex-end}
+.gate-body{font-size:14px;line-height:2;color:#4a453d}
+.gate-body b{color:#B4796A}
+
 /* ---------- 📦 高危考点 ---------- */
 .node-item.hot{position:relative;box-shadow:0 0 0 2px rgba(169,96,78,.55) inset}
 .node-item .hotmark{position:absolute;top:-6px;right:-6px;font-size:9px;line-height:1;background:#A9604E;
@@ -936,6 +981,12 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
 .wb-xp{margin-left:auto;text-align:right;line-height:1.4}
 .wb-xp b{display:block;font-size:21px;color:var(--gold);font-variant-numeric:tabular-nums}
 .wb-xp span{font-size:11px;color:var(--ink3);letter-spacing:.06em}
+.wb-exam{width:100%;margin:10px 0 2px;padding:12px;border-radius:10px;cursor:pointer;font-family:inherit;
+  font-size:13px;letter-spacing:.04em;color:#E8D9B6;background:#2B2A26;border:none}
+.wb-exam:active{background:#3A382F}
+.wb-cell{position:relative}
+.wb-cell .wb-alert{position:absolute;right:2px;top:1px;font-size:8px;line-height:1;color:#B4796A}
+.wb-cell.broken{box-shadow:inset 0 0 0 1px rgba(180,121,106,.55)}
 .wb-two{display:flex;gap:8px;margin:10px 0 4px}
 .wb-two>*{flex:1}
 .wb-rep{border:1px solid rgba(0,0,0,.12);background:#fff;border-radius:10px;padding:12px;
@@ -1224,6 +1275,31 @@ html{overflow-x:clip}
     <div class="aires" id="ai-res" hidden></div>
     <div class="erow"><button class="btn" id="ai-cancel">关闭</button>
       <button class="btn primary" id="ai-run">开始批改</button></div>
+  </div>
+</div>
+
+<div class="exam" id="exam">
+  <div class="ex-tag" id="ex-tag">模拟考场</div>
+  <div class="ex-clock" id="ex-clock">00:00</div>
+  <div class="ex-sub" id="ex-sub">屏幕安静了，只剩你和这道题</div>
+  <div class="ex-dots" id="ex-dots"><i></i><i></i><i></i></div>
+  <div class="ex-btns">
+    <button class="main" id="ex-start">开始</button>
+    <button id="ex-mode">正计时 · 90 分钟</button>
+    <button id="ex-sound">🔊 白噪</button>
+    <button id="ex-exit">收笔离开</button>
+  </div>
+  <div class="ex-foot">翻卷声与笔尖沙沙由浏览器现场合成 · 不上传任何数据</div>
+</div>
+
+<div class="modal" id="gate">
+  <div class="mbox">
+    <h3>🕯 今日心不静</h3>
+    <div class="gate-body" id="gate-body"></div>
+    <div class="erow">
+      <button class="btn" id="gate-retry">再坐一会儿</button>
+      <button class="btn primary" id="gate-ok">今天就到这儿</button>
+    </div>
   </div>
 </div>
 
@@ -1665,8 +1741,10 @@ function renderWarband(){
       const ds=wbFmt(d),l=map[ds],isT=ds===today();
       const r=l?(Number(l.recordCount)||0):0;
       const lv=r>=5?" l3":(r>=2?" l2":"");
-      cells+='<div class="wb-cell'+(l?" on"+lv:"")+(isT?" today":"")+'" data-d="'+ds+'"'+
-        ' data-r="'+r+'" data-f="'+(l?(Number(l.reflectCount)||0):0)+'" data-x="'+(l?(Number(l.xpEarned)||0):0)+'"></div>';
+      const gb=(S.gate&&S.gate[ds])?S.gate[ds]:null;
+      cells+='<div class="wb-cell'+(l?" on"+lv:"")+(isT?" today":"")+(gb?" broken":"")+'" data-d="'+ds+'" data-gb="'+(gb?gb.n:0)+'"'+
+        ' data-r="'+r+'" data-f="'+(l?(Number(l.reflectCount)||0):0)+'" data-x="'+(l?(Number(l.xpEarned)||0):0)+'">'+
+        (gb?'<i class="wb-alert">⚠</i>':'')+'</div>';
     });
     /* 交易所 */
     const wishes=wbWishes();
@@ -1688,6 +1766,7 @@ function renderWarband(){
       '<div class="wb-two"><button class="wb-rep" id="wb-rep">📊 月度报告</button>'+
       '<button class="wb-settle" id="wb-do"'+(settled?" disabled":"")+'>'+
         (settled?"今日已收工，早点休息":"🌙 结束今日复盘，生成记录")+'</button></div>'+
+      '<button class="wb-exam" id="wb-exam">⏱ 进入模拟考场 · 全屏闭关</button>'+
       '<div class="wb-sec"><h4>近 30 天记录</h4>'+
         '<p class="tip">点任意格子看那天干了什么；颜色越深说明录得越多。</p>'+
         '<div class="wb-grid" id="wb-grid">'+cells+'</div>'+
@@ -1699,7 +1778,8 @@ function renderWarband(){
     const g=$("#wb-grid");
     if(g)g.querySelectorAll(".wb-cell").forEach(c=>{
       const d=c.dataset.d;
-      const txt=(Number(c.dataset.r)||0)+" 题 · 反思 "+(Number(c.dataset.f)||0)+" 道 · "+(Number(c.dataset.x)||0)+" XP";
+      let txt=(Number(c.dataset.r)||0)+" 题 · 反思 "+(Number(c.dataset.f)||0)+" 道 · "+(Number(c.dataset.x)||0)+" XP";
+      if(Number(c.dataset.gb))txt+=" · ⚠️ 结界被打破 "+c.dataset.gb+" 次";
       c.title=d+"："+txt;
       c.addEventListener("click",()=>{
         const h=$("#wb-hint");
@@ -1709,6 +1789,8 @@ function renderWarband(){
     box.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>wbBuy(b.dataset.buy)));
     const doBtn=$("#wb-do");
     if(doBtn)doBtn.addEventListener("click",wbOpenSettle);
+    const exBtn=$("#wb-exam");
+    if(exBtn)exBtn.addEventListener("click",exOpen);
     const repBtn=$("#wb-rep");
     if(repBtn)repBtn.addEventListener("click",()=>openReport(today().slice(0,7)));
   }catch(err){
@@ -1750,7 +1832,7 @@ function wbOpenSettle(){
     const body=$("#night-body");
     if(!body)return;
     body.innerHTML='<div class="nhd"><h3>DAILY REPORT</h3><button class="nx" id="night-x" aria-label="关闭">✕</button></div>'+
-      '<div class="ttl">'+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 · 星历</div>'+
+      '<div class="ttl">'+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 · 星历</div>'+personaBlock("pp")+
       '<div class="line"><span>今日录入错题</span><b>'+t.records+' 道</b></div>'+
       '<div class="line"><span>其中深度反思</span><b>'+t.reflects+' 道</b></div>'+
       '<div class="line"><span>其中彻底想通</span><b>'+t.aha+' 道</b></div>'+
@@ -2126,7 +2208,8 @@ function heroHTML(){
     '<h1>拾星</h1>'+
     '<div class="hs">2027 浙大能动 · 数学一</div>'+
   '</div>'+
-  '<div class="hday"><b>'+ds+' 周'+wd+'</b> · '+line+'</div>';
+  '<div class="hday"><b>'+ds+' 周'+wd+'</b> · '+line+'</div>'+
+  personaBlock("hpersona");
 }
 
 
@@ -2183,7 +2266,7 @@ function renderKnowledge(){
   const idx=ALL.indexOf(k),prev=ALL[idx-1],next=ALL[idx+1];
   const errs=S.errors.filter(e=>e.kpId===k.id);
   var isChapHead=(ch.kps[0]&&ch.kps[0].id===k.id);
-  box.innerHTML=(isChapHead?heroHTML():"")+
+  box.innerHTML=(isChapHead?heroHTML():personaBlock("hpersona"))+
   '<div class="kbar"><button class="kback" id="k-back">'+backLabel+'</button></div>'+
   '<div class="crumb">'+ch.subject.name+' · 第 '+ch.no+' 讲 / '+esc(ch.name)+' / <span style="color:var(--ink2)">'+esc(k.title)+'</span></div>'+
   '<div class="card" id="kcard">'+
@@ -3165,6 +3248,106 @@ function maybeDayMoment(){
   }catch(e){console.warn("mem",e);}
 }
 
+
+/* ================= 🗣 判卷人设 · 本地规则 ================= */
+const PERSONA={
+  warm:[
+    "组长，今天辛苦了。做不完的明天再做，错过的题不会跑。",
+    "允许自己有阴天。晚安。",
+    "夜里想的题最容易记住，也最容易把人熬空。睡吧，它明天还在。",
+    "你已经比昨天多会一点了，这就够了。",
+    "别和进度较劲，和昨天的自己比就好。",
+    "现在合上书，明早你会感谢今晚早睡的自己。",
+    "数学是慢功夫，今晚的困意比这道题重要。",
+    "浙大不会因为你今晚多坐一小时就提前录取你，但会因为你稳住节奏而记住你。",
+    "把不会的留给明天清醒的脑子，是最划算的安排。",
+    "今天没做完的，不是欠债，是明天见面的理由。",
+    "关灯之前，先原谅今天所有没做好的地方。",
+    "深夜的努力很动人，但别拿身体去垫。",
+    "你不需要每晚都赢，你只需要一直在。",
+    "灯关了吧。宇宙这么大，星星明天还在。",
+    "如果今天很糟，那就把它留在今天。",
+    "慢一点没关系，方向对就行。",
+    "别怕落后，怕的是熬垮。",
+    "今晚先当一个普通人，明天再当考研人。",
+    "这一页翻过去就算今天的句号了，不追究。",
+    "睡够六小时，比多刷半小时题更能提分。"
+  ],
+  savage:[
+    "这错题量，张宇看了都要连夜打车来骂你。",
+    "你现在的状态，是想把浙大让给别人吗？",
+    "五道题错出五种花样，这不叫努力，这叫给错题交房租。",
+    "同一类题错三次，不是不会，是没打算会。",
+    "别急着做新题，你连旧账都没还清。",
+    "题不难，是你手太快、脑子太慢。",
+    "错题本不是战绩，是欠条，今天又添了几张。",
+    "你不是在刷题，你是在反复验证自己不会。",
+    "这套卷子换个数字你还会错，说明你记住的是答案，不是方法。",
+    "少看两节视频课，多写两页推导，分数不会骗你。",
+    "考场不看你熬了几个小时，只看你写对几行。",
+    "你现在糊弄的每一步，十二月都会替你还回来。",
+    "别用「粗心」骗自己，粗心就是不会。",
+    "错题攒得比笔记多，进度条可不认这个。",
+    "你要是现在就想放弃，当初何必选浙大。",
+    "这段张宇讲了三遍，你是第三遍睡着了吗？",
+    "再做十道同类型，直到它变成肌肉记忆。",
+    "你不是缺天赋，你缺的是把一道题做到底的耐心。",
+    "条件没写完就往下推，考场上这叫送分。",
+    "今天这道题，明天换个马甲你还认得吗？"
+  ],
+  calm:[
+    "今天少错一道，十二月少慌一次。",
+    "把不会的题变成会的题，一天一道。",
+    "慢就是快，稳就是赢。",
+    "你写的每一行推导，都在替你说话。",
+    "星辰不会自己亮，是你每天点一颗。",
+    "真正拉开差距的，是没人看见的那两个小时。",
+    "会的题保证对，不会的题慢慢会。",
+    "别怕重复，重复是把方法刻进手里。",
+    "复盘一分钟，胜过新题十道。",
+    "今天的坑，明天就是你的路。",
+    "把复杂拆成步骤，把步骤练成本能。",
+    "焦虑的时候，就去做一道会做的题。",
+    "没有白写的草稿纸。",
+    "进度不是给别人看的，是给自己交代的。",
+    "每一道错题，都是提前泄露的考题。",
+    "稳住，你已经走了很远。",
+    "一天不练手生，一天不复盘心虚。",
+    "你不需要灵感，你需要流程。",
+    "把一道题讲明白，胜过刷十道。",
+    "先做对，再做完，最后才做快。"
+  ]
+};
+const PERSONA_TAG={warm:"温柔战友 · 深夜",savage:"毒舌考官 · 今日错题 {}",calm:"今日一签"};
+function dayIndex(n){
+  const d=new Date(),doy=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5);
+  return (doy+d.getFullYear()*7+n)%n;
+}
+function todayErrCount(){
+  const t=today();
+  return (S.errors||[]).filter(function(e){return e.date===t&&e.status!=="已掌握";}).length;
+}
+function personaMode(){
+  const h=new Date().getHours();
+  if(h>=23||h<5)return "warm";
+  if(todayErrCount()>=5)return "savage";
+  return "calm";
+}
+function personaPick(mode){
+  const arr=PERSONA[mode]||PERSONA.calm;
+  return arr[dayIndex(arr.length)];
+}
+function personaTag(mode){
+  const t=PERSONA_TAG[mode]||"";
+  if(mode==="savage")return t.replace("{}",todayErrCount()+" 道");
+  return t;
+}
+function personaBlock(cls){
+  const m=personaMode();
+  return '<div class="'+(cls||"pp")+" "+m+'"><span class="pp-tag">'+esc(personaTag(m))+'</span>'+
+    esc(personaPick(m))+'</div>';
+}
+
 /* ================= 📦 高危考点 · 共性错误 ================= */
 function kpErrList(kpId){return (S.errors||[]).filter(function(e){return e.kpId===kpId&&e.status!=="已掌握";});}
 function openHot(kpId){
@@ -3353,6 +3536,176 @@ function eggOnStar(before,after){
   }catch(e){}
 }
 
+
+/* ================= ⏱ 模拟考场 ================= */
+const EX={open:false,run:false,mode:"up",limit:90*60,base:0,t0:0,sec:0,timer:0,ac:null,
+  src:null,pg:null,pn:null,lfo:null,muted:false,breaks:0,flip:0,finished:false};
+function exFmt(sec){
+  sec=Math.max(0,Math.floor(sec));
+  const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=sec%60;
+  const mm=String(m).padStart(2,"0"),ss=String(s2).padStart(2,"0");
+  return (h?h+":":"")+mm+":"+ss;
+}
+function exShown(){
+  if(EX.mode==="down")return EX.limit-EX.sec;
+  return EX.sec;
+}
+function exRender(){
+  const el=$("#ex-clock");if(!el)return;
+  el.textContent=exFmt(exShown());
+  el.classList.toggle("warn",EX.mode==="down"&&(EX.limit-EX.sec)<=300&&EX.run);
+}
+function exAudio(){
+  if(EX.ac)return EX.ac;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+    const ac=new AC();
+    const len=Math.floor(ac.sampleRate*3),buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+    let last=0;
+    for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+w*0.35)*0.92;d[i]=last*0.9;}
+    const src=ac.createBufferSource();src.buffer=buf;src.loop=true;
+    /* 翻卷：中频噪声，很轻 */
+    const bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1050;bp.Q.value=0.55;
+    const pg=ac.createGain();pg.gain.value=EX.muted?0:0.028;
+    src.connect(bp);bp.connect(pg);pg.connect(ac.destination);
+    /* 笔尖：高频 + 7Hz 抖动 */
+    const hp=ac.createBiquadFilter();hp.type="highpass";hp.frequency.value=3400;
+    const pn=ac.createGain();pn.gain.value=EX.muted?0:0.014;
+    const lfo=ac.createOscillator();lfo.frequency.value=7.3;
+    const lg=ac.createGain();lg.gain.value=0.009;
+    lfo.connect(lg);lg.connect(pn.gain);lfo.start();
+    src.connect(hp);hp.connect(pn);pn.connect(ac.destination);
+    src.start();
+    EX.ac=ac;EX.src=src;EX.pg=pg;EX.pn=pn;EX.lfo=lfo;
+    return ac;
+  }catch(e){console.warn("exAudio",e);return null;}
+}
+function exSetMuted(m){
+  EX.muted=m;
+  if(EX.pg&&EX.ac){const t=EX.ac.currentTime;
+    EX.pg.gain.cancelScheduledValues(t);EX.pg.gain.setTargetAtTime(m?0:0.028,t,0.15);
+    EX.pn.gain.cancelScheduledValues(t);EX.pn.gain.setTargetAtTime(m?0:0.014,t,0.15);}
+}
+function exFlipPaper(){
+  if(!EX.ac||EX.muted)return;
+  const t=EX.ac.currentTime,g=EX.pg.gain;
+  g.cancelScheduledValues(t);g.setValueAtTime(0.028,t);
+  g.linearRampToValueAtTime(0.095,t+0.10);
+  g.linearRampToValueAtTime(0.028,t+0.95);
+}
+function exTick(){
+  if(!EX.run)return;
+  EX.sec=EX.base+Math.floor((performance.now()-EX.t0)/1000);
+  exRender();
+  if(EX.mode==="down"&&EX.sec>=EX.limit){exFinish();return;}
+  EX.timer=requestAnimationFrame(exTick);
+}
+function exStart(){
+  if(EX.run)return;
+  EX.run=true;EX.finished=false;EX.t0=performance.now();exRender();
+  $("#ex-start").textContent="暂停";
+  $("#ex-tag").textContent="模拟考场 · 闭关中";
+  $("#ex-sub").textContent="别抬头，抬头就是一次心慌";
+  exAudio();
+  if(EX.ac&&EX.ac.state==="suspended")EX.ac.resume();
+  EX.timer=requestAnimationFrame(exTick);
+  EX.flip=setInterval(exFlipPaper,43000+Math.random()*20000);
+  try{if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}
+}
+function exPause(){
+  if(!EX.run)return;
+  EX.base=EX.sec;EX.run=false;
+  cancelAnimationFrame(EX.timer);clearInterval(EX.flip);
+  $("#ex-start").textContent="继续";
+  $("#ex-tag").textContent="暂停";
+  $("#ex-sub").textContent="停了就停了，回来接着坐";
+}
+function exFinish(){
+  EX.run=false;EX.finished=true;
+  cancelAnimationFrame(EX.timer);clearInterval(EX.flip);
+  $("#ex-start").textContent="再来一轮";
+  $("#ex-tag").textContent="时间到";
+  $("#ex-sub").textContent="这一轮坐满了，记住刚才的状态";
+  toast("⏱ 时间到，辛苦了",true);
+}
+function exReset(){
+  EX.run=false;EX.sec=0;EX.base=0;EX.finished=false;
+  cancelAnimationFrame(EX.timer);clearInterval(EX.flip);
+  $("#ex-start").textContent="开始";
+  $("#ex-tag").textContent="模拟考场";
+  $("#ex-sub").textContent="屏幕安静了，只剩你和这道题";
+  exRender();
+}
+function exOpen(){
+  const m=$("#exam");if(!m)return;
+  EX.breaks=0;EX.open=true;exReset();
+  m.classList.add("on");
+  document.body.style.overflow="hidden";
+  if(!rtTopModal())rtPush({kind:"modal",close:function(){exClose(true);}});
+}
+function exClose(silent){
+  EX.open=false;exReset();exSetMuted(false);
+  try{if(EX.ac){EX.ac.suspend();}}catch(e){}
+  const m=$("#exam");if(m)m.classList.remove("on");
+  document.body.style.overflow="";
+  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}catch(e){}
+  if(!silent)rtBack();
+}
+function exBreak(){
+  const d=today();
+  S.gate=S.gate||{};
+  const g=S.gate[d]=S.gate[d]||{n:0,quit:0};
+  g.n+=1;save();
+  EX.breaks=g.n;
+  const dots=$("#ex-dots");
+  if(dots){const its=dots.querySelectorAll("i");its.forEach(function(el,i){el.classList.toggle("broken",i<g.n);});}
+  if(g.n>=3){
+    g.quit=1;save();
+    exPause();
+    openGate();
+    return;
+  }
+  toast("⚠️ 结界被打破 "+g.n+"/3 · 心静下来再继续");
+  if($("#ex-sub"))$("#ex-sub").textContent="刚才那一下，已经记在星历里了";
+}
+function openGate(){
+  const d=today(),g=(S.gate&&S.gate[d])||{n:3};
+  const m=$("#gate");if(!m)return;
+  $("#gate-body").innerHTML='<p>今天已经切出去 <b>'+g.n+' 次</b>了。不是要罚你，是想让你知道：<b>心不静的时候，坐再久也是空转。</b></p>'+
+    '<p>这条已经写进星历，不算失败，只算一份记录。要是实在坐不住，就去走两步、洗把脸，回来再坐。</p>';
+  m.classList.add("on");
+  if(!rtTopModal())rtPush({kind:"modal",close:function(){m.classList.remove("on");}});
+  $("#gate-ok").onclick=function(){m.classList.remove("on");rtBack();exClose(true);};
+  $("#gate-retry").onclick=function(){m.classList.remove("on");rtBack();exReset();};
+}
+document.addEventListener("visibilitychange",function(){
+  if(EX.open&&EX.run&&document.hidden)exBreak();
+});
+(function(){
+  const b=$("#ex-start");
+  if(b)b.addEventListener("click",function(){
+    if(EX.run)exPause();
+    else if(EX.finished){exReset();exStart();}
+    else exStart();
+  });
+  const md=$("#ex-mode");
+  if(md)md.addEventListener("click",function(){
+    if(EX.run){toast("先暂停再切模式");return;}
+    EX.mode=EX.mode==="up"?"down":"up";
+    EX.base=0;EX.sec=0;exReset();
+    md.textContent=EX.mode==="up"?"正计时 · 90 分钟":"倒计时 · 90 分钟";
+    if($("#ex-sub"))$("#ex-sub").textContent=EX.mode==="up"?"随便坐多久，只要别抬头":"90 分钟，按考场节奏来";
+  });
+  const sd=$("#ex-sound");
+  if(sd)sd.addEventListener("click",function(){
+    exAudio();
+    const m=!EX.muted;exSetMuted(m);
+    sd.textContent=m?"🔇 静音":"🔊 白噪";
+  });
+  const exb=$("#ex-exit");
+  if(exb)exb.addEventListener("click",function(){exClose();});
+})();
+
 /* ---------- 启动 ---------- */
 if(!KP[curKp]){curKp=ALL[0].id;}
 curCh=KP[curKp].chapter;
@@ -3381,6 +3734,16 @@ maybeMonthly();
      knowledgeStatus:remote.knowledgeStatus||{},errors:remote.errors.map(normErr)};
   save();buildTree();renderStats();renderKnowledge();
   toast("已从本机索引恢复 "+S.errors.length+" 条记录");
+})();
+</script>
+<script>
+/* PWA：只在 http(s) 下注册，本地双击打开不报错 */
+(function(){
+  try{
+    if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+      addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});
+    }
+  }catch(e){}
 })();
 </script>
 </body>
