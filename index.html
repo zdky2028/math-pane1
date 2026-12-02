@@ -548,6 +548,18 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
   border:1px solid rgba(0,0,0,.06);background:#FBFBF9;color:#9a958b;font-size:13px;line-height:1;
   cursor:pointer;transition:all .3s ease}
 .vm-x:hover{background:#f2efe8;color:#5f5c55}
+.vm-live{margin:10px 4px 2px;padding:11px 13px;border-radius:9px;background:#FBFBF9;
+  border:1px solid rgba(0,0,0,.06);font-size:13px;line-height:1.9;color:#37352F;
+  max-height:132px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.vm-live:empty::before{content:"还没听到声音…";color:#b7b2a8}
+.vm-live i{font-style:normal;color:#b0a99b}
+.vm-live .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#C8A96A;
+  margin-left:3px;animation:vmblink 1s infinite}
+@keyframes vmblink{0%,100%{opacity:.25}50%{opacity:1}}
+.vm-fb{margin:10px 0 4px}
+.vm-fb textarea{width:100%;min-height:110px;border:1px solid rgba(0,0,0,.1);border-radius:9px;
+  background:#FBFBF9;padding:11px 13px;font-family:inherit;font-size:13px;line-height:1.9;color:#37352F;resize:vertical}
+.vm-fb .btn{margin-top:9px}
 .vm-kp{position:relative;z-index:3;display:inline-block;margin:13px 0 2px;padding:5px 11px;border-radius:999px;font-size:12px;
   letter-spacing:.3px;color:#8a6a33;background:rgba(200,155,90,.10)}
 .vm-kp b{font-weight:600}
@@ -1263,10 +1275,15 @@ html{overflow-x:clip}
       </span>
       <span class="cap" id="vm-cap">按住说话</span>
     </button>
-    <div class="vm-hint" id="vm-hint">按住不放讲 30 秒左右，松手开始批改</div>
+    <div class="vm-hint" id="vm-hint">点一下开始讲，讲完再点一下，机器会边听边转文字</div>
+    <div class="vm-live" id="vm-live" hidden></div>
+    <div class="vm-fb" id="vm-fb" hidden>
+      <textarea id="vm-text" placeholder="这台设备不支持语音识别，把刚才讲的话打（或粘）进来，一样给你判四维。"></textarea>
+      <button class="btn" id="vm-analyze" type="button">分析这段话</button>
+    </div>
     <div class="vm-chk" id="vm-chk"></div>
     <div class="vm-diag" id="vm-diag" hidden></div>
-    <div class="vm-xp" id="vm-xp" hidden><span>本次复盘获得</span><strong>+15 XP</strong><em>部分达标（2/4）</em></div>
+    <div class="vm-xp" id="vm-xp" hidden><span>本次复盘获得</span><strong id="vm-xpv">+0 XP</strong><em id="vm-xpe"></em></div>
     <div class="vm-row" id="vm-row"><button class="btn" id="vm-again">重新录音</button>
       <button class="btn primary" id="vm-confirm" disabled>确认入库</button></div>
   </div>
@@ -2574,87 +2591,236 @@ function submitEntry(){
 }
 /* ---------- AI 批改 ---------- */
 let aiImg=null,aiResult=null;
-/* ---------- 语音复盘（Demo：判定写死，不接识别） ---------- */
-const VM_ITEMS=[{t:"触发条件",i:"适用前提"},{t:"为什么行",i:"因果逻辑"},
-                {t:"怎么用",i:"操作顺序"},{t:"边界在哪",i:"反例条件"}];
-const VM_RES=[{ok:true,s:"通过"},{ok:false,s:"缺失因果连接词"},
-              {ok:true,s:"通过"},{ok:false,s:"未提及反例"}];
-let vmPhase="idle",vmT0=0,vmTick=null,vmTimer=null;
+/* ---------- 语音复盘（真识别：webkitSpeechRecognition + 本地四维判分） ---------- */
+const VM_ITEMS=[{t:"触发条件",i:"适用前提",k:"cond"},
+                {t:"为什么行",i:"因果逻辑",k:"causal"},
+                {t:"怎么用",i:"操作顺序",k:"op"},
+                {t:"边界在哪",i:"反例条件",k:"bound"}];
+/* 纯前端正则：只听「有没有讲到」，不做语义理解 */
+const VM_PAT={
+  cond:[/前提/,/条件/,/必须/,/首先要/,/需要/,/要求/,/只要/,/只有/,/如果/,/若/,/当.{0,8}时/,
+        /情况下/,/满足/,/非零/,/不为零/,/分母/,/可导/,/连续/,/闭区间/,/开区间/,/有定义/],
+  causal:[/因为/,/所以/,/因此/,/于是/,/从而/,/导致/,/这就/,/说明/,/可见/,/由此/,/推出/,/得到/,
+          /由.{0,8}可知/,/由于/,/以至于/,/之所以/],
+  op:[/求导/,/积分/,/换元/,/代入/,/移项/,/两边/,/乘以/,/除以/,/展开/,/化简/,/洛必达/,/泰勒/,
+       /夹逼/,/构造/,/配方/,/取对数/,/求极限/,/约掉/,/合并/,/通分/,/因式分解/,/放缩/,/求值/],
+  bound:[/边界/,/端点/,/趋于/,/趋向/,/无穷/,/不存在/,/特殊情况/,/例外/,/反例/,/取等/,/不能取/,
+          /失效/,/退化/,/零比零/,/无定义/,/极端/,/最小/,/最大/,/不成立/,/零不能/]
+};
+const VM_TIP={
+  cond:"先把「什么时候能用」说清：前提条件、适用范围，一句话就够。",
+  causal:"中间那句「为什么」别省：因为…所以…，因果断了机器就当你跳步。",
+  op:"把动作讲出来：先…再…最后…，操作顺序比结论更重要。",
+  bound:"最后补一句「什么时候会失效」，这就是边界，也是最容易拿分的地方。"
+};
+const VM_TYPE={cond:"条件遗漏",causal:"推导跳步",op:"方法误选",bound:"思维惯性"};
+const VM_XP={4:20,3:16,2:12,1:6,0:0};
 
-function vmCards(mode){
+let vmPhase="idle",vmT0=0,vmTick=null,vmRec=null,vmFinal="",vmInterim="",vmScore=0,vmHits={};
+let vmGuard=null;
+
+function vmSupported(){
+  return !!(window.SpeechRecognition||window.webkitSpeechRecognition);
+}
+function vmCards(mode,res){
   const box=$("#vm-chk");if(!box)return;
   box.innerHTML=VM_ITEMS.map(function(it,i){
     let st="",ic="?",cs="待检测";
     if(mode==="thinking"){st="pend";ic="·";cs="检测中";}
-    if(mode==="result"){const r=VM_RES[i];st=r.ok?"ok":"no";ic=r.ok?"✓":"✗";cs=r.s;}
+    if(mode==="result"){
+      const r=res[i];
+      st=r.ok?"ok":"no";ic=r.ok?"✓":"✗";
+      cs=r.ok?("通过 · 听到「"+r.hit+"」"):("没听出"+it.i);
+    }
     return '<div class="vm-c '+st+'"><div class="vm-ct"><span class="vm-ic">'+ic+'</span>'+
       '<b>'+it.t+'</b><i>'+it.i+'</i></div><div class="vm-cs">'+cs+'</div></div>';
   }).join("");
 }
+function vmStopRec(){
+  if(vmRec){try{vmRec.onend=null;vmRec.onerror=null;vmRec.stop();}catch(e){}}
+  vmRec=null;
+  clearInterval(vmTick);clearTimeout(vmGuard);
+}
 function vmReset(){
-  clearTimeout(vmTimer);clearInterval(vmTick);
-  vmPhase="idle";
+  vmStopRec();
+  vmPhase="idle";vmFinal="";vmInterim="";vmScore=0;vmHits={};
   const b=$("#vm-btn");if(!b)return;
   b.classList.remove("rec","busy");
-  $("#vm-disc").className="vm-disc";$("#vm-disc").textContent="🎤";$("#vm-cap").textContent="按住说话";
-  $("#vm-row").classList.add("idle");
-  $("#vm-hint").textContent="按住不放讲 30 秒左右，松手开始批改";
+  const disc=$("#vm-disc");if(disc){disc.className="vm-disc";disc.textContent="🎤";}
+  const cap=$("#vm-cap");if(cap)cap.textContent="点一下开始讲";
+  const row=$("#vm-row");if(row)row.classList.add("idle");
+  const hint=$("#vm-hint");
+  if(hint)hint.textContent=vmSupported()?"点一下开始讲，讲完再点一下，机器会边听边转文字"
+    :"这台浏览器不支持语音识别，打字也能判";
+  const live=$("#vm-live");if(live){live.hidden=true;live.innerHTML="";}
+  const fb=$("#vm-fb");if(fb)fb.hidden=!!vmSupported();
   vmCards("idle");
-  $("#vm-diag").hidden=true;$("#vm-diag").innerHTML="";
-  $("#vm-xp").hidden=true;
-  $("#vm-confirm").disabled=true;
+  const d=$("#vm-diag");if(d){d.hidden=true;d.innerHTML="";}
+  const xp=$("#vm-xp");if(xp)xp.hidden=true;
+  const cf=$("#vm-confirm");if(cf)cf.disabled=true;
+}
+function vmShowLive(){
+  const live=$("#vm-live");if(!live)return;
+  live.hidden=false;
+  live.innerHTML=esc(vmFinal)+'<i>'+esc(vmInterim)+'</i><span class="dot"></span>';
+  live.scrollTop=live.scrollHeight;
 }
 function vmStart(){
-  if(vmPhase!=="idle")return;
-  vmPhase="rec";vmT0=Date.now();
-  const b=$("#vm-btn");b.classList.add("rec");
-  $("#vm-disc").textContent="🎙️";$("#vm-cap").textContent="正在听 · 松手结束";
-  clearInterval(vmTick);
-  vmTick=setInterval(function(){
-    const s=((Date.now()-vmT0)/1000).toFixed(1);
-    $("#vm-hint").textContent="录音中 "+s+"s · 松手开始批改";
-  },100);
+  if(vmPhase==="rec"||vmPhase==="think")return;
+  vmFinal="";vmInterim="";vmPhase="rec";vmT0=Date.now();
+  vmCards("idle");
+  const live=$("#vm-live");if(live){live.hidden=false;live.innerHTML="";}
+  const b=$("#vm-btn");if(b)b.classList.add("rec");
+  const disc=$("#vm-disc");if(disc){disc.className="vm-disc rec";disc.textContent="🎙️";}
+  const cap=$("#vm-cap");if(cap)cap.textContent="麦克风开着";
+  if($("#vm-hint"))$("#vm-hint").textContent="正在听…讲完点一下结束";
+  if(!vmSupported()){
+    vmPhase="typing";
+    $("#vm-fb").hidden=false;
+    $("#vm-hint").textContent="这台浏览器不支持语音识别，打字（或粘贴）一样判";
+    if(b)b.classList.remove("rec");
+    return;
+  }
+  try{
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    vmRec=new SR();
+    vmRec.lang="zh-CN";vmRec.continuous=true;vmRec.interimResults=true;vmRec.maxAlternatives=1;
+    vmRec.onresult=function(ev){
+      let interim="";
+      for(let i=ev.resultIndex;i<ev.results.length;i++){
+        const r=ev.results[i];
+        if(r.isFinal)vmFinal+=r[0].transcript;
+        else interim+=r[0].transcript;
+      }
+      vmInterim=interim;vmShowLive();
+    };
+    vmRec.onerror=function(e){
+      const map={"not-allowed":"麦克风被浏览器拦了，点地址栏左边的小锁，把麦克风放行再试",
+        "service-not-allowed":"这台设备不让网页用麦克风，换台设备或直接打字",
+        "audio-capture":"没找到麦克风，检查一下耳机/设备",
+        "no-speech":"没听到声音，靠近一点再说一遍",
+        "network":"识别服务连不上网，打字也行"};
+      vmPhase="typing";
+      vmStopRec();
+      const b2=$("#vm-btn");if(b2)b2.classList.remove("rec");
+      if($("#vm-fb"))$("#vm-fb").hidden=false;
+      if($("#vm-hint"))$("#vm-hint").textContent=map[e.error]||("识别出错："+e.error);
+      if($("#vm-cap"))$("#vm-cap").textContent="点一下重新试";
+      if($("#vm-disc")){$("#vm-disc").className="vm-disc";$("#vm-disc").textContent="🎤";}
+    };
+    vmRec.onend=function(){
+      if(vmPhase==="rec")vmStop();
+    };
+    vmRec.start();
+    vmTick=setInterval(function(){
+      const s=((Date.now()-vmT0)/1000).toFixed(0);
+      const cap2=$("#vm-cap");
+      if(cap2)cap2.textContent="已录 "+s+"s";
+    },500);
+    vmGuard=setTimeout(function(){if(vmPhase==="rec")vmStop();},150000);
+  }catch(err){
+    vmPhase="typing";
+    if($("#vm-fb"))$("#vm-fb").hidden=false;
+    if($("#vm-hint"))$("#vm-hint").textContent="语音启动失败，打字也一样判（"+err.message+"）";
+  }
 }
 function vmStop(){
   if(vmPhase!=="rec")return;
-  clearInterval(vmTick);
+  clearInterval(vmTick);clearTimeout(vmGuard);
+  vmStopRec();
+  const text=(vmFinal+" "+vmInterim).trim();
+  const b=$("#vm-btn");
+  if(!text){
+    vmPhase="idle";
+    if(b)b.classList.remove("rec");
+    if($("#vm-hint"))$("#vm-hint").textContent="什么都没听到——再点一下，靠近一点慢慢讲";
+    if($("#vm-cap"))$("#vm-cap").textContent="点一下开始讲";
+    if($("#vm-disc")){$("#vm-disc").className="vm-disc";$("#vm-disc").textContent="🎤";}
+    return;
+  }
   vmPhase="think";
-  const b=$("#vm-btn");b.classList.remove("rec");b.classList.add("busy");
-  $("#vm-disc").className="vm-disc think";$("#vm-disc").textContent="";$("#vm-cap").textContent="识别中…";
-  $("#vm-hint").textContent="正在把这段话拆成四项体检（Demo：约 2 秒）";
+  if(b){b.classList.remove("rec");b.classList.add("busy");}
+  if($("#vm-disc")){$("#vm-disc").className="vm-disc think";$("#vm-disc").textContent="";}
+  if($("#vm-cap"))$("#vm-cap").textContent="判分中…";
+  if($("#vm-hint"))$("#vm-hint").textContent="正在把这段话拆成四项体检";
   vmCards("thinking");
-  clearTimeout(vmTimer);
-  vmTimer=setTimeout(vmResult,2000);
+  setTimeout(function(){vmResult(text);},420);
 }
-function vmResult(){
+function vmAnalyzeText(text){
+  const hits={cond:[],causal:[],op:[],bound:[]};
+  Object.keys(VM_PAT).forEach(function(k){
+    VM_PAT[k].forEach(function(re){
+      const m=String(text).match(re);
+      if(m&&hits[k].indexOf(m[0])<0)hits[k].push(m[0]);
+    });
+  });
+  const res=VM_ITEMS.map(function(it){
+    const arr=hits[it.k];
+    return {ok:arr.length>0,hit:arr[0]||"",miss:arr.length===0,key:it.k};
+  });
+  const score=res.filter(function(r){return r.ok;}).length;
+  return {res:res,score:score,hits:hits};
+}
+function vmResult(text){
+  const a=vmAnalyzeText(text);
+  vmScore=a.score;vmHits=a.hits;
   vmPhase="done";
   const b=$("#vm-btn");if(b)b.classList.remove("busy");
-  $("#vm-disc").className="vm-disc done";$("#vm-disc").textContent="✓";$("#vm-cap").textContent="批改完成";
-  $("#vm-hint").textContent="2/4 通过 · 诊断见下，补讲一遍再入库";
-  vmCards("result");
+  if($("#vm-disc")){$("#vm-disc").className="vm-disc done";$("#vm-disc").textContent=a.score>=4?"✓":"·";}
+  if($("#vm-cap"))$("#vm-cap").textContent=a.score>=4?"四维全中":"批改完成";
+  vmCards("result",a.res);
+  const misses=a.res.filter(function(r){return !r.ok;});
+  if($("#vm-hint"))$("#vm-hint").textContent=a.score>=4?"4/4 通过 · 这题你是真讲明白了"
+    :(a.score?(a.score+" /4 通过 · 缺的几项在下面"):"还没听到关键点 · 往下看怎么讲");
   const d=$("#vm-diag");
-  d.innerHTML='你漏掉了 <em>『如果…就失效』的边界句式</em>，请回顾卡片中的 <b>致命陷阱</b>。';
-  d.hidden=false;
-  $("#vm-xp").hidden=false;
-  $("#vm-confirm").disabled=false;
-  $("#vm-row").classList.remove("idle");
+  if(d){
+    if(!a.score){
+      d.innerHTML="这段话里没听到能判分的点——别慌，不是你不会，是「没讲出来」。再点一次，按「先说什么条件下能用 → 为什么成立 → 怎么一步步做 → 什么情况会失效」讲一遍。";
+    }else if(misses.length){
+      d.innerHTML="还差 <b>"+misses.length+"</b> 项：</br>"+misses.map(function(m){
+        return "· "+VM_TIP[m.key];
+      }).join("<br>");
+    }else{
+      d.innerHTML="四项都听到了，这题可以放它走了。";
+    }
+    d.hidden=false;
+  }
+  const xp=$("#vm-xp");
+  if(xp){
+    $("#vm-xpv").textContent="+"+VM_XP[a.score]+" XP";
+    $("#vm-xpe").textContent=a.score>=4?"四维全中":(a.score+"/4"+(a.score?"":" · 再讲一遍就有分"));
+    xp.hidden=false;
+  }
+  const cf=$("#vm-confirm");
+  if(cf){cf.disabled=!a.score;cf.textContent=a.score>=4?"就这样，收下":"记进暗礁，补这一步";}
+  const row=$("#vm-row");if(row)row.classList.remove("idle");
 }
 function vmConfirm(){
   if(vmPhase!=="done")return;
+  if(!vmScore){toast("这段话还没判出分，再讲一遍试试");return;}
   vmPhase="saved";
   $("#vm-confirm").disabled=true;
   const kpId=(curKp&&KP[curKp])?curKp:ALL[0].id;
   if(!KP[kpId])return;
-  S.errors.unshift({id:"e"+Date.now(),kpId:kpId,chapter:KP[kpId].chapter,type:"条件遗漏",
-    note:"语音复盘 2/4 通过：漏因果连接词、未提反例。",source:"语音复盘 · Demo",
-    aha:false,explain:"",status:"未攻克",date:today(),step:null});
+  const misses=VM_ITEMS.filter(function(it){return !(vmHits[it.k]&&vmHits[it.k].length);});
+  if(vmScore>=4){
+    try{const wt=wbToday();wt.reflects+=1;}catch(e){}
+    addXP(VM_XP[4],"语音复盘 · 四维全中");
+    closeAI();
+    toast("✓ 四维全中，+20 XP，这题不用进暗礁",true);
+    return;
+  }
+  const first=misses[0]?misses[0].k:"cond";
+  S.errors.unshift({id:"e"+Date.now(),kpId:kpId,chapter:KP[kpId].chapter,type:VM_TYPE[first],
+    note:"语音复盘 "+vmScore+"/4 通过，缺："+misses.map(function(m){return m.i;}).join("、"),
+    source:"语音复盘 · 讲给机器听",aha:false,explain:"",status:"未攻克",date:today(),step:null});
   save();autoBackup();
   try{const wt=wbToday();wt.reflects+=1;}catch(e){}
-  addXP(15,"语音复盘 · 部分达标");
+  addXP(VM_XP[vmScore],"语音复盘 · "+vmScore+"/4");
   closeAI();buildTree();renderStats();
   if(!$("#v-errors").hidden)renderErrors();
   if(!$("#v-heat").hidden)renderHeat();
-  toast("已入库：+15 XP",true);
+  toast("已入库，+"+VM_XP[vmScore]+" XP",true);
 }
 const AI_VISION="glm-4v-flash",AI_JUDGE="glm-4-flash";
 const ZP_URL="https://open.bigmodel.cn/api/paas/v4/chat/completions";
@@ -2774,7 +2940,7 @@ function openAI(){
   $("#ai").classList.add("on");
   if(!rtTopModal())rtPush({kind:"modal",close:function(){$("#ai").classList.remove("on");}});
 }
-function closeAI(){rtBack(function(){$("#ai").classList.remove("on");});}
+function closeAI(){try{vmStopRec();}catch(e){}rtBack(function(){$("#ai").classList.remove("on");});}
 function fileToDataURL(file){
   return new Promise(function(res,rej){
     const url=URL.createObjectURL(file),img=new Image();
@@ -3190,9 +3356,21 @@ $("#ai-file").addEventListener("change",async function(e){
 });
 $("#vm-again").addEventListener("click",vmReset);
 $("#vm-confirm").addEventListener("click",vmConfirm);
-$("#vm-btn").addEventListener("pointerdown",function(e){e.preventDefault();vmStart();});
-window.addEventListener("pointerup",function(){if(vmPhase==="rec")vmStop();});
-window.addEventListener("pointercancel",function(){if(vmPhase==="rec")vmStop();});
+$("#vm-btn").addEventListener("click",function(){
+  if(vmPhase==="rec")vmStop();
+  else if(vmPhase==="typing"){vmReset();vmStart();}
+  else vmStart();
+});
+(function(){
+  const an=$("#vm-analyze");
+  if(an)an.addEventListener("click",function(){
+    const t=String($("#vm-text")&&$("#vm-text").value||"").trim();
+    if(!t){toast("先打几句再分析");return;}
+    vmFinal=t;vmInterim="";
+    const live=$("#vm-live");if(live){live.hidden=true;live.innerHTML="";}
+    vmResult(t);
+  });
+})();
 $("#ai").addEventListener("click",e=>{if(e.target.id==="ai")closeAI();});
 $("#e-save").addEventListener("click",submitEntry);
 $("#e-cancel").addEventListener("click",closeEntry);
