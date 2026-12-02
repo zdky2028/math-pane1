@@ -1273,12 +1273,12 @@ html{overflow-x:clip}
         <span class="vm-ring"></span><span class="vm-ring"></span><span class="vm-ring"></span>
         <span class="vm-disc" id="vm-disc">🎤</span>
       </span>
-      <span class="cap" id="vm-cap">按住说话</span>
+      <span class="cap" id="vm-cap">点一下开始</span>
     </button>
     <div class="vm-hint" id="vm-hint">点一下开始讲，讲完再点一下，机器会边听边转文字</div>
     <div class="vm-live" id="vm-live" hidden></div>
     <div class="vm-fb" id="vm-fb" hidden>
-      <textarea id="vm-text" placeholder="这台设备不支持语音识别，把刚才讲的话打（或粘）进来，一样给你判四维。"></textarea>
+      <textarea id="vm-text" placeholder="也可以直接打字（或粘贴），一样的四维判分。"></textarea>
       <button class="btn" id="vm-analyze" type="button">分析这段话</button>
     </div>
     <div class="vm-chk" id="vm-chk"></div>
@@ -2619,6 +2619,50 @@ const VM_XP={4:20,3:16,2:12,1:6,0:0};
 let vmPhase="idle",vmT0=0,vmTick=null,vmRec=null,vmFinal="",vmInterim="",vmScore=0,vmHits={};
 let vmGuard=null;
 
+function vmAskMic(cb){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){cb("n/a");return;}
+  let done=false;
+  const fin=function(ok,name){if(done)return;done=true;cb(ok,name||"");};
+  setTimeout(function(){fin(true);},8000);
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+    try{st.getTracks().forEach(function(t){t.stop();});}catch(e){}
+    fin(true);
+  }).catch(function(err){fin(false,(err&&err.name)||"blocked");});
+}
+function vmTypeFallback(msg){
+  vmPhase="typing";
+  const b=$("#vm-btn");if(b)b.classList.remove("rec");
+  const disc=$("#vm-disc");if(disc){disc.className="vm-disc";disc.textContent="🎤";}
+  const live=$("#vm-live");if(live){live.hidden=true;live.innerHTML="";}
+  if($("#vm-fb"))$("#vm-fb").hidden=false;
+  if($("#vm-cap"))$("#vm-cap").textContent="点一下重新试";
+  if($("#vm-hint"))$("#vm-hint").textContent=msg||"麦克风没打开，直接打字也一样判";
+}
+function vmBegin(){
+  if(vmPhase==="rec"||vmPhase==="think"||vmPhase==="prep")return;
+  if(!$("#vm-btn"))return;
+  vmReset();
+  vmPhase="prep";vmFinal="";vmInterim="";
+  vmCards("idle");
+  const disc=$("#vm-disc");if(disc){disc.className="vm-disc rec";disc.textContent="🎙️";}
+  if($("#vm-hint"))$("#vm-hint").textContent="正在拿麦克风权限…";
+  if($("#vm-cap"))$("#vm-cap").textContent="稍等";
+  vmAskMic(function(ok,name){
+    if(ok===false){
+      const m={
+        "NotAllowedError":"麦克风没授权：点地址栏左边的小锁 → 权限 → 麦克风 → 允许，再刷新页面",
+        "PermissionDeniedError":"麦克风被系统拦了：到手机设置里给浏览器开麦克风权限",
+        "NotFoundError":"这台设备没找到麦克风",
+        "NotReadableError":"麦克风被别的 App 占着，关掉那个 App 再试",
+        "SecurityError":"当前页面不是 https，浏览器不给麦克风"
+      };
+      vmTypeFallback(m[name]||"麦克风没打开，直接打字也一样判");
+      return;
+    }
+    vmPhase="idle";
+    vmStart();
+  });
+}
 function vmSupported(){
   return !!(window.SpeechRecognition||window.webkitSpeechRecognition);
 }
@@ -2675,10 +2719,7 @@ function vmStart(){
   const cap=$("#vm-cap");if(cap)cap.textContent="麦克风开着";
   if($("#vm-hint"))$("#vm-hint").textContent="正在听…讲完点一下结束";
   if(!vmSupported()){
-    vmPhase="typing";
-    $("#vm-fb").hidden=false;
-    $("#vm-hint").textContent="这台浏览器不支持语音识别，打字（或粘贴）一样判";
-    if(b)b.classList.remove("rec");
+    vmTypeFallback("这个浏览器不支持语音识别，把话打进来一样判四维");
     return;
   }
   try{
@@ -2700,13 +2741,8 @@ function vmStart(){
         "audio-capture":"没找到麦克风，检查一下耳机/设备",
         "no-speech":"没听到声音，靠近一点再说一遍",
         "network":"识别服务连不上网，打字也行"};
-      vmPhase="typing";
       vmStopRec();
-      const b2=$("#vm-btn");if(b2)b2.classList.remove("rec");
-      if($("#vm-fb"))$("#vm-fb").hidden=false;
-      if($("#vm-hint"))$("#vm-hint").textContent=map[e.error]||("识别出错："+e.error);
-      if($("#vm-cap"))$("#vm-cap").textContent="点一下重新试";
-      if($("#vm-disc")){$("#vm-disc").className="vm-disc";$("#vm-disc").textContent="🎤";}
+      vmTypeFallback(map[e.error]||("识别出错："+e.error));
     };
     vmRec.onend=function(){
       if(vmPhase==="rec")vmStop();
@@ -2719,9 +2755,7 @@ function vmStart(){
     },500);
     vmGuard=setTimeout(function(){if(vmPhase==="rec")vmStop();},150000);
   }catch(err){
-    vmPhase="typing";
-    if($("#vm-fb"))$("#vm-fb").hidden=false;
-    if($("#vm-hint"))$("#vm-hint").textContent="语音启动失败，打字也一样判（"+err.message+"）";
+    vmTypeFallback("语音启动失败（"+err.message+"），打字也一样判");
   }
 }
 function vmStop(){
@@ -3358,8 +3392,8 @@ $("#vm-again").addEventListener("click",vmReset);
 $("#vm-confirm").addEventListener("click",vmConfirm);
 $("#vm-btn").addEventListener("click",function(){
   if(vmPhase==="rec")vmStop();
-  else if(vmPhase==="typing"){vmReset();vmStart();}
-  else vmStart();
+  else if(vmPhase==="typing"){vmReset();vmBegin();}
+  else vmBegin();
 });
 (function(){
   const an=$("#vm-analyze");
