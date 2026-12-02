@@ -638,6 +638,60 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
 .brow{display:grid;grid-template-columns:80px 1fr;gap:8px;margin-bottom:7px;font-size:13px;line-height:1.75}
 .brow b{font-weight:500;color:#9a968d;font-size:11.5px;padding-top:3px}
 .brow:last-child{margin-bottom:0}
+/* ---------- 🌙 回忆卡 ---------- */
+#mem .mbox,#report .mbox{padding-top:26px;background:linear-gradient(180deg,#FFF7E7 0%,#FEFCF6 46%,#FFFFFF 100%)}
+#report h3{font-size:14px;letter-spacing:.14em;color:#9a8459;font-weight:500;text-align:center;margin-bottom:2px}
+#report .mbox{display:flex;flex-direction:column}
+#rep-body{max-width:520px;margin:0 auto;flex:1;position:relative;width:100%}
+.rep-big{position:absolute;right:-10px;bottom:-46px;font-size:190px;font-weight:700;line-height:1;
+  color:#C9A46A;opacity:.09;letter-spacing:-.06em;pointer-events:none;z-index:0}
+#report .rep-grid{margin-top:20px}
+#report .rep-line{font-size:14.5px;line-height:2.05}
+#report .erow{position:sticky;bottom:0;justify-content:center;gap:12px;
+  background:linear-gradient(0deg,#FFFDF8 55%,rgba(255,253,248,0));padding:16px 0 2px}
+.mem-date{font-size:12px;color:#9a968d;letter-spacing:.06em;margin:2px 0 10px}
+.mem-kind{display:inline-block;font-size:11px;color:#9a6b3f;background:rgba(154,107,63,.08);
+  border-radius:5px;padding:2px 7px;margin-bottom:10px}
+.mem-text{font-size:15px;line-height:1.95;color:#232019;white-space:pre-wrap;word-break:break-word;
+  padding:14px 15px;background:#FCFAF3;border-left:2px solid #D8C7A6;border-radius:6px}
+.mem-src{font-size:11.5px;color:#b3ada2;margin-top:8px}
+/* ---------- 📊 报告 ---------- */
+.rep .mbox{max-width:560px}
+.rep-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 14px}
+.rep-cell{background:#FBF9F3;border:1px solid rgba(0,0,0,.05);border-radius:9px;padding:11px 8px;text-align:center}
+.rep-cell b{display:block;font-size:23px;font-weight:600;color:#232019;letter-spacing:-.02em}
+.rep-cell span{font-size:11px;color:#9a968d}
+.rep-line{font-size:14px;line-height:2;color:#3f3a33;margin:0 0 8px}
+.rep-line em{font-style:normal;color:#9a6b3f}
+.rep-quote{font-size:13.5px;line-height:1.95;color:#5d5850;background:#FCFAF3;border-radius:8px;
+  padding:11px 13px;margin:10px 0;border-left:2px solid #D8C7A6;white-space:pre-wrap}
+.rep-sign{text-align:right;font-size:12px;color:#b3ada2;margin-top:10px}
+/* ---------- 🎆 彩蛋 ---------- */
+#eggcv{position:fixed;inset:0;z-index:9999;pointer-events:none}
+#eggtxt{position:fixed;left:0;right:0;top:45%;z-index:10000;text-align:center;pointer-events:none;
+  font-size:31px;font-weight:600;letter-spacing:.24em;color:#FFD27A;
+  text-shadow:0 2px 18px rgba(120,72,0,.55),0 0 34px rgba(255,196,84,.85);
+  opacity:0;transition:opacity .55s ease}
+#eggtxt.on{opacity:1}
+/* ---------- 📦 高危考点 ---------- */
+.node-item.hot{position:relative;box-shadow:0 0 0 2px rgba(169,96,78,.55) inset}
+.node-item .hotmark{position:absolute;top:-6px;right:-6px;font-size:9px;line-height:1;background:#A9604E;
+  color:#fff;border-radius:50%;width:14px;height:14px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.hot-list{margin:8px 0 2px;max-height:280px;overflow:auto}
+.hot-row{padding:9px 0;border-bottom:1px dashed rgba(0,0,0,.08);font-size:13px;line-height:1.7;color:#3f3a33}
+.hot-row b{font-size:11px;color:#A9604E;margin-right:6px}
+.hot-row span{color:#9a968d;font-size:11.5px;display:block;margin-top:2px}
+.hot-sum{font-size:13px;color:#5d5850;background:#FCFAF3;border-left:2px solid #C9A06A;padding:9px 12px;border-radius:6px;margin:10px 0}
+/* ---------- ☠️ 幽灵题 ---------- */
+.eitem.ghost{opacity:.62;border-style:dashed;background:#FAF9F5}
+.eitem.ghost .note{color:#8d8880}
+.revtag{display:inline-block;font-size:10.5px;line-height:1.6;color:#A9604E;background:rgba(169,96,78,.06);
+  border-radius:4px;padding:1px 7px;margin-bottom:6px}
+.revbtns{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+.revbtns button{font-size:11.5px;padding:3px 9px;border-radius:6px;border:1px solid rgba(0,0,0,.12);background:#fff;color:#5d5850}
+.revbtns button.ok{border-color:rgba(93,127,93,.45);color:#4b6b4b}
+.revbtns button.bad{border-color:rgba(169,96,78,.45);color:#A9604E}
 .aires{margin-top:6px;background:#FBFBF9;border:1px solid rgba(0,0,0,.06);border-radius:9px;padding:12px 14px;font-size:13px;line-height:1.8}
 .aires .r{display:grid;grid-template-columns:78px 1fr;gap:8px;margin-bottom:4px}
 .aires .r b{font-weight:500;color:#9a968d;font-size:11.5px;padding-top:2px}
@@ -882,6 +936,11 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
 .wb-xp{margin-left:auto;text-align:right;line-height:1.4}
 .wb-xp b{display:block;font-size:21px;color:var(--gold);font-variant-numeric:tabular-nums}
 .wb-xp span{font-size:11px;color:var(--ink3);letter-spacing:.06em}
+.wb-two{display:flex;gap:8px;margin:10px 0 4px}
+.wb-two>*{flex:1}
+.wb-rep{border:1px solid rgba(0,0,0,.12);background:#fff;border-radius:10px;padding:12px;
+  font-size:13px;color:#5d5850;cursor:pointer}
+.wb-rep:active{background:#F7F4EC}
 .wb-settle{width:100%;font-family:inherit;font-size:14.5px;padding:14px 16px;border-radius:13px;border:none;
   cursor:pointer;background:#37352F;color:#fff;font-weight:600;letter-spacing:.03em;margin-bottom:14px}
 .wb-settle:disabled{background:rgba(0,0,0,.05);color:#a09b92;cursor:default;font-weight:500;letter-spacing:0}
@@ -1168,6 +1227,42 @@ html{overflow-x:clip}
   </div>
 </div>
 
+<div class="modal" id="hot">
+  <div class="mbox">
+    <h3 id="hot-title">📦 高危考点</h3>
+    <div id="hot-body"></div>
+    <div class="erow">
+      <button class="btn" id="hot-jump">去做这张卡</button>
+      <button class="btn primary" id="hot-ok">知道了</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mem">
+  <div class="mbox">
+    <h3>🌙 那一天</h3>
+    <div class="mem-date" id="mem-date"></div>
+    <div class="mem-kind" id="mem-kind"></div>
+    <div class="mem-text" id="mem-text"></div>
+    <div class="mem-src" id="mem-src"></div>
+    <div class="erow">
+      <button class="btn" id="mem-jump">去看看那张卡</button>
+      <button class="btn primary" id="mem-ok">嗯，我还在</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal rep" id="report">
+  <div class="mbox">
+    <h3 id="rep-title">📊 拾星 · 月度报告</h3>
+    <div id="rep-body"></div>
+    <div class="erow">
+      <button class="btn" id="rep-music">🎵 配乐</button>
+      <button class="btn primary" id="rep-close">收下</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="box">
   <div class="mbox">
     <h3>🎲 往日错题</h3>
@@ -1391,6 +1486,7 @@ function smBindArch(box){
     const nd=e.target.closest(".node-item");
     if(!nd)return;
     smTipHide();
+    if(nd.dataset.hot){openHot(nd.dataset.kp);return;}   /* 高危：先看共性错误 */
     gotoKp(nd.dataset.kp);            /* 点一下直接跳卡片 */
   });
   smBound=true;
@@ -1403,6 +1499,10 @@ function renderStarmap(){
       (sub.chapters||[]).forEach(function(ch){if(ch.kps&&ch.kps.length)chs.push(ch);});
     });
     /* 数据：演示 = 第 1 章前 4 金 / 第 5–6 蓝 / 其余灰 */
+    const errByKp={};(S.errors||[]).forEach(function(e){
+      if(e.kpId&&e.status!=="已掌握")errByKp[e.kpId]=(errByKp[e.kpId]||0)+1;});
+    const HOT_N=5;
+    let hotCount=0,total=0,litAll=0,decAll=0;
     const model=chs.map(function(ch,ci){
       let lit=0,decayed=0;
       const nodes=ch.kps.map(function(k,ki){
@@ -1415,15 +1515,16 @@ function renderStarmap(){
       });
       return {ch:ch,nodes:nodes,lit:lit,done:lit===nodes.length&&nodes.length>0,decayed:decayed};
     });
-    let total=0,litAll=0,decAll=0;
-    model.forEach(function(m){total+=m.nodes.length;litAll+=m.lit;decAll+=m.decayed;});
+    model.forEach(function(m){total+=m.nodes.length;litAll+=m.lit;decAll+=m.decayed;
+      m.nodes.forEach(function(nd){if((errByKp[nd.k.id]||0)>=HOT_N)hotCount++;});});
 
     let html='<div class="arch-top">'+
       '<div class="arch-title">拾起遗漏的盲区，点亮属于你的星辰。</div>'+
       '<div class="arch-legend"><span>已点亮 '+litAll+' / '+total+'</span>'+
         '<span class="g1"><i></i>未点亮</span>'+
         '<span class="g2"><i></i>整理中</span><span class="g3"><i></i>已点亮</span>'+
-        (decAll?'<span style="color:#B07A2A">🩹 '+decAll+' 张待复述</span>':'')+'</div>'+
+        (decAll?'<span style="color:#B07A2A">🩹 '+decAll+' 张待复述</span>':'')+
+        (hotCount?'<span style="color:#A9604E">⚠ '+hotCount+' 个高危考点</span>':'')+'</div>'+
       '<button class="arch-mode'+(smDemo?" on":"")+'" data-mode="1">'+
         (smDemo?"演示数据 · 切真实":"真实数据 · 切演示")+'</button></div>'+
       '<div class="archive-grid">';
@@ -1434,9 +1535,11 @@ function renderStarmap(){
         '<div class="node-grid">';
       m.nodes.forEach(function(nd,i){
         const nm=esc(plain(nd.k.title));
-        html+='<button class="node-item node-'+nd.c+'" aria-label="'+nm+' · '+nd.c+'★"'+
+        const ne=errByKp[nd.k.id]||0,hot=ne>=HOT_N;
+        html+='<button class="node-item node-'+nd.c+(hot?" hot":"")+'" aria-label="'+nm+' · '+nd.c+'★'+(hot?" · 高危":"")+'"'+
           ' data-name="'+nm+'" data-meta="'+esc("第"+m.ch.no+"讲 · "+m.ch.name+" · "+nd.c+"★")+'"'+
-          ' data-kp="'+nd.k.id+'" data-c="'+nd.c+'">'+(i+1)+'</button>';
+          ' data-kp="'+nd.k.id+'" data-c="'+nd.c+'"'+(hot?' data-hot="'+ne+'"':'')+'>'+(i+1)+
+          (hot?'<i class="hotmark">⚠</i>':"")+'</button>';
       });
       html+='</div></div>';
     });
@@ -1582,8 +1685,9 @@ function renderWarband(){
           (next?'　距「'+next.n+'」还差 '+Math.max(0,next.min-w.activeDays)+' 天':'　已达最高，稳住')+'</div>'+
         '<div class="sub">🛡️ 护盾 '+w.shields+'/'+WB_SHIELD_MAX+' · 连续 7 天得 1 张，断签自动抵扣</div></div>'+
         '<div class="wb-xp"><b>'+w.xp+'</b><span>可用 XP</span></div></div>'+
+      '<div class="wb-two"><button class="wb-rep" id="wb-rep">📊 月度报告</button>'+
       '<button class="wb-settle" id="wb-do"'+(settled?" disabled":"")+'>'+
-        (settled?"今日已收工，早点休息":"🌙 结束今日复盘，生成记录")+'</button>'+
+        (settled?"今日已收工，早点休息":"🌙 结束今日复盘，生成记录")+'</button></div>'+
       '<div class="wb-sec"><h4>近 30 天记录</h4>'+
         '<p class="tip">点任意格子看那天干了什么；颜色越深说明录得越多。</p>'+
         '<div class="wb-grid" id="wb-grid">'+cells+'</div>'+
@@ -1605,6 +1709,8 @@ function renderWarband(){
     box.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>wbBuy(b.dataset.buy)));
     const doBtn=$("#wb-do");
     if(doBtn)doBtn.addEventListener("click",wbOpenSettle);
+    const repBtn=$("#wb-rep");
+    if(repBtn)repBtn.addEventListener("click",()=>openReport(today().slice(0,7)));
   }catch(err){
     console.warn("renderWarband",err);
     box.innerHTML='<div class="crumb">星历</div><div class="empty">记录加载异常，刷新一次试试。</div>';
@@ -2145,7 +2251,7 @@ function renderKnowledge(){
     function persist(){
       const v=mt.value.trim();
       if(v===saved)return;
-      const s3=statusOf(k.id);s3.myTip=v;S.knowledgeStatus[k.id]=s3;save();
+      const s3=statusOf(k.id);s3.myTip=v;s3.myTipAt=v?new Date().toISOString():"";S.knowledgeStatus[k.id]=s3;save();
       saved=v;
       if(hint)hint.textContent=v?("已保存 · "+new Date().toTimeString().slice(0,5)):"已清空";
     }
@@ -2186,6 +2292,7 @@ function renderKnowledge(){
       if(!S.xpAwarded[key]){S.xpAwarded[key]=1;claimed=true;}
     }
     save();renderKnowledge();buildTree();renderStats();
+    if(before<4&&s.confidence>=4)eggOnStar(before,s.confidence);
     if(claimed){
       addXP(50,"考点达标");
       toast("✨ 已记录该考点，+50 XP。",true);
@@ -2776,22 +2883,41 @@ function paintList(){
   box.innerHTML=list.map(e=>{
     const k=KP[e.kpId];
     const stt=e.status||"未攻克",si=STAGES.indexOf(stt)+1;
-    return '<div class="eitem"><span class="etag t-'+e.type+'">'+e.type+'</span>'+
-      '<div class="body"><div class="note">'+esc(e.note)+'</div>'+
+    const gh=isGhost(e);
+    return '<div class="eitem'+(gh?" ghost":"")+'"><span class="etag t-'+e.type+'">'+e.type+'</span>'+
+      '<div class="body">'+
+      (gh?'<div class="revtag">🔁 已掌握 '+daysSince(e.masteredAt)+' 天 · 今天它回来了</div>':'')+
+      '<div class="note">'+esc(e.note)+'</div>'+
       '<div class="sub2"><span class="src">'+esc(e.source||"手动记录")+'</span> · '+e.date+' · '+
-        (k?(esc(CH[k.chapter].name)+' / '+esc(k.title)):'未关联')+'</div></div>'+
-      '<button class="stbtn s'+si+'" data-st="'+e.id+'" title="点一下切到下一状态">'+stt+'</button>'+
+        (k?(esc(CH[k.chapter].name)+' / '+esc(k.title)):'未关联')+'</div>'+
+      (gh?'<div class="revbtns"><button class="ok" data-rev="ok" data-id="'+e.id+'">✓ 又做对了</button>'+
+           '<button class="bad" data-rev="bad" data-id="'+e.id+'">✗ 还是错了</button></div>':'')+
+      '</div>'+
+      (gh?'':'<button class="stbtn s'+si+'" data-st="'+e.id+'" title="点一下切到下一状态">'+stt+'</button>')+
       '<button class="del" data-del="'+e.id+'" title="删除">✕</button></div>';
   }).join("");
   box.querySelectorAll("[data-st]").forEach(b=>b.addEventListener("click",()=>{
     const e=S.errors.find(x=>x.id===b.dataset.st);if(!e)return;
     const cur=STAGES.indexOf(e.status||"未攻克");
-    e.status=STAGES[(cur+1)%3];save();autoBackup();paintList();renderStats();
+    e.status=STAGES[(cur+1)%3];
+    if(e.status==="已掌握"){e.masteredAt=today();e.revived=0;}else{delete e.masteredAt;}
+    save();autoBackup();paintList();renderStats();
     if(e.status==="已掌握"){
       S.xpAwarded=S.xpAwarded||{};
       if(!S.xpAwarded[e.id]){S.xpAwarded[e.id]=1;wbToday().mastered+=1;addXP(30,"攻克一题");}
     }
     toast("已标为「"+e.status+"」");
+  }));
+  box.querySelectorAll("[data-rev]").forEach(b=>b.addEventListener("click",()=>{
+    const e=S.errors.find(x=>x.id===b.dataset.id);if(!e)return;
+    if(b.dataset.rev==="ok"){
+      e.revived=1;e.masteredAt=today();addXP(10,"复活赛 · 归来仍是你");
+      toast("🔁 进光荣榜了：这道题 30 天后不会再出现");
+    }else{
+      e.status="未攻克";delete e.masteredAt;e.revived=0;
+      toast("☠️ 又掉坑了，它变回红灯了");
+    }
+    save();autoBackup();paintList();renderStats();renderKnowledge();
   }));
   box.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
     S.errors=S.errors.filter(e=>e.id!==b.dataset.del);save();autoBackup();renderErrors();buildTree();renderStats();
@@ -2983,6 +3109,250 @@ $("#file-import").addEventListener("change",e=>{
   r.readAsText(f);
 });
 
+
+/* ================= 🌙 回忆卡 · 那一天 ================= */
+function daysSince(d){if(!d)return 0;const a=new Date(d+"T00:00:00"),b=new Date(today()+"T00:00:00");return Math.max(0,Math.round((b-a)/864e5));}
+function gapDays(from,to){return Math.round((new Date(to+"T00:00:00")-new Date(from+"T00:00:00"))/864e5);}
+function isGhost(e){return e&&e.status==="已掌握"&&!e.revived&&e.masteredAt&&daysSince(e.masteredAt)>=30;}
+function memCandidates(){
+  const out=[],t=today();
+  (S.errors||[]).forEach(function(e){
+    if(!e||!e.date||e.date>=t)return;
+    const txt=String(e.note||"").trim();
+    if(!txt&&!e.source)return;
+    out.push({date:e.date,kind:"错题",kp:e.kpId,text:txt||"记了一道「"+(e.type||"错题")+"」",src:e.source||""});
+  });
+  Object.keys(S.knowledgeStatus||{}).forEach(function(id){
+    const st=S.knowledgeStatus[id]||{};
+    const tip=String(st.myTip||"").trim();if(!tip)return;
+    const d=String(st.myTipAt||"").slice(0,10);
+    if(!d||d>=t)return;
+    out.push({date:d,kind:"心法",kp:id,text:tip,src:""});
+  });
+  return out;
+}
+function pickMemory(){
+  const all=memCandidates();if(!all.length)return null;
+  const t=today(),pool=[];
+  [365,180,30].forEach(function(sp){
+    all.forEach(function(c){if(Math.abs(gapDays(c.date,t)-sp)<=2)pool.push(c);});
+  });
+  const arr=pool.length?pool:all;
+  return arr[Math.floor(Math.random()*arr.length)];
+}
+function openMem(c){
+  if(!c||!$("#mem"))return;
+  const kp=c.kp&&KP[c.kp]?KP[c.kp]:null;
+  $("#mem-date").textContent=c.date+"　·　"+gapDays(c.date,today())+" 天前";
+  $("#mem-kind").textContent=c.kind+(kp?"　/　"+plain(kp.title):"");
+  $("#mem-text").textContent=c.text;
+  $("#mem-src").textContent=c.src?("当时记的来源："+c.src):"";
+  const m=$("#mem");m.classList.add("on");
+  if(!rtTopModal())rtPush({kind:"modal",close:function(){m.classList.remove("on");}});
+  $("#mem-ok").onclick=function(){m.classList.remove("on");rtBack();};
+  $("#mem-jump").onclick=function(){
+    m.classList.remove("on");rtBack();
+    if(kp){setTimeout(function(){gotoKp(kp.id);},180);}
+    else toast("这条没关联考点，在暗礁里能找到它");
+  };
+}
+function maybeDayMoment(){
+  try{
+    if(localStorage.getItem("mem_seen")===today())return;
+    const c=pickMemory();if(!c)return;
+    localStorage.setItem("mem_seen",today());
+    setTimeout(function(){openMem(c);},2200);
+  }catch(e){console.warn("mem",e);}
+}
+
+/* ================= 📦 高危考点 · 共性错误 ================= */
+function kpErrList(kpId){return (S.errors||[]).filter(function(e){return e.kpId===kpId&&e.status!=="已掌握";});}
+function openHot(kpId){
+  const k=KP[kpId];if(!k||!$("#hot"))return;
+  const es=kpErrList(kpId),cnt={};
+  es.forEach(function(e){cnt[e.type||"其他"]=(cnt[e.type||"其他"]||0)+1;});
+  let top="",tn=0;Object.keys(cnt).forEach(function(t){if(cnt[t]>tn){tn=cnt[t];top=t;}});
+  $("#hot-title").textContent="📦 高危考点 · "+plain(k.title);
+  let h='<div class="hot-sum">这张卡下挂了 <b style="color:#A9604E">'+es.length+'</b> 道未掌握错题，'+
+    '其中 '+tn+' 道是「'+esc(top)+'」——这不是运气问题，是同一个动作没定型。</div>';
+  h+='<div class="hot-list">'+es.slice(0,8).map(function(e){
+    return '<div class="hot-row"><b>'+esc(e.type||"其他")+'</b>'+esc(e.note||"")+
+      '<span>'+esc(e.source||"手动记录")+' · '+e.date+'</span></div>';
+  }).join("")+'</div>';
+  h+='<p class="rep-line" style="font-size:12.5px;color:#9a968d;margin-top:10px">先只改「'+esc(top)+'」这一个动作，再回来点星星。</p>';
+  $("#hot-body").innerHTML=h;
+  const m=$("#hot");m.classList.add("on");
+  if(!rtTopModal())rtPush({kind:"modal",close:function(){m.classList.remove("on");}});
+  $("#hot-ok").onclick=function(){m.classList.remove("on");rtBack();};
+  $("#hot-jump").onclick=function(){m.classList.remove("on");rtBack();setTimeout(function(){gotoKp(kpId);},180);};
+}
+
+/* ================= 📊 月度 / 年度报告 ================= */
+function inScope(d,scope){return d&&String(d).slice(0,scope.length)===scope;}
+function reportStats(scope){
+  const errs=(S.errors||[]).filter(function(e){return inScope(e.date,scope);});
+  const types={};errs.forEach(function(e){const t=e.type||"其他";types[t]=(types[t]||0)+1;});
+  let topType="",topN=0;Object.keys(types).forEach(function(k){if(types[k]>topN){topN=types[k];topType=k;}});
+  const ks=S.knowledgeStatus||{},litTitles=[],tipList=[];
+  Object.keys(ks).forEach(function(id){
+    const st=ks[id]||{};
+    if((st.confidence||0)>=4&&inScope(st.lastReview,scope)&&KP[id])litTitles.push(plain(KP[id].title));
+    if(String(st.myTip||"").trim()&&inScope(st.myTipAt,scope))tipList.push(String(st.myTip).trim());
+  });
+  const logs=(S.dailyLogs||[]).filter(function(l){return l&&inScope(l.date,scope);});
+  let xp=0;logs.forEach(function(l){xp+=Number(l.xpEarned)||0;});
+  const kpCount={};errs.forEach(function(e){if(e.kpId)kpCount[e.kpId]=(kpCount[e.kpId]||0)+1;});
+  let hotKp="",hotN=0;Object.keys(kpCount).forEach(function(id){if(kpCount[id]>hotN){hotN=kpCount[id];hotKp=id;}});
+  return {errs:errs,topType:topType,topN:topN,litTitles:litTitles,tips:tipList,records:logs.length,
+    xp:xp,hotKp:hotKp,hotN:hotN,totalXp:(S.wallet&&S.wallet.totalXp)||0,typeCount:types};
+}
+function reportText(scope){
+  const st=reportStats(scope),isYear=scope.length===4;
+  const label=isYear?(scope+" 年"):(Number(scope.slice(5,7))+" 月");
+  const bits=[];
+  bits.push("你在拾星留下了 <em>"+st.errs.length+"</em> 道错题、"+"点亮了 <em>"+st.litTitles.length+"</em> 颗星。");
+  if(st.topType)bits.push("栽得最多的是 <em>"+esc(st.topType)+"</em>（"+st.topN+" 次），它不恨你，只是还没被你收拾服。");
+  if(st.hotKp&&KP[st.hotKp])bits.push("同一个坑你踩了 <em>"+st.hotN+"</em> 次——<em>"+esc(plain(KP[st.hotKp].title))+"</em>，记一下这个标题。");
+  if(st.records)bits.push("有 <em>"+st.records+"</em> 天你回来复盘过，攒了 <em>"+st.xp+"</em> XP。");
+  if(st.tips.length)bits.push("你写下了 <em>"+st.tips.length+"</em> 句私人心法。");
+  if(!st.errs.length&&!st.litTitles.length)bits.push("这个月你什么都没记——如果是在别处刷题，那也算数；如果只是忙，下个月补上。");
+  return {label:label,lines:bits,tip:st.tips[0]||"",st:st};
+}
+let repAudio=null;
+function repToneOn(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+    repAudio=new AC();
+    const notes=[392.00,493.88,587.33,783.99,659.25,523.25];
+    notes.forEach(function(f,i){
+      const o=repAudio.createOscillator(),g=repAudio.createGain();
+      o.type="sine";o.frequency.value=f;
+      const t0=repAudio.currentTime+i*0.55;
+      g.gain.setValueAtTime(0,t0);
+      g.gain.linearRampToValueAtTime(0.10,t0+0.08);
+      g.gain.exponentialRampToValueAtTime(0.001,t0+2.4);
+      o.connect(g);g.connect(repAudio.destination);o.start(t0);o.stop(t0+2.5);
+    });
+    return true;
+  }catch(e){return false;}
+}
+function repToneOff(){try{if(repAudio){repAudio.close();repAudio=null;}}catch(e){}}
+function openReport(scope,opts){
+  opts=opts||{};
+  const r=reportText(scope);
+  $("#rep-title").textContent="📊 拾星 · "+r.label+(scope.length===4?"年度报告":"月度报告");
+  let h='<div class="rep-grid">'+
+    '<div class="rep-cell"><b>'+r.st.errs.length+'</b><span>新错题</span></div>'+
+    '<div class="rep-cell"><b>'+r.st.litTitles.length+'</b><span>点亮星辰</span></div>'+
+    '<div class="rep-cell"><b>'+r.st.xp+'</b><span>本月 XP</span></div></div>';
+  h+='<p class="rep-line">'+r.label+'，'+r.lines.join("")+'</p>';
+  if(r.tip)h+='<div class="rep-quote">「'+esc(r.tip.length>60?r.tip.slice(0,60)+"…":r.tip)+'」</div>';
+  if(r.st.litTitles.length)h+='<p class="rep-line" style="color:#8d8880;font-size:12.5px">点亮：'+esc(r.st.litTitles.slice(0,8).join("、"))+(r.st.litTitles.length>8?" 等":"")+'</p>';
+  h+='<div class="rep-sign">—— 拾星，给 '+r.label+'的你</div>';
+  const bigNum=scope.length===4?scope.slice(2,4):String(Number(scope.slice(5,7)));
+  $("#rep-body").innerHTML='<div class="rep-big">'+bigNum+'</div>'+h;
+  const m=$("#report");m.classList.add("on");
+  if(!rtTopModal())rtPush({kind:"modal",close:function(){m.classList.remove("on");repToneOff();}});
+  $("#rep-close").onclick=function(){m.classList.remove("on");repToneOff();rtBack();};
+  $("#rep-music").onclick=function(){
+    if(repAudio){repToneOff();$("#rep-music").textContent="🎵 配乐";}
+    else if(repToneOn()){$("#rep-music").textContent="🔇 关掉";toast("一段很轻的琶音，戴耳机更好");}
+    else toast("这台设备不让自动放音");
+  };
+}
+function prevMonth(){
+  const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+}
+function maybeMonthly(){
+  try{
+    const t=today(),m=t.slice(0,7);
+    if(localStorage.getItem("rep_seen")===m)return;
+    const pm=prevMonth(),sm=reportStats(m),sp=reportStats(pm);
+    const usePrev=Number(t.slice(8,10))<=5&&(sp.errs.length||sp.litTitles.length||sp.records);
+    const st=usePrev?sp:sm;
+    if(!st.errs.length&&!st.litTitles.length&&!st.records.length)return;  /* 空数据不烧掉本月额度 */
+    localStorage.setItem("rep_seen",m);
+    setTimeout(function(){openReport(usePrev?pm:m);},4200);
+  }catch(e){console.warn("report",e);}
+}
+
+/* ================= 🎆 彩蛋 · 组长 yyds ================= */
+function litTotal(){
+  let n=0;const ks=S.knowledgeStatus||{};
+  Object.keys(ks).forEach(function(id){if((ks[id].confidence||0)>=4)n++;});
+  return n;
+}
+function fireworks(){
+  try{
+    if(document.getElementById("eggcv"))return;
+    const cv=document.createElement("canvas");cv.id="eggcv";
+    const DPR=Math.min(2,devicePixelRatio||1);
+    const W=innerWidth,H=innerHeight;
+    cv.width=W*DPR;cv.height=H*DPR;cv.style.width="100%";cv.style.height="100%";
+    document.body.appendChild(cv);
+    const ctx=cv.getContext("2d");
+    const bursts=[],t0=performance.now();
+    for(let b=0;b<4;b++){
+      const bx=W*(0.24+Math.random()*0.52),by=H*(0.22+Math.random()*0.34),ps=[];
+      const n=54;
+      for(let i=0;i<n;i++){
+        const a=Math.PI*2*i/n+Math.random()*0.05,sp=1.4+Math.random()*3.4;
+        ps.push({x:bx,y:by,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:0.9+Math.random()*1.7,h:[]});
+      }
+      bursts.push({ps:ps,delay:b*170});
+    }
+    let last=t0;
+    (function frame(now){
+      const dt=Math.min(2.5,(now-last)/16.7);last=now;
+      const e=now-t0;
+      ctx.setTransform(DPR,0,0,DPR,0,0);
+      ctx.clearRect(0,0,W,H);
+      /* 一层很淡的暗，让金色浮起来，不遮住页面 */
+      const grd=ctx.createRadialGradient(W/2,H*0.42,0,W/2,H*0.42,Math.max(W,H)*0.72);
+      grd.addColorStop(0,"rgba(18,14,8,0.30)");grd.addColorStop(1,"rgba(18,14,8,0)");
+      ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);
+      ctx.globalCompositeOperation="lighter";
+      const fade=Math.max(0,1-e/2500);
+      bursts.forEach(function(bu){
+        if(e<bu.delay)return;
+        bu.ps.forEach(function(p){
+          p.h.push([p.x,p.y]);if(p.h.length>5)p.h.shift();
+          p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=0.048*dt;p.vx*=Math.pow(0.986,dt);p.vy*=Math.pow(0.986,dt);
+          p.h.forEach(function(q,i){
+            const a=((i+1)/p.h.length)*0.5*fade;
+            ctx.beginPath();ctx.arc(q[0],q[1],Math.max(0.3,p.r*0.7),0,6.283);
+            ctx.fillStyle="rgba(244,196,92,"+a+")";ctx.fill();
+          });
+          ctx.beginPath();ctx.arc(p.x,p.y,Math.max(0.4,p.r),0,6.283);
+          ctx.fillStyle="rgba(255,226,150,"+(0.95*fade)+")";ctx.fill();
+        });
+      });
+      ctx.globalCompositeOperation="source-over";
+      if(e<2500)requestAnimationFrame(frame);
+      else{cv.style.transition="opacity .7s";cv.style.opacity="0";setTimeout(function(){cv.remove();},720);}
+    })(t0);
+    const tx=document.createElement("div");tx.id="eggtxt";tx.textContent="组长 yyds";
+    document.body.appendChild(tx);
+    setTimeout(function(){tx.classList.add("on");},300);
+    setTimeout(function(){tx.classList.remove("on");},3000);
+    setTimeout(function(){tx.remove();},3700);
+  }catch(e){console.warn("fireworks",e);}
+}
+function eggOnStar(before,after){
+  try{
+    if(!(after>=4&&before<4))return;
+    S.egg=S.egg||{};
+    const t=today();
+    if(!S.egg.day||S.egg.day.d!==t)S.egg.day={d:t,n:0};
+    S.egg.day.n=(S.egg.day.n||0)+1;
+    const lit=litTotal();
+    if(lit>=100&&!S.egg.lit100){S.egg.lit100=1;save();fireworks();return;}
+    if(S.egg.day.n>=5&&S.egg.dayShown!==t){S.egg.dayShown=t;save();fireworks();return;}
+    save();
+  }catch(e){}
+}
+
 /* ---------- 启动 ---------- */
 if(!KP[curKp]){curKp=ALL[0].id;}
 curCh=KP[curKp].chapter;
@@ -2991,6 +3361,8 @@ renderStats();
 showView("knowledge");
 renderKnowledge();
 touchOpen(curKp);
+maybeDayMoment();
+maybeMonthly();
 /* 刷新后按 URL 里的 #view 还原所在标签（不会额外写入历史） */
 (function(){
   const v=(location.hash||"").replace("#","");
