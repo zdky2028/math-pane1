@@ -985,7 +985,9 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
   font-size:13px;letter-spacing:.04em;color:#E8D9B6;background:#2B2A26;border:none}
 .wb-exam:active{background:#3A382F}
 .wb-cell{position:relative}
-.wb-cell .wb-alert{position:absolute;right:2px;top:1px;font-size:8px;line-height:1;color:#B4796A}
+.wb-cell .wb-alert{position:absolute;right:-3px;top:-4px;width:12px;height:12px;border-radius:50%;
+  background:#B4796A;color:#fff;font-size:8px;line-height:1;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 1px 3px rgba(0,0,0,.22);font-style:normal}
 .wb-cell.broken{box-shadow:inset 0 0 0 1px rgba(180,121,106,.55)}
 .wb-two{display:flex;gap:8px;margin:10px 0 4px}
 .wb-two>*{flex:1}
@@ -1827,6 +1829,8 @@ function wbOpenSettle(){
       (p.useShield?'<div class="line"><span>🛡️ 补签</span><b>消耗 '+p.useShield+' 张护盾，连续记录保住</b></div>':'')+
       (p.reset?'<div class="line"><span>连续记录</span><b>断签 '+p.gap+' 天，从第 1 天重新来（护盾留着下次用）</b></div>':'')+
       (p.gainShield?'<div class="line"><span>🛡️ 奖励</span><b>连续 '+p.newStreak+' 天，+1 张护盾</b></div>':'');
+    const gbD=S.gate&&S.gate[today()]?S.gate[today()].n:0;
+    const gateLine=gbD?'<div class="line"><span>⚠️ 结界被打破</span><b>'+gbD+' 次 · 不扣分，只记录</b></div>':'';
     const q=WB_QUOTES[Math.floor(Math.random()*WB_QUOTES.length)];
     const d=new Date();
     const body=$("#night-body");
@@ -1838,7 +1842,7 @@ function wbOpenSettle(){
       '<div class="line"><span>其中彻底想通</span><b>'+t.aha+' 道</b></div>'+
       '<div class="line"><span>今日消灭（标已掌握）</span><b>'+t.mastered+' 道</b></div>'+
       '<div class="line"><span>今日星级调整</span><b>'+t.starEdits+' 处</b></div>'+
-      shieldLines+
+      gateLine+shieldLines+
       '<div class="xpline">+'+t.xp+' XP</div>'+
       '<div class="rank">🏅 当前进度：'+rankNext.n+'（'+(w.activeDays+1)+' 天）· 护盾 '+p.shieldsAfter+'/'+WB_SHIELD_MAX+'</div>'+
       (up?'<div class="up">✨ 晋升「'+rankNext.n+'」！又往前走了一格</div>':'')+
@@ -1858,7 +1862,8 @@ function wbSettle(){
     const p=wbPlan||wbMakePlan();
     const logs=Array.isArray(S.dailyLogs)?S.dailyLogs.filter(l=>l&&l.date!==d):[];
     logs.push({date:d,recordCount:t.records,reflectCount:t.reflects,xpEarned:t.xp,
-      mastered:t.mastered,aha:t.aha});
+      mastered:t.mastered,aha:t.aha,
+      gateBreaks:(S.gate&&S.gate[d]&&S.gate[d].n)||0});
     S.dailyLogs=logs.length>60?logs.slice(-60):logs;
     /* 护盾：先补签，再按 7 的倍数发新盾 */
     w.shields=Math.max(0,w.shields-p.useShield);
