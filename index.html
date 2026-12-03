@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612031507">
+<link rel="stylesheet" href="assets/katex.css?v=202612031527">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -1381,6 +1381,19 @@ html{overflow-x:clip}
 :root{color-scheme:only light}
 html{background:#FCFCFA!important}
 body{background-color:#FCFCFA!important}
+.daybar{margin:12px 0 10px;padding:11px 13px 10px;border-radius:12px;cursor:pointer;
+  background:rgba(200,169,106,.075);border:1px solid rgba(200,169,106,.26);
+  border-left:2px solid #C8A96A;transition:.18s}
+.daybar:active{transform:scale(.995)}
+.daybar .db-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.daybar .db-h b{font-size:12.6px;font-weight:600;color:var(--ink);letter-spacing:.3px}
+.daybar .db-h em{font-size:10.5px;font-style:normal;color:var(--ink3)}
+.daybar .db-go{margin-left:auto;font-size:11px;color:#A9803C;flex:none;white-space:nowrap}
+.daybar .db-l{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px}
+.daybar .dc{font-size:10.5px;color:var(--ink2);padding:2.5px 7px;border-radius:9px;
+  background:rgba(255,255,255,.5);border:1px solid rgba(200,169,106,.2);white-space:nowrap}
+.daybar .dc.on{color:#A9803C;border-color:rgba(200,169,106,.42);text-decoration:line-through;opacity:.7}
+.recall{margin:10px 0 4px;font-size:11.5px;color:var(--ink3);letter-spacing:.4px}
 </style>
 </head>
 <body>
@@ -2926,6 +2939,7 @@ function renderKnowledge(){
   const errs=S.errors.filter(e=>e.kpId===k.id);
   var isChapHead=(ch.kps[0]&&ch.kps[0].id===k.id);
   box.innerHTML=(isChapHead?heroHTML():personaBlock("hpersona"))+
+  (AT_HOME?dayHTML():'')+
   (AT_HOME?debtHTML():'')+
   '<div class="kbar"><button class="kback" id="k-back">'+backLabel+'</button></div>'+
   (isChapHead?"":bookmarkHTML())+
@@ -3092,6 +3106,7 @@ function renderKnowledge(){
     b.addEventListener("click",function(){gotoKp(b.dataset.debt);});
   });
   const dg2=$("#debt-go");if(dg2)dg2.addEventListener("click",openDebt);
+  const db2=$("#daybar");if(db2)db2.addEventListener("click",function(){gotoKp(db2.dataset.kp);});
   box.querySelectorAll(".rdr2-h").forEach(function(b){
     b.addEventListener("click",function(){
       const w=b.parentNode,open=w.getAttribute("data-open")==="1";
@@ -3105,6 +3120,56 @@ function renderKnowledge(){
 
 
 /* ---------- 📌 今日待收债 ---------- */
+/* ---------- ⏰ 今日配额 / 每日提醒 ---------- */
+var DAY_QUOTA=4;
+function planQueue(n){
+  var out=[];
+  DATA.subjects.forEach(function(sub){
+    if(stageOf(sub)!==STAGE)return;
+    sub.chapters.forEach(function(ch){
+      ch.kps.forEach(function(k){
+        if(out.length>=(n||DAY_QUOTA))return;
+        if(k.cold)return;
+        var st=S.knowledgeStatus[k.id]||{};
+        if((Number(st.confidence)||0)>=4)return;   /* 四星以上算熟了，不再派 */
+        out.push(k);
+      });
+    });
+  });
+  return out;
+}
+function lastActiveDay(){
+  var m="";
+  (Array.isArray(S.dailyLogs)?S.dailyLogs:[]).forEach(function(l){if(l&&l.date&&l.date>m)m=l.date;});
+  var w=S.wallet||{};if(w.lastSettleDate&&w.lastSettleDate>m)m=w.lastSettleDate;
+  return m;
+}
+function dayHTML(){
+  AT_HOME_DRAWN=true;
+  var q=planQueue();
+  if(!q.length)return "";
+  var t=today(),opened=0;
+  q.forEach(function(k){var st=S.knowledgeStatus[k.id]||{};if(st.lastOpen===t)opened++;});
+  var all=q.length<=opened;
+  var nextK=all?(planQueue(DAY_QUOTA+3)[DAY_QUOTA]||null):null;
+  var target=all?(nextK||q[q.length-1]):q[opened];
+  var gap=(function(){var l=lastActiveDay();return l?daysSince(l):0;})();
+  var head,dim="",go;
+  if(all){head="今日 "+q.length+" 张已过完";dim="明天继续就好";go="往后推一张 ›";}
+  else if(opened>0){head="今日 "+q.length+" 张 · 还剩 "+(q.length-opened)+" 张";go="接着看 ›";}
+  else{
+    head="今日 "+q.length+" 张 · 还没开始";
+    if(gap>=2)dim="上一次打开是 "+gap+" 天前";
+    go="开始 ›";
+  }
+  var names=q.map(function(k){
+    var st=S.knowledgeStatus[k.id]||{};
+    return '<span class="dc'+(st.lastOpen===t?" on":"")+'">'+esc(plain(k.title))+'</span>';
+  }).join("");
+  return '<div class="daybar" id="daybar" data-kp="'+target.id+'">'+
+    '<div class="db-h"><b>⏰ '+head+'</b>'+(dim?'<em>'+dim+'</em>':'')+'<span class="db-go">'+go+'</span></div>'+
+    '<div class="db-l">'+names+'</div></div>';
+}
 function debtList(){
   const out=[];
   ALL.forEach(function(k){
@@ -4562,7 +4627,7 @@ maybeMonthly();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612031507";
+  var V="202612031527";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
