@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612031527">
+<link rel="stylesheet" href="assets/katex.css?v=202612031559">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -1393,6 +1393,7 @@ body{background-color:#FCFCFA!important}
 .daybar .dc{font-size:10.5px;color:var(--ink2);padding:2.5px 7px;border-radius:9px;
   background:rgba(255,255,255,.5);border:1px solid rgba(200,169,106,.2);white-space:nowrap}
 .daybar .dc.on{color:#A9803C;border-color:rgba(200,169,106,.42);text-decoration:line-through;opacity:.7}
+.daybar.settle{background:rgba(124,150,177,.07);border-color:rgba(124,150,177,.2);border-left-color:#8FA3B8}
 .recall{margin:10px 0 4px;font-size:11.5px;color:var(--ink3);letter-spacing:.4px}
 </style>
 </head>
@@ -3107,6 +3108,10 @@ function renderKnowledge(){
   });
   const dg2=$("#debt-go");if(dg2)dg2.addEventListener("click",openDebt);
   const db2=$("#daybar");if(db2)db2.addEventListener("click",function(){gotoKp(db2.dataset.kp);});
+  const ds2=$("#daybar-settle");if(ds2)ds2.addEventListener("click",function(){
+    if(S.errors.filter(function(e){return e.status!=="已掌握";}).length)openDebt();
+    else{const t=document.querySelector('[data-view="errors"]');if(t)t.click();}
+  });
   box.querySelectorAll(".rdr2-h").forEach(function(b){
     b.addEventListener("click",function(){
       const w=b.parentNode,open=w.getAttribute("data-open")==="1";
@@ -3121,7 +3126,7 @@ function renderKnowledge(){
 
 /* ---------- 📌 今日待收债 ---------- */
 /* ---------- ⏰ 今日配额 / 每日提醒 ---------- */
-var DAY_QUOTA=4;
+var DAY_QUOTA=3;
 function planQueue(n){
   var out=[];
   DATA.subjects.forEach(function(sub){
@@ -3144,8 +3149,19 @@ function lastActiveDay(){
   var w=S.wallet||{};if(w.lastSettleDate&&w.lastSettleDate>m)m=w.lastSettleDate;
   return m;
 }
+function isSettleDay(){return new Date().getDay()===0;}   /* 周日 = 结算日：不推新卡 */
+function settleHTML(){
+  var open=S.errors.filter(function(e){return e.status!=="已掌握";}).length;
+  var t=wbToday();
+  var head="🧾 今日结算 · 本周不推新卡";
+  var dim=open?("手上还有 "+open+" 道错题没消化"):"手上没有欠债，拿一道真题练手就好";
+  return '<div class="daybar settle" id="daybar-settle">'+
+    '<div class="db-h"><b>'+head+'</b><em>'+dim+'</em><span class="db-go">'+(open?"去清债 ›":"看看暗礁 ›")+'</span></div>'+
+    '<div class="db-l"><span class="dc">只做题，不推进度</span><span class="dc">把这周发虚的挑出来重做</span><span class="dc">错题进暗礁</span></div></div>';
+}
 function dayHTML(){
   AT_HOME_DRAWN=true;
+  if(isSettleDay())return settleHTML();
   var q=planQueue();
   if(!q.length)return "";
   var t=today(),opened=0;
@@ -4627,7 +4643,7 @@ maybeMonthly();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612031527";
+  var V="202612031559";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
