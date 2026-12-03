@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612031449">
+<link rel="stylesheet" href="assets/katex.css?v=202612031507">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -141,6 +141,53 @@ header{position:sticky;top:0;z-index:100;background:rgba(5,8,17,.82);
   font-variant-numeric:tabular-nums;letter-spacing:0;flex:none}
 .kmeta .hzp{margin-left:auto;font-size:10.5px;color:var(--ink3);opacity:.9;
   font-variant-numeric:tabular-nums;white-space:nowrap}
+.coldtog{display:flex;align-items:center;gap:5px;padding:4px 9px;margin-left:2px;
+  font-size:11.5px;color:var(--ink3);opacity:.7;cursor:pointer;border-left:1px dashed var(--line)}
+.coldtog:hover{opacity:1}
+.coldbar{margin:0 0 12px;padding:8px 11px;border-radius:9px;font-size:12px;line-height:1.6;
+  color:var(--ink3);background:rgba(124,150,177,.07);border:1px solid rgba(124,150,177,.16)}
+.snap{margin-top:12px;border-top:1px solid rgba(0,0,0,.07);padding-top:10px}
+.snap h5{margin:0 0 6px;font-size:12.5px;color:#37352F;font-weight:600}
+.snaprow{display:flex;align-items:center;gap:8px;font-size:12px;color:#7b776f;padding:5px 0;
+  border-bottom:1px dashed rgba(0,0,0,.05)}
+.snaprow:last-child{border-bottom:none}
+.snaprow em{margin-left:auto;font-style:normal;color:#9a968d;font-variant-numeric:tabular-nums}
+.snaprow button{padding:2px 9px;font-size:11.5px;border-radius:7px}
+.calib{display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 4px}
+.calib .cb{flex:1;min-width:96px;background:#FBFBF9;border:1px solid rgba(0,0,0,.06);
+  border-radius:10px;padding:9px 11px}
+.calib .cb b{display:block;font-size:17px;color:#37352F;font-variant-numeric:tabular-nums}
+.calib .cb span{font-size:11.5px;color:#9a968d}
+.mocks{display:flex;flex-direction:column;gap:7px}
+.mockrow{display:flex;align-items:center;gap:9px;font-size:12.5px;color:#5f5c55;
+  background:#FBFBF9;border:1px solid rgba(0,0,0,.06);border-radius:10px;padding:8px 11px}
+.mockrow b{font-size:15px;color:#37352F;font-variant-numeric:tabular-nums}
+.mockrow em{margin-left:auto;font-style:normal;color:#9a968d;font-size:11.5px}
+.mbox-mock{max-width:600px}
+.mockyears{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.mockyears button{padding:5px 11px;font-size:12.5px;border-radius:99px;border:1px solid rgba(0,0,0,.1);
+  background:#FBFBF9;color:#5f5c55;cursor:pointer}
+.mockyears button.on{background:#37352F;border-color:#37352F;color:#fff}
+.mockclock{text-align:center;font-size:26px;letter-spacing:2px;color:#37352F;
+  font-variant-numeric:tabular-nums;margin:2px 0 8px;font-weight:600}
+.mockclock.run{color:#B4695F}
+.mockclock.over{color:#B4695F;animation:mkblink 1s infinite}
+@keyframes mkblink{50%{opacity:.35}}
+.mocklist{max-height:46vh;overflow:auto;border:1px solid rgba(0,0,0,.06);border-radius:10px;background:#fff}
+.mkrow{display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:12.5px;
+  border-bottom:1px solid rgba(0,0,0,.045);color:#5f5c55}
+.mkrow:last-child{border-bottom:none}
+.mkrow .mkno{width:30px;color:#9a968d;font-variant-numeric:tabular-nums;flex:none}
+.mkrow .mkk{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mkrow .mkp{width:34px;text-align:right;color:#9a968d;flex:none;font-size:11.5px}
+.mkrow .mks{display:flex;gap:4px;flex:none}
+.mkrow .mks button{width:28px;height:28px;border-radius:7px;border:1px solid rgba(0,0,0,.1);
+  background:#FBFBF9;color:#9a968d;font-size:12px;cursor:pointer;padding:0}
+.mkrow .mks button.ok.on{background:#EAF4EC;border-color:#9cbfa4;color:#3f6b4a}
+.mkrow .mks button.bad.on{background:#FBEFEC;border-color:#d9a79c;color:#a4523f}
+.mockrow2{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+.mockres{margin-top:10px;font-size:12.5px;color:#5f5c55;line-height:1.7}
+.mockres b{color:#37352F}
 .kplist{display:none;padding:2px 0 4px 18px}
 .ch.open + .kplist{display:block}
 .kp{display:block;padding:5px 9px;border-radius:7px;font-size:12.8px;color:var(--ink3);
@@ -1486,6 +1533,22 @@ body{background-color:#FCFCFA!important}
   </div>
 </div>
 
+<div class="modal" id="mock">
+  <div class="mbox mbox-mock">
+    <h3>📄 整卷模拟 · 22 题</h3>
+    <p>选一套真题，按考试节奏做完，只记结果。交卷后按讲算你丢分丢在哪。</p>
+    <div class="mockyears" id="mock-years"></div>
+    <div class="mockclock" id="mock-clock">180:00</div>
+    <div class="mocklist" id="mock-list"></div>
+    <div class="mockrow2">
+      <button class="btn" id="mock-start" type="button">开始计时</button>
+      <button class="btn primary" id="mock-submit" type="button">交卷算分</button>
+      <button class="btn" id="mock-close" type="button">关闭</button>
+    </div>
+    <div class="mockres" id="mock-res"></div>
+  </div>
+</div>
+
 <div class="modal" id="box">
   <div class="mbox">
     <h3>🎲 往日错题</h3>
@@ -1580,6 +1643,7 @@ body{background-color:#FCFCFA!important}
       <label class="bkauto"><input type="checkbox" id="bk-auto"> 每次改动自动下载一份备份（桌面端有效）</label>
     </div>
     <textarea id="json" spellcheck="false"></textarea>
+    <div class="snap"><h5>站内快照 · 每 6 小时自动压一份，留最近 5 份</h5><div id="snap-list"></div></div>
     <div style="display:flex;gap:10px;margin-top:12px;justify-content:flex-end">
       <button class="btn danger" id="m-reset" style="margin-right:auto">清空记录</button>
       <button class="btn" id="m-copy">复制</button>
@@ -1601,7 +1665,7 @@ const KEY = "zju_math_panel_v1";
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function defaults(){return {version:1,updated:today(),knowledgeStatus:{},errors:[],
   wallet:{xp:0,totalXp:0,streak:0,lastSettleDate:"",shields:0},
-  today:null,dailyLogs:[],wishlist:null,xpAwarded:{},redeemed:[],forged:{}};}
+  today:null,dailyLogs:[],wishlist:null,xpAwarded:{},redeemed:[],forged:{},calib:{},mockExams:[]};}
 function load(){
   try{const raw=JSON.parse(localStorage.getItem(KEY));
     if(!raw||typeof raw!=="object") return defaults();
@@ -1613,11 +1677,167 @@ function load(){
       wishlist:Array.isArray(raw.wishlist)?raw.wishlist:null,
       xpAwarded:(raw.xpAwarded&&typeof raw.xpAwarded==="object")?raw.xpAwarded:{},
       redeemed:Array.isArray(raw.redeemed)?raw.redeemed:[],
-      forged:(raw.forged&&typeof raw.forged==="object")?raw.forged:{}};
+      forged:(raw.forged&&typeof raw.forged==="object")?raw.forged:{},
+      calib:(raw.calib&&typeof raw.calib==="object")?raw.calib:{},
+      mockExams:Array.isArray(raw.mockExams)?raw.mockExams:[]};
   }catch(e){return defaults();}
 }
 let idbReady=false;
-function save(){S.updated=today();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){alert("浏览器阻止了本地存储，请用「导出数据」保存。");}if(idbReady)idbPut(S);}
+function save(){S.updated=today();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){alert("浏览器阻止了本地存储，请用「导出数据」保存。");}if(idbReady)idbPut(S);snapMaybe();}
+
+/* ---------- 站内快照：每 6 小时压一份，留最近 5 份，可一键回滚 ---------- */
+const SNAP_KEY="zju_math_snaps_v1";
+function snapList(){try{const a=JSON.parse(localStorage.getItem(SNAP_KEY));return Array.isArray(a)?a:[];}catch(e){return [];}}
+function snapMaybe(){
+  try{
+    const a=snapList(),last=a.length?a[a.length-1]:null;
+    if(last&&(Date.now()-new Date(last.t).getTime()<6*36e5))return;
+    a.push({t:new Date().toISOString(),n:(S.errors||[]).length,s:JSON.stringify(S)});
+    while(a.length>5)a.shift();
+    localStorage.setItem(SNAP_KEY,JSON.stringify(a));
+  }catch(e){}
+}
+function snapFmt(iso){
+  const d=new Date(iso),p=function(n){return String(n).padStart(2,"0");};
+  return (d.getMonth()+1)+"/"+d.getDate()+" "+p(d.getHours())+":"+p(d.getMinutes());
+}
+function renderSnaps(){
+  const box=$("#snap-list");if(!box)return;
+  const a=snapList().slice().reverse();
+  box.innerHTML=a.length?a.map(function(it,i){
+    return '<div class="snaprow"><span>'+snapFmt(it.t)+'</span><em>'+it.n+' 条错题</em>'+
+      '<button class="btn"'+(i===0?' disabled':'')+' data-snap="'+(a.length-1-i)+'">'+(i===0?"当前":"恢复")+'</button></div>';
+  }).join(""):'<div class="snaprow"><span>还没有自动快照，改动几次后就会出现</span></div>';
+}
+function snapRestore(i){
+  const a=snapList(),it=a[i];if(!it)return;
+  if(!confirm("把记录回滚到 "+snapFmt(it.t)+" 的那一版（"+it.n+" 条错题）？\n当前这一版会先存成新快照，回不去还能再滚回来。"))return;
+  try{
+    const cur={t:new Date().toISOString(),n:(S.errors||[]).length,s:JSON.stringify(S)};
+    const keep=snapList().filter(function(x){return x.t!==it.t;});
+    keep.push(cur);while(keep.length>5)keep.shift();
+    localStorage.setItem(SNAP_KEY,JSON.stringify(keep));
+    localStorage.setItem(KEY,it.s);S=load();
+    buildTree();renderStats();showView("knowledge");renderKnowledge();renderSnaps();
+    toast("已回滚到 "+snapFmt(it.t)+" 的版本",true);
+  }catch(e){alert("快照损坏，无法恢复");}
+}
+
+/* ---------- 自评偏差：打星 vs 重做结果 ---------- */
+function calibMark(kpId,ok){
+  const st=kpId?(S.knowledgeStatus[kpId]||{}):{};
+  const c=Number(st.confidence)||0;if(!c)return;
+  const b=c>=4?"hi":(c===3?"mid":"lo");
+  S.calib=S.calib||{};S.calib[b]=S.calib[b]||{ok:0,bad:0};
+  if(ok)S.calib[b].ok++;else S.calib[b].bad++;
+}
+function calibHTML(){
+  const c=S.calib||{};
+  const g=function(b){const v=c[b]||{ok:0,bad:0},n=v.ok+v.bad;return {n:n,bad:v.bad,rate:n?Math.round(100*v.bad/n):0};};
+  const hi=g("hi"),mid=g("mid"),lo=g("lo"),tot=hi.n+mid.n+lo.n;
+  if(tot<5)return '<p class="tip">样本还不够（已记录 '+tot+' 次重做）。在「往日错题」里重做、或做整卷模拟，才会积累这里。</p>'+
+    '<div class="calib"><div class="cb"><b>—</b><span>还差 '+(5-tot)+' 次</span></div></div>';
+  const cell=function(t,d){return '<div class="cb"><b>'+t+'</b><span>'+d+'</span></div>';};
+  const verdict=hi.n>=5&&hi.rate>=25?"你以为会的，四分之一会翻车：4–5 星卡考前必须闭卷重做一遍。":
+    (hi.n>=5&&hi.rate<=10?"自评挺准，继续保持「打星前先闭卷过一步」的习惯。":
+    "样本还偏少，先攒够 10 次再看结论。");
+  return '<div class="calib">'+
+    cell(hi.n?hi.rate+"%":"—","4–5 星 · 重做 "+hi.n+" 次错 "+hi.bad)+
+    cell(mid.n?mid.rate+"%":"—","3 星 · 重做 "+mid.n+" 次错 "+mid.bad)+
+    cell(lo.n?lo.rate+"%":"—","1–2 星 · 重做 "+lo.n+" 次错 "+lo.bad)+
+    '</div><p class="tip">'+verdict+'</p>';
+}
+
+/* ---------- 整卷战绩 ---------- */
+function mockHTML(){
+  const a=Array.isArray(S.mockExams)?S.mockExams.slice(-3).reverse():[];
+  if(!a.length)return '<p class="tip">还没交过整卷。下面「整卷模拟」交一次，这里会按时间排你的分数。</p>';
+  return '<div class="mocks">'+a.map(function(m){
+    return '<div class="mockrow"><b>'+m.s+'</b><span>/150 分 · '+m.y+' 年卷</span><em>用时 '+
+      (m.u<60?"不足 1 分":Math.round(m.u/60)+" 分")+'</em></div>';
+  }).join("")+'</div>';
+}
+/* ---------- 整卷模拟 ---------- */
+var MOCK={y:null,st:{},t0:0,left:180*60,timer:null};
+function mockYears(){
+  const ys=Object.keys(DATA.exams||{}).sort();
+  if(!MOCK.y)MOCK.y=ys.length?ys[ys.length-1]:null;
+  $("#mock-years").innerHTML=ys.map(function(y){
+    return '<button type="button" data-y="'+y+'"'+(y===MOCK.y?' class="on"':'')+'>'+y+'</button>';}).join("");
+  mockRows();
+}
+function mockRows(){
+  const rows=(DATA.exams&&DATA.exams[MOCK.y])||[];
+  $("#mock-list").innerHTML=rows.map(function(r){
+    const k=KP[r.kp],ch=k?CH[k.chapter]:null,stM=MOCK.st[r.no]||"";
+    return '<div class="mkrow"><span class="mkno">'+r.no+'</span>'+
+      '<span class="mkk"'+(ch?' title="'+esc(ch.name)+'"':'')+'>'+esc(k?plain(k.title):"—")+'</span>'+
+      '<span class="mkp">'+r.pts+'分</span>'+
+      '<span class="mks">'+
+      '<button type="button" class="ok'+(stM==="ok"?" on":"")+'" data-no="'+r.no+'" data-st="ok">✓</button>'+
+      '<button type="button" class="bad'+(stM==="bad"?" on":"")+'" data-no="'+r.no+'" data-st="bad">✗</button>'+
+      '<button type="button"'+(stM?"":' class="on"')+' data-no="'+r.no+'" data-st="">·</button>'+
+      '</span></div>';
+  }).join("");
+}
+function mockClockPaint(){
+  const el=$("#mock-clock");if(!el)return;
+  const s2=Math.abs(MOCK.left),h=Math.floor(s2/3600),m=Math.floor((s2%3600)/60),ss=s2%60;
+  el.textContent=(MOCK.left<0?"-":"")+(h?h:"" )+(h?":":"")+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0");
+  el.className="mockclock"+(MOCK.left<0?" over":(MOCK.left<1800?" run":""));
+}
+function mockStart(){
+  if(MOCK.timer){clearInterval(MOCK.timer);MOCK.timer=null;}
+  MOCK.left=180*60;MOCK.t0=Date.now();mockClockPaint();
+  MOCK.timer=setInterval(function(){
+    MOCK.left--;mockClockPaint();
+    if(MOCK.left<=-900){mockStop();toast("超时 15 分钟，自动收卷");}
+  },1000);
+  toast("计时开始：180 分钟，22 题");
+}
+function mockStop(){
+  if(MOCK.timer){clearInterval(MOCK.timer);MOCK.timer=null;}
+}
+function mockSubmit(){
+  mockStop();
+  const rows=(DATA.exams&&DATA.exams[MOCK.y])||[];
+  var score=0,wrong=0,loseS=0,loseB=0,lose={};
+  rows.forEach(function(r){
+    const stM=MOCK.st[r.no];
+    if(stM==="ok")score+=r.pts;
+    else if(stM==="bad"){
+      wrong++;const k=KP[r.kp],cid=k?k.chapter:null;
+      if(cid){lose[cid]=lose[cid]||{n:0,p:0};lose[cid].n++;lose[cid].p+=r.pts;}
+      if(r.no<=16)loseS+=r.pts;else loseB+=r.pts;
+    }
+    if(stM==="ok"||stM==="bad")calibMark(r.kp,stM==="ok");
+  });
+  const used=MOCK.t0?Math.round((Date.now()-MOCK.t0)/1000):(180*60-MOCK.left);
+  const top=Object.keys(lose).sort(function(a,b){return lose[b].p-lose[a].p;}).slice(0,2);
+  var verdict="";
+  if(loseS>=15)verdict="选填丢了 "+loseS+" 分，先把选填的正确率提上来，这是性价比最高的一段。";
+  else if(used>180*60)verdict="超时了：不是不会，是慢。回去用「整卷」练两次时间分配。";
+  else if(wrong===0)verdict="满分收卷。这套卷可以不用再碰了。";
+  else verdict="丢分集中在"+(top.length?CH[top[0]].name:"大题")+"，先修这一块。";
+  $("#mock-res").innerHTML='<div><b>'+score+'</b> / 150 分 · 错 '+wrong+' 题 · 用时 '+(used<60?"不足 1 分":Math.round(used/60)+" 分")+'</div>'+
+    '<div>选填丢 '+loseS+' 分 · 大题丢 '+loseB+' 分</div>'+
+    (top.length?'<div>丢分最狠：'+top.map(function(c){return CH[c].name+' '+lose[c].p+' 分';}).join('；')+'</div>':'')+
+    '<div style="margin-top:4px">'+verdict+'</div>';
+  S.mockExams=(Array.isArray(S.mockExams)?S.mockExams:[]).concat([{t:new Date().toISOString(),y:MOCK.y,s:score,u:used,m:Object.keys(lose)}]);
+  while(S.mockExams.length>30)S.mockExams.shift();
+  save();
+  if(curView==="warband")renderWarband();
+  toast("已交卷 · 战绩记入星历",true);
+}
+function openMock(){
+  MOCK.st={};MOCK.left=180*60;MOCK.t0=0;mockStop();
+  mockYears();mockClockPaint();
+  $("#mock-res").innerHTML="";
+  $("#mock").classList.add("on");
+  if(!rtTopModal())rtPush({kind:"modal",close:function(){$("#mock").classList.remove("on");mockStop();}});
+}
+function closeMock(){mockStop();rtBack(function(){$("#mock").classList.remove("on");});}
+
 function idbOpen(){
   return new Promise(function(res,rej){
     if(!window.indexedDB){rej(new Error("no idb"));return;}
@@ -1647,6 +1867,7 @@ function normErr(e){
   return e;
 }
 const STAGES=["未攻克","已重做","已掌握"];
+let SHOWCOLD=(function(){try{return localStorage.getItem("zju_cold_show")==="1";}catch(e){return false;}})();
 let S=load();
 
 /* ---------- 索引 ---------- */
@@ -2152,6 +2373,10 @@ function renderWarband(){
         '<p class="tip">XP 只当钱：约一周稳定努力换一次真奖励。进度看天数，花 XP 不会掉级。</p>'+items+'</div>'+
       '<div class="wb-echo-card"><button class="wb-exam" id="wb-echo">✉️ 回音壁 · 写给未来的自己</button>'+
         '<div class="echo-hint" id="echo-hint">'+echoHint()+'</div></div>'+
+      '<div class="wb-sec"><h4>自评偏差 · 你以为的「会」</h4>'+
+        '<p class="tip">对照你当时打的星级和后来的重做结果。百分比 = 重做翻车率。</p>'+calibHTML()+'</div>'+
+      '<div class="wb-sec"><h4>整卷战绩</h4>'+mockHTML()+
+        '<button class="wb-exam" id="wb-mock" style="margin-top:10px">📄 整卷模拟 · 22 题真题</button></div>'+
       '<div class="wb-sec"><h4>最终试炼</h4>'+
         '<div class="wb-days"><b>'+dd+'</b><span>距离 '+WB_TARGET+' 还有 '+dd+' 天</span></div></div>';
     const g=$("#wb-grid");
@@ -2175,6 +2400,8 @@ function renderWarband(){
     if(exBtn)exBtn.addEventListener("click",exOpen);
     const repBtn=$("#wb-rep");
     if(repBtn)repBtn.addEventListener("click",()=>openReport(today().slice(0,7)));
+    const mkBtn=$("#wb-mock");
+    if(mkBtn)mkBtn.addEventListener("click",openMock);
   }catch(err){
     console.warn("renderWarband",err);
     box.innerHTML='<div class="crumb">星历</div><div class="empty">记录加载异常，刷新一次试试。</div>';
@@ -2412,12 +2639,19 @@ function buildTree(){
          ((ch.hz&&ch.hz.p)?'<em class="hzp">'+ch.hz.p+'分</em>':'')+
          (n?'<span class="n hot">'+n+'</span>':'<span class="n">'+ch.kps.length+'</span>')+'</div>';
       h+='<div class="kplist">';
-      ks.forEach(function(k){
+      const colds=ks.filter(function(k){return k.cold;});
+      const warm=(q||SHOWCOLD)?ks:ks.filter(function(k){return !k.cold;});
+      warm.forEach(function(k){
         const st=statusOf(k.id);
-        h+='<a class="kp'+(k.id===curKp?" on":"")+'" href="javascript:void(0)" data-kp="'+k.id+'">'+esc(plain(k.title))+
+        h+='<a class="kp'+(k.id===curKp?" on":"")+'" href="javascript:void(0)" data-kp="'+k.id+'">'+
+           (k.cold?'❄ ':'')+esc(plain(k.title))+
            (st.confidence?'<span class="st">'+st.confidence+'/5</span>':'')+'</a>';
         shown++;
       });
+      if(colds.length&&!q&&!SHOWCOLD){
+        shown+=colds.length;
+        h+='<a class="kp coldtog" href="javascript:void(0)" data-cold="'+ch.id+'">❄ 冷宫 '+colds.length+' 张 · 六年零命中，点开看一眼</a>';
+      }
       h+='</div>';
     });
     h+='</div>';
@@ -2439,12 +2673,14 @@ $("#q").addEventListener("input",function(e){
   },420);
 });
 $("#treePanel").addEventListener("click",function(e){
+  const ct=e.target.closest(".coldtog");
+  if(ct){SHOWCOLD=!SHOWCOLD;try{localStorage.setItem("zju_cold_show",SHOWCOLD?"1":"0");}catch(err){}buildTree();return;}
   const ch=e.target.closest(".ch");
   if(ch&&!e.target.closest(".kp")){
     const id=ch.dataset.ch;
     if(curCh===id&&!q){ch.classList.toggle("open");return;}
     curCh=id;const c=CH[id];
-    if(c.kps.length){curKp=c.kps[0].id;}
+    if(c.kps.length){const f=c.kps.filter(function(k){return !k.cold;})[0]||c.kps[0];curKp=f.id;}
     buildTree();showView("knowledge");renderKnowledge();
     return;
   }
@@ -2702,6 +2938,7 @@ function renderKnowledge(){
     '<div class="kmeta"><span class="stars">'+"★".repeat(k.pri)+"☆".repeat(3-k.pri)+'</span>'+
       '<span>'+(ch.subject.stage==="强化"?"张宇《高数 18 讲》· 强化专题":"张宇《基础30讲》"+(ch.zy||""))+'</span>'+
       ((k.hz&&k.hz.n)?'<span class="hzp">近六年 '+k.hz.n+' 次</span>':'')+'</div>'+
+    (k.cold?'<div class="coldbar">❄ 冷宫卡 · 六年真题零命中。大纲仍要求，认识即可，别在它身上耗整块时间。</div>':'')+
     ((k.verify&&k.verify.pending&&k.verify.pending.length)?'<div class="verify">⚠ 待核验：'+k.verify.pending.map(esc).join("；")+'</div>':'')+
     ((k.style==="xd")?xdCard(k):((k.style==="gl")?glCard(k):(
 '<div class="card-section"><h4 class="section-title">一句话定位</h4>'+
@@ -2872,6 +3109,7 @@ function debtList(){
   const out=[];
   ALL.forEach(function(k){
     if(SUBSTAGE[k.subject]!==STAGE)return;
+    if(k.cold)return;
     const st=S.knowledgeStatus[k.id]||{};
     const conf=st.confidence||0;
     const open=S.errors.filter(function(e){return e.kpId===k.id&&e.status!=="已掌握";}).length;
@@ -3365,12 +3603,14 @@ function openBox(){
     $("#box-hit").dataset.bound="1";
     $("#box-hit").addEventListener("click",function(){
       const pk=boxPick;
+      calibMark(pk&&pk.kpId,true);
       addXP(20,"错题盲盒 · 重做对了");
       toast(pk&&pk.source?("翻篇："+pk.source):"翻篇了",true);
       closeBox();
     });
     $("#box-miss").addEventListener("click",function(){
       const pk=boxPick;
+      calibMark(pk&&pk.kpId,false);
       if(pk&&KP[pk.kpId])toast("先回「"+KP[pk.kpId].title+"」把这一步再过一遍");
       else toast("先回原卡把这一步再过一遍");
       closeBox();
@@ -3641,6 +3881,31 @@ $("#vm-btn").addEventListener("click",function(){
   if(an)an.addEventListener("click",vmSubmit);
 })();
 $("#ai").addEventListener("click",e=>{if(e.target.id==="ai")closeAI();});
+/* --- 整卷模拟 --- */
+(function(){
+  const mo=$("#mock");
+  if(!mo)return;
+  mo.addEventListener("click",function(e){
+    if(e.target.id==="mock"){closeMock();return;}
+    const y=e.target.closest("[data-y]");
+    if(y){MOCK.y=y.dataset.y;MOCK.st={};$("#mock-res").innerHTML="";mockYears();return;}
+    const b=e.target.closest("#mock-list button[data-no]");
+    if(b){const no=b.dataset.no,st=b.dataset.st;MOCK.st[no]=st;
+      const row=b.closest(".mkrow");
+      row.querySelectorAll(".mks button").forEach(function(x){x.classList.toggle("on",x.dataset.st===st);});
+      return;}
+    if(e.target.id==="mock-start"){mockStart();return;}
+    if(e.target.id==="mock-submit"){mockSubmit();return;}
+    if(e.target.id==="mock-close"){closeMock();return;}
+  });
+})();
+(function(){
+  const sl=$("#snap-list");
+  if(sl)sl.addEventListener("click",function(e){
+    const b=e.target.closest("[data-snap]");if(!b||b.disabled)return;
+    snapRestore(Number(b.dataset.snap));
+  });
+})();
 $("#e-save").addEventListener("click",submitEntry);
 $("#e-cancel").addEventListener("click",closeEntry);
 $("#entry").addEventListener("click",e=>{if(e.target.id==="entry")closeEntry();});
@@ -3671,7 +3936,7 @@ function autoBackup(){
 $("#btn-export").addEventListener("click",()=>{
   $("#json").value=JSON.stringify(S,null,2);
   $("#bk-auto").checked=localStorage.getItem(BK_AUTO)==="1";
-  updateBackupInfo();
+  updateBackupInfo();renderSnaps();
   $("#modal").classList.add("on");
   if(!rtTopModal())rtPush({kind:"modal",close:function(){$("#modal").classList.remove("on");}});
 });
@@ -3714,7 +3979,10 @@ $("#file-import").addEventListener("change",e=>{
          dailyLogs:Array.isArray(d.dailyLogs)?d.dailyLogs:((prev&&prev.dailyLogs)||[]),
          wishlist:Array.isArray(d.wishlist)?d.wishlist:((prev&&prev.wishlist)||null),
          xpAwarded:(d.xpAwarded&&typeof d.xpAwarded==="object")?d.xpAwarded:((prev&&prev.xpAwarded)||{}),
-         redeemed:Array.isArray(d.redeemed)?d.redeemed:((prev&&prev.redeemed)||[])};
+         redeemed:Array.isArray(d.redeemed)?d.redeemed:((prev&&prev.redeemed)||[]),
+         forged:(d.forged&&typeof d.forged==="object")?d.forged:((prev&&prev.forged)||{}),
+         calib:(d.calib&&typeof d.calib==="object")?d.calib:((prev&&prev.calib)||{}),
+         mockExams:Array.isArray(d.mockExams)?d.mockExams:((prev&&prev.mockExams)||[])};
       save();buildTree();renderStats();
       showView("knowledge");renderKnowledge();
       alert("已导入 "+S.errors.length+" 条错题"+(S.wallet?"，XP "+(S.wallet.xp||0)+"、连续 "+((S.wallet.streak)||0)+" 天一并恢复":"")+"。");
@@ -4294,7 +4562,7 @@ maybeMonthly();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612031449";
+  var V="202612031507";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
