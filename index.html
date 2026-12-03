@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612030838">
+<link rel="stylesheet" href="assets/katex.css?v=202612030847">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -75,6 +75,29 @@ header{position:sticky;top:0;z-index:100;background:rgba(5,8,17,.82);
 .xhint span{flex:1;min-width:180px}
 .xhint .btn{padding:5px 11px;font-size:12px}
 .xhint .xh-x{border:none;background:none;color:#b9b2a2;font-size:16px;cursor:pointer;line-height:1;padding:0 2px}
+/* 题眼雷达 */
+.rdr{display:flex;gap:9px;align-items:flex-start;margin:12px 0 2px;padding:11px 13px;border-radius:10px;
+  background:linear-gradient(100deg,#fdf2ee,#fdf8f0 62%,#fdfaf3);border:1px solid #f0d8cc;border-left:3px solid #c5604a}
+.rdr .rdr-l{flex:0 0 auto;font-size:11px;letter-spacing:1px;color:#b4523c;font-weight:600;padding-top:1px}
+.rdr .rdr-t{flex:1;min-width:0;font-size:13px;line-height:1.85;color:#5c4436}
+.rdr .rdr-t b{color:#a8432f}
+/* 马甲标签 */
+.disg{margin:8px 0 2px;font-size:12.5px;line-height:1.75;color:#7b5a3c;background:#fbf5ea;
+  border:1px dashed #e4d2b6;border-radius:8px;padding:7px 10px}
+.disg b{color:#a9762f;font-weight:600;margin-right:4px}
+.xnum{display:inline-block;font-size:11px;color:#b07a2a;border:1px solid #e8d5b2;border-radius:999px;padding:1px 7px;margin-left:6px}
+/* 一题串考点 */
+#e-extra{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.xchip{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#6f5a38;background:#f8f1e2;
+  border:1px solid #e7d6b5;border-radius:999px;padding:3px 6px 3px 10px}
+.xchip button{border:none;background:none;color:#b9a887;cursor:pointer;font-size:13px;line-height:1;padding:0 2px}
+.xempty{font-size:12px;color:#b6b0a4}
+.xadd{font-family:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px dashed #dccfb8;
+  background:#fff;color:#8d7a58;cursor:pointer}
+/* 熔炼火环 */
+.node-item.forged{position:relative;box-shadow:0 0 0 2px #FCFCFA,0 0 0 4px rgba(198,86,52,.82),0 0 14px 3px rgba(220,110,60,.5)}
+.node-item .forgemark{position:absolute;top:-9px;left:-8px;font-size:11px;line-height:1;
+  filter:drop-shadow(0 1px 2px rgba(160,70,40,.35))}
 .tab{font-family:inherit;font-size:13.5px;color:var(--ink2);background:none;border:none;
   padding:7px 14px;border-radius:9px;cursor:pointer;white-space:nowrap;transition:.18s}
 .tab:hover{color:#fff;background:rgba(255,255,255,.05)}
@@ -1419,6 +1442,11 @@ body{background-color:#FCFCFA!important}
       <button type="button" class="kp-open" id="e-kp-open"><span id="e-kp-show">选择知识点</span><i>›</i></button></div>
     <div class="ef" id="e-kp-fixed-wrap" hidden><label>关联知识点</label>
       <div class="fixedkp" id="e-kp-fixed"></div></div>
+    <div class="ef"><label>一题串了几个考点<span class="vsub">（选填，最多再串 2 个；三个一起标已掌握会点亮火环）</span></label>
+      <div id="e-extra"></div>
+      <div style="margin-top:7px"><button type="button" class="xadd" id="e-extra-add">+ 串联考点</button></div></div>
+    <div class="ef"><label>本题伪装成<span class="vsub">（选填，给冲刺期的自己看）</span></label>
+      <input id="e-disg" type="text" placeholder="例：伪装成高斯公式，其实考「挖洞法」+ 偏导数连续" autocomplete="off"></div>
     <div class="ef"><label>错误类型</label>
       <div class="kp-tags" id="e-type-tags"></div>
       <input type="hidden" id="e-type"></div>
@@ -1478,7 +1506,7 @@ const KEY = "zju_math_panel_v1";
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function defaults(){return {version:1,updated:today(),knowledgeStatus:{},errors:[],
   wallet:{xp:0,totalXp:0,streak:0,lastSettleDate:"",shields:0},
-  today:null,dailyLogs:[],wishlist:null,xpAwarded:{},redeemed:[]};}
+  today:null,dailyLogs:[],wishlist:null,xpAwarded:{},redeemed:[],forged:{}};}
 function load(){
   try{const raw=JSON.parse(localStorage.getItem(KEY));
     if(!raw||typeof raw!=="object") return defaults();
@@ -1489,7 +1517,8 @@ function load(){
       dailyLogs:Array.isArray(raw.dailyLogs)?raw.dailyLogs:[],
       wishlist:Array.isArray(raw.wishlist)?raw.wishlist:null,
       xpAwarded:(raw.xpAwarded&&typeof raw.xpAwarded==="object")?raw.xpAwarded:{},
-      redeemed:Array.isArray(raw.redeemed)?raw.redeemed:[]};
+      redeemed:Array.isArray(raw.redeemed)?raw.redeemed:[],
+      forged:(raw.forged&&typeof raw.forged==="object")?raw.forged:{}};
   }catch(e){return defaults();}
 }
 let idbReady=false;
@@ -1770,10 +1799,11 @@ function renderStarmap(){
       m.nodes.forEach(function(nd,i){
         const nm=esc(plain(nd.k.title));
         const ne=errByKp[nd.k.id]||0,hot=ne>=HOT_N;
-        html+='<button class="node-item node-'+nd.c+(hot?" hot":"")+'" aria-label="'+nm+' · '+nd.c+'★'+(hot?" · 高危":"")+'"'+
+        const fg=(S.forged&&S.forged[nd.k.id]&&daysSince(S.forged[nd.k.id])<=30);
+        html+='<button class="node-item node-'+nd.c+(hot?" hot":"")+(fg?" forged":"")+'" aria-label="'+nm+' · '+nd.c+'★'+(hot?" · 高危":"")+(fg?" · 已熔炼":"")+'"'+
           ' data-name="'+nm+'" data-meta="'+esc("第"+m.ch.no+"讲 · "+m.ch.name+" · "+nd.c+"★")+'"'+
           ' data-kp="'+nd.k.id+'" data-c="'+nd.c+'"'+(hot?' data-hot="'+ne+'"':'')+'>'+(i+1)+
-          (hot?'<i class="hotmark">⚠</i>':"")+'</button>';
+          (hot?'<i class="hotmark">⚠</i>':"")+(fg?'<i class="forgemark">🔥</i>':"")+'</button>';
       });
       html+='</div></div>';
     });
@@ -2560,6 +2590,7 @@ function renderKnowledge(){
       '<span class="badge bp p'+k.pri+'">'+(k.pri===3?"高频":k.pri===2?"中频":"低频")+'</span>'+
       '<span class="badge bd">'+(k.depth==="compact"?"compact":"full")+'</span>'+
     '</div></div>'+
+    ((ch.subject.stage==="强化"&&k.radar)?'<div class="rdr"><span class="rdr-l">🚨 题眼雷达</span><span class="rdr-t">'+mdInline(k.radar)+'</span></div>':'')+
     '<div class="kmeta"><span class="stars">'+"★".repeat(k.pri)+"☆".repeat(3-k.pri)+'</span>'+
       '<span>'+(ch.subject.stage==="强化"?"张宇《高数 18 讲》· 强化专题":"张宇《基础30讲》"+(ch.zy||""))+'</span></div>'+
     ((k.verify&&k.verify.pending&&k.verify.pending.length)?'<div class="verify">⚠ 待核验：'+k.verify.pending.map(esc).join("；")+'</div>':'')+
@@ -2724,7 +2755,7 @@ function kpOptions(){
   }));
   return opts;
 }
-let entryKp=null,kpDraft=null;
+let entryKp=null,kpDraft=null,kpTarget="main",entryExtra=[];
 let entryMood="";
 function moodTags(sel){
   const box=$("#e-mood");if(!box)return;
@@ -2768,8 +2799,21 @@ function kpNow(){
   if(kpDraft&&KP[kpDraft]){el.hidden=false;el.innerHTML="已选：<b>"+esc(plain(KP[kpDraft].title))+"</b>";}
   else{el.hidden=true;el.innerHTML="";}
 }
-function openKpPick(){
-  kpDraft=entryKp;
+function extraRender(){
+  const box=$("#e-extra");if(!box)return;
+  box.innerHTML=entryExtra.length?entryExtra.map(function(id){
+    return '<span class="xchip">'+esc(plain(KP[id]?KP[id].title:id))+
+      '<button type="button" data-x="'+id+'" aria-label="移除">×</button></span>';
+  }).join(""):'<span class="xempty">还没串联</span>';
+  box.querySelectorAll("[data-x]").forEach(function(b){
+    b.addEventListener("click",function(){
+      entryExtra=entryExtra.filter(function(x){return x!==b.dataset.x;});extraRender();
+    });
+  });
+}
+function openKpPick(target){
+  kpTarget=target||"main";
+  kpDraft=(kpTarget==="extra")?null:entryKp;
   const q=$("#kp-q");if(q)q.value="";
   kpRender("");
   const m=$("#kpick");if(!m||m.classList.contains("on"))return;
@@ -2779,6 +2823,10 @@ function openKpPick(){
 function closeKpPick(){rtBack(function(){$("#kpick").classList.remove("on");});}
 function kpConfirm(){
   if(!kpDraft)return;
+  if(kpTarget==="extra"){
+    if(kpDraft!==entryKp&&entryExtra.indexOf(kpDraft)<0&&entryExtra.length<2)entryExtra.push(kpDraft);
+    extraRender();closeKpPick();return;
+  }
   entryKp=kpDraft;entryKpLabel();
   closeKpPick();
 }
@@ -2795,6 +2843,15 @@ function openEntry(kpId,pre){
     $("#e-title").textContent="记一道错题";
   }
   $("#e-src").value="";$("#e-note").value="";
+  const dg=$("#e-disg");if(dg)dg.value=(pre&&pre.disguise)||"";
+  entryExtra=(pre&&Array.isArray(pre.kpIds))?pre.kpIds.filter(function(id){return id!==kpId&&KP[id];}).slice(0,2):[];
+  extraRender();
+  const eaBtn=document.getElementById("e-extra-add");
+  if(eaBtn)eaBtn.onclick=function(){
+    if(!entryKp){toast("先选主考点，再串其它");return;}
+    if(entryExtra.length>=2){toast("最多串 3 个考点，够了");return;}
+    openKpPick("extra");
+  };
   const ahaBox=$("#e-aha");if(ahaBox)ahaBox.checked=false;
   const exWrap=$("#e-explain-wrap"),exBox=$("#e-explain");
   if(exWrap)exWrap.hidden=true;if(exBox)exBox.value="";
@@ -2817,8 +2874,11 @@ function submitEntry(){
   const explainTxt=(($("#e-explain")?.value)||"").trim();
   if(!KP[kpId]){toast("先选一个关联知识点");openKpPick();return;}
   if(!note){toast("写一句错因再存");$("#e-note").focus();return;}
+  const disg=$("#e-disg")?$("#e-disg").value.trim():"";
+  const kpIds=[kpId].concat(entryExtra.filter(function(id){return id!==kpId&&KP[id];}));
   S.errors.unshift({id:"e"+Date.now(),kpId:kpId,chapter:KP[kpId].chapter,stage:stageKeyOfKp(kpId),
     type:errType,note:note,source:$("#e-src").value.trim(),aha:ahaOk,explain:explainTxt,mood:entryMood||"",
+    disguise:disg,kpIds:kpIds.length>1?kpIds:undefined,
     status:"未攻克",date:today(),step:null});
   save();autoBackup();closeEntry();buildTree();renderStats();
   /* 星历：基础 +10；底层思维断裂类（方法误选/推导跳步/思维惯性）写了纠正 +20；勾选想通 +30 */
@@ -3054,6 +3114,7 @@ function renderErrors(){
   const xg=$("#x-go");if(xg)xg.addEventListener("click",function(){crossHint=null;setStage("基础");showView("errors");});
   const xc=$("#x-close");if(xc)xc.addEventListener("click",function(){crossHint=null;renderErrors();});
   $("#e-new").addEventListener("click",()=>openEntry(null));
+
   const aiBtn=$("#e-ai");if(aiBtn)aiBtn.addEventListener("click",()=>openAI());
   const boxBtn=$("#e-box");if(boxBtn)boxBtn.addEventListener("click",()=>openBox());
   box.querySelectorAll("[data-ft]").forEach(b=>b.addEventListener("click",()=>{
@@ -3072,6 +3133,17 @@ function errStamp(e){
   if(dt)return stampText(dt.toISOString());
   return "";
 }
+function forgeKps(e){
+  const ids=((e&&Array.isArray(e.kpIds)&&e.kpIds.length)?e.kpIds:[(e||{}).kpId])
+    .filter(function(id){return id&&KP[id];});
+  const uniq=[];ids.forEach(function(id){if(uniq.indexOf(id)<0)uniq.push(id);});
+  if(uniq.length<2)return [];
+  S.forged=S.forged||{};
+  uniq.forEach(function(id){S.forged[id]=today();});
+  if(uniq.length>=3)addXP(15,"多维熔炼 ×"+uniq.length);
+  save();
+  return uniq;
+}
 function paintList(){
   const box=$("#elist");if(!box)return;
   const pool=stageErrors();
@@ -3089,8 +3161,10 @@ function paintList(){
       '<div class="body">'+
       (gh?'<div class="revtag">🔁 已掌握 '+daysSince(e.masteredAt)+' 天 · 今天它回来了</div>':'')+
       '<div class="note">'+esc(e.note)+'</div>'+
+      (e.disguise?'<div class="disg"><b>🎭 本题伪装成</b>'+esc(String(e.disguise).replace(/^伪装成[，,：:]?/,""))+'</div>':'')+
       '<div class="sub2"><span class="src">'+esc(e.source||"手动记录")+'</span> · '+e.date+' · '+
-        (k?(esc(CH[k.chapter].name)+' / '+esc(k.title)):'未关联')+'</div>'+
+        (k?(esc(CH[k.chapter].name)+' / '+esc(k.title)):'未关联')+
+        ((e.kpIds&&e.kpIds.length>1)?'<span class="xnum">串 '+e.kpIds.length+' 考点</span>':'')+'</div>'+
       '<div class="e-stamp">'+errStamp(e)+'</div>'+
       (gh?'<div class="revbtns"><button class="ok" data-rev="ok" data-id="'+e.id+'">✓ 又做对了</button>'+
            '<button class="bad" data-rev="bad" data-id="'+e.id+'">✗ 还是错了</button></div>':'')+
@@ -3107,8 +3181,12 @@ function paintList(){
     if(e.status==="已掌握"){
       S.xpAwarded=S.xpAwarded||{};
       if(!S.xpAwarded[e.id]){S.xpAwarded[e.id]=1;wbToday().mastered+=1;addXP(30,"攻克一题");}
-    }
-    toast("已标为「"+e.status+"」");
+      const ids=forgeKps(e);
+      if(ids.length>=2){
+        toast("🔥 熔炼 "+ids.length+" 个考点，星图已亮火环");
+        if(!$("#v-map").hidden)renderStarmap();
+      }else{toast("已标为「"+e.status+"」");}
+    }else{toast("已标为「"+e.status+"」");}
   }));
   box.querySelectorAll("[data-rev]").forEach(b=>b.addEventListener("click",()=>{
     const e=S.errors.find(x=>x.id===b.dataset.id);if(!e)return;
@@ -3903,7 +3981,8 @@ maybeMonthly();
   idbReady=true;
   if(!newer){idbPut(S);return;}
   S={version:remote.version||1,updated:remote.updated||today(),
-     knowledgeStatus:remote.knowledgeStatus||{},errors:remote.errors.map(normErr)};
+     knowledgeStatus:remote.knowledgeStatus||{},errors:remote.errors.map(normErr),
+     forged:remote.forged||{}};
   save();buildTree();renderStats();renderKnowledge();
   toast("已从本机索引恢复 "+S.errors.length+" 条记录");
 })();
@@ -3912,7 +3991,7 @@ maybeMonthly();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612030838";
+  var V="202612030847";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
