@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612031559">
+<link rel="stylesheet" href="assets/katex.css?v=202612031624">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -1393,6 +1393,24 @@ body{background-color:#FCFCFA!important}
 .daybar .dc{font-size:10.5px;color:var(--ink2);padding:2.5px 7px;border-radius:9px;
   background:rgba(255,255,255,.5);border:1px solid rgba(200,169,106,.2);white-space:nowrap}
 .daybar .dc.on{color:#A9803C;border-color:rgba(200,169,106,.42);text-decoration:line-through;opacity:.7}
+.daybar .dc-cal{margin-left:auto;background:transparent;border:none;color:#A9803C;padding:2px 1px;font-size:10.5px;cursor:pointer}
+.pwk{border:1px solid var(--line);border-radius:10px;margin:7px 0;overflow:hidden;background:rgba(255,255,255,.5)}
+.pwh{display:flex;align-items:baseline;gap:7px;padding:9px 11px;cursor:pointer}
+.pwh b{font-size:11.5px;color:#A9803C;letter-spacing:.5px;flex:none}
+.pwh span{font-size:11px;color:var(--ink2);flex:none}
+.pwh em{font-size:10.5px;color:var(--ink3);font-style:normal;margin-left:auto;text-align:right}
+.pwd{display:none;padding:0 11px 9px}
+.pwk.on .pwd{display:block}
+.pwk.on .pwh{background:rgba(200,169,106,.07)}
+.pday{display:flex;gap:8px;padding:4px 0;font-size:11px;color:var(--ink3);border-top:1px dashed rgba(0,0,0,.045)}
+.pday.now{color:var(--ink)}
+.pday.now .pd{color:#A9803C;font-weight:600}
+.pday .pd{flex:none;width:58px;color:var(--ink2)}
+.pday .pl{flex:1;line-height:1.55}
+.pnote{font-size:10.5px;color:var(--ink3);padding:5px 0 2px;border-top:1px dashed rgba(0,0,0,.045)}
+.pnds{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.pnds span{font-size:10.5px;color:var(--ink3);background:rgba(200,169,106,.08);border:1px solid rgba(200,169,106,.2);border-radius:8px;padding:3px 8px}
+.pnds span b{color:#A9803C;font-weight:600;margin-right:4px}
 .daybar.settle{background:rgba(124,150,177,.07);border-color:rgba(124,150,177,.2);border-left-color:#8FA3B8}
 .recall{margin:10px 0 4px;font-size:11.5px;color:var(--ink3);letter-spacing:.4px}
 </style>
@@ -1560,6 +1578,15 @@ body{background-color:#FCFCFA!important}
       <button class="btn" id="mock-close" type="button">关闭</button>
     </div>
     <div class="mockres" id="mock-res"></div>
+  </div>
+</div>
+
+<div class="modal" id="plan">
+  <div class="mbox mbox-plan">
+    <h3>基础轮 · 作战日历</h3>
+    <p id="plan-sub">45 个学习日 · 131 张 · 周日只结算</p>
+    <div class="planbox" id="plan-body"></div>
+    <div class="erow"><button class="btn" id="plan-close" type="button">关闭</button></div>
   </div>
 </div>
 
@@ -3107,7 +3134,10 @@ function renderKnowledge(){
     b.addEventListener("click",function(){gotoKp(b.dataset.debt);});
   });
   const dg2=$("#debt-go");if(dg2)dg2.addEventListener("click",openDebt);
+  const plc=$("#plan-close");if(plc)plc.addEventListener("click",function(){
+    const m=$("#plan");m.classList.remove("on");rtBack();});
   const db2=$("#daybar");if(db2)db2.addEventListener("click",function(){gotoKp(db2.dataset.kp);});
+  const dcal=$("#dcal");if(dcal)dcal.addEventListener("click",function(ev){ev.stopPropagation();openPlan();});
   const ds2=$("#daybar-settle");if(ds2)ds2.addEventListener("click",function(){
     if(S.errors.filter(function(e){return e.status!=="已掌握";}).length)openDebt();
     else{const t=document.querySelector('[data-view="errors"]');if(t)t.click();}
@@ -3125,6 +3155,53 @@ function renderKnowledge(){
 
 
 /* ---------- 📌 今日待收债 ---------- */
+/* ---------- 📅 基础轮日历 ---------- */
+function planToday(){
+  var P=DATA.plan;if(!P||!P.weeks)return null;
+  var t=today(),cur=null,done=0,n=0;
+  P.weeks.forEach(function(w){
+    w.days.forEach(function(d){
+      n++;
+      if(d.d<=t){done+=d.g.length;cur={w:w,d:d,n:n};}
+    });
+  });
+  return {P:P,cur:cur,done:done};
+}
+function planSheet(){
+  var r=planToday();if(!r)return "";
+  var P=r.P,t=today(),html="";
+  P.weeks.forEach(function(w){
+    var open=(r.cur&&r.cur.w.k===w.k)||(!r.cur&&w.i===1);
+    var days=w.days.map(function(d){
+      var names=d.g.map(function(id){
+        var k=KP[id];return k?esc(String(plain(k.title)).replace(/\$/g,"")):id;
+      }).join(" · ");
+      return '<div class="pday'+(d.d===t?" now":"")+'"><span class="pd">'+d.m+' 周'+d.wd+'</span>'+
+        '<span class="pl">'+names+'</span></div>';
+    }).join("");
+    html+='<div class="pwk'+(open?" on":"")+'" data-w="'+w.k+'">'+
+      '<div class="pwh"><b>W'+String(w.i).padStart(2,"0")+'</b><span>'+w.a+'–'+w.b+'</span>'+
+      '<em>'+esc(w.lab)+' · '+w.n+' 张</em></div>'+
+      '<div class="pwd">'+days+(w.note?'<div class="pnote">'+esc(w.note)+'</div>':'')+'</div></div>';
+  });
+  html+='<div class="pnds">'+P.nodes.map(function(x){
+    return '<span><b>'+esc(x[0])+'</b>'+esc(x[1])+'</span>';
+  }).join("")+'</div>';
+  return html;
+}
+function openPlan(){
+  var body=$("#plan-body");if(!body)return;
+  body.innerHTML=planSheet();
+  body.querySelectorAll(".pwh").forEach(function(h){
+    h.addEventListener("click",function(){h.parentNode.classList.toggle("on");});
+  });
+  var sub=$("#plan-sub"),r=planToday();
+  if(sub&&r)sub.textContent=r.cur
+    ? ("第 "+r.cur.n+" / "+r.P.nDays+" 个学习日 · 今天 "+r.cur.d.g.length+" 张 · 共 "+r.P.total+" 张")
+    : (r.P.nDays+" 个学习日 · "+r.P.total+" 张 · 周日只结算");
+  var m=$("#plan");m.classList.add("on");
+  rtPush({kind:"modal",close:function(){m.classList.remove("on");}});
+}
 /* ---------- ⏰ 今日配额 / 每日提醒 ---------- */
 var DAY_QUOTA=3;
 function planQueue(n){
@@ -3157,7 +3234,8 @@ function settleHTML(){
   var dim=open?("手上还有 "+open+" 道错题没消化"):"手上没有欠债，拿一道真题练手就好";
   return '<div class="daybar settle" id="daybar-settle">'+
     '<div class="db-h"><b>'+head+'</b><em>'+dim+'</em><span class="db-go">'+(open?"去清债 ›":"看看暗礁 ›")+'</span></div>'+
-    '<div class="db-l"><span class="dc">只做题，不推进度</span><span class="dc">把这周发虚的挑出来重做</span><span class="dc">错题进暗礁</span></div></div>';
+    '<div class="db-l"><span class="dc">只做题，不推进度</span><span class="dc">把这周发虚的挑出来重做</span>'+
+    (STAGE==="基础"?'<span class="dc dc-cal" id="dcal">日历 ›</span>':'')+'</div></div>';
 }
 function dayHTML(){
   AT_HOME_DRAWN=true;
@@ -3184,7 +3262,7 @@ function dayHTML(){
   }).join("");
   return '<div class="daybar" id="daybar" data-kp="'+target.id+'">'+
     '<div class="db-h"><b>⏰ '+head+'</b>'+(dim?'<em>'+dim+'</em>':'')+'<span class="db-go">'+go+'</span></div>'+
-    '<div class="db-l">'+names+'</div></div>';
+    '<div class="db-l">'+names+(STAGE==="基础"?'<span class="dc dc-cal" id="dcal">日历 ›</span>':'')+'</div></div>';
 }
 function debtList(){
   const out=[];
@@ -4643,7 +4721,7 @@ maybeMonthly();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612031559";
+  var V="202612031624";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
