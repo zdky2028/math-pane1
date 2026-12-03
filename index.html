@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612030847">
+<link rel="stylesheet" href="assets/katex.css?v=202612030912">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -75,12 +75,18 @@ header{position:sticky;top:0;z-index:100;background:rgba(5,8,17,.82);
 .xhint span{flex:1;min-width:180px}
 .xhint .btn{padding:5px 11px;font-size:12px}
 .xhint .xh-x{border:none;background:none;color:#b9b2a2;font-size:16px;cursor:pointer;line-height:1;padding:0 2px}
-/* 题眼雷达 */
-.rdr{display:flex;gap:9px;align-items:flex-start;margin:12px 0 2px;padding:11px 13px;border-radius:10px;
-  background:linear-gradient(100deg,#fdf2ee,#fdf8f0 62%,#fdfaf3);border:1px solid #f0d8cc;border-left:3px solid #c5604a}
-.rdr .rdr-l{flex:0 0 auto;font-size:11px;letter-spacing:1px;color:#b4523c;font-weight:600;padding-top:1px}
-.rdr .rdr-t{flex:1;min-width:0;font-size:13px;line-height:1.85;color:#5c4436}
-.rdr .rdr-t b{color:#a8432f}
+/* 题眼雷达（折叠 · 降权） */
+.rdr2{margin:2px 0 16px}
+.rdr2-h{width:100%;text-align:left;font-family:inherit;font-size:11.5px;letter-spacing:.3px;
+  color:#a29a8b;background:#f8f7f3;border:1px dashed #ddd8cc;border-radius:8px;padding:8px 11px;cursor:pointer}
+.rdr2-h:hover{color:#8d8577;border-color:#cfc8b8}
+.rdr2[data-open="1"] .rdr2-h{border-radius:8px 8px 0 0;border-bottom-style:solid;border-bottom-color:#ece8de}
+.rdr2-b{background:#fbfaf7;border:1px dashed #e3ded2;border-top:none;border-radius:0 0 8px 8px;
+  padding:10px 12px;font-size:12.5px;line-height:1.9;color:#6f6a60}
+.rdr2-b .rr-line+.rr-line{margin-top:6px}
+.rdr2-b .alt{margin-top:7px;padding-top:7px;border-top:1px dotted #e5e0d5;color:#7a7264}
+.rdr2-b .k{display:inline-block;font-size:11px;color:#9c917d;font-weight:600;margin-right:6px;
+  border:1px solid #e6e0d3;border-radius:4px;padding:0 5px}
 /* 马甲标签 */
 .disg{margin:8px 0 2px;font-size:12.5px;line-height:1.75;color:#7b5a3c;background:#fbf5ea;
   border:1px dashed #e4d2b6;border-radius:8px;padding:7px 10px}
@@ -2565,6 +2571,16 @@ function memoryEchoHTML(st){
   return '<div class="echo-old">'+days+' 天前，你曾在这里写下过：「'+esc(head)+'」。现在的你，更稳了吗？</div>';
 }
 
+function rdrBlock(r){
+  if(!r)return "";
+  return '<div class="rdr2" data-open="0">'+
+    '<button type="button" class="rdr2-h" aria-expanded="false">🚨 卡住了？点此展开题眼雷达</button>'+
+    '<div class="rdr2-b" hidden>'+
+      '<div class="rr-line"><span class="k">候选①</span>'+mdInline(r.a||"")+'</div>'+
+      (r.cond?'<div class="rr-line"><span class="k">适用条件</span>'+mdInline(r.cond)+'</div>':'')+
+      (r.alt?'<div class="rr-line alt"><span class="k">若不是</span>'+mdInline(r.alt)+'</div>':'')+
+    '</div></div>';
+}
 function renderKnowledge(){
   const box=$("#v-knowledge"),ch=CH[curCh];
   const backLabel=(cameFrom==="map")?"← 返回星野":"← 返回列表";
@@ -2590,7 +2606,6 @@ function renderKnowledge(){
       '<span class="badge bp p'+k.pri+'">'+(k.pri===3?"高频":k.pri===2?"中频":"低频")+'</span>'+
       '<span class="badge bd">'+(k.depth==="compact"?"compact":"full")+'</span>'+
     '</div></div>'+
-    ((ch.subject.stage==="强化"&&k.radar)?'<div class="rdr"><span class="rdr-l">🚨 题眼雷达</span><span class="rdr-t">'+mdInline(k.radar)+'</span></div>':'')+
     '<div class="kmeta"><span class="stars">'+"★".repeat(k.pri)+"☆".repeat(3-k.pri)+'</span>'+
       '<span>'+(ch.subject.stage==="强化"?"张宇《高数 18 讲》· 强化专题":"张宇《基础30讲》"+(ch.zy||""))+'</span></div>'+
     ((k.verify&&k.verify.pending&&k.verify.pending.length)?'<div class="verify">⚠ 待核验：'+k.verify.pending.map(esc).join("；")+'</div>':'')+
@@ -2609,6 +2624,7 @@ function renderKnowledge(){
       }).join("")+'</ul></div>':'')+
     ((k.cond&&k.cond.length)?'<div class="card-section"><h4 class="section-title">适用条件与缺失后果</h4><ul class="cond">'+
       k.cond.map(c=>'<li><div class="need">'+mdInline(c.need)+'</div><div class="cost">'+mdInline(c.cost)+'</div></li>').join("")+'</ul></div>':'')+
+    ((ch.subject.stage==="强化"&&k.radar2)?rdrBlock(k.radar2):'')+
     '<div class="card-section"><h4 class="section-title">解题步骤模板</h4><div class="sechint">哪一步卡住就点右「卡住」并选错误类型，会自动进薄弱点</div>'+
       '<ol class="steps">'+k.steps.map((t,i)=>stepHTML(k,i,t)).join("")+'</ol></div>'+
     '<div class="card-section"><h4 class="section-title">易错点</h4><ul class="trap">'+k.traps.map(t=>"<li>"+mdInline(t)+"</li>").join("")+'</ul></div>'
@@ -2741,6 +2757,14 @@ function renderKnowledge(){
   }));
   box.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",()=>gotoKp(el.dataset.nav,null,el.dataset.dir==="prev"?-1:1)));
   box.querySelectorAll("[data-jump]").forEach(el=>el.addEventListener("click",()=>gotoKp(el.dataset.jump)));
+  box.querySelectorAll(".rdr2-h").forEach(function(b){
+    b.addEventListener("click",function(){
+      const w=b.parentNode,open=w.getAttribute("data-open")==="1";
+      w.setAttribute("data-open",open?"0":"1");
+      b.setAttribute("aria-expanded",open?"false":"true");
+      const body=w.querySelector(".rdr2-b");if(body)body.hidden=open;
+    });
+  });
   renderStats();
 }
 
@@ -3991,7 +4015,7 @@ maybeMonthly();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612030847";
+  var V="202612030912";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
