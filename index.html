@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612030831">
+<link rel="stylesheet" href="assets/katex.css?v=202612030838">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -69,6 +69,12 @@ header{position:sticky;top:0;z-index:100;background:rgba(5,8,17,.82);
 .stagebar .sb em{font-style:normal;font-size:10.5px;opacity:.65;margin-left:5px}
 .stagebar .sb:hover{border-color:#dbc9a6}
 .stagebar .sb.on{background:#f7f0e1;border-color:#e4d0aa;color:#7b5620;box-shadow:0 1px 6px rgba(180,150,90,.12)}
+.xhint{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 14px;padding:11px 13px;
+  border:1px solid #eadfc8;border-left:3px solid #d8b070;border-radius:10px;background:#fdf9f0;
+  font-size:12.5px;line-height:1.7;color:#7a6a4e}
+.xhint span{flex:1;min-width:180px}
+.xhint .btn{padding:5px 11px;font-size:12px}
+.xhint .xh-x{border:none;background:none;color:#b9b2a2;font-size:16px;cursor:pointer;line-height:1;padding:0 2px}
 .tab{font-family:inherit;font-size:13.5px;color:var(--ink2);background:none;border:none;
   padding:7px 14px;border-radius:9px;cursor:pointer;white-space:nowrap;transition:.18s}
 .tab:hover{color:#fff;background:rgba(255,255,255,.05)}
@@ -1528,6 +1534,31 @@ function subsOf(s){return DATA.subjects.filter(function(x){return stageOf(x)===s
 function curSubs(){return subsOf(STAGE);}
 function kpsOfStage(s){const out=[];subsOf(s).forEach(function(sub){sub.chapters.forEach(function(ch){ch.kps.forEach(function(k){out.push(k);});});});return out;}
 function firstKp(s){const a=kpsOfStage(s);return a[0]||null;}
+function curStageKey(){return STAGE==="强化"?"strong":"basic";}
+function stageKeyOfKp(kpId){const k=KP[kpId];return (k&&SUBSTAGE[k.subject]==="强化")?"strong":"basic";}
+function errStageKey(e){
+  if(e&&(e.stage==="basic"||e.stage==="strong"))return e.stage;
+  return stageKeyOfKp(e?e.kpId:null);
+}
+function stageErrors(){const key=curStageKey();
+  return S.errors.filter(function(e){return errStageKey(e)===key;});}
+/* 强化专题 → 基础讲：做错强化题时回查基础期同源考点 */
+const QH2BASE={"qh1":["gs-6","gs-5"],"qh2":["gs-2","gs-1"],"qh3":["gs-11","gs-8"],
+               "qh4":["gs-16"],"qh5":["gs-11","gs-9"],"qh6":["gs-14"]};
+let crossHint=null;
+function afterAddError(kpId){
+  const kp=KP[kpId];if(!kp)return;
+  if(curStageKey()!=="strong")return;
+  const bases=QH2BASE[kp.chapter];
+  if(!bases)return;
+  const twins=S.errors.filter(function(e){
+    return errStageKey(e)==="basic"&&e.status!=="已掌握"&&e.kpId!==kpId&&
+      KP[e.kpId]&&bases.indexOf(KP[e.kpId].chapter)>=0;});
+  if(!twins.length)return;
+  crossHint={n:twins.length,title:kp.title};
+  setTimeout(function(){toast("⚠️ 基础期这部分也没过关哦，要不要一起重做？");},480);
+  if(!$("#v-errors").hidden)renderErrors();
+}
 DATA.subjects.forEach(sub=>sub.chapters.forEach(ch=>{
   SUBSTAGE[sub.key]=stageOf(sub);
   CH[ch.id]=Object.assign({subject:sub},ch);
@@ -1678,8 +1709,13 @@ function setStage(s){
   const qi=document.getElementById("q");if(qi&&qi.value){qi.value="";q="";}
   const fk=firstKp(s);
   if(fk){curKp=fk.id;curCh=KP[curKp].chapter;}
-  buildTree();showView("knowledge");renderKnowledge();
-  paintStage();window.scrollTo(0,0);
+  buildTree();paintStage();
+  if(typeof curView!=="undefined"&&curView==="map"){renderStarmap();}
+  else if(typeof curView!=="undefined"&&curView==="heat"){renderHeat();}
+  else if(typeof curView!=="undefined"&&curView==="errors"){renderErrors();}
+  else{
+    showView("knowledge");renderKnowledge();window.scrollTo(0,0);
+  }
   toast("已切到「"+s+"」· "+kpsOfStage(s).length+" 张卡");
 }
 (function(){
@@ -2663,13 +2699,14 @@ function renderKnowledge(){
   }));
   box.querySelectorAll(".step-pick .f").forEach(ch=>ch.addEventListener("click",()=>{
     const i=+ch.dataset.step,ty=ch.dataset.type;
-    S.errors.unshift({id:"e"+Date.now(),kpId:k.id,chapter:k.chapter,type:ty,
+    S.errors.unshift({id:"e"+Date.now(),kpId:k.id,chapter:k.chapter,type:ty,stage:stageKeyOfKp(k.id),
       note:"步骤"+(i+1)+"｜"+plain(k.steps[i]),date:today(),step:i,source:"",status:"未攻克"});
     const s2=statusOf(k.id);const had=s2.confidence;
     s2.confidence=Math.max(0,had-1);s2.lastReview=today();s2.streak=0;
     S.knowledgeStatus[k.id]=s2;
     save();autoBackup();renderKnowledge();buildTree();renderStats();
     toast("已加入薄弱点："+ty+(had>0?"，信心 −1 星":""));
+    afterAddError(k.id);
   }));
   box.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",()=>gotoKp(el.dataset.nav,null,el.dataset.dir==="prev"?-1:1)));
   box.querySelectorAll("[data-jump]").forEach(el=>el.addEventListener("click",()=>gotoKp(el.dataset.jump)));
@@ -2780,7 +2817,7 @@ function submitEntry(){
   const explainTxt=(($("#e-explain")?.value)||"").trim();
   if(!KP[kpId]){toast("先选一个关联知识点");openKpPick();return;}
   if(!note){toast("写一句错因再存");$("#e-note").focus();return;}
-  S.errors.unshift({id:"e"+Date.now(),kpId:kpId,chapter:KP[kpId].chapter,
+  S.errors.unshift({id:"e"+Date.now(),kpId:kpId,chapter:KP[kpId].chapter,stage:stageKeyOfKp(kpId),
     type:errType,note:note,source:$("#e-src").value.trim(),aha:ahaOk,explain:explainTxt,mood:entryMood||"",
     status:"未攻克",date:today(),step:null});
   save();autoBackup();closeEntry();buildTree();renderStats();
@@ -2797,6 +2834,7 @@ function submitEntry(){
   if(!$("#v-knowledge").hidden)renderKnowledge();
   if(!$("#v-heat").hidden)renderHeat();
   toast("记录已入库",true);
+  afterAddError(kpId);
 }
 /* ---------- 口述复盘（输入法语音转文字 + 本地四维判分，零 API） ---------- */
 const VM_ITEMS=[{t:"触发条件",i:"适用前提",k:"cond"},
@@ -2934,7 +2972,7 @@ function vmConfirm(){
     return;
   }
   const first=misses[0]?misses[0].k:"cond";
-  S.errors.unshift({id:"e"+Date.now(),kpId:kpId,chapter:KP[kpId].chapter,type:VM_TYPE[first],
+  S.errors.unshift({id:"e"+Date.now(),kpId:kpId,chapter:KP[kpId].chapter,stage:stageKeyOfKp(kpId),type:VM_TYPE[first],
     note:"口述复盘 "+vmScore+"/4 通过，缺："+misses.map(function(m){return m.i;}).join("、"),
     source:"口述复盘 · 键盘语音",aha:false,explain:"",status:"未攻克",date:today(),step:null});
   save();autoBackup();
@@ -2943,13 +2981,15 @@ function vmConfirm(){
   closeAI();buildTree();renderStats();
   if(!$("#v-errors").hidden)renderErrors();
   if(!$("#v-heat").hidden)renderHeat();
+  afterAddError(kpId);
   toast("已入库，+"+VM_XP[vmScore]+" XP",true);
 }
 let boxPick=null;
 function openBox(){
-  if(!S.errors.length){toast("暗礁还是空的");return;}
-  const pool=S.errors.filter(function(e){return e.status!=="已掌握";});
-  const list=pool.length?pool:S.errors;
+  const scope=stageErrors();
+  if(!scope.length){toast("「"+STAGE+"」暗礁还是空的");return;}
+  const pool=scope.filter(function(e){return e.status!=="已掌握";});
+  const list=pool.length?pool:scope;
   boxPick=list[Math.floor(Math.random()*list.length)];
   const kp=KP[boxPick.kpId];
   const pos=list.indexOf(boxPick)+1;
@@ -2990,8 +3030,10 @@ function openAI(){
 function closeAI(){rtBack(function(){$("#ai").classList.remove("on");});}
 function renderErrors(){
   const box=$("#v-errors");
+  const E=stageErrors(),otherN=S.errors.length-E.length;
   box.innerHTML=
-  '<div class="crumb">暗礁 · 记下讲义里做错的每一道题，标到「已掌握」才会从光年里淡出</div>'+
+  '<div class="crumb">暗礁 · 当前只看「'+STAGE+'」的题'+(otherN?'（另有 '+otherN+' 条在「'+(STAGE==="强化"?"基础":"强化")+'」，切上面的题库可看）':'')+'</div>'+
+  ((crossHint&&curStageKey()==="strong")?'<div class="xhint"><span>⚠️ 发现你在基础期，「'+esc(crossHint.title)+'」这个考点也栽过跟头（'+crossHint.n+' 条未攻克）。要顺便复习一下吗？</span><button class="btn ghost" id="x-go">切到基础重做</button><button class="xh-x" id="x-close" aria-label="关闭">×</button></div>':'')+
   (function(){
     if(!S.errors.length)return '';
     const at=localStorage.getItem(BK_AT);
@@ -3006,9 +3048,11 @@ function renderErrors(){
     '<span class="hint">来源写「张宇30讲 P45 T3」这种坐标，回书上好找</span></div>'+
   '<div class="filters" id="filters">'+["全部"].concat(TYPES).map(t=>
      '<button class="f'+(t===filterType?" on":"")+'" data-ft="'+t+'">'+t+
-     (t==="全部"?" ("+S.errors.length+")":" ("+S.errors.filter(e=>e.type===t).length+")")+'</button>').join("")+'</div>'+
+     (t==="全部"?" ("+E.length+")":" ("+E.filter(e=>e.type===t).length+")")+'</button>').join("")+'</div>'+
   '<div class="elist" id="elist"></div>';
   const ebk=$("#e-bk");if(ebk)ebk.addEventListener("click",()=>{downloadBackup();toast("备份已下载");});
+  const xg=$("#x-go");if(xg)xg.addEventListener("click",function(){crossHint=null;setStage("基础");showView("errors");});
+  const xc=$("#x-close");if(xc)xc.addEventListener("click",function(){crossHint=null;renderErrors();});
   $("#e-new").addEventListener("click",()=>openEntry(null));
   const aiBtn=$("#e-ai");if(aiBtn)aiBtn.addEventListener("click",()=>openAI());
   const boxBtn=$("#e-box");if(boxBtn)boxBtn.addEventListener("click",()=>openBox());
@@ -3030,9 +3074,10 @@ function errStamp(e){
 }
 function paintList(){
   const box=$("#elist");if(!box)return;
-  const list=filterType==="全部"?S.errors:S.errors.filter(e=>e.type===filterType);
+  const pool=stageErrors();
+  const list=filterType==="全部"?pool:pool.filter(e=>e.type===filterType);
   if(!list.length){
-    box.innerHTML='<div class="empty"><b>还没有记录</b>做完题花 5 分钟，点「+ 手动录入错题」，把来源和错在哪一类写下来。</div>';
+    box.innerHTML='<div class="empty"><b>「'+STAGE+'」还没有记录</b>'+(S.errors.length?'换到另一题库看看，或就在这儿新记一道。':'做完题花 5 分钟，点「+ 手动录入错题」，把来源和错在哪一类写下来。')+'</div>';
     return;
   }
   box.innerHTML=list.map(e=>{
@@ -3832,6 +3877,7 @@ document.addEventListener("visibilitychange",function(){
 applyDaypart();
 setInterval(applyDaypart, 600000);
 if(!KP[curKp]){curKp=ALL[0].id;}
+S.errors.forEach(function(e){e.stage=errStageKey(e);});
 paintStage();
 if(SUBSTAGE[KP[curKp].subject]!==STAGE){const fk=firstKp(STAGE);if(fk){curKp=fk.id;}}
 curCh=KP[curKp].chapter;
@@ -3866,7 +3912,7 @@ maybeMonthly();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612030831";
+  var V="202612030838";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
