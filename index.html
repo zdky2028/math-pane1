@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612030022">
+<link rel="stylesheet" href="assets/katex.css?v=202612030831">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -62,6 +62,13 @@ header{position:sticky;top:0;z-index:100;background:rgba(5,8,17,.82);
 .btn.primary{color:#0b1220;background:linear-gradient(120deg,#8fc0ff,#b6a3ff);border:none;font-weight:600}
 .btn.danger:hover{color:#ffd7d7;border-color:rgba(255,122,122,.5);background:rgba(255,122,122,.1)}
 .tabs{display:flex;gap:6px;padding:0 18px 9px;overflow-x:auto}
+.stagebar{display:flex;align-items:center;gap:8px;padding:0 18px 12px}
+.stagebar .sbl{font-size:11px;letter-spacing:2px;color:#b6b1a6}
+.stagebar .sb{font-family:inherit;font-size:12.5px;letter-spacing:.5px;padding:5px 13px;border-radius:999px;
+  border:1px solid #e8e3d8;background:#fff;color:#8d897f;cursor:pointer;transition:all .25s ease}
+.stagebar .sb em{font-style:normal;font-size:10.5px;opacity:.65;margin-left:5px}
+.stagebar .sb:hover{border-color:#dbc9a6}
+.stagebar .sb.on{background:#f7f0e1;border-color:#e4d0aa;color:#7b5620;box-shadow:0 1px 6px rgba(180,150,90,.12)}
 .tab{font-family:inherit;font-size:13.5px;color:var(--ink2);background:none;border:none;
   padding:7px 14px;border-radius:9px;cursor:pointer;white-space:nowrap;transition:.18s}
 .tab:hover{color:#fff;background:rgba(255,255,255,.05)}
@@ -1259,11 +1266,16 @@ body{background-color:#FCFCFA!important}
     <button class="tab" data-view="map">🌌 星野</button>
     <button class="tab" data-view="warband">🌠 星历</button>
   </div>
+  <div class="stagebar" id="stagebar">
+    <span class="sbl">题库</span>
+    <button class="sb on" data-stage="基础">基础<em></em></button>
+    <button class="sb" data-stage="强化">强化<em></em></button>
+  </div>
 </header>
 
 <div class="layout">
   <aside class="tree" id="treePanel">
-    <div class="tree-hd"><button type="button" id="tree-back">← 返回</button><b>目录 · 30 讲</b></div>
+    <div class="tree-hd"><button type="button" id="tree-back">← 返回</button><b id="tree-hd-t">目录 · 30 讲</b></div>
     <div class="tsearch"><input id="q" type="search" placeholder="搜考点：洛必达 / 秩 / 全概率" autocomplete="off"></div>
     <div id="treeList"></div>
   </aside>
@@ -1508,8 +1520,16 @@ const STAGES=["未攻克","已重做","已掌握"];
 let S=load();
 
 /* ---------- 索引 ---------- */
-const ALL=[],KP={},CH={};
+const ALL=[],KP={},CH={},SUBSTAGE={};
+const STAGE_KEY="zju_math_stage";
+let STAGE=(function(){try{return localStorage.getItem(STAGE_KEY)||"基础";}catch(e){return "基础";}})();
+function stageOf(sub){return (sub&&sub.stage)||"基础";}
+function subsOf(s){return DATA.subjects.filter(function(x){return stageOf(x)===s;});}
+function curSubs(){return subsOf(STAGE);}
+function kpsOfStage(s){const out=[];subsOf(s).forEach(function(sub){sub.chapters.forEach(function(ch){ch.kps.forEach(function(k){out.push(k);});});});return out;}
+function firstKp(s){const a=kpsOfStage(s);return a[0]||null;}
 DATA.subjects.forEach(sub=>sub.chapters.forEach(ch=>{
+  SUBSTAGE[sub.key]=stageOf(sub);
   CH[ch.id]=Object.assign({subject:sub},ch);
   ch.kps.forEach(k=>{k.chapter=ch.id;k.subject=sub.key;ALL.push(k);KP[k.id]=k;});
 }));
@@ -1641,11 +1661,39 @@ function smBindArch(box){
   });
   smBound=true;
 }
+/* ---------- 题库层：基础 / 强化 ---------- */
+function paintStage(){
+  const th=document.getElementById("tree-hd-t");
+  if(th){const cn=curSubs().reduce(function(a,s){return a+(s.chapters||[]).length;},0);
+    th.textContent="目录 · "+cn+(STAGE==="强化"?" 专题":" 讲");}
+  const bar=document.getElementById("stagebar");if(!bar)return;
+  bar.querySelectorAll(".sb").forEach(function(b){
+    b.classList.toggle("on",b.dataset.stage===STAGE);
+    const em=b.querySelector("em");if(em)em.textContent=kpsOfStage(b.dataset.stage).length;
+  });
+}
+function setStage(s){
+  if(s===STAGE){paintStage();return;}
+  STAGE=s;try{localStorage.setItem(STAGE_KEY,s);}catch(e){}
+  const qi=document.getElementById("q");if(qi&&qi.value){qi.value="";q="";}
+  const fk=firstKp(s);
+  if(fk){curKp=fk.id;curCh=KP[curKp].chapter;}
+  buildTree();showView("knowledge");renderKnowledge();
+  paintStage();window.scrollTo(0,0);
+  toast("已切到「"+s+"」· "+kpsOfStage(s).length+" 张卡");
+}
+(function(){
+  const bar=document.getElementById("stagebar");if(!bar)return;
+  bar.querySelectorAll(".sb").forEach(function(b){
+    b.addEventListener("click",function(){setStage(b.dataset.stage);});
+  });
+})();
+
 function renderStarmap(){
   const box=document.getElementById("v-map");if(!box)return;
   try{
     const chs=[];
-    DATA.subjects.forEach(function(sub){
+    curSubs().forEach(function(sub){
       (sub.chapters||[]).forEach(function(ch){if(ch.kps&&ch.kps.length)chs.push(ch);});
     });
     /* 数据：演示 = 第 1 章前 4 金 / 第 5–6 蓝 / 其余灰 */
@@ -2188,7 +2236,7 @@ function matchKp(k){
 }
 function buildTree(){
   const t=$("#treeList");let h="",shown=0;
-  DATA.subjects.forEach(sub=>{
+  curSubs().forEach(sub=>{
     const chs=sub.chapters.map(ch=>({ch:ch,ks:q?ch.kps.filter(matchKp):ch.kps})).filter(x=>!q||x.ks.length);
     if(!chs.length)return;
     h+='<div class="sub"><div class="sub-h"><span>'+sub.name+'</span><em>'+sub.ratio+'</em></div>';
@@ -2470,14 +2518,14 @@ function renderKnowledge(){
   box.innerHTML=(isChapHead?heroHTML():personaBlock("hpersona"))+
   '<div class="kbar"><button class="kback" id="k-back">'+backLabel+'</button></div>'+
   (isChapHead?"":bookmarkHTML())+
-  '<div class="crumb">'+ch.subject.name+' · 第 '+ch.no+' 讲 / '+esc(ch.name)+' / <span style="color:var(--ink2)">'+esc(k.title)+'</span></div>'+
+  '<div class="crumb">'+ch.subject.name+' · '+(ch.subject.stage==="强化"?"专题 ":"第 ")+ch.no+(ch.subject.stage==="强化"?"":" 讲")+' / '+esc(ch.name)+' / <span style="color:var(--ink2)">'+esc(k.title)+'</span></div>'+
   '<div class="card" id="kcard">'+
     '<div class="khead"><h3>'+esc(k.title)+'</h3><div class="badges">'+
       '<span class="badge bp p'+k.pri+'">'+(k.pri===3?"高频":k.pri===2?"中频":"低频")+'</span>'+
       '<span class="badge bd">'+(k.depth==="compact"?"compact":"full")+'</span>'+
     '</div></div>'+
     '<div class="kmeta"><span class="stars">'+"★".repeat(k.pri)+"☆".repeat(3-k.pri)+'</span>'+
-      '<span>张宇《基础30讲》'+(ch.zy||"")+'</span></div>'+
+      '<span>'+(ch.subject.stage==="强化"?"张宇《高数 18 讲》· 强化专题":"张宇《基础30讲》"+(ch.zy||""))+'</span></div>'+
     ((k.verify&&k.verify.pending&&k.verify.pending.length)?'<div class="verify">⚠ 待核验：'+k.verify.pending.map(esc).join("；")+'</div>':'')+
     ((k.style==="xd")?xdCard(k):((k.style==="gl")?glCard(k):(
 '<div class="card-section"><h4 class="section-title">一句话定位</h4>'+
@@ -3038,7 +3086,7 @@ let heatOnly=false;
 function renderHeat(){
   const box=$("#v-heat");
   const rows=[];
-  DATA.subjects.forEach(function(sub){sub.chapters.forEach(function(c){
+  curSubs().forEach(function(sub){sub.chapters.forEach(function(c){
     const errs=errsOf(c.id).length;
     const cs=c.kps.map(function(k){return statusOf(k.id).confidence;}).filter(function(x){return x;});
     const conf=cs.length?cs.reduce(function(a,b){return a+b;},0)/cs.length:0;
@@ -3057,7 +3105,7 @@ function renderHeat(){
     const cand=[];
     rows.forEach(function(r){r.kids.forEach(function(k){cand.push(k);});});
     if(S.errors.length){cand.sort(function(a,b){return b.errs-a.errs||a.risk-b.risk;});return cand[0]||null;}
-    const cs=ALL.map(function(k){const st=statusOf(k.id);return st.confidence?{name:k.title,conf:st.confidence}:null;}).filter(Boolean);
+    const cs=ALL.filter(function(k){return SUBSTAGE[k.subject]===STAGE;}).map(function(k){const st=statusOf(k.id);return st.confidence?{name:k.title,conf:st.confidence}:null;}).filter(Boolean);
     cs.sort(function(a,b){return a.conf-b.conf;});
     return cs[0]?{name:cs[0].name}:null;
   })();
@@ -3068,14 +3116,14 @@ function renderHeat(){
     return '<span class="hbar"><i style="width:'+Math.max(4,pct)+'%;background:'+col+'"></i></span>';
   };
   box.innerHTML=
-  '<div class="crumb">光年 · 按讲聚合，展开到有问题的考点</div>'+
+  '<div class="crumb">光年 · '+(STAGE==="强化"?"按专题聚合":"按讲聚合")+'，展开到有问题的考点</div>'+
   '<div class="hcards">'+
     '<div class="hcard"><b>'+S.errors.filter(function(e){return e.status!=="已掌握";}).length+'</b><span>未掌握错题</span></div>'+
-    '<div class="hcard"><b>'+marked+'<span style="font-size:12px;color:#77829c"> / '+ALL.length+'</span></b><span>已标记信心的考点</span></div>'+
+    '<div class="hcard"><b>'+marked+'<span style="font-size:12px;color:#77829c"> / '+kpsOfStage(STAGE).length+'</span></b><span>已标记信心的考点</span></div>'+
     '<div class="hcard"><b style="font-size:15px;line-height:1.6">'+(topKp?esc(topKp.name):"先记一条错题")+'</b><span>当前最该回炉</span></div>'+
   '</div>'+
   '<div class="card"><div style="display:flex;align-items:center;gap:10px">'+
-    '<h2 style="font-size:17px;margin:0">按讲</h2>'+
+    '<h2 style="font-size:17px;margin:0">'+(STAGE==="强化"?"按专题":"按讲")+'</h2>'+
     '<button class="f'+(heatOnly?" on":"")+'" id="heat-only" style="margin-left:auto">只看待回炉</button>'+
   '</div><div class="hm" style="margin-top:14px">'+
    (list.length?list.map(function(r){
@@ -3784,6 +3832,8 @@ document.addEventListener("visibilitychange",function(){
 applyDaypart();
 setInterval(applyDaypart, 600000);
 if(!KP[curKp]){curKp=ALL[0].id;}
+paintStage();
+if(SUBSTAGE[KP[curKp].subject]!==STAGE){const fk=firstKp(STAGE);if(fk){curKp=fk.id;}}
 curCh=KP[curKp].chapter;
 buildTree();
 renderStats();
@@ -3816,7 +3866,7 @@ maybeMonthly();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612030022";
+  var V="202612030831";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
