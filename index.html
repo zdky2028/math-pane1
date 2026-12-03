@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612031445">
+<link rel="stylesheet" href="assets/katex.css?v=202612031449">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -137,6 +137,10 @@ header{position:sticky;top:0;z-index:100;background:rgba(5,8,17,.82);
 .ch .n{margin-left:auto;font-size:10px;color:var(--ink3);border:1px solid var(--line);
   border-radius:10px;padding:0 5px;line-height:1.5}
 .ch .n.hot{color:var(--gold);border-color:rgba(255,207,122,.4)}
+.ch .hzp{font-size:10px;color:var(--ink3);font-style:normal;opacity:.88;
+  font-variant-numeric:tabular-nums;letter-spacing:0;flex:none}
+.kmeta .hzp{margin-left:auto;font-size:10.5px;color:var(--ink3);opacity:.9;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
 .kplist{display:none;padding:2px 0 4px 18px}
 .ch.open + .kplist{display:block}
 .kp{display:block;padding:5px 9px;border-radius:7px;font-size:12.8px;color:var(--ink3);
@@ -437,6 +441,8 @@ header{background:rgba(247,247,245,.94);backdrop-filter:blur(10px);border-bottom
 .card h2{color:#2C3038;font-size:21px;font-weight:650}
 .khead h3{color:#2C3038;font-weight:650}
 .kmeta{color:#9a968d}
+.ch .hzp{color:#a09b92}
+.kmeta .hzp{color:#a09b92}
 .kmeta .stars{color:#C89B5A}
 .abox{border-radius:99px;font-size:10.5px;padding:4px 10px}
 .bp.p3{color:#9a6b3f;background:#FBF3E8;border:1px solid #EFE0CB}
@@ -2403,6 +2409,7 @@ function buildTree(){
       h+='<div class="ch'+open+'" data-ch="'+ch.id+'"><span class="caret">▶</span>'+
          '<span class="cno">'+String(ch.no).padStart(2,"0")+'</span>'+
          '<span class="nm">'+esc(ch.name)+'</span>'+
+         ((ch.hz&&ch.hz.p)?'<em class="hzp">'+ch.hz.p+'分</em>':'')+
          (n?'<span class="n hot">'+n+'</span>':'<span class="n">'+ch.kps.length+'</span>')+'</div>';
       h+='<div class="kplist">';
       ks.forEach(function(k){
@@ -2693,7 +2700,8 @@ function renderKnowledge(){
       '<span class="badge bd">'+(k.depth==="compact"?"compact":"full")+'</span>'+
     '</div></div>'+
     '<div class="kmeta"><span class="stars">'+"★".repeat(k.pri)+"☆".repeat(3-k.pri)+'</span>'+
-      '<span>'+(ch.subject.stage==="强化"?"张宇《高数 18 讲》· 强化专题":"张宇《基础30讲》"+(ch.zy||""))+'</span></div>'+
+      '<span>'+(ch.subject.stage==="强化"?"张宇《高数 18 讲》· 强化专题":"张宇《基础30讲》"+(ch.zy||""))+'</span>'+
+      ((k.hz&&k.hz.n)?'<span class="hzp">近六年 '+k.hz.n+' 次</span>':'')+'</div>'+
     ((k.verify&&k.verify.pending&&k.verify.pending.length)?'<div class="verify">⚠ 待核验：'+k.verify.pending.map(esc).join("；")+'</div>':'')+
     ((k.style==="xd")?xdCard(k):((k.style==="gl")?glCard(k):(
 '<div class="card-section"><h4 class="section-title">一句话定位</h4>'+
@@ -4286,7 +4294,7 @@ maybeMonthly();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612031445";
+  var V="202612031449";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
