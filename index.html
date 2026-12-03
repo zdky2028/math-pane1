@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612030912">
+<link rel="stylesheet" href="assets/katex.css?v=202612030926">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -826,6 +826,60 @@ body[data-daypart="midnight"] #dawn{opacity:1;background-image:
 .gate-body{font-size:14px;line-height:2;color:#4a453d}
 .gate-body b{color:#B4796A}
 
+
+/* ---------- 今日待收债 ---------- */
+.debt{margin:16px 0 6px;background:#F8F6F0;border:1px solid #E7E1D4;border-radius:12px;padding:14px 15px}
+.debt-h{display:flex;align-items:baseline;gap:8px;font-size:13px;color:#4a453d}
+.debt-h b{font-weight:600;letter-spacing:.5px}
+.debt-h em{font-style:normal;font-size:11px;color:#b0a896;margin-left:auto}
+.debt-list{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0 13px}
+.debt-c{font-family:inherit;font-size:12.5px;color:#6b6357;background:#fff;border:1px solid #E4DECF;
+  border-radius:999px;padding:4px 11px;cursor:pointer}
+.debt-c i{font-style:normal;color:#bf8b4c;font-size:10.5px;margin-left:5px}
+.debt-c:hover{border-color:#d9c9a8;color:#4f483d}
+.debt-go{width:100%;font-family:inherit;font-size:13px;letter-spacing:1px;padding:10px;border-radius:9px;
+  border:1px solid #d8c9a9;background:#fff;color:#7a5f33;cursor:pointer}
+.debt-go:hover{background:#fdf8ec}
+.dr-top{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#b3ab9a;letter-spacing:1px}
+.dr-title{font-size:19px;margin:14px 0 10px;color:#3f3a33;line-height:1.5}
+.dr-idea{font-size:14px;line-height:1.9;color:#5d564b;background:#faf8f2;border-left:2px solid #dcc9a4;
+  padding:10px 12px;border-radius:0 8px 8px 0}
+.dr-traps{margin:12px 0 2px;padding-left:18px;font-size:12.5px;color:#7b7264;line-height:1.95}
+.dr-btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.dr-btns .btn{flex:1;min-width:80px}
+.debt-empty{font-size:12px;color:#a49b8a;margin-top:8px}
+/* ---------- 无字天书 ---------- */
+.ink-meta{font-size:11.5px;color:#a9a191;margin:6px 0 10px;line-height:1.7}
+#ink-cv{width:100%;height:300px;background:#fff;border:1px solid #E6E1D5;border-radius:10px;
+  touch-action:none;display:block}
+.ink-orig{margin-top:10px;font-size:12.5px;line-height:1.95;color:#6d6558;background:#faf8f2;
+  border:1px dashed #e2d9c6;border-radius:8px;padding:10px 12px;max-height:190px;overflow:auto}
+.ink-orig b{color:#a9762f}
+.ink-row{margin-top:9px}
+.inkbtn{font-family:inherit;font-size:11.5px;color:#8d7a58;background:#fff;border:1px dashed #ddd2bb;
+  border-radius:999px;padding:4px 11px;cursor:pointer}
+.inkbtn:hover{border-color:#cdbb9a;color:#6f5a38}
+/* ---------- 纸质版 ---------- */
+#printbook{display:none}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff!important}
+  body>*:not(#printbook){display:none!important}
+  #printbook{display:block!important;font:10.5pt/1.45 "Songti SC","SimSun",serif;color:#111}
+  #printbook h1{font-size:15pt;margin:0 0 2mm;letter-spacing:3px}
+  #printbook .pb-sub{font-size:8pt;color:#555;margin-bottom:5mm}
+  #printbook h2{font-size:10.5pt;margin:4mm 0 2mm;border-bottom:1px solid #999;padding-bottom:1mm}
+  #printbook .pb-cols{display:flex;gap:8mm}
+  #printbook .pb-col{flex:1;min-width:0}
+  #printbook ol{padding-left:5mm;margin:0}
+  #printbook li{margin-bottom:2.6mm;break-inside:avoid}
+  #printbook .pb-k{font-weight:700}
+  #printbook .pb-m{color:#333;font-size:9pt}
+  #printbook .pb-grid{columns:2;column-gap:7mm;font-size:8pt;line-height:1.5}
+  #printbook .pb-r{break-inside:avoid;margin-bottom:3mm}
+  #printbook .pb-r b{display:block;font-size:8.5pt}
+  #printbook .x{color:#666}
+}
 /* ---------- 📦 高危考点 ---------- */
 .node-item.hot{position:relative;box-shadow:0 0 0 2px rgba(169,96,78,.55) inset}
 .node-item .hotmark{position:absolute;top:-6px;right:-6px;font-size:9px;line-height:1;background:#A9604E;
@@ -1290,6 +1344,7 @@ body{background-color:#FCFCFA!important}
     <div class="hstat"><span>考点 <b id="s-kp">120</b></span><span>错题 <b id="s-err">0</b></span><span>均信心 <b id="s-conf">—</b></span></div>
     <button class="btn" id="btn-amb" type="button" title="声之结界 · 白噪音">🎧</button>
     <button class="btn mob-tree" id="btn-tree">目录</button>
+    <button class="btn" id="btn-print" title="召唤纸质版 · 考前 3 天">🖨</button>
     <button class="btn" id="btn-export">导出数据</button>
     <button class="btn" id="btn-import">导入</button>
     <input type="file" id="file-import" accept=".json,application/json" hidden>
@@ -1472,6 +1527,34 @@ body{background-color:#FCFCFA!important}
       <button class="btn primary" id="e-save">存入错题台</button></div>
   </div>
 </div>
+
+<div class="modal" id="debt-run">
+  <div class="mbox">
+    <div class="dr-top"><span id="dr-pos">1 / 1</span><button class="btn" id="dr-close" type="button">退出</button></div>
+    <div class="dr-title" id="dr-title"></div>
+    <div class="dr-idea" id="dr-idea"></div>
+    <ul class="dr-traps" id="dr-traps"></ul>
+    <div class="dr-btns"><button class="btn primary" id="dr-next" type="button">划掉，下一张</button></div>
+  </div>
+</div>
+
+<div class="modal" id="ink">
+  <div class="mbox">
+    <div class="dr-top"><span>无字天书 · 手写重做</span><button class="btn" id="ink-close" type="button">退出</button></div>
+    <div class="dr-title" id="ink-title" style="font-size:16px;margin:12px 0 4px"></div>
+    <div class="ink-meta" id="ink-meta"></div>
+    <canvas id="ink-cv"></canvas>
+    <div class="ink-orig" id="ink-orig" hidden></div>
+    <div class="dr-btns">
+      <button class="btn" id="ink-undo" type="button">撤销</button>
+      <button class="btn" id="ink-clear" type="button">清空</button>
+      <button class="btn" id="ink-cmp" type="button">对比原笔迹</button>
+      <button class="btn primary" id="ink-done" type="button">收工</button>
+    </div>
+  </div>
+</div>
+
+<div id="printbook"></div>
 
 <div class="modal" id="kpick">
   <div class="kp-sheet">
@@ -2268,6 +2351,7 @@ function gotoKp(id,step,dir){
     cameFrom="knowledge";
   }
   curKp=id;curCh=KP[id].chapter;
+  AT_HOME=false;
   buildTree();showView("knowledge");renderKnowledge();
   window.scrollTo(0,0);
   touchOpen(id);
@@ -2295,6 +2379,7 @@ function gotoKp(id,step,dir){
 
 /* ---------- 章节树 ---------- */
 let curCh="gs-1",curKp="k-eq",q="";
+var AT_HOME=true;   /* 星谱首页：只在“回到首页/首次进入”时挂今日待收债 */
 function matchKp(k){
   if(!q)return true;
   const parts=[k.title];
@@ -2445,7 +2530,7 @@ document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
   if(v===curView)return;
   rtPush({kind:"view",view:v});
   showView(v);
-  if(v==="knowledge")renderKnowledge();
+  if(v==="knowledge"){AT_HOME=true;renderKnowledge();}
 }));
 
 /* ---------- 考点卡 ---------- */
@@ -2598,6 +2683,7 @@ function renderKnowledge(){
   const errs=S.errors.filter(e=>e.kpId===k.id);
   var isChapHead=(ch.kps[0]&&ch.kps[0].id===k.id);
   box.innerHTML=(isChapHead?heroHTML():personaBlock("hpersona"))+
+  (AT_HOME?debtHTML():'')+
   '<div class="kbar"><button class="kback" id="k-back">'+backLabel+'</button></div>'+
   (isChapHead?"":bookmarkHTML())+
   '<div class="crumb">'+ch.subject.name+' · '+(ch.subject.stage==="强化"?"专题 ":"第 ")+ch.no+(ch.subject.stage==="强化"?"":" 讲")+' / '+esc(ch.name)+' / <span style="color:var(--ink2)">'+esc(k.title)+'</span></div>'+
@@ -2757,6 +2843,10 @@ function renderKnowledge(){
   }));
   box.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",()=>gotoKp(el.dataset.nav,null,el.dataset.dir==="prev"?-1:1)));
   box.querySelectorAll("[data-jump]").forEach(el=>el.addEventListener("click",()=>gotoKp(el.dataset.jump)));
+  box.querySelectorAll("[data-debt]").forEach(function(b){
+    b.addEventListener("click",function(){gotoKp(b.dataset.debt);});
+  });
+  const dg2=$("#debt-go");if(dg2)dg2.addEventListener("click",openDebt);
   box.querySelectorAll(".rdr2-h").forEach(function(b){
     b.addEventListener("click",function(){
       const w=b.parentNode,open=w.getAttribute("data-open")==="1";
@@ -2768,6 +2858,185 @@ function renderKnowledge(){
   renderStats();
 }
 
+
+/* ---------- 📌 今日待收债 ---------- */
+function debtList(){
+  const out=[];
+  ALL.forEach(function(k){
+    if(SUBSTAGE[k.subject]!==STAGE)return;
+    const st=S.knowledgeStatus[k.id]||{};
+    const conf=st.confidence||0;
+    const open=S.errors.filter(function(e){return e.kpId===k.id&&e.status!=="已掌握";}).length;
+    const gap=st.lastReview?daysSince(st.lastReview):999;
+    let score=0,why="";
+    if(open>0){score+=40+open*12;why="错题 "+open;}
+    if(conf>0&&conf<=2&&gap>=3){
+      score+=34+(3-conf)*10+Math.min(gap,20);
+      why=(why?why+" · ":"")+conf+"★ · "+(gap>=999?"一直没看":gap+" 天没看");
+    }
+    if(score>0)out.push({k:k,score:score,why:why});
+  });
+  out.sort(function(a,b){return b.score-a.score;});
+  return out.slice(0,8);
+}
+function debtHTML(){
+  const list=debtList();
+  if(!list.length){
+    return '<div class="debt"><div class="debt-h"><b>今日无债</b><em>领地干净</em></div>'+
+      '<div class="debt-empty">灰卡都在 3 天内看过，错题也清空了。</div></div>';
+  }
+  return '<div class="debt"><div class="debt-h"><b>📌 今日建议巡视领地</b><em>'+list.length+' 张灰头土脸</em></div>'+
+    '<div class="debt-list">'+list.map(function(x){
+      return '<button class="debt-c" type="button" data-debt="'+x.k.id+'">'+esc(plain(x.k.title))+'<i>· '+x.why+'</i></button>';
+    }).join("")+'</div>'+
+    '<button class="debt-go" id="debt-go" type="button">一键闭关复习 · 划完掉落 XP 盲盒</button></div>';
+}
+let DEBT={list:[],i:0};
+function openDebt(){
+  DEBT={list:debtList(),i:0};
+  if(!DEBT.list.length){toast("今天没有欠债，去推新进度吧");return;}
+  renderDebt();
+  const m=$("#debt-run");m.classList.add("on");
+  DEBT.pushed=false;
+  if(!rtTopModal()){DEBT.pushed=true;rtPush({kind:"modal",close:function(){m.classList.remove("on");}});}
+}
+function renderDebt(){
+  const it=DEBT.list[DEBT.i];if(!it)return;
+  const k=it.k;
+  $("#dr-pos").textContent=(DEBT.i+1)+" / "+DEBT.list.length;
+  $("#dr-title").textContent=k.title;
+  $("#dr-idea").innerHTML=mdInline(k.idea||"");
+  $("#dr-traps").innerHTML=(k.traps||[]).slice(0,3).map(function(t){return "<li>"+mdInline(t)+"</li>";}).join("");
+  renderMath($("#dr-idea"));renderMath($("#dr-traps"));
+}
+function debtNext(){
+  const it=DEBT.list[DEBT.i];
+  if(it){
+    const st=S.knowledgeStatus[it.k.id]||{stage:"基础",confidence:0,lastReview:""};
+    st.lastReview=today();st.streak=(st.streak||0)+1;
+    S.knowledgeStatus[it.k.id]=st;
+  }
+  DEBT.i+=1;
+  if(DEBT.i>=DEBT.list.length){
+    save();autoBackup();
+    addXP(40,"今日收债 · 全部划掉");
+    toast("收债完毕，+"+40+" XP",true);
+    $("#debt-run").classList.remove("on");if(DEBT.pushed)rtPop();
+    renderKnowledge();paintList();renderStats();
+    return;
+  }
+  save();
+  renderDebt();
+}
+/* ---------- 🖋 无字天书 ---------- */
+let INK={ctx:null,strokes:[],cur:null,err:null};
+function inkSetup(){
+  const cv=$("#ink-cv");if(!cv)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=cv.clientWidth,h=300;
+  cv.width=w*dpr;cv.height=h*dpr;
+  const ctx=cv.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.lineWidth=2;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#2f2a24";
+  INK={ctx:ctx,strokes:[],cur:null,err:INK.err,w:w,h:h};
+  let drawing=false;
+  const pos=function(ev){const r=cv.getBoundingClientRect();return {x:ev.clientX-r.left,y:ev.clientY-r.top};};
+  cv.onpointerdown=function(ev){ev.preventDefault();cv.setPointerCapture(ev.pointerId);drawing=true;
+    INK.cur=[pos(ev)];INK.strokes.push(INK.cur);};
+  cv.onpointermove=function(ev){if(!drawing)return;ev.preventDefault();
+    const p=pos(ev);INK.cur.push(p);
+    const c=INK.ctx,n=INK.cur.length;
+    if(n>1){c.beginPath();c.moveTo(INK.cur[n-2].x,INK.cur[n-2].y);c.lineTo(p.x,p.y);c.stroke();}};
+  cv.onpointerup=function(ev){drawing=false;};
+  cv.onpointercancel=function(){drawing=false;};
+}
+function inkRedraw(){
+  const c=INK.ctx;if(!c)return;
+  c.clearRect(0,0,INK.w,INK.h);
+  INK.strokes.forEach(function(st){
+    if(st.length<2)return;
+    c.beginPath();c.moveTo(st[0].x,st[0].y);
+    for(let i=1;i<st.length;i++)c.lineTo(st[i].x,st[i].y);
+    c.stroke();
+  });
+}
+function openInk(id){
+  const e=S.errors.find(function(x){return x.id===id;});if(!e)return;
+  INK.err=e;
+  const k=KP[e.kpId];
+  $("#ink-title").textContent=k?k.title:"未关联考点的错题";
+  $("#ink-meta").textContent="来源："+(e.source||"手动记录")+" · "+e.date+" · 先别翻笔记，把关键步骤画出来";
+  const orig=$("#ink-orig");
+  orig.hidden=true;
+  orig.innerHTML="<b>你当时的记录</b><br>"+esc(e.note||"（没写错因）")+
+    (e.disguise?"<br><b>马甲</b>："+esc(e.disguise):"")+
+    (k&&S.knowledgeStatus[k.id]&&S.knowledgeStatus[k.id].myTip?"<br><b>私人心法</b>："+esc(S.knowledgeStatus[k.id].myTip):"");
+  const m=$("#ink");m.classList.add("on");
+  INK.pushed=false;
+  if(!rtTopModal()){INK.pushed=true;rtPush({kind:"modal",close:function(){m.classList.remove("on");}});}
+  setTimeout(inkSetup,60);
+}
+function inkDone(){
+  const e=INK.err;
+  if(e){
+    if((e.status||"未攻克")==="未攻克"){e.status="已重做";}
+    const key="ink-"+e.id+"-"+today();
+    S.xpAwarded=S.xpAwarded||{};
+    if(!S.xpAwarded[key]){S.xpAwarded[key]=1;addXP(15,"无字天书 · 重做一遍");}
+    save();autoBackup();
+  }
+  $("#ink").classList.remove("on");if(INK.pushed)rtPop();
+  paintList();renderStats();
+  toast("已重做一遍，状态推进到「已重做」",true);
+}
+/* ---------- 🖨 考前暗杀手册 ---------- */
+function buildPrintBook(){
+  const el=document.getElementById("printbook");if(!el)return;
+  const errs=S.errors.filter(function(e){return e.status!=="已掌握";}).slice(0,40);
+  const tips=[];
+  ALL.forEach(function(k){const st=S.knowledgeStatus[k.id];if(st&&st.myTip)tips.push({k:k,tip:st.myTip});});
+  const radars=[];
+  DATA.subjects.forEach(function(sub){
+    if(stageOf(sub)!=="强化")return;
+    sub.chapters.forEach(function(ch){ch.kps.forEach(function(k){if(k.radar2)radars.push({ch:ch,k:k});});});
+  });
+  const col=function(title,list,empty){
+    return '<section class="pb-col"><h2>'+title+'（'+list.length+'）</h2>'+
+      (list.length?'<ol>'+list.join("")+'</ol>':'<div class="pb-m">'+empty+'</div>')+'</section>';
+  };
+  const errItems=errs.map(function(e){
+    const k=KP[e.kpId];
+    return '<li><span class="pb-k">'+(k?esc(plain(k.title)):"未关联")+'</span>'+
+      (e.disguise?'<div class="pb-m">🎭 '+esc(plain(e.disguise))+'</div>':'')+
+      '<div class="pb-m">'+esc(plain(e.note||""))+(e.source?'　<span class="x">'+esc(e.source)+'</span>':'')+'</div></li>';
+  });
+  const tipItems=tips.map(function(t){
+    return '<li><span class="pb-k">'+esc(plain(t.k.title))+'</span><div class="pb-m">'+esc(plain(t.tip))+'</div></li>';
+  });
+  const radarItems=radars.map(function(r){
+    return '<div class="pb-r"><b>'+esc(plain(r.k.title))+'</b>'+
+      '<div>① '+esc(plain(r.k.radar2.a||""))+'</div>'+
+      '<div class="x">条件：'+esc(plain(r.k.radar2.cond||""))+'</div>'+
+      '<div class="x">若不是：'+esc(plain(r.k.radar2.alt||""))+'</div></div>';
+  });
+  el.innerHTML='<h1>拾星 · 考前 3 天</h1>'+
+    '<div class="pb-sub">2028 浙大能动 · 数学一 · 生成于 '+today()+' · 高危错题 / 私人心法 / 强化题眼</div>'+
+    '<div class="pb-cols">'+col("高危错题 · 马甲与纠正",errItems,"没有未攻克的错题。")+
+      col("私人心法",tipItems,"还没有写过心法。")+'</div>'+
+    '<section><h2>强化题眼 24 条 · 候选① / 条件 / 若不是</h2><div class="pb-grid">'+radarItems.join("")+'</div></section>';
+}
+function printBook(){buildPrintBook();setTimeout(function(){window.print();},80);}
+(function(){
+  const bp=document.getElementById("btn-print");if(bp)bp.addEventListener("click",printBook);
+  const dn=document.getElementById("dr-next");if(dn)dn.addEventListener("click",debtNext);
+  const dc=document.getElementById("dr-close");if(dc)dc.addEventListener("click",function(){$("#debt-run").classList.remove("on");if(DEBT.pushed)rtPop();});
+  const ic=document.getElementById("ink-close");if(ic)ic.addEventListener("click",function(){$("#ink").classList.remove("on");if(INK.pushed)rtPop();});
+  const iu=document.getElementById("ink-undo");if(iu)iu.addEventListener("click",function(){INK.strokes.pop();inkRedraw();});
+  const il=document.getElementById("ink-clear");if(il)il.addEventListener("click",function(){INK.strokes=[];inkRedraw();});
+  const icm=document.getElementById("ink-cmp");if(icm)icm.addEventListener("click",function(){
+    const o=document.getElementById("ink-orig");o.hidden=!o.hidden;});
+  const idn=document.getElementById("ink-done");if(idn)idn.addEventListener("click",inkDone);
+})();
 /* ---------- 暗礁 ---------- */
 let filterType="全部";
 function kpOptions(){
@@ -3190,6 +3459,7 @@ function paintList(){
         (k?(esc(CH[k.chapter].name)+' / '+esc(k.title)):'未关联')+
         ((e.kpIds&&e.kpIds.length>1)?'<span class="xnum">串 '+e.kpIds.length+' 考点</span>':'')+'</div>'+
       '<div class="e-stamp">'+errStamp(e)+'</div>'+
+      '<div class="ink-row"><button class="inkbtn" data-ink="'+e.id+'" type="button">🖋 无字天书 · 重做这道题</button></div>'+
       (gh?'<div class="revbtns"><button class="ok" data-rev="ok" data-id="'+e.id+'">✓ 又做对了</button>'+
            '<button class="bad" data-rev="bad" data-id="'+e.id+'">✗ 还是错了</button></div>':'')+
       '</div>'+
@@ -3223,6 +3493,7 @@ function paintList(){
     }
     save();autoBackup();paintList();renderStats();renderKnowledge();
   }));
+  box.querySelectorAll("[data-ink]").forEach(b=>b.addEventListener("click",()=>openInk(b.dataset.ink)));
   box.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
     S.errors=S.errors.filter(e=>e.id!==b.dataset.del);save();autoBackup();renderErrors();buildTree();renderStats();
   }));
@@ -4015,7 +4286,7 @@ maybeMonthly();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612030912";
+  var V="202612030926";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
