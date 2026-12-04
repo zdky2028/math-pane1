@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612041558">
+<link rel="stylesheet" href="assets/katex.css?v=202612041603">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -188,6 +188,11 @@ header{position:sticky;top:0;z-index:100;background:rgba(5,8,17,.82);
 .mockrow2{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
 .mockres{margin-top:10px;font-size:12.5px;color:#5f5c55;line-height:1.7}
 .mockres b{color:#37352F}
+.mk-foot{display:flex;justify-content:flex-end;margin-top:6px}
+.mk-clear{font-family:inherit;font-size:11px;color:#a8a29a;background:none;border:none;
+  padding:4px 2px;cursor:pointer;letter-spacing:.03em;text-decoration:underline;text-underline-offset:3px;
+  text-decoration-color:rgba(0,0,0,.16)}
+.mk-clear:active{color:#8a6b3f}
 .kplist{display:none;padding:2px 0 4px 18px}
 .ch.open + .kplist{display:block}
 .kp{display:block;padding:5px 9px;border-radius:7px;font-size:12.8px;color:var(--ink3);
@@ -833,6 +838,7 @@ body[data-daypart="midnight"] #dawn{opacity:1;background-image:
 .ec-form.solo{margin-top:2px;border-top:none;padding-top:0}
 /* ---------- 📮 邮件（结构照王者，皮肤仍暖白） ---------- */
 .btn-mail{position:relative}
+.btn-mail .mi{filter:grayscale(.9) brightness(1.12) opacity(.78);display:inline-block}
 .mail-dot{position:absolute;top:4px;right:2px;width:6px;height:6px;border-radius:50%;
   background:#AD7328;box-shadow:0 0 0 1.5px #F7F7F5}
 .mail-dot[hidden]{display:none}
@@ -1489,7 +1495,7 @@ body{background-color:#FCFCFA!important}
     <button class="btn" id="btn-amb" type="button" title="声之结界 · 白噪音">🎧</button>
     <button class="btn mob-tree" id="btn-tree">目录</button>
     <button class="btn" id="btn-print" title="召唤纸质版 · 考前 3 天">🖨</button>
-    <button class="btn btn-mail" id="btn-mail" type="button" title="邮件">📮<i class="mail-dot" id="mail-dot" hidden></i></button>
+    <button class="btn btn-mail" id="btn-mail" type="button" title="邮件"><span class="mi">✉️</span><i class="mail-dot" id="mail-dot" hidden></i></button>
     <button class="btn" id="btn-export">导出数据</button>
     <button class="btn" id="btn-import">导入</button>
     <input type="file" id="file-import" accept=".json,application/json" hidden>
@@ -1581,7 +1587,7 @@ body{background-color:#FCFCFA!important}
 <div class="modal" id="mail">
   <div class="mbox mail-box">
     <div class="mail-hd">
-      <h3>📮 邮件</h3>
+      <h3>✉️ 邮件</h3>
       <button class="mail-all" id="mail-all" type="button">全部已读</button>
     </div>
     <div class="mail-list" id="mail-list"></div>
@@ -1906,10 +1912,12 @@ function calibHTML(){
 function mockHTML(){
   const a=Array.isArray(S.mockExams)?S.mockExams.slice(-3).reverse():[];
   if(!a.length)return '<p class="tip">还没交过整卷。下面「整卷模拟」交一次，这里会按时间排你的分数。</p>';
+  const tot=(S.mockExams||[]).length;
   return '<div class="mocks">'+a.map(function(m){
     return '<div class="mockrow"><b>'+m.s+'</b><span>/150 分 · '+m.y+' 年卷</span><em>用时 '+
       (m.u<60?"不足 1 分":Math.round(m.u/60)+" 分")+'</em></div>';
-  }).join("")+'</div>';
+  }).join("")+'</div>'+
+  '<div class="mk-foot"><button class="mk-clear" id="mk-clear" type="button">清空 '+tot+' 次记录</button></div>';
 }
 /* ---------- 整卷模拟 ---------- */
 var MOCK={y:null,st:{},t0:0,left:180*60,timer:null};
@@ -2588,6 +2596,12 @@ function renderWarband(){
     if(repBtn)repBtn.addEventListener("click",()=>openReport(today().slice(0,7)));
     const mkBtn=$("#wb-mock");
     if(mkBtn)mkBtn.addEventListener("click",openMock);
+    const mkClr=$("#mk-clear");
+    if(mkClr)mkClr.addEventListener("click",function(){
+      const n=(S.mockExams||[]).length;if(!n)return;
+      if(!confirm("清掉这 "+n+" 次整卷记录？分数和用时都会一起消失，错题记录不受影响。"))return;
+      S.mockExams=[];save();toast("已清空 "+n+" 次整卷记录",true);renderWarband();
+    });
     const dyBtn=$("#wb-diary");
     if(dyBtn)dyBtn.addEventListener("click",openDiary);
   }catch(err){
@@ -5047,7 +5061,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612041558";
+  var V="202612041603";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
