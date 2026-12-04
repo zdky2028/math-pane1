@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612041538">
+<link rel="stylesheet" href="assets/katex.css?v=202612041551">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -819,8 +819,30 @@ body[data-daypart="midnight"] #dawn{opacity:1;background-image:
 .ec-item.locked{background:#F7F6F2;border-style:dashed}
 .ec-item.locked .txt{color:#a8a29a;font-size:12.5px}
 .ec-item .ec-since{margin-top:5px;font-size:10.5px;line-height:1.6;color:#b6b0a6;letter-spacing:.05em;font-family:var(--serif)}
+/* ---------- 📮 邮箱 · 到站那一行 ---------- */
+.mailline{display:flex;align-items:baseline;gap:0;margin:0 18px;padding:2px 0 9px 11px;
+  border-left:2px solid #D8C7A6;
+  font-family:var(--serif);font-size:12.5px;line-height:1.85;color:#6f6657;cursor:pointer;
+  letter-spacing:.015em;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
+.mailline:active{opacity:.62}
+.mailline[hidden]{display:none}
+.mailline b{font-weight:500;color:#8a6f3c}
+.mailline .ml-go{margin-left:14px;font-size:10.5px;color:#b7a888;white-space:nowrap;letter-spacing:.1em}
+/* ---------- 📮 邮箱 · 弹层 ---------- */
+.mail-sub{font-size:12px;color:#a29b90;margin:-4px 0 14px;line-height:1.8;font-family:var(--serif)}
+.ec-empty{text-align:left;font-family:var(--serif);font-size:12.5px;line-height:2;color:#a29b90;
+  padding:16px 2px 18px;border-bottom:1px dashed rgba(0,0,0,.08);margin-bottom:14px}
+.ec-empty b{display:block;font-weight:500;font-size:13px;color:#6f695f;margin-bottom:3px;letter-spacing:.03em}
+.wb-exam.mail-write{width:100%;margin:2px 0;padding:11px;border-radius:9px;cursor:pointer;
+  font-family:var(--serif);font-size:12.5px;letter-spacing:.06em;color:#8a7350;
+  background:#FFFDF7;border:1px dashed #DCCDB0;transition:background .2s}
+.wb-exam.mail-write:active{background:#F5EDDC;color:#7a6544}
+.mail-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#B5873F;
+  margin-left:7px;vertical-align:2px;box-shadow:0 0 0 3px rgba(181,135,63,.14)}
+.mail-dot[hidden]{display:none}
 .ec-form{margin-top:6px;border-top:1px dashed rgba(0,0,0,.1);padding-top:14px}
-.ec-form textarea{width:100%;min-height:96px;border:1px solid rgba(0,0,0,.1);border-radius:8px;
+.ec-form textarea:focus{border-color:#D8C7A6;box-shadow:0 0 0 3px rgba(216,199,166,.16)}
+.ec-form textarea{outline:none;transition:border-color .2s,box-shadow .2s;width:100%;min-height:96px;border:1px solid rgba(0,0,0,.1);border-radius:8px;
   background:#FBFBF9;padding:10px 12px;font-family:inherit;font-size:13px;line-height:1.9;color:#37352F;resize:vertical}
 .ec-row{display:flex;align-items:center;gap:10px;margin-top:10px;justify-content:space-between;flex-wrap:wrap}
 .ec-row label{font-size:12px;color:#8d8880;display:flex;align-items:center;gap:7px}
@@ -1454,6 +1476,7 @@ body{background-color:#FCFCFA!important}
     <button class="sb on" data-stage="基础">基础<em></em></button>
     <button class="sb" data-stage="强化">强化<em></em></button>
   </div>
+  <div class="mailline" id="mail-line" hidden></div>
 </header>
 
 <div class="layout">
@@ -1512,13 +1535,14 @@ body{background-color:#FCFCFA!important}
 
 <div class="modal" id="echo">
   <div class="mbox">
-    <h3>✉️ 回音壁</h3>
-    <p style="margin-bottom:14px">写给未来的自己。没到日子，谁也打不开——包括你。</p>
+    <h3>📮 邮箱</h3>
+    <p class="mail-sub">只送到你写下的那一天。没到日子的，这里不会有。</p>
     <div id="echo-list"></div>
-    <div class="ec-form">
+    <button class="wb-exam mail-write" id="mail-write">✍️ 写一封给以后的我</button>
+    <div class="ec-form" id="mail-form" hidden>
       <textarea id="echo-text" placeholder="想对那一天的你，说点什么？"></textarea>
       <div class="ec-row">
-        <label>拆封日 <input type="date" id="echo-date" value="2027-12-24"></label>
+        <label>送到 <input type="date" id="echo-date" value="2027-12-24"></label>
         <button class="btn primary" id="echo-save">封好</button>
       </div>
     </div>
@@ -2486,7 +2510,7 @@ function renderWarband(){
       '<div class="wb-sec"><h4>最近记录</h4><div class="wb-recent">'+recentRows+'</div></div>'+
       '<div class="wb-sec"><h4>情绪交易所</h4>'+
         '<p class="tip">XP 只当钱：约一周稳定努力换一次真奖励。进度看天数，花 XP 不会掉级。</p>'+items+'</div>'+
-      '<div class="wb-echo-card"><button class="wb-exam" id="wb-echo">✉️ 回音壁 · 写给未来的自己</button>'+
+      '<div class="wb-echo-card"><button class="wb-exam" id="wb-echo">📮 邮箱<i class="mail-dot" id="mail-dot" hidden></i></button>'+
         '<div class="echo-hint" id="echo-hint">'+echoHint()+'</div></div>'+
       '<div class="wb-sec"><h4>自评偏差 · 你以为的「会」</h4>'+
         '<p class="tip">对照你当时打的星级和后来的重做结果。百分比 = 重做翻车率。</p>'+calibHTML()+'</div>'+
@@ -2512,6 +2536,7 @@ function renderWarband(){
     if(doBtn)doBtn.addEventListener("click",wbOpenSettle);
     const echoBtn=$("#wb-echo");
     if(echoBtn)echoBtn.addEventListener("click",openEcho);
+    renderMailLine();
     const exBtn=$("#wb-exam");
     if(exBtn)exBtn.addEventListener("click",exOpen);
     const repBtn=$("#wb-rep");
@@ -4453,31 +4478,70 @@ function cD(iso){
   const ty=Number(today().slice(0,4));
   return (y===ty?"":y+"年")+mo+"月"+d+"日";
 }
+function mailArrived(){
+  return capsules().filter(function(c){return capLeft(c)<=0&&!c.read;})
+    .sort(function(a,b){return (a.unlock<b.unlock)?-1:1;});
+}
+/* 到站那句：用写下它的日子和走过的时间说话，不用感叹号 */
+function mailLineText(c){
+  const d=Math.max(0,gapDays(String(c.created||today()),String(c.unlock||today())));
+  const cd=cD(c.created);
+  const pool=[
+    '你在 {D} 写下的那句话，今天到站了。',
+    '{D} 的那盏灯下，你把它交给了今天。',
+    '一封信从 {D} 出发，专程来见今天的你。',
+    '{D} 的你，把它留给了今天的你。'
+  ];
+  const i=(Number(String(c.unlock||'').replace(/\D/g,''))||0)%pool.length;
+  return pool[i];
+}
+function renderMailLine(){
+  const el=$("#mail-line");if(!el)return;
+  const a=mailArrived();
+  const dot=$("#mail-dot");if(dot)dot.hidden=!a.length;
+  if(!a.length){el.hidden=true;el.innerHTML="";el.onclick=null;return;}
+  el.hidden=false;
+  const dd=Math.max(0,gapDays(String(a[0].created||today()),String(a[0].unlock||today())));
+  el.innerHTML='<span>'+esc(mailLineText(a[0])).replace('{D}','<b>'+esc(cD(a[0].created))+'</b>')+'</span>'+
+    '<span class="ml-go">'+(dd>0?dd+' 天 · ':'')+'拆 ›</span>';
+  el.onclick=function(){openEcho();};
+}
 function echoHint(){
-  const list=capsules();if(!list.length)return "还没写过信 · 有些话现在写下来，比记在心里稳";
-  const open=list.filter(function(c){return capLeft(c)<=0;}).length;
-  if(open)return "有 "+open+" 封信到期了，可以拆";
-  const soon=list.slice().sort(function(a,b){return a.unlock<b.unlock?-1:1;})[0];
-  return "下一封信还有 "+Math.max(0,capLeft(soon))+" 天 · 封于 "+cD(soon.created);
+  if(mailArrived().length)return "今天有信到站 · 去拆";
+  return "只收写给自己的信，到日子才会亮";
 }
 function renderEcho(){
   const box=$("#echo-list");if(!box)return;
-  const list=capsules().slice().sort(function(a,b){return a.unlock<b.unlock?-1:1;});
-  if(!list.length){box.innerHTML='<div class="echo-hint" style="text-align:left;margin-bottom:10px">还没有信。写给 2027 年 12 月的自己吧。</div>';return;}
+  const list=capsules().filter(function(c){return capLeft(c)<=0;})
+    .sort(function(a,b){return (a.unlock<b.unlock)?-1:1;});
+  if(!list.length){
+    box.innerHTML='<div class="ec-empty"><b>邮箱空着。</b>'+
+      '没到日子的信不会出现在这里，连个数都不会有。等你写下的那一天，它会自己回来。</div>';
+    return;
+  }
   box.innerHTML=list.map(function(c){
-    const left=capLeft(c);
-    if(left>0){
-      return '<div class="ec-item locked"><div class="top"><span>🔒 未到拆封日</span><span>'+cD(c.unlock)+' 拆</span></div>'+
-        '<div class="txt">距离拆开这封信还有 '+left+' 天</div>'+
-        '<div class="ec-since">封于 '+cD(c.created)+'</div></div>';
-    }
-    return '<div class="ec-item"><div class="top"><span>'+cD(c.created)+' 封 · '+cD(c.unlock)+' 拆</span><span>已到期</span></div>'+
+    return '<div class="ec-item"><div class="top"><span>写于 '+cD(c.created)+'</span><span>今天到站</span></div>'+
       '<div class="txt">'+esc(c.text)+'</div></div>';
   }).join("");
 }
 function openEcho(){
   const m=$("#echo");if(!m)return;
   renderEcho();
+  const form=$("#mail-form"),wbtn=$("#mail-write");
+  if(form)form.hidden=true;
+  const wt=wbtn?wbtn.textContent:"";
+  if(wbtn)wbtn.onclick=function(){
+    if(!form)return;
+    form.hidden=!form.hidden;
+    wbtn.textContent=form.hidden?wt:"收起";
+    if(!form.hidden){const t=$("#echo-text");if(t)t.focus();}
+  };
+  /* 打开即算收信：到站的信记已读，顶部那行随之落下去 */
+  (function(){
+    const list=capsules();let dirty=false;
+    list.forEach(function(c){if(capLeft(c)<=0&&!c.read){c.read=true;dirty=true;}});
+    if(dirty){saveCapsules(list);renderMailLine();}
+  })();
   const eh=$("#echo-hint");if(eh)eh.textContent=echoHint();
   m.classList.add("on");
   if(!rtTopModal())rtPush({kind:"modal",close:function(){m.classList.remove("on");}});
@@ -4486,14 +4550,15 @@ function openEcho(){
     const txt=String($("#echo-text").value||"").trim();
     const day=$("#echo-date").value||"";
     if(!txt){toast("先写点什么再封");return;}
-    if(!day||gapDays(today(),day)<1){toast("拆封日要选在明天以后");return;}
+    if(!day||gapDays(today(),day)<1){toast("送到日要选在明天以后");return;}
     const list=capsules();
-    list.push({id:"c"+Date.now(),text:txt,unlock:day,created:today()});
+    list.push({id:"c"+Date.now(),text:txt,unlock:day,created:today(),read:false});
     saveCapsules(list);
     $("#echo-text").value="";
+    if(form)form.hidden=true;
+    if(wbtn)wbtn.textContent=wt;
     renderEcho();
-    const eh=$("#echo-hint");if(eh)eh.textContent=echoHint();
-    toast("✉️ 封好了，等到 "+day+" 才能拆",true);
+    toast("✉️ 封好了。它会在 "+cD(day)+" 自己回来",true);
   };
 }
 
@@ -4870,6 +4935,7 @@ renderKnowledge();
 touchOpen(curKp);
 maybeDayMoment();
 maybeMonthly();
+renderMailLine();
 /* 刷新后按 URL 里的 #view 还原所在标签（不会额外写入历史） */
 (function(){
   const v=(location.hash||"").replace("#","");
@@ -4895,7 +4961,7 @@ maybeMonthly();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612041538";
+  var V="202612041551";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
