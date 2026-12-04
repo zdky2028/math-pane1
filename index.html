@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612041123">
+<link rel="stylesheet" href="assets/katex.css?v=202612041538">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -818,6 +818,7 @@ body[data-daypart="midnight"] #dawn{opacity:1;background-image:
 .ec-item .txt{font-size:13px;line-height:1.95;color:#3f3a33;white-space:pre-wrap;word-break:break-word}
 .ec-item.locked{background:#F7F6F2;border-style:dashed}
 .ec-item.locked .txt{color:#a8a29a;font-size:12.5px}
+.ec-item .ec-since{margin-top:5px;font-size:10.5px;line-height:1.6;color:#b6b0a6;letter-spacing:.05em;font-family:var(--serif)}
 .ec-form{margin-top:6px;border-top:1px dashed rgba(0,0,0,.1);padding-top:14px}
 .ec-form textarea{width:100%;min-height:96px;border:1px solid rgba(0,0,0,.1);border-radius:8px;
   background:#FBFBF9;padding:10px 12px;font-family:inherit;font-size:13px;line-height:1.9;color:#37352F;resize:vertical}
@@ -4445,12 +4446,19 @@ function saveCapsules(a){
   try{localStorage.setItem("timeCapsule",JSON.stringify(a.slice(-60)));}catch(e){}
 }
 function capLeft(c){return gapDays(today(),c.unlock);}
+function cD(iso){
+  const m=String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m)return String(iso||"");
+  const y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]);
+  const ty=Number(today().slice(0,4));
+  return (y===ty?"":y+"年")+mo+"月"+d+"日";
+}
 function echoHint(){
   const list=capsules();if(!list.length)return "还没写过信 · 有些话现在写下来，比记在心里稳";
   const open=list.filter(function(c){return capLeft(c)<=0;}).length;
   if(open)return "有 "+open+" 封信到期了，可以拆";
   const soon=list.slice().sort(function(a,b){return a.unlock<b.unlock?-1:1;})[0];
-  return "下一封信还有 "+Math.max(0,capLeft(soon))+" 天 · 封于 "+soon.created;
+  return "下一封信还有 "+Math.max(0,capLeft(soon))+" 天 · 封于 "+cD(soon.created);
 }
 function renderEcho(){
   const box=$("#echo-list");if(!box)return;
@@ -4459,10 +4467,11 @@ function renderEcho(){
   box.innerHTML=list.map(function(c){
     const left=capLeft(c);
     if(left>0){
-      return '<div class="ec-item locked"><div class="top"><span>🔒 未到拆封日</span><span>'+c.unlock+'</span></div>'+
-        '<div class="txt">距离拆开这封信还有 '+left+' 天</div></div>';
+      return '<div class="ec-item locked"><div class="top"><span>🔒 未到拆封日</span><span>'+cD(c.unlock)+' 拆</span></div>'+
+        '<div class="txt">距离拆开这封信还有 '+left+' 天</div>'+
+        '<div class="ec-since">封于 '+cD(c.created)+'</div></div>';
     }
-    return '<div class="ec-item"><div class="top"><span>'+c.created+' 封 · '+c.unlock+' 拆</span><span>已到期</span></div>'+
+    return '<div class="ec-item"><div class="top"><span>'+cD(c.created)+' 封 · '+cD(c.unlock)+' 拆</span><span>已到期</span></div>'+
       '<div class="txt">'+esc(c.text)+'</div></div>';
   }).join("");
 }
@@ -4886,7 +4895,7 @@ maybeMonthly();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612041123";
+  var V="202612041538";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
