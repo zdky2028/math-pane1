@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612041045">
+<link rel="stylesheet" href="assets/katex.css?v=202612041110">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -2062,8 +2062,37 @@ function smDaySince(d){
 function smEff(id){return smReal(id);}   /* 兼容考点卡里的褪色判定 */
 function smReal(id){
   const st=statusOf(id),c=st.confidence||0;
-  if(c>=4){const d=smDaySince(st.lastReview);if(d!=null&&d>SM_DECAY_DAYS)return {c:3,decay:true,days:d};}
+  if(c>=4){
+    if(st.due){
+      const od=smDaySince(st.due);
+      if(od!=null&&od>0)return {c:3,decay:true,days:smDaySince(st.lastReview)||od};
+      return {c:c,decay:false,days:0};
+    }
+    const d=smDaySince(st.lastReview);
+    if(d!=null&&d>SM_DECAY_DAYS)return {c:3,decay:true,days:d};
+  }
   return {c:c,decay:false,days:0};
+}
+/* ---------- 🧠 记忆引擎：SM-2 间隔调度，纯本地 ---------- */
+function memDueDate(iv){
+  const d=new Date(today()+"T00:00:00");d.setDate(d.getDate()+iv);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function memReview(id,q){
+  const st=statusOf(id);
+  let ef=Number(st.ef)||2.3,iv=Number(st.iv)||0,reps=Number(st.reps)||0;
+  q=Math.max(0,Math.min(5,Math.round(q)));
+  if(q>=3){
+    if(reps===0)iv=1;
+    else if(reps===1)iv=3;
+    else iv=Math.max(1,Math.round(iv*ef));
+    reps+=1;
+  }else{reps=0;iv=1;}
+  ef=ef+(0.1-(5-q)*(0.08+(5-q)*0.02));
+  ef=Math.max(1.3,Math.min(2.8,Math.round(ef*100)/100));
+  const cur=S.knowledgeStatus[id]||{};
+  cur.ef=ef;cur.iv=iv;cur.reps=reps;cur.due=memDueDate(iv);
+  S.knowledgeStatus[id]=cur;
 }
 let smTipEl=null;
 function smTip(){
@@ -3117,6 +3146,7 @@ function renderKnowledge(){
     if(wasDecay&&before===v){
       s.lastReview=today();
       S.knowledgeStatus[k.id]=s;
+      memReview(k.id,v);
       try{wbToday().starEdits+=1;}catch(e){}
       save();renderKnowledge();buildTree();renderStats();
       toast("🩹 已恢复：重新标记【"+plain(k.title)+"】",true);
@@ -3126,6 +3156,7 @@ function renderKnowledge(){
     s.confidence=(s.confidence===v?0:v); s.lastReview=today();
     if(s.confidence!==before){try{wbToday().starEdits+=1;}catch(e){}}
     S.knowledgeStatus[k.id]=s;
+    memReview(k.id,s.confidence);
     /* 破境赏赐：首次从 <4 星到 4 星 */
     let claimed=false;
     if(before<4&&s.confidence>=4){
@@ -3321,20 +3352,30 @@ function openDiary(){
 /* ---------- ⏰ 今日配额 / 每日提醒 ---------- */
 var DAY_QUOTA=3;
 function planQueue(n){
-  var out=[];
+  const cand=[];
   DATA.subjects.forEach(function(sub){
     if(stageOf(sub)!==STAGE)return;
     sub.chapters.forEach(function(ch){
       ch.kps.forEach(function(k){
-        if(out.length>=(n||DAY_QUOTA))return;
         if(k.cold)return;
-        var st=S.knowledgeStatus[k.id]||{};
-        if((Number(st.confidence)||0)>=4)return;   /* 四星以上算熟了，不再派 */
-        out.push(k);
+        const st=S.knowledgeStatus[k.id]||{};
+        if(st.due){
+          const over=smDaySince(st.due);
+          if(over<0)return;                 /* 还没到期，不打扰 */
+          cand.push({k:k,over:over,isNew:false});
+        }else{
+          if((Number(st.confidence)||0)>=4)return;   /* 老数据：四星以上仍按旧规则不派 */
+          cand.push({k:k,over:0,isNew:true});
+        }
       });
     });
   });
-  return out;
+  /* 逾期最久的先排，新卡排在所有逾期卡之后；同序保持原数据顺序 */
+  cand.sort(function(a,b){
+    if(a.isNew!==b.isNew)return a.isNew?1:-1;
+    return b.over-a.over;
+  });
+  return cand.slice(0,n||DAY_QUOTA).map(function(x){return x.k;});
 }
 function lastActiveDay(){
   var m="";
@@ -3881,6 +3922,7 @@ function openBox(){
     $("#box-hit").addEventListener("click",function(){
       const pk=boxPick;
       calibMark(pk&&pk.kpId,true);
+      if(pk&&pk.kpId&&KP[pk.kpId])memReview(pk.kpId,4);
       addXP(20,"错题盲盒 · 重做对了");
       toast(pk&&pk.source?("翻篇："+pk.source):"翻篇了",true);
       closeBox();
@@ -3888,6 +3930,7 @@ function openBox(){
     $("#box-miss").addEventListener("click",function(){
       const pk=boxPick;
       calibMark(pk&&pk.kpId,false);
+      if(pk&&pk.kpId&&KP[pk.kpId]){memReview(pk.kpId,1);save();}
       if(pk&&KP[pk.kpId])toast("先回「"+KP[pk.kpId].title+"」把这一步再过一遍");
       else toast("先回原卡把这一步再过一遍");
       closeBox();
@@ -4843,7 +4886,7 @@ maybeMonthly();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612041045";
+  var V="202612041110";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
