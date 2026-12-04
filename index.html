@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612041551">
+<link rel="stylesheet" href="assets/katex.css?v=202612041552">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -4486,11 +4486,12 @@ function mailArrived(){
 function mailLineText(c){
   const d=Math.max(0,gapDays(String(c.created||today()),String(c.unlock||today())));
   const cd=cD(c.created);
+  const late=Math.max(0,gapDays(String(c.unlock||today()),String(today())));
   const pool=[
-    '你在 {D} 写下的那句话，今天到站了。',
-    '{D} 的那盏灯下，你把它交给了今天。',
-    '一封信从 {D} 出发，专程来见今天的你。',
-    '{D} 的你，把它留给了今天的你。'
+    '你在 {D} 写下的那句话，'+(late>0?'在信里等了你 '+late+' 天。':'今天到站了。'),
+    '{D}的那句话，一直等到今天。',
+    '一封信从 {D} 出发，'+(late>0?'等了你 '+late+' 天':'专程来见今天的你')+'。',
+    '{D}的你，把它留给了今天的你。'
   ];
   const i=(Number(String(c.unlock||'').replace(/\D/g,''))||0)%pool.length;
   return pool[i];
@@ -4961,7 +4962,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612041551";
+  var V="202612041552";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
