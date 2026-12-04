@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612031624">
+<link rel="stylesheet" href="assets/katex.css?v=202612041044">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -1413,6 +1413,13 @@ body{background-color:#FCFCFA!important}
 .pnds span b{color:#A9803C;font-weight:600;margin-right:4px}
 .daybar.settle{background:rgba(124,150,177,.07);border-color:rgba(124,150,177,.2);border-left-color:#8FA3B8}
 .recall{margin:10px 0 4px;font-size:11.5px;color:var(--ink3);letter-spacing:.4px}
+.dmonth{font-size:11px;letter-spacing:1.2px;color:#A9803C;margin:15px 0 5px;font-weight:600}
+.dmonth:first-child{margin-top:2px}
+.dentry{display:flex;gap:10px;padding:6px 0;border-top:1px dashed rgba(0,0,0,.05);font-size:12px;line-height:1.65}
+.dentry .dt{flex:none;width:40px;color:var(--ink3);font-size:10.5px;padding-top:2px}
+.dentry .ds{flex:1;color:var(--ink)}
+.dgap{font-size:11px;color:var(--ink3);padding:7px 0 2px;font-style:italic}
+.dempty{font-size:12px;color:var(--ink3);padding:18px 4px;text-align:center}
 </style>
 </head>
 <body>
@@ -1590,6 +1597,15 @@ body{background-color:#FCFCFA!important}
   </div>
 </div>
 
+<div class="modal" id="diary">
+  <div class="mbox mbox-plan">
+    <h3>📖 拾星眼里的你</h3>
+    <p id="diary-sub"></p>
+    <div class="planbox" id="diary-body"></div>
+    <div class="erow"><button class="btn" id="diary-close" type="button">合上</button></div>
+  </div>
+</div>
+
 <div class="modal" id="box">
   <div class="mbox">
     <h3>🎲 往日错题</h3>
@@ -1764,6 +1780,33 @@ function snapRestore(i){
   }catch(e){alert("快照损坏，无法恢复");}
 }
 
+/* ---------- 📖 拾星眼里的你：本地事件日志（纯本地，不联网） ---------- */
+const DLOG_KEY="zju_diary_log_v1",DLOG_MAX=600;
+function dlogPush(kind,id,v){
+  try{
+    let a;try{a=JSON.parse(localStorage.getItem(DLOG_KEY)||"[]");}catch(e){a=[];}
+    if(!Array.isArray(a))a=[];
+    a.push({t:new Date().toISOString(),k:kind,id:id||null,v:(v==null?null:v)});
+    while(a.length>DLOG_MAX)a.shift();
+    localStorage.setItem(DLOG_KEY,JSON.stringify(a));
+  }catch(e){}
+}
+function dlogAll(){try{const a=JSON.parse(localStorage.getItem(DLOG_KEY));return Array.isArray(a)?a:[];}catch(e){return [];}}
+var dlogEnter=0,dlogCur=null;
+function dlogOpen(id){
+  dlogFlush();
+  dlogCur=id;dlogEnter=Date.now();
+  dlogPush("open",id);
+}
+function dlogFlush(){
+  if(dlogCur&&dlogEnter){
+    const sec=Math.round((Date.now()-dlogEnter)/1000);
+    if(sec>=20)dlogPush("dwell",dlogCur,sec);
+  }
+  dlogCur=null;dlogEnter=0;
+}
+document.addEventListener("visibilitychange",function(){if(document.hidden)dlogFlush();});
+
 /* ---------- 自评偏差：打星 vs 重做结果 ---------- */
 function calibMark(kpId,ok){
   const st=kpId?(S.knowledgeStatus[kpId]||{}):{};
@@ -1869,6 +1912,7 @@ function mockSubmit(){
   save();
   if(curView==="warband")renderWarband();
   toast("已交卷 · 战绩记入星历",true);
+  dlogPush("mock",null,score);
 }
 function openMock(){
   MOCK.st={};MOCK.left=180*60;MOCK.t0=0;mockStop();
@@ -2419,7 +2463,8 @@ function renderWarband(){
       '<div class="wb-sec"><h4>整卷战绩</h4>'+mockHTML()+
         '<button class="wb-exam" id="wb-mock" style="margin-top:10px">📄 整卷模拟 · 22 题真题</button></div>'+
       '<div class="wb-sec"><h4>最终试炼</h4>'+
-        '<div class="wb-days"><b>'+dd+'</b><span>距离 '+WB_TARGET+' 还有 '+dd+' 天</span></div></div>';
+        '<div class="wb-days"><b>'+dd+'</b><span>距离 '+WB_TARGET+' 还有 '+dd+' 天</span></div></div>'+
+      '<div class="wb-sec"><h4>深处</h4><button class="wb-exam" id="wb-diary">📖 拾星眼里的你</button></div>';
     const g=$("#wb-grid");
     if(g)g.querySelectorAll(".wb-cell").forEach(c=>{
       const d=c.dataset.d;
@@ -2443,6 +2488,8 @@ function renderWarband(){
     if(repBtn)repBtn.addEventListener("click",()=>openReport(today().slice(0,7)));
     const mkBtn=$("#wb-mock");
     if(mkBtn)mkBtn.addEventListener("click",openMock);
+    const dyBtn=$("#wb-diary");
+    if(dyBtn)dyBtn.addEventListener("click",openDiary);
   }catch(err){
     console.warn("renderWarband",err);
     box.innerHTML='<div class="crumb">星历</div><div class="empty">记录加载异常，刷新一次试试。</div>';
@@ -2616,6 +2663,7 @@ function doFlip(id,dir){
 }
 function gotoKp(id,step,dir){
   if(!KP[id])return;
+  dlogOpen(id);
   if(curView==="knowledge"&&curKp&&curKp!==id&&$("#kcard")){doFlip(id,dir);return;}
   if(curView!=="knowledge"){
     cameFrom=curView;
@@ -3121,6 +3169,7 @@ function renderKnowledge(){
     const i=+ch.dataset.step,ty=ch.dataset.type;
     S.errors.unshift({id:"e"+Date.now(),kpId:k.id,chapter:k.chapter,type:ty,stage:stageKeyOfKp(k.id),
       note:"步骤"+(i+1)+"｜"+plain(k.steps[i]),date:today(),step:i,source:"",status:"未攻克"});
+    dlogPush("err",k.id,ty);
     const s2=statusOf(k.id);const had=s2.confidence;
     s2.confidence=Math.max(0,had-1);s2.lastReview=today();s2.streak=0;
     S.knowledgeStatus[k.id]=s2;
@@ -3136,6 +3185,8 @@ function renderKnowledge(){
   const dg2=$("#debt-go");if(dg2)dg2.addEventListener("click",openDebt);
   const plc=$("#plan-close");if(plc)plc.addEventListener("click",function(){
     const m=$("#plan");m.classList.remove("on");rtBack();});
+  const dycl=$("#diary-close");if(dycl)dycl.addEventListener("click",function(){
+    const m=$("#diary");m.classList.remove("on");rtBack();});
   const db2=$("#daybar");if(db2)db2.addEventListener("click",function(){gotoKp(db2.dataset.kp);});
   const dcal=$("#dcal");if(dcal)dcal.addEventListener("click",function(ev){ev.stopPropagation();openPlan();});
   const ds2=$("#daybar-settle");if(ds2)ds2.addEventListener("click",function(){
@@ -3200,6 +3251,71 @@ function openPlan(){
     ? ("第 "+r.cur.n+" / "+r.P.nDays+" 个学习日 · 今天 "+r.cur.d.g.length+" 张 · 共 "+r.P.total+" 张")
     : (r.P.nDays+" 个学习日 · "+r.P.total+" 张 · 周日只结算");
   var m=$("#plan");m.classList.add("on");
+  rtPush({kind:"modal",close:function(){m.classList.remove("on");}});
+}
+/* ---------- 📖 日记本：句子只从真实事件拼 ---------- */
+function todayOf(d){
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function dClock(d){
+  const h=d.getHours(),hh=h%12||12;
+  const pre=(h>=23||h<5)?"深夜":(h<11?"上午":(h<13?"中午":"下午"));
+  return pre+hh+"点"+(d.getMinutes()?String(d.getMinutes())+"分":"");
+}
+function dTitle(id){const k=KP[id];return k?"《"+plain(k.title)+"》":"";}
+function diarySub(){
+  const ev=dlogAll();
+  const stars=Object.keys(S.knowledgeStatus).filter(function(id){
+    return (Number(S.knowledgeStatus[id].confidence)||0)>=4;
+  }).length;
+  const fixed=S.errors.filter(function(e){return e.status==="已掌握";}).length;
+  let days=0;
+  if(ev.length)days=Math.max(1,Math.round((Date.now()-new Date(ev[0].t).getTime())/864e5));
+  return "认识第 "+days+" 天 · 记录 "+ev.length+" 条 · 点亮 "+stars+" 颗星 · 攻克 "+fixed+" 道错题";
+}
+function diarySheet(){
+  const ev=dlogAll().slice().sort(function(a,b){return a.t<b.t?-1:1;});
+  if(!ev.length)return '<p class="dempty">还没有故事。打开一张卡，我就开始记。</p>';
+  const seenOpen={};let prevDate=null,prevOpen=null;const rows=[];
+  ev.forEach(function(e){
+    const d=new Date(e.t),ds=todayOf(d);
+    if(e.k==="open"){
+      if(prevOpen){
+        const gap=Math.round((new Date(ds)-new Date(prevOpen))/864e5);
+        if(gap>=3)rows.push({gap:gap});
+      }
+      const key=ds+"|"+e.id;
+      if(!seenOpen[key]){
+        seenOpen[key]=1;
+        rows.push({d:d,html:dClock(d)+"，你打开了"+dTitle(e.id)});
+      }
+      prevOpen=ds;
+    }else if(e.k==="dwell"){
+      const min=Math.round(e.v/60);
+      if(min>=15)rows.push({d:d,html:"你在"+dTitle(e.id)+"停留了 "+min+" 分钟"});
+    }else if(e.k==="err"){
+      rows.push({d:d,html:"你在"+dTitle(e.id)+"记下一道错题"+(e.v?"（"+e.v+"）":"")});
+    }else if(e.k==="fix"){
+      rows.push({d:d,html:dTitle(e.id)+"的错题被你攻克了"});
+    }else if(e.k==="mock"){
+      rows.push({d:d,html:"你交了一次整卷，"+e.v+" 分"});
+    }
+    prevDate=ds;
+  });
+  const kept=rows.slice(-80);
+  let out="",curMonth="";
+  kept.forEach(function(r){
+    if(r.gap){out+='<div class="dgap">这之后，你有 '+r.gap+' 天没打开我</div>';return;}
+    const m=r.d.getFullYear()+"年"+(r.d.getMonth()+1)+"月";
+    if(m!==curMonth){curMonth=m;out+='<div class="dmonth">'+m+"</div>";}
+    out+='<div class="dentry"><span class="dt">'+r.d.getDate()+"日</span><span class='ds'>"+r.html+"</span></div>";
+  });
+  return out;
+}
+function openDiary(){
+  $("#diary-sub").textContent=diarySub();
+  $("#diary-body").innerHTML=diarySheet();
+  var m=$("#diary");m.classList.add("on");
   rtPush({kind:"modal",close:function(){m.classList.remove("on");}});
 }
 /* ---------- ⏰ 今日配额 / 每日提醒 ---------- */
@@ -3578,6 +3694,7 @@ function submitEntry(){
     type:errType,note:note,source:$("#e-src").value.trim(),aha:ahaOk,explain:explainTxt,mood:entryMood||"",
     disguise:disg,kpIds:kpIds.length>1?kpIds:undefined,
     status:"未攻克",date:today(),step:null});
+  dlogPush("err",kpId,errType);
   save();autoBackup();closeEntry();buildTree();renderStats();
   /* 星历：基础 +10；底层思维断裂类（方法误选/推导跳步/思维惯性）写了纠正 +20；勾选想通 +30 */
   try{
@@ -3733,6 +3850,7 @@ function vmConfirm(){
   S.errors.unshift({id:"e"+Date.now(),kpId:kpId,chapter:KP[kpId].chapter,stage:stageKeyOfKp(kpId),type:VM_TYPE[first],
     note:"口述复盘 "+vmScore+"/4 通过，缺："+misses.map(function(m){return m.i;}).join("、"),
     source:"口述复盘 · 键盘语音",aha:false,explain:"",status:"未攻克",date:today(),step:null});
+  dlogPush("err",kpId,VM_TYPE[first]);
   save();autoBackup();
   try{const wt=wbToday();wt.reflects+=1;}catch(e){}
   addXP(VM_XP[vmScore],"口述复盘 · "+vmScore+"/4");
@@ -3880,6 +3998,7 @@ function paintList(){
     if(e.status==="已掌握"){e.masteredAt=today();e.revived=0;}else{delete e.masteredAt;}
     save();autoBackup();paintList();renderStats();
     if(e.status==="已掌握"){
+      dlogPush("fix",e.kpId);
       S.xpAwarded=S.xpAwarded||{};
       if(!S.xpAwarded[e.id]){S.xpAwarded[e.id]=1;wbToday().mastered+=1;addXP(30,"攻克一题");}
       const ids=forgeKps(e);
@@ -4068,6 +4187,9 @@ $("#ai").addEventListener("click",e=>{if(e.target.id==="ai")closeAI();});
 $("#e-save").addEventListener("click",submitEntry);
 $("#e-cancel").addEventListener("click",closeEntry);
 $("#entry").addEventListener("click",e=>{if(e.target.id==="entry")closeEntry();});
+$("#diary").addEventListener("click",function(e){
+  if(e.target.id==="diary"){$("#diary").classList.remove("on");rtBack();}
+});
 const BK_AT="zju_math_backup_at",BK_AUTO="zju_math_sc_auto";
 function updateBackupInfo(){
   const n=$("#bk-n"),at=$("#bk-at");if(!n)return;
@@ -4721,7 +4843,7 @@ maybeMonthly();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612031624";
+  var V="202612041044";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
