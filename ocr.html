@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FCFCFA">
+<title>错题切割机</title>
+<style>
+:root{
+  --paper:#FCFCFA;--card:#FFFEFB;--ink:#37352F;--ink2:#6C6A64;--ink3:#A8A29A;
+  --gold:#A9803C;--line:rgba(0,0,0,.09);--red:#C0392B;
+  --serif:"Songti SC",Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+body{padding:0 18px calc(30px + env(safe-area-inset-bottom));max-width:600px;margin:0 auto}
+
+header{padding:calc(22px + env(safe-area-inset-top)) 0 14px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:17px;font-weight:500;letter-spacing:.06em}
+header p{margin:6px 0 0;font-size:11.5px;color:var(--ink3);letter-spacing:.04em;line-height:1.7}
+
+.drop{margin:20px 0 0;border:1px dashed rgba(169,128,60,.42);border-radius:14px;
+  background:linear-gradient(180deg,#FFFDF6,#FFFEFB);
+  padding:44px 18px;text-align:center;cursor:pointer;transition:.2s}
+.drop:active{background:#FBF7EC;transform:scale(.995)}
+.drop .ic{font-size:30px;line-height:1;color:var(--gold);opacity:.8}
+.drop b{display:block;margin-top:14px;font-size:13.5px;font-weight:500;letter-spacing:.04em}
+.drop span{display:block;margin-top:7px;font-size:11px;color:var(--ink3);letter-spacing:.03em}
+input[type=file]{display:none}
+
+.pv{margin-top:18px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.pv img{display:block;width:100%;height:auto}
+.pv.done img{max-height:180px;object-fit:cover;object-position:top center;opacity:.9}
+.pvbar{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:#FFFEFB}
+.pvbar button{flex:1;font-family:inherit;font-size:12px;padding:10px;border-radius:8px;
+  border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer;letter-spacing:.04em}
+.pvbar button:active{background:#F5F3EC}
+.pvbar button.go{background:#37352F;border-color:#37352F;color:#fff}
+
+.prog{margin-top:16px;padding:14px 16px;border-radius:10px;background:#FFFDF6;
+  border:1px solid rgba(169,128,60,.22);font-size:12px;color:var(--ink2);letter-spacing:.04em}
+.prog .bar{height:2px;margin-top:10px;background:rgba(0,0,0,.07);border-radius:2px;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:34%;background:var(--gold);border-radius:2px;
+  animation:run 1.3s ease-in-out infinite}
+@keyframes run{0%{transform:translateX(-100%)}100%{transform:translateX(330%)}}
+
+.err{margin-top:14px;padding:12px 14px;border-radius:10px;background:#FDF0EE;
+  border:1px solid rgba(192,57,43,.28);color:var(--red);font-size:12px;line-height:1.8}
+.err b{display:block;margin-bottom:3px;font-weight:600}
+.err span{display:block;word-break:break-word}
+
+.res{margin-top:20px}
+.rc{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:12px;overflow:hidden}
+.rc .h{display:flex;align-items:baseline;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);background:#FFFDF7}
+.rc .h em{font-style:normal;font-size:9.5px;letter-spacing:.18em;color:var(--gold);
+  border:1px solid rgba(169,128,60,.32);border-radius:3px;padding:1px 5px}
+.rc .h b{font-size:12px;font-weight:500;letter-spacing:.04em;color:var(--ink2)}
+.rc .c{padding:14px 15px;font-family:var(--serif);font-size:13.5px;line-height:1.95;
+  white-space:pre-wrap;word-break:break-word;color:#2E2C27}
+.rc .c:empty::after{content:"（模型没给出这一项）";color:var(--ink3);font-size:12px}
+
+.acts{display:flex;gap:10px;margin-top:4px}
+.acts button{flex:1;font-family:inherit;font-size:12.5px;padding:13px 10px;border-radius:10px;
+  border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer;letter-spacing:.05em}
+.acts button.pri{background:#37352F;color:#fff;border-color:#37352F}
+.acts button:active{opacity:.78}
+.hintline{margin-top:12px;font-size:10.5px;color:var(--ink3);line-height:1.9;letter-spacing:.02em}
+
+.setup{margin-top:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#FFFEFB}
+.setup summary{padding:11px 14px;font-size:11.5px;color:var(--ink2);letter-spacing:.05em;
+  cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+.setup summary::-webkit-details-marker{display:none}
+.setup summary::after{content:"›";margin-left:auto;color:var(--ink3);transition:.2s}
+.setup[open] summary::after{transform:rotate(90deg)}
+.setup .body{padding:0 14px 14px;border-top:1px solid var(--line)}
+.setup p{margin:10px 0;font-size:10.5px;color:var(--ink3);line-height:1.9}
+.setup input{width:100%;font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:10px;
+  border:1px solid var(--line);border-radius:8px;background:#fff;outline:none;color:var(--ink);margin-top:8px}
+.setup input:focus{border-color:rgba(169,128,60,.5)}
+.chips{display:flex;gap:8px;margin:12px 0 0;flex-wrap:wrap}
+.chips button{flex:1;min-width:88px;font-family:inherit;font-size:11.5px;padding:9px 6px;border-radius:8px;
+  border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer;letter-spacing:.03em}
+.chips button.on{border-color:rgba(169,128,60,.55);background:#FFF9EC;color:var(--gold)}
+.setup .save{margin-top:10px;width:100%;font-family:inherit;font-size:12px;padding:10px;
+  border-radius:8px;border:1px solid rgba(169,128,60,.4);background:#FFFDF6;color:var(--gold);cursor:pointer}
+
+.toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+  background:#37352F;color:#fff;font-size:12px;padding:10px 18px;border-radius:20px;
+  opacity:0;pointer-events:none;transition:.28s;z-index:99;letter-spacing:.04em;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>错题切割机</h1>
+  <p>拍一张，模型拆成【原题】【我的过程】【错因】三段。</p>
+</header>
+
+<details class="setup" id="setup">
+  <summary id="setup-sum">接口设置</summary>
+  <div class="body">
+    <div class="chips" id="provs">
+      <button data-p="zhipu">智谱 GLM-4V</button>
+      <button data-p="sf">硅基流动</button>
+      <button data-p="ds">阿里百炼</button>
+    </div>
+    <p id="p-tip"></p>
+    <input id="key" type="text" placeholder="粘贴 API Key" autocomplete="off" spellcheck="false">
+    <input id="proxy" type="text" placeholder="反代地址（智谱专用，可留空）" autocomplete="off" spellcheck="false" hidden>
+    <button class="save" id="key-save">保存</button>
+  </div>
+</details>
+
+<div class="drop" id="drop">
+  <div class="ic">＋</div>
+  <b>拍照 / 选择题目图片</b>
+  <span>一道题一张，框正、不要太暗</span>
+</div>
+<input type="file" id="file" accept="image/*">
+
+<div class="pv" id="pv" hidden>
+  <img id="pvimg" alt="待识别">
+  <div class="pvbar">
+    <button id="again">重选</button>
+    <button class="go" id="go">开始识别</button>
+  </div>
+</div>
+
+<div class="prog" id="prog" hidden>
+  <span id="prog-txt">正在拆…</span>
+  <div class="bar"><i></i></div>
+</div>
+
+<div class="err" id="err" hidden></div>
+
+<div class="res" id="res" hidden>
+  <div class="rc">
+    <div class="h"><em>01</em><b>原题</b></div>
+    <div class="c" id="c-q"></div>
+  </div>
+  <div class="rc">
+    <div class="h"><em>02</em><b>我的过程</b></div>
+    <div class="c" id="c-s"></div>
+  </div>
+  <div class="rc">
+    <div class="h"><em>03</em><b>错因纠正</b></div>
+    <div class="c" id="c-r"></div>
+  </div>
+  <div class="acts">
+    <button id="cp-md">复制 Markdown</button>
+    <button class="pri" id="cp-json">复制拾星 JSON</button>
+  </div>
+  <div class="hintline">JSON 是拾星 errors 里的一条记录；kpId 要在拾星里对上具体知识点，note 已按「原题｜过程｜错因」拼好。</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var CFG_KEY = "ocr_cfg_v1";
+
+var PROV = {
+  zhipu: {
+    label:"智谱 glm-4v-flash",
+    url:"https://open.bigmodel.cn/api/paas/v4/chat/completions",
+    model:"glm-4v-flash",
+    direct:false,
+    tip:"key 在 open.bigmodel.cn 申请，glm-4v-flash 免费。注意：智谱官方接口会拦网页直连（CORS），必须填一个反代地址才用得了；没有反代就换下面两家。"
+  },
+  sf: {
+    label:"硅基流动 Qwen2.5-VL",
+    url:"https://api.siliconflow.cn/v1/chat/completions",
+    model:"Qwen/Qwen2.5-VL-7B-Instruct",
+    direct:true,
+    tip:"key 在 cloud.siliconflow.cn 申请，注册送额度，7B 视觉模型免费档够用。网页可直连。"
+  },
+  ds: {
+    label:"阿里百炼 qwen-vl-plus",
+    url:"https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+    model:"qwen-vl-plus",
+    direct:true,
+    tip:"key 在 bailian.console.aliyun.com 申请，新用户有免费额度，需实名开通。网页可直连。"
+  }
+};
+
+var PROMPT = '你是阅卷老师。请提取图片中的数学题目、我的解题过程，并分析错误原因。'
+  + '只输出纯 JSON，不要任何解释、不要 markdown 代码块。格式严格为：'
+  + '{"question":"原题（公式用 $...$ 包裹）","my_step":"我写的解题过程（照抄，不要纠正）","error_reason":"错在哪一步、为什么错、正确思路一句话"}。'
+  + '看不清的部分写「[看不清]」，不要编造。';
+
+var state = {base64:"", mime:"image/jpeg", out:null, busy:false};
+
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(t._t); t._t = setTimeout(function(){ t.classList.remove("on"); }, 1900);
+}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+function showErr(title, detail){
+  var e = $("err");
+  e.innerHTML = "<b>" + esc(title) + "</b>" + (detail ? "<span>" + esc(detail) + "</span>" : "");
+  e.hidden = false;
+  e.scrollIntoView({behavior:"smooth", block:"center"});
+}
+function clearErr(){ $("err").hidden = true; $("err").innerHTML = ""; }
+
+/* ---------- 配置 ---------- */
+function loadCfg(){
+  var c = null;
+  try{ c = JSON.parse(localStorage.getItem(CFG_KEY) || "null"); }catch(e){}
+  if(!c || !PROV[c.provider]) c = {provider:"sf", key:"", proxy:""};
+  return c;
+}
+function saveCfg(c){ try{ localStorage.setItem(CFG_KEY, JSON.stringify(c)); }catch(e){} }
+var cfg = loadCfg();
+
+function paintCfg(){
+  var p = PROV[cfg.provider];
+  $("key").value = cfg.key || "";
+  $("proxy").value = cfg.proxy || "";
+  $("proxy").hidden = !(cfg.provider === "zhipu");
+  $("p-tip").textContent = p.tip;
+  var bs = $("provs").children;
+  for(var i=0;i<bs.length;i++) bs[i].classList.toggle("on", bs[i].getAttribute("data-p") === cfg.provider);
+  $("setup-sum").textContent = cfg.key
+    ? "已连 " + p.label + " · 点此修改"
+    : "接口设置 · 还没填 key";
+  if(!cfg.key) $("setup").open = true;
+}
+
+$("provs").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-p]");
+  if(!b) return;
+  cfg.provider = b.getAttribute("data-p");
+  paintCfg();
+});
+$("key-save").addEventListener("click", function(){
+  cfg.key = $("key").value.trim();
+  cfg.proxy = $("proxy").value.trim();
+  if(!cfg.key){ toast("key 不能为空"); return; }
+  saveCfg(cfg); paintCfg();
+  if(cfg.provider === "zhipu" && !cfg.proxy){
+    toast("已保存，但智谱还需反代地址");
+  }else toast("已保存");
+  $("setup").open = false;
+});
+
+/* ---------- 选图 + 压缩 ---------- */
+$("drop").addEventListener("click", function(){ $("file").click(); });
+$("again").addEventListener("click", function(){ $("file").click(); });
+
+$("file").addEventListener("change", function(e){
+  var f = e.target.files && e.target.files[0];
+  if(!f) return;
+  if(!/^image\//.test(f.type)){ showErr("这不是图片", "请选 jpg / png 图片"); return; }
+  clearErr();
+  $("res").hidden = true; $("prog").hidden = true;
+
+  var url = URL.createObjectURL(f);
+  var img = new Image();
+  img.onload = function(){
+    var MAX = 1400;
+    var w = img.naturalWidth, h = img.naturalHeight;
+    var sc = Math.min(1, MAX / Math.max(w, h));
+    var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+    var cv = document.createElement("canvas");
+    cv.width = cw; cv.height = ch;
+    var cx = cv.getContext("2d");
+    cx.fillStyle = "#fff"; cx.fillRect(0, 0, cw, ch);
+    cx.drawImage(img, 0, 0, cw, ch);
+    var dataUrl = cv.toDataURL("image/jpeg", 0.82);
+    state.base64 = dataUrl.split(",")[1];
+    state.mime = "image/jpeg";
+    state.out = null;
+    $("pvimg").src = dataUrl;
+    $("pv").hidden = false;
+    $("pv").classList.remove("done");
+    URL.revokeObjectURL(url);
+    if(cw < 480 || ch < 480) toast("图有点小，公式可能看不清");
+    $("pv").scrollIntoView({behavior:"smooth", block:"start"});
+  };
+  img.onerror = function(){ showErr("图片读不出来", "换一张试试，或先在相册里转成 jpg"); URL.revokeObjectURL(url); };
+  img.src = url;
+});
+
+/* ---------- 调模型 ---------- */
+function parseJSON(txt){
+  if(!txt) throw new Error("模型返回空");
+  var t = String(txt).trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+  try{ return JSON.parse(t); }catch(e){}
+  var a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if(a >= 0 && b > a){ try{ return JSON.parse(t.slice(a, b + 1)); }catch(e2){} }
+  throw new Error("模型没按 JSON 回来：" + t.slice(0, 80));
+}
+
+function recognize(){
+  if(state.busy) return;
+  var p = PROV[cfg.provider];
+  if(!cfg.key){ $("setup").open = true; showErr("还没填 API Key", "展开「接口设置」，选一家、粘 key、保存"); return; }
+  if(cfg.provider === "zhipu" && !cfg.proxy){
+    showErr("智谱不能网页直连", "它官方接口会拦浏览器跨域请求。填一个反代地址，或把接口切成「硅基流动」「阿里百炼」。");
+    return;
+  }
+  if(!state.base64){ showErr("还没有图片", "先拍一张或选一张"); return; }
+
+  clearErr();
+  state.busy = true;
+  $("go").textContent = "识别中…";
+  $("go").disabled = true;
+  $("prog").hidden = false;
+  var t0 = Date.now();
+  var timer = setInterval(function(){
+    $("prog-txt").textContent = "正在拆… 已等 " + Math.round((Date.now() - t0) / 1000) + " 秒（长题约 20–40 秒）";
+  }, 1000);
+  $("prog-txt").textContent = "正在拆：读题 → 抄过程 → 找错因";
+
+  var ctrl = new AbortController();
+  var kill = setTimeout(function(){ ctrl.abort(); }, 75000);
+  var url = (cfg.provider === "zhipu" && cfg.proxy) ? cfg.proxy : p.url;
+
+  fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + cfg.key },
+    signal: ctrl.signal,
+    body: JSON.stringify({
+      model: p.model,
+      temperature: 0.15,
+      stream: false,
+      messages: [{
+        role: "user",
+        content: [
+          { type: "image_url", image_url: { url: "data:" + state.mime + ";base64," + state.base64 } },
+          { type: "text", text: PROMPT }
+        ]
+      }]
+    })
+  }).then(function(r){
+    return r.text().then(function(t){
+      if(!r.ok){
+        var msg = t;
+        try{
+          var j = JSON.parse(t);
+          msg = (j.error && (j.error.message || j.error.code)) || j.message || t;
+        }catch(e){}
+        throw new Error("HTTP " + r.status + " · " + String(msg).slice(0, 180));
+      }
+      var j = JSON.parse(t);
+      var c = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      return c;
+    });
+  }).then(function(content){
+    var o = parseJSON(content);
+    state.out = {
+      question: String(o.question || "").trim(),
+      my_step: String(o.my_step || "").trim(),
+      error_reason: String(o.error_reason || "").trim()
+    };
+    paint();
+    toast("拆好了");
+  }).catch(function(err){
+    var m = String((err && err.message) || err);
+    if(/abort/i.test(m)){
+      showErr("等太久了，已中断", "网络慢或题目太复杂。再点一次，或换张更清楚的图。");
+    }else if(/401|403|invalid|Incorrect|Token is/.test(m)){
+      showErr("Key 不对或没开通", m);
+    }else if(/429|rate|quota/i.test(m)){
+      showErr("被限流或额度用完了", m);
+    }else if(/Failed to fetch|NetworkError|load failed/i.test(m)){
+      showErr("请求发不出去", "多半是网络或跨域。换个网络再试；如果一直这样，把这段贴给包包：" + m);
+    }else if(/JSON/.test(m)){
+      showErr("模型这次没给标准 JSON", "再点一次「开始识别」通常就好。" + m);
+    }else{
+      showErr("识别失败", m);
+    }
+  }).then(function(){
+    clearTimeout(kill); clearInterval(timer);
+    state.busy = false;
+    $("go").textContent = "开始识别";
+    $("go").disabled = false;
+    $("prog").hidden = true;
+  });
+}
+$("go").addEventListener("click", recognize);
+
+function paint(){
+  var o = state.out; if(!o) return;
+  $("c-q").textContent = o.question;
+  $("c-s").textContent = o.my_step;
+  $("c-r").textContent = o.error_reason;
+  $("res").hidden = false;
+  $("pv").classList.add("done");
+  $("res").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+/* ---------- 复制 ---------- */
+function copyText(txt, okMsg){
+  var done = function(){ toast(okMsg); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(function(){ fallback(txt, done); });
+  }else fallback(txt, done);
+}
+function fallback(txt, done){
+  var ta = document.createElement("textarea");
+  ta.value = txt; ta.style.position = "fixed"; ta.style.left = "-9999px";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); done(); }
+  catch(e){ toast("复制失败，长按文字手动复制"); }
+  document.body.removeChild(ta);
+}
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+$("cp-md").addEventListener("click", function(){
+  var o = state.out; if(!o){ toast("还没有结果"); return; }
+  var md = "## 错题 · " + todayStr() + "\n\n"
+    + "**原题**\n\n" + o.question + "\n\n"
+    + "**我的过程**\n\n" + o.my_step + "\n\n"
+    + "**错因**\n\n" + o.error_reason + "\n";
+  copyText(md, "Markdown 已复制");
+});
+
+$("cp-json").addEventListener("click", function(){
+  var o = state.out; if(!o){ toast("还没有结果"); return; }
+  var note = "原题：" + o.question + "｜我的过程：" + o.my_step + "｜错因：" + o.error_reason;
+  var obj = {
+    id: "e" + Date.now(),
+    kpId: "",
+    chapter: "",
+    type: "计算错误",
+    stage: "基础",
+    note: note,
+    date: todayStr(),
+    step: -1,
+    source: "OCR",
+    status: "未攻克"
+  };
+  copyText(JSON.stringify(obj, null, 2), "JSON 已复制");
+});
+
+paintCfg();
+})();
+</script>
+</body>
+</html>

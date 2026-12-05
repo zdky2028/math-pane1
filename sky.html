@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1120">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>拾星 · 天气大屏</title>
+<style>
+:root{
+  --bg:#0b1120;
+  --ink:#E8EEF7;
+  --ink2:#8B9AB0;
+  --ink3:#4E5C72;
+  --gold:#C9A96A;
+  --line:rgba(160,190,230,.13);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  overflow:hidden;overscroll-behavior:none}
+#sky{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+/* 背景层：极淡网格 + 扫描线，克制 */
+.bg{position:fixed;inset:0;pointer-events:none;
+  background:
+    radial-gradient(120% 90% at 50% 8%, rgba(40,70,120,.30) 0%, rgba(11,17,32,0) 62%),
+    radial-gradient(90% 60% at 50% 110%, rgba(20,34,58,.55) 0%, rgba(11,17,32,0) 70%),
+    var(--bg)}
+.grid{position:fixed;inset:0;pointer-events:none;opacity:.5;
+  background-image:
+    linear-gradient(to right, rgba(150,190,240,.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(150,190,240,.045) 1px, transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(80% 70% at 50% 45%, #000 30%, transparent 100%);
+  -webkit-mask-image:radial-gradient(80% 70% at 50% 45%, #000 30%, transparent 100%)}
+.scan{position:fixed;left:0;right:0;height:160px;pointer-events:none;opacity:.35;
+  background:linear-gradient(to bottom, rgba(120,170,230,0) 0%, rgba(120,170,230,.055) 55%, rgba(120,170,230,0) 100%);
+  animation:scan 9s linear infinite}
+@keyframes scan{0%{top:-160px}100%{top:100%}}
+
+/* 布局 */
+.wrap{position:fixed;inset:0;display:flex;flex-direction:column;
+  padding:calc(14px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));
+  pointer-events:none;z-index:5}
+.wrap>*{pointer-events:auto}
+
+.top{display:flex;align-items:baseline;gap:10px;font-size:11px;letter-spacing:.22em;color:var(--ink2);
+  position:relative;z-index:4}
+.top .city{color:var(--ink);letter-spacing:.28em}
+.top .sep{flex:1;height:1px;background:var(--line);align-self:center}
+.top .clock{font-family:var(--mono);letter-spacing:.1em;font-variant-numeric:tabular-nums}
+
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;margin-top:-3vh}
+.temp{font-family:var(--mono);font-weight:200;font-size:clamp(76px,24vw,150px);line-height:.92;
+  letter-spacing:-.05em;font-variant-numeric:tabular-nums;
+  text-shadow:0 0 46px rgba(120,170,240,.22)}
+.temp sup{font-size:.28em;font-weight:300;vertical-align:super;letter-spacing:0;
+  color:var(--ink2);margin-left:.06em}
+.cond{margin-top:10px;font-size:12px;letter-spacing:.42em;color:var(--ink2);text-indent:.42em}
+.meta{margin-top:7px;font-size:10.5px;letter-spacing:.16em;color:var(--ink3);font-family:var(--mono)}
+
+/* 数据条 */
+.stats{margin-top:auto;display:flex;border-top:1px solid var(--line);
+  padding-top:14px;margin-bottom:16px}
+.stats>div{flex:1;min-width:0;padding:0 2px}
+.stats>div+div{border-left:1px solid var(--line);padding-left:14px}
+.stats em{display:block;font-style:normal;font-size:9.5px;letter-spacing:.2em;
+  color:var(--ink3);margin-bottom:7px;white-space:nowrap}
+.stats b{display:block;font-family:var(--mono);font-weight:300;font-size:22px;
+  letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats b i{font-style:normal;font-size:10.5px;color:var(--ink3);letter-spacing:.08em;margin-left:3px}
+.stats b small{font-size:12px;color:var(--ink2);font-weight:300}
+
+.motto{font-family:Georgia,"Songti SC",serif;font-size:12.5px;line-height:1.7;
+  color:rgba(200,215,235,.62);letter-spacing:.06em;text-align:center;
+  padding-bottom:2px}
+
+/* 设置抽屉 */
+.gear{font-size:13px;color:var(--ink3);cursor:pointer;padding-left:14px;
+  line-height:1;letter-spacing:0;transition:color .2s}
+.gear:active{color:var(--gold)}
+.panel{position:fixed;inset:0;z-index:20;display:none;background:rgba(6,10,20,.86);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:24px 20px;
+  overflow:auto}
+.panel.on{display:block}
+.panel h4{margin:0 0 4px;font-size:13px;font-weight:400;letter-spacing:.2em;color:var(--ink)}
+.panel p{margin:0 0 18px;font-size:11px;line-height:1.8;color:var(--ink3);letter-spacing:.03em}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:10px;letter-spacing:.18em;color:var(--ink3);margin-bottom:6px}
+.field input,.field select{width:100%;background:rgba(140,175,220,.06);color:var(--ink);
+  border:1px solid var(--line);border-radius:8px;padding:11px 12px;font-size:13px;
+  font-family:var(--mono);outline:none}
+.field input:focus,.field select:focus{border-color:rgba(201,169,106,.5)}
+.field input::placeholder{color:var(--ink3)}
+.row{display:flex;gap:10px;margin-top:18px}
+.row button{flex:1;padding:12px;border-radius:8px;font-size:12.5px;letter-spacing:.12em;
+  cursor:pointer;font-family:inherit;border:1px solid var(--line);background:transparent;color:var(--ink2)}
+.row button.primary{background:rgba(201,169,106,.14);border-color:rgba(201,169,106,.42);color:var(--gold)}
+.row button:active{opacity:.7}
+.tip{margin-top:16px;font-size:10.5px;line-height:1.9;color:var(--ink3);letter-spacing:.02em}
+.tip a{color:var(--gold);text-decoration:none}
+.state{font-size:10px;letter-spacing:.1em;color:var(--ink3);font-family:var(--mono)}
+
+/* 单词编辑弹层 */
+.mini{position:fixed;inset:0;z-index:25;display:none;background:rgba(6,10,20,.8);
+  align-items:center;justify-content:center;padding:28px}
+.mini.on{display:flex}
+.mini .box{width:100%;max-width:300px;background:#0f1728;border:1px solid var(--line);
+  border-radius:14px;padding:20px}
+.mini .box h5{margin:0 0 14px;font-size:12px;font-weight:400;letter-spacing:.16em;color:var(--ink2)}
+.mini .box .ii{display:flex;gap:10px}
+.mini .box input{flex:1;min-width:0;background:rgba(140,175,220,.06);border:1px solid var(--line);
+  border-radius:8px;color:var(--ink);padding:10px;font-size:14px;font-family:var(--mono);
+  text-align:center;outline:none}
+.mini .box .row{margin-top:14px}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="grid"></div>
+<canvas id="sky"></canvas>
+<div class="scan"></div>
+
+<div class="wrap">
+  <div class="top">
+    <span class="city" id="u-city">定位中</span>
+    <span class="sep"></span>
+    <span class="clock" id="u-clock">--:--</span>
+    <span class="gear" id="gear">⚙</span>
+  </div>
+
+  <div class="mid">
+    <div class="temp" id="u-temp">--<sup>°</sup></div>
+    <div class="cond" id="u-cond">连接中</div>
+    <div class="meta" id="u-meta">—</div>
+  </div>
+
+  <div class="stats">
+    <div>
+      <em>距离初试</em>
+      <b id="u-days">—<i>天</i></b>
+    </div>
+    <div>
+      <em>今日刷卡</em>
+      <b id="u-cards">0<i>张</i></b>
+    </div>
+    <div id="u-word-wrap" style="cursor:pointer">
+      <em>单词进度</em>
+      <b id="u-words">0<small>/60</small></b>
+    </div>
+  </div>
+
+  <div class="motto" id="u-motto">把不会的题变成会的题，一天一道。</div>
+</div>
+
+<div class="panel" id="panel">
+  <h4>数据源</h4>
+  <p>天气走公网 API，key 只存在这台手机的浏览器里，不上传任何地方。没有 key 时用本地模拟天气，粒子照常跑。</p>
+
+  <div class="field">
+    <label>天气服务</label>
+    <select id="p-provider">
+      <option value="owm">OpenWeather（推荐，一次请求带城市名）</option>
+      <option value="qweather">和风天气（国内更快）</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>API KEY</label>
+    <input id="p-key" type="text" placeholder="粘贴你的 key" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="field">
+    <label>城市（定位失败时使用）</label>
+    <input id="p-city" type="text" placeholder="郑州" autocomplete="off">
+  </div>
+
+  <div class="row">
+    <button id="p-close">取消</button>
+    <button class="primary" id="p-save">保存并刷新</button>
+  </div>
+
+  <div class="state" id="p-state"></div>
+
+  <div class="tip">
+    免费 key：<br>
+    · OpenWeather → <a href="https://home.openweathermap.org/api_keys" target="_blank">home.openweathermap.org</a>（注册即给，生效约 10 分钟）<br>
+    · 和风天气 → <a href="https://dev.qweather.com/" target="_blank">dev.qweather.com</a>（免费订阅，选 Web API）<br><br>
+    语录与单词数存在本机，点右下单词格可改。
+  </div>
+</div>
+
+<div class="mini" id="mini">
+  <div class="box">
+    <h5>今日单词</h5>
+    <div class="ii">
+      <input id="m-done" type="number" min="0" inputmode="numeric" placeholder="已背">
+      <input id="m-total" type="number" min="1" inputmode="numeric" placeholder="目标">
+    </div>
+    <div class="row">
+      <button id="m-cancel">取消</button>
+      <button class="primary" id="m-ok">记下</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   拾星 · 天气大屏
+   单文件 · 无依赖 · 深色沉浸
+   ========================================================= */
+(function(){
+"use strict";
+
+var $ = function(id){ return document.getElementById(id); };
+var clamp = function(v,a,b){ return v<a?a:(v>b?b:v); };
+var DPR = Math.min(window.devicePixelRatio||1, 2);
+
+/* ---------------- 存储 ---------------- */
+var K = {cfg:"sky_cfg_v1", words:"sky_words_v1", motto:"sky_motto_v1"};
+function lsGet(k,d){ try{ var v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+
+var CFG = lsGet(K.cfg, {provider:"owm", key:"", city:"郑州"});
+var WORDS = lsGet(K.words, {d:0, t:60});
+
+/* ---------------- 时间与倒计时 ---------------- */
+var EXAM = new Date("2027-12-25T00:00:00");
+function pad(n){ return n<10?"0"+n:""+n; }
+function tickClock(){
+  var d = new Date();
+  $("u-clock").textContent = pad(d.getHours())+":"+pad(d.getMinutes());
+  var days = Math.ceil((EXAM - new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+  $("u-days").innerHTML = (days>0?days:0)+"<i>天</i>";
+}
+
+/* ---------------- 拾星学习数据（同域读取） ---------------- */
+function readPanel(){
+  var out = {cards:0, errs:0, ok:false};
+  try{
+    var raw = localStorage.getItem("zju_math_panel_v1");
+    if(!raw) return out;
+    var S = JSON.parse(raw) || {};
+    var d = new Date();
+    var t = d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+    var ks = S.knowledgeStatus || {};
+    for(var id in ks){
+      if(ks[id] && ks[id].lastOpen === t) out.cards++;
+    }
+    var es = S.errors || [];
+    for(var i=0;i<es.length;i++){ if(es[i] && es[i].status !== "已掌握") out.errs++; }
+    out.ok = true;
+  }catch(e){}
+  return out;
+}
+function paintStudy(){
+  var p = readPanel();
+  $("u-cards").innerHTML = p.cards + "<i>张</i>";
+  $("u-words").innerHTML = (WORDS.d|0) + "<small>/" + (WORDS.t|0) + "</small>";
+  if(p.errs) $("u-meta").dataset.errs = p.errs;
+}
+
+/* ---------------- 天气 ---------------- */
+var WX = {kind:"rain", temp:null, name:"", desc:"", wind:null, hum:null, src:"demo"};
+
+function mapOWM(id){
+  if(id>=200 && id<300) return "storm";
+  if(id>=300 && id<400) return "drizzle";
+  if(id>=500 && id<600) return id>=502 ? "rain" : "drizzle";
+  if(id>=600 && id<700) return "snow";
+  if(id>=700 && id<800) return "fog";
+  if(id===800) return "clear";
+  return "cloud";
+}
+function mapQWeather(txt){
+  if(/雷/.test(txt)) return "storm";
+  if(/暴雨|大雨|中雨|小雨|阵雨|雨/.test(txt)) return "rain";
+  if(/雪|霰|冰雹/.test(txt)) return "snow";
+  if(/雾|霾|沙|尘/.test(txt)) return "fog";
+  if(/晴/.test(txt)) return "clear";
+  return "cloud";
+}
+
+function setWeather(w){
+  var changed = (w.kind !== WX.kind) || (w.temp !== WX.temp);
+  WX = w;
+  $("u-city").textContent = w.name || CFG.city || "未定位";
+  $("u-temp").innerHTML = (w.temp===null?"--":Math.round(w.temp)) + "<sup>°</sup>";
+  $("u-cond").textContent = (w.desc || "—").toUpperCase();
+  var bits = [];
+  if(w.wind!==null && w.wind!==undefined) bits.push("风 " + Math.round(w.wind) + " m/s");
+  if(w.hum!==null && w.hum!==undefined) bits.push("湿 " + Math.round(w.hum) + "%");
+  bits.push(w.src==="demo" ? "本地模拟" : (w.src==="owm"?"OPENWEATHER":"QWEATHER"));
+  $("u-meta").textContent = bits.join("  ·  ");
+  if(changed && window.__skySet) window.__skySet(w.kind);
+  else if(window.__skySet && !window.__skyInit){ window.__skySet(w.kind); }
+  window.__skyInit = true;
+}
+
+function demoWeather(){
+  /* 无 key 时按小时给一个稳定但会变的模拟天气，让粒子不至于死板 */
+  var h = new Date().getHours();
+  var pool = ["rain","clear","cloud","drizzle","snow"];
+  var kind = pool[(h + new Date().getDate()) % pool.length];
+  var temp = 4 + ((h*7) % 12);
+  var nameMap = {rain:"雨",clear:"晴",cloud:"多云",drizzle:"小雨",snow:"雪"};
+  setWeather({kind:kind, temp:temp, name:CFG.city, desc:nameMap[kind], wind:3, hum:62, src:"demo"});
+}
+
+function locate(){
+  return new Promise(function(res){
+    if(!navigator.geolocation) return res(null);
+    var done = false;
+    var tm = setTimeout(function(){ if(!done){done=true;res(null);} }, 6500);
+    navigator.geolocation.getCurrentPosition(function(p){
+      if(done) return; done=true; clearTimeout(tm);
+      res({lat:p.coords.latitude, lon:p.coords.longitude});
+    }, function(){ if(done) return; done=true; clearTimeout(tm); res(null); },
+    {enableHighAccuracy:false, timeout:6000, maximumAge:600000});
+  });
+}
+
+function fetchOWM(pos){
+  var url = "https://api.openweathermap.org/data/2.5/weather?lat="+pos.lat+"&lon="+pos.lon+
+            "&units=metric&lang=zh_cn&appid="+encodeURIComponent(CFG.key);
+  return fetch(url,{cache:"no-store"}).then(function(r){
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    return r.json();
+  }).then(function(j){
+    if(!j || !j.weather || !j.weather[0]) throw new Error("bad payload");
+    return {
+      kind: mapOWM(j.weather[0].id),
+      temp: j.main ? j.main.temp : null,
+      name: j.name || CFG.city,
+      desc: j.weather[0].description || "",
+      wind: j.wind ? j.wind.speed : null,
+      hum: j.main ? j.main.humidity : null,
+      src: "owm"
+    };
+  });
+}
+function fetchQWeather(pos){
+  var loc = pos.lon.toFixed(2)+","+pos.lat.toFixed(2);
+  var key = encodeURIComponent(CFG.key);
+  var u1 = "https://geoapi.qweather.com/v2/city/lookup?location="+loc+"&key="+key+"&number=1";
+  return fetch(u1,{cache:"no-store"}).then(function(r){ return r.json(); }).then(function(g){
+    var city = (g && g.location && g.location[0]) ? g.location[0].name : CFG.city;
+    var u2 = "https://devapi.qweather.com/v7/weather/now?location="+loc+"&key="+key;
+    return fetch(u2,{cache:"no-store"}).then(function(r){ return r.json(); }).then(function(w){
+      if(!w || w.code!=="200" || !w.now) throw new Error("qweather "+(w&&w.code));
+      var n = w.now;
+      return {
+        kind: mapQWeather(n.text||""),
+        temp: parseFloat(n.temp),
+        name: city,
+        desc: n.text || "",
+        wind: n.windSpeed ? parseFloat(n.windSpeed)/3.6 : null,
+        hum: n.humidity ? parseFloat(n.humidity) : null,
+        src: "qweather"
+      };
+    });
+  });
+}
+
+function loadWeather(){
+  if(!CFG.key){ demoWeather(); return; }
+  locate().then(function(pos){
+    if(!pos){
+      /* 定位失败：用城市名走 OWM 的 q 参数不行（需要另一套接口），直接退回模拟 */
+      demoWeather();
+      return;
+    }
+    var job = CFG.provider === "qweather" ? fetchQWeather(pos) : fetchOWM(pos);
+    job.then(setWeather).catch(function(err){
+      console.warn("weather failed:", err);
+      demoWeather();
+    });
+  });
+}
+
+/* =========================================================
+   粒子引擎
+   ========================================================= */
+var cv = $("sky"), ctx = cv.getContext("2d");
+var W=0, H=0, particles=[], kind="rain", targetKind="rain", mixRain=0, mixSnow=0, mixClear=0;
+var P = {x:-999, y:-999, on:false, power:0};
+
+function resize(){
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = Math.floor(W*DPR); cv.height = Math.floor(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  seed();
+}
+
+function rnd(a,b){ return a + Math.random()*(b-a); }
+
+function seed(){
+  var area = W*H;
+  var nRain = clamp(Math.round(area/2050), 130, 330);
+  var nSnow = clamp(Math.round(area/9000), 40, 120);
+  var nDust = clamp(Math.round(area/22000), 16, 60);
+  particles = [];
+  var i, n = Math.max(nRain, nSnow, nDust);
+  for(i=0;i<n;i++){
+    particles.push({
+      x: rnd(-40, W+40), y: rnd(-H, H),
+      vx: rnd(-.15,.15), vy: rnd(6,13),
+      len: rnd(16,44), w: rnd(.55,1.35), a: rnd(.13,.46),
+      r: rnd(1,2.6), sway: rnd(.4,1.3), ph: rnd(0,6.28),
+      sp: rnd(.5,1.2), dust: rnd(-.2,.2)
+    });
+  }
+}
+
+function setKind(k){
+  targetKind = (k==="storm") ? "rain" : (k==="drizzle" ? "rain" : k);
+  if(targetKind==="cloud"||targetKind==="fog") targetKind = "clear";
+}
+
+function pointer(x,y,on){
+  P.x = x; P.y = y; P.on = on;
+}
+
+/* 排斥力：让雨丝/雪花在指针处被拨开 */
+function push(p){
+  if(P.power <= 0.01) return null;
+  var dx = p.x - P.x, dy = p.y - P.y;
+  var d2 = dx*dx + dy*dy;
+  var R = 190;
+  if(d2 > R*R || d2 < 0.01) return null;
+  var d = Math.sqrt(d2);
+  var f = (1 - d/R);
+  f = f*f*5.2*P.power;
+  var core = d < R*0.60 ? 1 : 0;     /* 核心区：雨丝被彻底拨开 */
+  return {nx: dx/d, ny: dy/d, f: f, core: core};
+}
+
+var ripples = [];
+function addRipple(x,y){
+  var now = performance.now();
+  if(ripples.length > 11) ripples.shift();
+  var lastR = ripples[ripples.length-1];
+  if(lastR && now-lastR.t < 55) { lastR.x = x; lastR.y = y; lastR.t = now; return; }
+  ripples.push({x:x, y:y, t:now});
+}
+
+var last = performance.now(), acc=0;
+
+function frame(now){
+  var dt = Math.min((now - last)/1000, .05);
+  last = now;
+
+  /* 指针力场衰减 */
+  if(P.on) P.power = Math.min(1, P.power + dt*7);
+  else P.power = Math.max(0, P.power - dt*2.6);
+
+  /* 天气混合过渡 */
+  mixRain  += ((targetKind==="rain"?1:0) - mixRain) * Math.min(1, dt*1.8);
+  mixSnow  += ((targetKind==="snow"?1:0) - mixSnow) * Math.min(1, dt*1.8);
+  mixClear += ((targetKind==="clear"?1:0) - mixClear) * Math.min(1, dt*1.8);
+
+  ctx.clearRect(0,0,W,H);
+
+  /* 手在附近时的极淡光斑 */
+  if(P.power > .02){
+    var rg = ctx.createRadialGradient(P.x,P.y,0,P.x,P.y,165);
+    rg.addColorStop(0,"rgba(150,200,255,"+(0.075*P.power)+")");
+    rg.addColorStop(0.55,"rgba(130,180,240,"+(0.028*P.power)+")");
+    rg.addColorStop(1,"rgba(11,17,32,0)");
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(P.x,P.y,165,0,6.2832); ctx.fill();
+  }
+
+  /* 滑动水痕：一圈快速扩散又消失的细环 */
+  if(ripples.length){
+    for(var r0=ripples.length-1; r0>=0; r0--){
+      var rp = ripples[r0];
+      var age = (now - rp.t)/620;
+      if(age >= 1){ ripples.splice(r0,1); continue; }
+      var rr0 = 14 + 150*Math.pow(age,0.62);
+      ctx.strokeStyle = "rgba(160,205,250,"+(0.20*(1-age)*(1-age))+")";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(rp.x, rp.y, rr0, 0, 6.2832); ctx.stroke();
+    }
+  }
+
+  var i, p, pv;
+
+  /* ---- 晴天：光晕 ---- */
+  if(mixClear > .01){
+    var t = now/1000;
+    var cx = W*0.5, cy = H*0.34;
+    var rad = Math.min(W,H)*0.86*(1 + Math.sin(t*0.35)*0.04);
+    var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+    g.addColorStop(0, "rgba(255,243,214,"+(0.50*mixClear)+")");
+    g.addColorStop(0.10, "rgba(252,232,190,"+(0.32*mixClear)+")");
+    g.addColorStop(0.30, "rgba(226,196,150,"+(0.15*mixClear)+")");
+    g.addColorStop(0.62, "rgba(150,172,212,"+(0.055*mixClear)+")");
+    g.addColorStop(1, "rgba(11,17,32,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,W,H);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.globalCompositeOperation = "lighter";
+    for(var b=0;b<7;b++){
+      var ang = (b/7)*6.2832 + t*0.05;
+      var lenr = Math.min(W,H)*0.82;
+      var lg = ctx.createLinearGradient(0,0,Math.cos(ang)*lenr,Math.sin(ang)*lenr);
+      lg.addColorStop(0,"rgba(255,238,205,"+(0.062*mixClear)+")");
+      lg.addColorStop(1,"rgba(255,238,205,0)");
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(ang)*lenr, Math.sin(ang)*lenr); ctx.stroke();
+    }
+    ctx.restore();
+
+    /* 浮尘 */
+    ctx.fillStyle = "rgba(255,240,210,"+(0.20*mixClear)+")";
+    for(i=0;i<particles.length;i+=3){
+      p = particles[i];
+      p.y -= p.dust*0.35;
+      p.x += Math.sin((now/2200)+p.ph)*0.22;
+      if(p.y < -10){ p.y = H+10; p.x = rnd(0,W); }
+      if(p.x < -10) p.x = W+10;
+      if(p.x > W+10) p.x = -10;
+      var s = p.r*0.62;
+      ctx.fillRect(p.x, p.y, s, s);
+    }
+  }
+
+  /* ---- 雨 ---- */
+  if(mixRain > .01){
+    ctx.lineCap = "round";
+    for(i=0;i<particles.length;i++){
+      p = particles[i];
+      var wind = 0.55 + Math.sin(now/3400)*0.16;
+      p.vy += 26*dt;
+      p.y += p.vy*dt*2.1;
+      p.x += (wind + p.vx)*p.vy*dt*0.42;
+
+      pv = push(p);
+      if(pv){
+        p.x += pv.nx*pv.f*6.4;
+        p.y += pv.ny*pv.f*5.0;
+        p.vy *= (1 - pv.f*0.16);
+      }
+
+      if(p.y > H+30 || p.x > W+60){
+        p.y = rnd(-60,-6); p.x = rnd(-60, W*0.92);
+        p.vy = rnd(8,15); p.len = rnd(16,44); p.a = rnd(.12,.44);
+      }
+      var fade = pv ? (pv.core ? 0.02 : Math.max(0.10, 1 - pv.f*0.72)) : 1;
+      var a = p.a*mixRain*fade;
+      ctx.strokeStyle = "rgba(170,207,248,"+a+")";
+      ctx.lineWidth = p.w;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - p.len*0.30, p.y - p.len);
+      ctx.stroke();
+    }
+  }
+
+  /* ---- 雪 ---- */
+  if(mixSnow > .01){
+    for(i=0;i<particles.length;i++){
+      p = particles[i];
+      p.y += p.sp*22*dt*(0.6 + p.r*0.28);
+      p.x += Math.sin((now/1500) + p.ph + p.y*0.011) * p.sway * 0.5;
+
+      pv = push(p);
+      if(pv){ p.x += pv.nx*pv.f*7.0; p.y += pv.ny*pv.f*5.4; }
+
+      if(p.y > H+12){ p.y = rnd(-24,-4); p.x = rnd(-10, W+10); }
+      if(p.x < -14) p.x = W+14;
+      if(p.x > W+14) p.x = -14;
+
+      var fadeS = pv ? (pv.core ? 0.04 : Math.max(0.10, 1 - pv.f*0.75)) : 1;
+      var rr = p.r*(1 + P.power*0.10);
+      ctx.fillStyle = "rgba(206,226,255,"+((0.016 + p.r*0.012)*mixSnow*fadeS)+")";
+      ctx.beginPath(); ctx.arc(p.x, p.y, rr*3.6, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "rgba(214,232,255,"+((0.05 + p.r*0.03)*mixSnow*fadeS)+")";
+      ctx.beginPath(); ctx.arc(p.x, p.y, rr*1.9, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "rgba(242,249,255,"+((0.19 + p.r*0.12)*mixSnow*fadeS)+")";
+      ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, 6.2832); ctx.fill();
+    }
+  }
+
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- 事件 ---------------- */
+window.__skySet = setKind;
+
+function onMove(e){
+  var x, y;
+  if(e.touches && e.touches.length){
+    x = e.touches[0].clientX; y = e.touches[0].clientY;
+  }else{
+    x = e.clientX; y = e.clientY;
+  }
+  pointer(x, y, true);
+  addRipple(x, y);
+}
+cv.addEventListener("pointermove", onMove, {passive:true});
+cv.addEventListener("pointerdown", onMove, {passive:true});
+cv.addEventListener("touchmove", function(e){ onMove(e); }, {passive:true});
+cv.addEventListener("pointerleave", function(){ P.on=false; }, {passive:true});
+cv.addEventListener("touchend", function(){ setTimeout(function(){ P.on=false; }, 260); }, {passive:true});
+var _mv = 0;
+cv.addEventListener("pointermove", function(){ _mv = performance.now(); }, {passive:true});
+setInterval(function(){
+  P.on = (performance.now() - _mv < 420) && P.x > -400;
+}, 110);
+window.addEventListener("resize", resize);
+
+/* ---------------- 设置 ---------------- */
+function openPanel(){
+  $("p-provider").value = CFG.provider;
+  $("p-key").value = CFG.key;
+  $("p-city").value = CFG.city;
+  $("p-state").textContent = CFG.key ? "当前已配置 key · "+CFG.provider : "当前未配置 key · 本地模拟";
+  $("panel").classList.add("on");
+}
+$("gear").addEventListener("click", openPanel);
+$("p-close").addEventListener("click", function(){ $("panel").classList.remove("on"); });
+$("p-save").addEventListener("click", function(){
+  CFG.provider = $("p-provider").value;
+  CFG.key = $("p-key").value.trim();
+  CFG.city = $("p-city").value.trim() || "郑州";
+  lsSet(K.cfg, CFG);
+  $("panel").classList.remove("on");
+  loadWeather();
+});
+
+/* ---------------- 单词编辑 ---------------- */
+$("u-word-wrap").addEventListener("click", function(){
+  $("m-done").value = WORDS.d; $("m-total").value = WORDS.t;
+  $("mini").classList.add("on");
+});
+$("m-cancel").addEventListener("click", function(){ $("mini").classList.remove("on"); });
+$("m-ok").addEventListener("click", function(){
+  var d = parseInt($("m-done").value,10), t = parseInt($("m-total").value,10);
+  WORDS.d = isNaN(d)?0:Math.max(0,d);
+  WORDS.t = (isNaN(t)||t<1)?60:t;
+  lsSet(K.words, WORDS);
+  paintStudy();
+  $("mini").classList.remove("on");
+});
+
+/* ---------------- 启动 ---------------- */
+resize();
+requestAnimationFrame(frame);
+tickClock(); setInterval(tickClock, 15000);
+paintStudy();
+WX.kind = "rain";
+setKind("rain");
+loadWeather();
+
+/* 进页面时轻轻扫一下，暗示可以拨 */
+setTimeout(function(){
+  if(!P.on){
+    var t0 = performance.now();
+    (function sweep(){
+      var el = (performance.now()-t0)/1400;
+      if(el >= 1){ P.on = false; return; }
+      P.on = true; P.x = -40 + (W+80)*el; P.y = H*0.62;
+      requestAnimationFrame(sweep);
+    })();
+  }
+}, 1400);
+
+})();
+</script>
+</body>
+</html>
