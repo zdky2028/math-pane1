@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612061111">
+<link rel="stylesheet" href="assets/katex.css?v=202612061133">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -669,8 +669,15 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
 .ef input[type=text],.ef select{min-height:46px;padding:11px 12px;font-size:16px;border-radius:10px}
 .ef textarea{min-height:120px;padding:11px 12px;font-size:16px;line-height:1.7;border-radius:10px}
 .ef input[type=text]::placeholder,.ef textarea::placeholder{color:#c3beb4}
-#entry .erow{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-top:18px}
-#entry .erow .btn{min-height:46px;font-size:15px;border-radius:10px;justify-content:center;margin:0}
+#entry .erow{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-top:22px}
+#entry .erow .btn{min-height:48px;font-size:15px;border-radius:12px;justify-content:center;margin:0;
+  border:none;box-shadow:none;letter-spacing:.4px;transition:background .18s ease,transform .12s ease}
+#entry .erow .btn:not(.primary){background:rgba(0,0,0,.028);color:#8a8578}
+#entry .erow .btn:not(.primary):hover{background:rgba(0,0,0,.05);color:#5f5a50}
+#entry .erow .btn.primary{background:linear-gradient(180deg,#565248,#423E36);color:#FBF9F4;
+  box-shadow:0 2px 10px rgba(66,62,54,.18)}
+#entry .erow .btn.primary:hover{background:linear-gradient(180deg,#4E4A40,#3A362F)}
+#entry .erow .btn:active{transform:translateY(1px)}
 /* ---- 拍照识别：只留一个入口，跳错题切割机 ---- */
 .ocrbar{margin:0 0 15px}
 .ocrbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;
@@ -683,12 +690,11 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
   .modal{padding:0;align-items:stretch}
   .modal.on{align-items:stretch}
   .mbox{max-width:none;width:100%;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;
-    border-radius:0;padding:20px 16px 96px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+    border-radius:0;padding:20px 16px calc(40px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
   .mbox h3{font-size:18px;margin-bottom:8px}
   .eact{gap:10px}
   .eact .btn.primary{width:100%;min-height:48px;font-size:15px;border-radius:10px;justify-content:center}
-  #entry .erow{position:sticky;bottom:-1px;background:#fff;padding:10px 0 6px;
-    box-shadow:0 -12px 20px rgba(255,255,255,.95);z-index:3}
+  #entry .erow{position:static;background:transparent;padding:0;box-shadow:none;margin-top:24px}
 }
 .stbtn{font-family:inherit;font-size:11px;line-height:1.6;border-radius:99px;padding:2px 10px;border:1px solid transparent;cursor:pointer;white-space:nowrap;flex:none;margin-top:2px}
 .stbtn.s1{color:#B4695F;background:#FBEFEC;border-color:#F0D9D5}
@@ -5159,7 +5165,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612061111";
+  var V="202612061133";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
