@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612061029">
+<link rel="stylesheet" href="assets/katex.css?v=202612061031">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -1518,7 +1518,7 @@ body{background-color:#FCFCFA!important}
 @media (prefers-reduced-motion:reduce){.logo::after{animation:none;opacity:calc(var(--mf-o) * .8)}}
 
 /* --- 三、控制台弹窗 --- */
-.mf-mask{position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:24px;pointer-events:none;
+.mf-mask{position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:24px;
   background:rgba(32,29,24,.26);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
   animation:mfFade .2s ease}
 .mf-mask[hidden]{display:none}
@@ -1543,6 +1543,8 @@ body{background-color:#FCFCFA!important}
 .mf-foot{font-size:9.5px;color:#c2bcaf;text-align:center;letter-spacing:.3px;
   border-top:1px solid rgba(0,0,0,.05);padding-top:9px}
 /* --- 四、防沉迷警告态 --- */
+.mf-hot{position:fixed;z-index:1100;background:transparent;border:none;padding:0;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
 .mf-card.warn{border-color:rgba(180,68,58,.42);box-shadow:0 18px 54px rgba(120,40,30,.2)}
 .mf-card.warn .mf-title{color:#B4443A;letter-spacing:1.6px}
 .mf-warn{color:#B4443A;font-size:15px;line-height:2;text-align:center;letter-spacing:.6px;
@@ -5304,7 +5306,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612061029";
+  var V="202612061031";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
@@ -5538,7 +5540,8 @@ renderMailLine();
       '<div class="mf-title">[ 核心铭牌 · 拾星 ]</div>' +
       '<div class="mf-body"></div>' +
       '<div class="mf-foot">开发者：yyds组长 &nbsp;|&nbsp; 目标：浙大/上交 2027</div>' +
-    '</div>';
+    '</div>' +
+    '<button class="mf-hot" type="button" aria-label="核心铭牌" tabindex="-1"></button>';
   document.body.appendChild(mask);
 
   var card = mask.querySelector(".mf-card");
@@ -5569,9 +5572,19 @@ renderMailLine();
     card.classList.add("warn");
     body.innerHTML = '<div class="mf-warn">' + WARN + '</div>';
   }
+  var hot = mask.querySelector(".mf-hot");
+  function mfPlace(){
+    var r = logo.getBoundingClientRect();
+    if(!r || !r.width){ return; }
+    hot.style.left = (r.left - 6) + "px";
+    hot.style.top = (r.top - 6) + "px";
+    hot.style.width = (r.width + 12) + "px";
+    hot.style.height = (r.height + 12) + "px";
+  }
   function mfClose(){ mask.hidden = true; }
   function mfOpen(warn){
     mfGlow();
+    mfPlace();
     if(warn) renderWarn(); else renderData();
     mask.hidden = false;
   }
@@ -5583,7 +5596,8 @@ renderMailLine();
   /* ---------- 四、防沉迷：3 秒内 3 次 ---------- */
   var taps = [];
   var warnUntil = 0;
-  logo.addEventListener("click", function(){
+  function mfTap(e){
+    if(e){ e.preventDefault(); e.stopPropagation(); }
     var now = Date.now();
     taps = taps.filter(function(t){ return now - t < 3000; });
     taps.push(now);
@@ -5596,11 +5610,14 @@ renderMailLine();
     }else{
       mfOpen(false);
     }
-  });
+  }
+  logo.addEventListener("click", mfTap);
+  hot.addEventListener("click", mfTap);
 
   mfGlow();
   setInterval(mfGlow, 8000);
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) mfGlow(); });
+  window.addEventListener("resize", function(){ if(!mask.hidden) mfPlace(); });
   window.__mfCore = { data: mfData, open: mfOpen, close: mfClose, glow: mfGlow, list: MANIFESTOS };
 })();
 </script>
