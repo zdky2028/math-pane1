@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612060943">
+<link rel="stylesheet" href="assets/katex.css?v=202612060944">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -3958,7 +3958,10 @@ function ocrRun(b64){
     $("#ocr-q").textContent=q||"（没读出来）";
     $("#ocr-s").textContent=s||"（没读出来）";
     const note=$("#e-note");
-    if(note&&rr){note.value=(note.value.trim()?note.value.trim()+"\n":"")+rr;}
+    if(note&&rr){
+      note.value=(note.value.trim()?note.value.trim()+"\n":"")+rr;
+      setTimeout(function(){try{note.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},220);
+    }
     const src=$("#e-src");
     if(src&&!src.value.trim())src.value="拍照识别";
     toast("拆好了，错因已填",true);
@@ -5243,7 +5246,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612060943";
+  var V="202612060944";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
