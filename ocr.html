@@ -96,8 +96,10 @@ input[type=file]{display:none}
 .ty.on{background:linear-gradient(120deg,#EBD8B2,#DFC08A);color:#5a4520;font-weight:600;
   border-color:rgba(200,155,90,.55)}
 .save{width:100%;font-family:inherit;font-size:14.5px;padding:15px;border-radius:12px;
-  border:1px solid #37352F;background:#37352F;color:#fff;letter-spacing:.06em;cursor:pointer;margin-top:4px}
-.save:disabled{background:#D8D4CC;border-color:#D8D4CC;color:#fff}
+  border:none;background:linear-gradient(180deg,#565248,#423E36);color:#FBF9F4;letter-spacing:.06em;
+  cursor:pointer;margin-top:18px;box-shadow:0 2px 6px rgba(66,62,54,.14);transition:transform .12s ease}
+.save:active{transform:translateY(1px)}
+.save:disabled{background:#E3DFD7;color:#A9A296;box-shadow:none}
 .skip{display:block;width:100%;margin-top:10px;background:none;border:none;font-family:inherit;
   font-size:11px;color:var(--ink3);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
@@ -645,8 +647,10 @@ function paintResult(){
   if(o.next_move) heart += (heart ? "\n\n" : "") + "下次这么想：" + o.next_move;
   $("c-h").textContent = heart;
 
-  if(String(o.question + o.my_step).indexOf("$") >= 0){
-    loadMath(function(){ renderMath($("c-q")); renderMath($("c-s")); });
+  if(String(o.question + o.my_step + (o.error_reason||"") + (o.root_cause||"") + (o.next_move||"")).indexOf("$") >= 0){
+    loadMath(function(){
+      ["c-q","c-s","c-r","c-h"].forEach(function(id){ renderMath($(id)); });
+    });
   }
 
   typeSel = (TYPES.indexOf(o.err_type) >= 0) ? o.err_type : "计算失误";
