@@ -266,6 +266,7 @@ var PROMPT = '你是考研数学阅卷老师。请先原样提取，再一针见
 var state = {file:null, dataUrl:"", base64:"", bytes:0, w:0, h:0, out:null, usage:null, busy:false};
 var KPS = [];            /* 全部考点 */
 var kpSel = null;        /* 选中的考点 */
+var pendingKp = "";      /* 从拾星带过来的考点（#kp=） */
 var typeSel = "计算失误";
 
 /* ---------------- 基础 ---------------- */
@@ -308,7 +309,8 @@ function saveCfg(){ try{ localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }ca
   });
   if(q.k){ cfg.key = q.k; saveCfg(); }
   if(q.m){ cfg.model = q.m; saveCfg(); }
-  if(q.k || q.m){ try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
+  if(q.kp){ pendingKp = q.kp; }
+  if(q.k || q.m || q.kp){ try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 })();
 
 function paintCfg(){
@@ -803,6 +805,11 @@ paintCfg();
 paintTypes();
 loadKPS().then(function(n){
   paintSugs();
+  if(pendingKp){
+    var k = kpById(pendingKp);
+    if(k){ chooseKp(k); }
+    pendingKp = "";
+  }
 }).catch(function(){ /* data.js 不可用时静默降级 */ });
 })();
 </script>

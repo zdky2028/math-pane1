@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612061031">
+<link rel="stylesheet" href="assets/katex.css?v=202612061059">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -679,6 +679,9 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
   -webkit-tap-highlight-color:transparent}
 .ocrbtn:active{background:#FBF5E6}
 .ocrbtn[disabled]{opacity:.62;cursor:default}
+.ocrgo{margin-top:7px;display:inline-block;background:none;border:none;padding:2px 0;cursor:pointer;
+  font-family:inherit;font-size:11.5px;color:#A9803C;letter-spacing:.3px}
+.ocrgo:hover{text-decoration:underline;text-underline-offset:3px}
 .ocrkey{margin-top:9px;padding:11px 12px;border-radius:10px;background:#FBFBF9;border:1px solid rgba(0,0,0,.06)}
 .ocrkey p{margin:0 0 8px;font-size:11px;color:#a09a90;line-height:1.7}
 .ocrkey input{width:100%;min-height:42px;padding:9px 10px;font-family:ui-monospace,monospace;font-size:13px;
@@ -1772,6 +1775,7 @@ body{background-color:#FCFCFA!important}
     <p>来源写清是哪本书哪一页哪一题，下次才知道回去重做哪道。</p>
     <div class="ocrbar">
       <button type="button" class="ocrbtn" id="ocr-pick"><span>📷</span> 拍照识别，自动填进错因</button>
+      <button type="button" class="ocrgo" id="ocr-go">或用切割机拍 · 直接开相机 ›</button>
       <div class="ocrkey" id="ocr-key" hidden>
         <p>要一个硅基流动的 key，只存在这台设备上。申请：cloud.siliconflow.cn → API 密钥。</p>
         <input id="ocr-key-in" type="text" placeholder="sk-..." autocomplete="off" spellcheck="false">
@@ -4487,6 +4491,11 @@ $("#vm-close").addEventListener("click",closeAI);
 (function(){const ab=$("#btn-amb");if(ab)ab.addEventListener("click",ambToggle);})();
 (function(){
   const op=$("#e-kp-open");if(op)op.addEventListener("click",function(){openKpPick();});
+  const go=$("#ocr-go");
+  if(go)go.addEventListener("click",function(){
+    const k=(typeof entryKp!=="undefined"&&entryKp)?entryKp:"";
+    location.href="ocr.html"+(k?("#kp="+encodeURIComponent(k)):"");
+  });
   const mbox=$("#e-mood");
   if(mbox)mbox.addEventListener("click",function(e){
     const b3=e.target.closest?e.target.closest(".mood"):null;if(!b3)return;
@@ -5306,7 +5315,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612061031";
+  var V="202612061059";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
