@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612060953">
+<link rel="stylesheet" href="assets/katex.css?v=202612061029">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -1502,7 +1502,52 @@ body{background-color:#FCFCFA!important}
 .dentry .ds{flex:1;color:var(--ink)}
 .dgap{font-size:11px;color:var(--ink3);padding:7px 0 2px;font-style:italic}
 .dempty{font-size:12px;color:var(--ink3);padding:18px 4px;text-align:center}
-</style>
+
+/* --- 一、∫ 动态发光：亮度绑 wallet.xp / streak / 今日是否有产出 --- */
+.logo{position:relative;z-index:1000;cursor:pointer;--mf-o:.12;--mf-t:5.2s;transition:transform .18s ease}
+.logo:active{transform:scale(.94)}
+.logo::after{content:"";position:absolute;inset:-5px;border-radius:15px;pointer-events:none;
+  box-shadow:0 0 0 1.5px rgba(178,124,46,calc(var(--mf-o) * .75)),
+             0 0 22px rgba(178,124,46,var(--mf-o)),
+             0 0 46px rgba(178,124,46,calc(var(--mf-o) * .55));
+  opacity:var(--mf-o);animation:mfBreath var(--mf-t) ease-in-out infinite}
+@keyframes mfBreath{
+  0%,100%{opacity:calc(var(--mf-o) * .45);transform:scale(.96)}
+  50%    {opacity:var(--mf-o);           transform:scale(1.06)}
+}
+@media (prefers-reduced-motion:reduce){.logo::after{animation:none;opacity:calc(var(--mf-o) * .8)}}
+
+/* --- 三、控制台弹窗 --- */
+.mf-mask{position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:24px;pointer-events:none;
+  background:rgba(32,29,24,.26);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+  animation:mfFade .2s ease}
+.mf-mask[hidden]{display:none}
+@keyframes mfFade{from{opacity:0}to{opacity:1}}
+.mf-card{pointer-events:auto;width:min(342px,92vw);background:rgba(252,251,247,.9);border:1px solid rgba(200,169,106,.36);
+  border-radius:16px;padding:22px 20px 15px;box-shadow:0 18px 54px rgba(60,45,20,.24);
+  position:relative;animation:mfIn .28s cubic-bezier(.2,.8,.3,1)}
+@keyframes mfIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.mf-x{position:absolute;right:2px;top:2px;border:none;background:none;padding:11px 13px;
+  font-size:17px;line-height:1;color:#bdb7aa;cursor:pointer}
+.mf-x:hover{color:#A9803C}
+.mf-title{font-size:10.5px;letter-spacing:2.6px;color:#A9803C;text-align:center;margin:1px 0 15px}
+.mf-row{display:flex;align-items:baseline;justify-content:space-between;padding:7px 2px;
+  border-bottom:1px dashed rgba(0,0,0,.06)}
+.mf-row:last-child{border-bottom:none}
+.mf-k{font-size:11.5px;color:#8b8577;letter-spacing:.7px}
+.mf-v{font-size:19px;font-weight:600;color:#2F2C26;font-variant-numeric:tabular-nums}
+.mf-v i{font-size:10.5px;font-style:normal;font-weight:400;color:#b6b1a6;margin-left:3px}
+.mf-quote{font-family:"Songti SC","STSong","Songti TC","SimSun",serif;font-size:12.5px;line-height:1.95;
+  color:#a29c8f;text-align:center;letter-spacing:.3px;margin:15px 2px 11px}
+.mf-quote::before{content:"· "}
+.mf-foot{font-size:9.5px;color:#c2bcaf;text-align:center;letter-spacing:.3px;
+  border-top:1px solid rgba(0,0,0,.05);padding-top:9px}
+/* --- 四、防沉迷警告态 --- */
+.mf-card.warn{border-color:rgba(180,68,58,.42);box-shadow:0 18px 54px rgba(120,40,30,.2)}
+.mf-card.warn .mf-title{color:#B4443A;letter-spacing:1.6px}
+.mf-warn{color:#B4443A;font-size:15px;line-height:2;text-align:center;letter-spacing:.6px;
+  padding:14px 4px 10px;animation:mfShake .34s ease}
+@keyframes mfShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}</style>
 </head>
 <body>
 <div id="boot" style="position:fixed;inset:0;z-index:9000;background:#FCFCFA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .4s ease;-webkit-tap-highlight-color:transparent"><div style="font-family:'Songti SC','Noto Serif SC',serif;font-size:13px;letter-spacing:.34em;color:#8d8880">拾星中…</div><div id="boot-s" style="font-size:11px;letter-spacing:.14em;color:#b7b2a8">正在取回 124 颗星</div></div>
@@ -2072,6 +2117,8 @@ function normErr(e){
 const STAGES=["未攻克","已重做","已掌握"];
 let SHOWCOLD=(function(){try{return localStorage.getItem("zju_cold_show")==="1";}catch(e){return false;}})();
 let S=load();
+window.__mfBridge={get S(){return S},get STAGE(){return STAGE},kps:function(st){return kpsOfStage(st)},status:function(id){return statusOf(id)},today:today};
+
 
 /* ---------- 索引 ---------- */
 const ALL=[],KP={},CH={},SUBSTAGE={};
@@ -5257,7 +5304,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612060953";
+  var V="202612061029";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
@@ -5316,6 +5363,245 @@ renderMailLine();
       addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});
     }
   }catch(e){}
+})();
+</script>
+
+<script>
+/* ===== 核心铭牌 · 拾星 ===== */
+(function(){
+  var MANIFESTOS = [
+    /* ① 极客硬核向 20 */
+    "修不完的不是 Bug，是你还没刷完的题。",
+    "2MB 能拆成 64KB，你的知识也能化繁为简。",
+    "编译器不会可怜你，考卷也不会。",
+    "O(n) 的坚持，胜过 O(n²) 的临阵。",
+    "缓存命中率低，是因为你在重复看会的题。",
+    "死循环不可怕，可怕的是你原地焦虑。",
+    "先跑通，再优化；先做完，再做好。",
+    "报错栈往下翻，答案总在最后一行。",
+    "你的大脑是 16G 内存，别开 300 个标签页。",
+    "单元测试没过，别急着提交人生。",
+    "重构不是推倒重来，是把错题改对。",
+    "0 和 1 之间，还有无数个变量名等你起。",
+    "磁盘清理的第一步，是删掉「我明天再看」。",
+    "日志不会骗人，模考分数也不会。",
+    "版本回滚有救，考场上没有 git reset。",
+    "好的算法叫贪心，好的备考叫克制。",
+    "文档写得漂亮，是因为作者真踩过坑。",
+    "每个 Bug 都有根因，每道错题都有马甲。",
+    "断点调试自己：停一下，看看哪里偏了。",
+    "编译通过只是一瞬，跑起来才叫跑通。",
+    /* ② 治愈情绪向 20 */
+    "如果今天下雨，允许自己早点睡，明天再发光。",
+    "像宋嘏烂一样，等你的灿烂季节。",
+    "名词解释可以背错，但你这个人没有错。",
+    "今天只学了一页，那也是往前的一页。",
+    "允许自己难过一会儿，然后继续。",
+    "你不是懒，你只是没电了，充上就好。",
+    "慢一点没关系，方向没错就行。",
+    "路过便利店买杯热的，再继续算。",
+    "卷不动的时候，就把书合上去散步。",
+    "冬天很长，但春天从来不会失约。",
+    "不必和谁比进度，你只需要和自己和解。",
+    "树洞里没有人在打分，你可以真实一点。",
+    "焦虑，是在替未来的你提前吃苦。",
+    "睡够了再看极限，它会可爱一点。",
+    "今天的光只是暗了一点，不是熄了。",
+    "哭完记得喝水，明天还有一张卡。",
+    "你的努力没人看见，但它一直在账上。",
+    "试着把「我好差」改成「我还没学会」。",
+    "允许一朵花迟开，也允许你今天慢。",
+    "世界很吵，你的节奏可以很轻。",
+    /* ③ 理科浪漫向 20 */
+    "人生的熵增不可避免，考研是你主动做的负熵。",
+    "磁场再复杂，洛伦兹力也会给你方向。",
+    "无穷小不是零，你也不是一无所有。",
+    "收敛需要时间，而你正在收敛的路上。",
+    "梯度指向最陡的上升方向，往那道题走。",
+    "你我之间的距离，总能用一次拉格朗日缩短。",
+    "极值点处导数为零，用力过猛时也该停一下。",
+    "傅里叶说，再乱的波形也能拆成干净的频率。",
+    "积分是把碎片的努力，攒成一个整体。",
+    "通量可以穿过曲面，但穿不过你的决心。",
+    "概率为零不等于不可能，别急着放弃。",
+    "你对知识的偏导，终会积累成全增量。",
+    "边界条件给定，解就有了形状。",
+    "世界是线性的近似，你在解非线性的人生。",
+    "温度会趋于平衡，情绪也会。",
+    "每一项展开都为收敛服务，没有一种努力是浪费。",
+    "阻尼让振动安静，也让灵魂稳。",
+    "你是一支定态波函数，稳稳站在自己的能级上。",
+    "曲线的拐点，往往是最漂亮的地方。",
+    "时间常数越大，越要耐心等它稳下来。",
+    /* ④ 组长与羁绊 20 */
+    "组长 yyds，这是当年拿汗水换来的。",
+    "小鱼姐和思琦，都在看你闪闪发光。",
+    "组长的口头禅：先做完，再完美。",
+    "当年那套卷子，我们已经一起扛过去了。",
+    "有人在群里等你打卡，别让他们等太久。",
+    "组长的表格不会骗人，它见过太多逆袭。",
+    "你的每一次上传，都有人在偷偷点赞。",
+    "石油大学的夜和郑大的夜，都在为你亮着。",
+    "被催进度是幸福的，说明有人在乎你的结果。",
+    "组长的经验值，都是错题堆出来的。",
+    "小鱼姐说：稳一点，你比你以为的强。",
+    "思琦的程序跑得很慢，但她从没停过。",
+    "我们这一届，要把「不可能」改成「已上岸」。",
+    "组长不画大饼，只排任务表。",
+    "有问题就喊，别一个人硬撑。",
+    "你交上来的每一张卡，都是队伍的进度条。",
+    "分散在几个城市，看的是同一份真题。",
+    "组长的第一条忠告：别熬夜赶无效进度。",
+    "等你们上岸那天，群里会炸成烟花。",
+    "并肩走的人，路就不会太长。",
+    /* ⑤ 大肥鱼的碎碎念 20 */
+    "大肥鱼说：别光看我，看书去。",
+    "大肥鱼说：今天没背单词？小心我顺着网线来咬你。",
+    "大肥鱼说：翻页声比叹气好听。",
+    "大肥鱼说：你已经比昨天的自己多会一道题了。",
+    "大肥鱼说：想吃鱼可以，先把这节看完。",
+    "大肥鱼说：摸鱼五分钟，补回来要五十分钟。",
+    "大肥鱼说：别问来不来得及，问就是现在开始。",
+    "大肥鱼说：手机放远一点，我就靠近一点。",
+    "大肥鱼说：错题本厚了，说明你在真学。",
+    "大肥鱼说：今天水喝够没有？",
+    "大肥鱼说：别抠细节抠到凌晨，明天会困。",
+    "大肥鱼说：背不下来就抄一遍，鱼鳍替你写。",
+    "大肥鱼说：焦虑的时候，去做一道最简单的题。",
+    "大肥鱼说：你的努力，水下的我都看得见。",
+    "大肥鱼说：敢不敢三天不刷短视频？",
+    "大肥鱼说：上岸了要请我吃火锅。",
+    "大肥鱼说：别把自己逼成一条咸鱼。",
+    "大肥鱼说：慢慢游，也是在前进。",
+    "大肥鱼说：晚安，明天继续。",
+    "大肥鱼说：我在这儿，一直。"
+  ];
+
+  var logo = document.querySelector(".logo");
+  if(!logo) return;
+
+  function num(v){ return Number(v)||0; }
+  function safeToday(){
+    try{ return (typeof today === "function") ? today() : new Date().toISOString().slice(0,10); }
+    catch(e){ return new Date().toISOString().slice(0,10); }
+  }
+  function mfData(){
+    var B = window.__mfBridge || null;
+    var w = {}, t = null, lit = 0, total = 0, td = safeToday();
+    if(B){
+      try{
+        var Sn = B.S;
+        w = (Sn && Sn.wallet) || {};
+        t = (Sn && Sn.today) || null;
+        var ks = B.kps("基础") || [];
+        total = ks.length;
+        ks.forEach(function(k){
+          var c = 0;
+          try{ c = Number(B.status(k.id).confidence) || 0; }catch(e){}
+          if(c >= 4) lit++;
+        });
+      }catch(e){}
+    }
+    if(!total){
+      try{
+        var raw = JSON.parse(localStorage.getItem("zju_math_panel_v1") || "null") || {};
+        w = raw.wallet || {}; t = raw.today || null;
+        var st = raw.knowledgeStatus || {};
+        Object.keys(st).forEach(function(k){ if((Number(st[k].confidence) || 0) >= 4) lit++; });
+        total = 134;
+      }catch(e){}
+    }
+    var did = !!(t && t.date === td &&
+      (num(t.xp) > 0 || num(t.records) > 0 || num(t.reflects) > 0 || num(t.mastered) > 0 || num(t.aha) > 0));
+    return { xp: num(w.xp), streak: num(w.streak), lit: lit, total: total || 134, did: did };
+  }
+
+  /* ---------- 一、发光 ---------- */
+  function mfGlow(){
+    var d = mfData();
+    var xpF = Math.min(1, Math.log10(1 + d.xp) / 3.2);   /* 约 1600 XP 满格 */
+    var stF = Math.min(1, d.streak / 30);
+    var o = 0.10 + 0.55 * xpF + 0.25 * stF;              /* 0.10 ~ 0.90 */
+    if(!d.did) o *= 0.45;                                 /* 今日无产出：暗一档 */
+    o = Math.max(0.06, Math.min(0.9, o));
+    logo.style.setProperty("--mf-o", o.toFixed(3));
+    logo.style.setProperty("--mf-t", (5.6 - 1.9 * (0.55 * xpF + 0.45 * stF)).toFixed(2) + "s");
+  }
+
+  /* ---------- 三、卡片 ---------- */
+  var mask = document.createElement("div");
+  mask.className = "mf-mask";
+  mask.hidden = true;
+  mask.innerHTML =
+    '<div class="mf-card" role="dialog" aria-modal="true" aria-label="核心铭牌">' +
+      '<button class="mf-x" type="button" aria-label="关闭">×</button>' +
+      '<div class="mf-title">[ 核心铭牌 · 拾星 ]</div>' +
+      '<div class="mf-body"></div>' +
+      '<div class="mf-foot">开发者：yyds组长 &nbsp;|&nbsp; 目标：浙大/上交 2027</div>' +
+    '</div>';
+  document.body.appendChild(mask);
+
+  var card = mask.querySelector(".mf-card");
+  var body = mask.querySelector(".mf-body");
+  var WARN = "组长，别戳了，再戳代码要破了！<br>去背六级单词！";
+  var lastQ = -1;
+
+  function pickManifesto(){
+    if(MANIFESTOS.length < 2) return MANIFESTOS[0] || "";
+    var i = lastQ;
+    while(i === lastQ) i = Math.floor(Math.random() * MANIFESTOS.length);
+    lastQ = i;
+    return MANIFESTOS[i];
+  }
+  function renderData(){
+    var d = mfData();
+    card.classList.remove("warn");
+    body.innerHTML =
+      '<div class="mf-row"><span class="mf-k">当前算力</span>' +
+        '<b class="mf-v">' + d.xp + '<i>XP</i></b></div>' +
+      '<div class="mf-row"><span class="mf-k">连续修行</span>' +
+        '<b class="mf-v">' + d.streak + '<i>天</i></b></div>' +
+      '<div class="mf-row"><span class="mf-k">已点亮星辰</span>' +
+        '<b class="mf-v">' + d.lit + '<i>/ ' + d.total + '</i></b></div>' +
+      '<div class="mf-quote">' + pickManifesto() + '</div>';
+  }
+  function renderWarn(){
+    card.classList.add("warn");
+    body.innerHTML = '<div class="mf-warn">' + WARN + '</div>';
+  }
+  function mfClose(){ mask.hidden = true; }
+  function mfOpen(warn){
+    mfGlow();
+    if(warn) renderWarn(); else renderData();
+    mask.hidden = false;
+  }
+
+  mask.querySelector(".mf-x").addEventListener("click", function(e){ e.stopPropagation(); mfClose(); });
+  mask.addEventListener("click", function(e){ if(e.target === mask) mfClose(); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !mask.hidden) mfClose(); });
+
+  /* ---------- 四、防沉迷：3 秒内 3 次 ---------- */
+  var taps = [];
+  var warnUntil = 0;
+  logo.addEventListener("click", function(){
+    var now = Date.now();
+    taps = taps.filter(function(t){ return now - t < 3000; });
+    taps.push(now);
+    if(now < warnUntil){ mfOpen(true); return; }
+    if(taps.length >= 3){
+      taps = [];
+      warnUntil = now + 1900;
+      mfOpen(true);
+      if(navigator.vibrate) { try{ navigator.vibrate([12, 40, 12]); }catch(e){} }
+    }else{
+      mfOpen(false);
+    }
+  });
+
+  mfGlow();
+  setInterval(mfGlow, 8000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) mfGlow(); });
+  window.__mfCore = { data: mfData, open: mfOpen, close: mfClose, glow: mfGlow, list: MANIFESTOS };
 })();
 </script>
 </body>
