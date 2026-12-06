@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612052123">
+<link rel="stylesheet" href="assets/katex.css?v=202612060943">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -671,6 +671,30 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
 .ef input[type=text]::placeholder,.ef textarea::placeholder{color:#c3beb4}
 #entry .erow{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-top:18px}
 #entry .erow .btn{min-height:46px;font-size:15px;border-radius:10px;justify-content:center;margin:0}
+/* ---- 拍照识别 ---- */
+.ocrbar{margin:0 0 15px}
+.ocrbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;
+  border:1px dashed rgba(200,155,90,.55);background:linear-gradient(180deg,#FFFDF6,#FBFBF9);
+  border-radius:10px;font-family:inherit;font-size:13.5px;color:#8a6a33;cursor:pointer;letter-spacing:.3px;
+  -webkit-tap-highlight-color:transparent}
+.ocrbtn:active{background:#FBF5E6}
+.ocrbtn[disabled]{opacity:.62;cursor:default}
+.ocrkey{margin-top:9px;padding:11px 12px;border-radius:10px;background:#FBFBF9;border:1px solid rgba(0,0,0,.06)}
+.ocrkey p{margin:0 0 8px;font-size:11px;color:#a09a90;line-height:1.7}
+.ocrkey input{width:100%;min-height:42px;padding:9px 10px;font-family:ui-monospace,monospace;font-size:13px;
+  border:1px solid rgba(0,0,0,.08);border-radius:8px;background:#fff;outline:none;color:#37352F}
+.ocrkey .row{display:flex;gap:8px;margin-top:8px}
+.ocrkey .row button{flex:1;font-family:inherit;font-size:12.5px;padding:9px;border-radius:8px;cursor:pointer;
+  border:1px solid rgba(200,155,90,.4);background:#fff;color:#8a6a33}
+.ocrres{margin-top:10px;border:1px solid rgba(0,0,0,.06);border-radius:10px;overflow:hidden;background:#FBFBF9}
+.ocrres img{display:block;width:100%;max-height:150px;object-fit:cover;object-position:top}
+.ocrres .b{padding:10px 12px}
+.ocrres .k{font-size:9.5px;letter-spacing:.14em;color:#B08A4A;margin-bottom:4px}
+.ocrres .v{font-size:12.5px;line-height:1.75;color:#4a4740;white-space:pre-wrap;word-break:break-word;
+  font-family:var(--serif);max-height:104px;overflow:auto}
+.ocrres .sep{height:1px;background:rgba(0,0,0,.05)}
+.ocrerr{margin-top:9px;padding:9px 11px;border-radius:8px;background:#FBEFEC;color:#B4695F;
+  font-size:11.5px;line-height:1.7;border:1px solid #F0D9D5}
 @media(max-width:900px){
   .modal{padding:0;align-items:stretch}
   .modal.on{align-items:stretch}
@@ -1699,6 +1723,22 @@ body{background-color:#FCFCFA!important}
   <div class="mbox">
     <h3 id="e-title">记一道错题</h3>
     <p>来源写清是哪本书哪一页哪一题，下次才知道回去重做哪道。</p>
+    <div class="ocrbar">
+      <button type="button" class="ocrbtn" id="ocr-pick"><span>📷</span> 拍照识别，自动填进错因</button>
+      <div class="ocrkey" id="ocr-key" hidden>
+        <p>要一个硅基流动的 key，只存在这台设备上。申请：cloud.siliconflow.cn → API 密钥。</p>
+        <input id="ocr-key-in" type="text" placeholder="sk-..." autocomplete="off" spellcheck="false">
+        <div class="row"><button type="button" id="ocr-key-save">保存</button></div>
+      </div>
+      <div class="ocrres" id="ocr-res" hidden>
+        <img id="ocr-img" alt="">
+        <div class="b"><div class="k">原题</div><div class="v" id="ocr-q"></div></div>
+        <div class="sep"></div>
+        <div class="b"><div class="k">我的过程</div><div class="v" id="ocr-s"></div></div>
+      </div>
+      <div class="ocrerr" id="ocr-err" hidden></div>
+    </div>
+    <input type="file" id="ocr-file" accept="image/*" hidden>
     <div class="ef"><label>错题来源（选填）</label>
       <input id="e-src" type="text" placeholder="例如 张宇30讲 P45 T3" autocomplete="off"></div>
     <div class="ef" id="e-kp-wrap"><label>关联知识点</label>
@@ -3802,6 +3842,7 @@ function openEntry(kpId,pre){
     $("#e-title").textContent="记一道错题";
   }
   $("#e-src").value="";$("#e-note").value="";
+  if(typeof ocrReset==="function")ocrReset();
   const dg=$("#e-disg");if(dg)dg.value=(pre&&pre.disguise)||"";
   entryExtra=(pre&&Array.isArray(pre.kpIds))?pre.kpIds.filter(function(id){return id!==kpId&&KP[id];}).slice(0,2):[];
   extraRender();
@@ -3856,6 +3897,129 @@ function submitEntry(){
   toast("记录已入库",true);
   afterAddError(kpId);
 }
+/* ---------- 拍照识别：硅基流动 Qwen3-VL，拆出原题/过程/错因 ---------- */
+const OCR_STORE="zju_ocr_v1",OCR_MODEL="Qwen/Qwen3-VL-30B-A3B-Instruct",
+      OCR_API="https://api.siliconflow.cn/v1/chat/completions",
+      OCR_PROMPT='你是阅卷老师。请提取图片中的数学题目、我的解题过程，并分析错误原因。只输出纯 JSON，不要任何解释、不要 markdown 代码块。格式严格为：{"question":"原题（公式用 $...$ 包裹）","my_step":"我写的解题过程（照抄，不要纠正）","error_reason":"错在哪一步、为什么错、正确思路一句话"}。看不清的部分写「[看不清]」，不要编造。';
+let ocrBusy=false;
+function ocrCfg(){try{return JSON.parse(localStorage.getItem(OCR_STORE))||{}}catch(e){return {}}}
+function ocrStore(o){try{localStorage.setItem(OCR_STORE,JSON.stringify(o))}catch(e){}}
+function ocrErr(m){
+  const el=$("#ocr-err");if(!el)return;
+  if(!m){el.hidden=true;el.textContent="";return}
+  el.hidden=false;el.textContent=m;
+}
+function ocrReset(){
+  ocrErr("");
+  const r=$("#ocr-res");if(r)r.hidden=true;
+  const k=$("#ocr-key");if(k)k.hidden=true;
+}
+function ocrJSON(t){
+  const s=String(t||"").trim().replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();
+  try{return JSON.parse(s)}catch(e){}
+  const a=s.indexOf("{"),b=s.lastIndexOf("}");
+  if(a>=0&&b>a){try{return JSON.parse(s.slice(a,b+1))}catch(e2){}}
+  throw new Error("模型没给标准 JSON");
+}
+function ocrRun(b64){
+  if(ocrBusy)return;
+  const c=ocrCfg();
+  if(!c.key){$("#ocr-key").hidden=false;$("#ocr-key-in").focus();return}
+  ocrBusy=true;ocrErr("");
+  const btn=$("#ocr-pick");btn.disabled=true;
+  const t0=Date.now();
+  btn.innerHTML='<span>◌</span> 正在拆…';
+  const tick=setInterval(function(){
+    btn.innerHTML='<span>◌</span> 正在拆… '+Math.round((Date.now()-t0)/1000)+' 秒';
+  },1000);
+  const ctrl=new AbortController();
+  const kill=setTimeout(function(){ctrl.abort()},75000);
+  fetch(OCR_API,{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+c.key},
+    signal:ctrl.signal,
+    body:JSON.stringify({model:c.model||OCR_MODEL,temperature:0.15,stream:false,
+      messages:[{role:"user",content:[
+        {type:"image_url",image_url:{url:"data:image/jpeg;base64,"+b64}},
+        {type:"text",text:OCR_PROMPT}]}]})
+  }).then(function(r){
+    return r.text().then(function(t){
+      if(!r.ok){
+        let m=t;
+        try{const j=JSON.parse(t);m=(j.error&&(j.error.message||j.error.code))||j.message||t}catch(e){}
+        throw new Error("HTTP "+r.status+" · "+String(m).slice(0,150));
+      }
+      return JSON.parse(t);
+    });
+  }).then(function(j){
+    const cc=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+    const o=ocrJSON(cc);
+    const q=String(o.question||"").trim(),s=String(o.my_step||"").trim(),rr=String(o.error_reason||"").trim();
+    $("#ocr-q").textContent=q||"（没读出来）";
+    $("#ocr-s").textContent=s||"（没读出来）";
+    const note=$("#e-note");
+    if(note&&rr){note.value=(note.value.trim()?note.value.trim()+"\n":"")+rr;}
+    const src=$("#e-src");
+    if(src&&!src.value.trim())src.value="拍照识别";
+    toast("拆好了，错因已填",true);
+  }).catch(function(err){
+    const m=String((err&&err.message)||err);
+    if(/abort/i.test(m))ocrErr("等太久，已中断。再点一次，或换张更清楚的图。");
+    else if(/402|balance is insufficient/i.test(m))ocrErr("账户余额不足（402）。key 是好的，去硅基流动控制台充值或领赠送额度后就能用。");
+    else if(/401|403|invalid|Token/i.test(m))ocrErr("key 不对或没开通 · "+m);
+    else if(/429|rate|quota/i.test(m))ocrErr("被限流或额度用完了 · "+m);
+    else if(/Failed to fetch|NetworkError|load failed/i.test(m))ocrErr("请求发不出去，检查网络后再试");
+    else if(/JSON/.test(m))ocrErr("模型这次没给标准 JSON，再点一次通常就好");
+    else ocrErr("识别失败 · "+m);
+  }).then(function(){
+    clearTimeout(kill);clearInterval(tick);
+    ocrBusy=false;btn.disabled=false;
+    btn.innerHTML='<span>📷</span> 拍照识别，自动填进错因';
+  });
+}
+(function(){
+  const pick=$("#ocr-pick"),file=$("#ocr-file");
+  if(!pick||!file)return;
+  pick.addEventListener("click",function(){
+    const c=ocrCfg();
+    if(!c.key){
+      const k=$("#ocr-key");k.hidden=false;
+      const ki=$("#ocr-key-in");ki.value="";ki.focus();
+      toast("先存一个硅基流动的 key");
+      return;
+    }
+    ocrReset();file.value="";file.click();
+  });
+  $("#ocr-key-save").addEventListener("click",function(){
+    const v=$("#ocr-key-in").value.trim();
+    if(!v){toast("key 不能为空");return}
+    ocrStore({key:v,model:OCR_MODEL});
+    $("#ocr-key").hidden=true;
+    toast("key 存在本机了",true);
+  });
+  file.addEventListener("change",function(e){
+    const f=e.target.files&&e.target.files[0];
+    if(!f)return;
+    if(!/^image\//.test(f.type)){ocrErr("这不是图片");return}
+    ocrErr("");
+    const url=URL.createObjectURL(f),img=new Image();
+    img.onload=function(){
+      const MAX=1400,w=img.naturalWidth,h=img.naturalHeight,sc=Math.min(1,MAX/Math.max(w,h));
+      const cw=Math.max(1,Math.round(w*sc)),ch=Math.max(1,Math.round(h*sc));
+      const cv=document.createElement("canvas");cv.width=cw;cv.height=ch;
+      const cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cw,ch);
+      cx.drawImage(img,0,0,cw,ch);
+      URL.revokeObjectURL(url);
+      const du=cv.toDataURL("image/jpeg",0.82);
+      $("#ocr-img").src=du;
+      $("#ocr-res").hidden=false;
+      $("#ocr-q").textContent="…";$("#ocr-s").textContent="…";
+      ocrRun(du.split(",")[1]);
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);ocrErr("这张图读不出来，换一张试试")};
+    img.src=url;
+  });
+})();
 /* ---------- 口述复盘（输入法语音转文字 + 本地四维判分，零 API） ---------- */
 const VM_ITEMS=[{t:"触发条件",i:"适用前提",k:"cond"},
                 {t:"为什么行",i:"因果逻辑",k:"causal"},
@@ -5079,7 +5243,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612052123";
+  var V="202612060943";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
