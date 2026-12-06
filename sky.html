@@ -168,6 +168,10 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);
     </select>
   </div>
   <div class="field">
+    <label>API HOST（和风专用，形如 abc1234xyz.re.qweatherapi.com）</label>
+    <input id="p-host" type="text" placeholder="仅和风天气需要" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="field">
     <label>API KEY</label>
     <input id="p-key" type="text" placeholder="粘贴你的 key" autocomplete="off" spellcheck="false">
   </div>
@@ -186,7 +190,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);
   <div class="tip">
     免费 key：<br>
     · OpenWeather → <a href="https://home.openweathermap.org/api_keys" target="_blank">home.openweathermap.org</a>（注册即给，生效约 10 分钟）<br>
-    · 和风天气 → <a href="https://dev.qweather.com/" target="_blank">dev.qweather.com</a>（免费订阅，选 Web API）<br><br>
+    · 和风天气 → <a href="https://dev.qweather.com/" target="_blank">dev.qweather.com</a>（免费订阅，选 Web API）<br>　和风的 API HOST 在「控制台 → 设置」里，形如 abc1234xyz.re.qweatherapi.com，必须填，否则一律 403<br><br>
     语录与单词数存在本机，点右下单词格可改。
   </div>
 </div>
@@ -222,7 +226,9 @@ var K = {cfg:"sky_cfg_v1", words:"sky_words_v1", motto:"sky_motto_v1"};
 function lsGet(k,d){ try{ var v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
 function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 
-var CFG = lsGet(K.cfg, {provider:"owm", key:"", city:"郑州"});
+var CFG = lsGet(K.cfg, {provider:"owm", key:"", host:"", city:"郑州"});
+if(CFG.host===undefined) CFG.host="";
+var LAST_ERR = "";
 var WORDS = lsGet(K.words, {d:0, t:60});
 
 /* ---------------- 时间与倒计时 ---------------- */
@@ -341,26 +347,33 @@ function fetchOWM(pos){
   });
 }
 function fetchQWeather(pos){
+  var host = String(CFG.host||"").trim().replace(/^https?:\/\//i,"").replace(/\/.*$/,"");
+  if(!host) return Promise.reject(new Error("NO_HOST"));
   var loc = pos.lon.toFixed(2)+","+pos.lat.toFixed(2);
-  var key = encodeURIComponent(CFG.key);
-  var u1 = "https://geoapi.qweather.com/v2/city/lookup?location="+loc+"&key="+key+"&number=1";
-  return fetch(u1,{cache:"no-store"}).then(function(r){ return r.json(); }).then(function(g){
-    var city = (g && g.location && g.location[0]) ? g.location[0].name : CFG.city;
-    var u2 = "https://devapi.qweather.com/v7/weather/now?location="+loc+"&key="+key;
-    return fetch(u2,{cache:"no-store"}).then(function(r){ return r.json(); }).then(function(w){
-      if(!w || w.code!=="200" || !w.now) throw new Error("qweather "+(w&&w.code));
-      var n = w.now;
-      return {
-        kind: mapQWeather(n.text||""),
-        temp: parseFloat(n.temp),
-        name: city,
-        desc: n.text || "",
-        wind: n.windSpeed ? parseFloat(n.windSpeed)/3.6 : null,
-        hum: n.humidity ? parseFloat(n.humidity) : null,
-        src: "qweather"
-      };
-    });
-  });
+  var u = "https://"+host+"/v7/weather/now?location="+encodeURIComponent(loc)+
+          "&key="+encodeURIComponent(CFG.key)+"&lang=zh";
+  return fetch(u,{cache:"no-store"}).then(function(r){
+    return r.json().catch(function(){ throw new Error("BAD_JSON"); });
+  }).then(function(w){
+    if(w && w.error){
+      var st = w.error.status || 0;
+      if(st===403 && /invalid-host/i.test(w.error.type||"")) throw new Error("HOST_INVALID");
+      if(st===403) throw new Error("NO_PERMISSION");
+      if(st===401) throw new Error("KEY_INVALID");
+      throw new Error("QW_"+st);
+    }
+    if(!w || w.code!=="200" || !w.now) throw new Error("QW_"+(w&&w.code));
+    var n = w.now;
+    return {
+      kind: mapQWeather(n.text||""),
+      temp: parseFloat(n.temp),
+      name: CFG.city,
+      desc: n.text || "",
+      wind: n.windSpeed ? parseFloat(n.windSpeed)/3.6 : null,
+      hum: n.humidity ? parseFloat(n.humidity) : null,
+      src: "qweather"
+    };
+  }, function(e){ throw new Error("NET"); });
 }
 
 function loadWeather(){
@@ -372,9 +385,13 @@ function loadWeather(){
       return;
     }
     var job = CFG.provider === "qweather" ? fetchQWeather(pos) : fetchOWM(pos);
-    job.then(setWeather).catch(function(err){
-      console.warn("weather failed:", err);
+    job.then(function(w){ LAST_ERR=""; setWeather(w); }).catch(function(err){
+      LAST_ERR = String(err && err.message || err);
+      console.warn("weather failed:", LAST_ERR);
       demoWeather();
+      var tip = {NO_HOST:"没填 API HOST", HOST_INVALID:"API HOST 不对", NO_PERMISSION:"凭据没开这个 API",
+                 KEY_INVALID:"KEY 无效", NET:"网络/跨域被拦"}[LAST_ERR] || LAST_ERR;
+      $("u-meta").textContent = "本地模拟  ·  取数失败：" + tip;
     });
   });
 }
@@ -619,8 +636,9 @@ window.addEventListener("resize", resize);
 function openPanel(){
   $("p-provider").value = CFG.provider;
   $("p-key").value = CFG.key;
+  $("p-host").value = CFG.host || "";
   $("p-city").value = CFG.city;
-  $("p-state").textContent = CFG.key ? "当前已配置 key · "+CFG.provider : "当前未配置 key · 本地模拟";
+  $("p-state").textContent = CFG.key ? ("当前已配置 key · "+CFG.provider+(CFG.provider==="qweather"?(CFG.host?" · host 已填":" · host 未填"):"")) : "当前未配置 key · 本地模拟";
   $("panel").classList.add("on");
 }
 $("gear").addEventListener("click", openPanel);
@@ -628,6 +646,7 @@ $("p-close").addEventListener("click", function(){ $("panel").classList.remove("
 $("p-save").addEventListener("click", function(){
   CFG.provider = $("p-provider").value;
   CFG.key = $("p-key").value.trim();
+  CFG.host = ($("p-host").value||"").trim().replace(/^https?:\/\//i,"").replace(/\/.*$/,"");
   CFG.city = $("p-city").value.trim() || "郑州";
   lsSet(K.cfg, CFG);
   $("panel").classList.remove("on");
