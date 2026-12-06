@@ -173,11 +173,11 @@ var PROV = {
     tip:"key 在 open.bigmodel.cn 申请，glm-4v-flash 免费。注意：智谱官方接口会拦网页直连（CORS），必须填一个反代地址才用得了；没有反代就换下面两家。"
   },
   sf: {
-    label:"硅基流动 Qwen2.5-VL",
+    label:"硅基流动 Qwen3-VL",
     url:"https://api.siliconflow.cn/v1/chat/completions",
-    model:"Qwen/Qwen2.5-VL-7B-Instruct",
+    model:"Qwen/Qwen3-VL-30B-A3B-Instruct",
     direct:true,
-    tip:"key 在 cloud.siliconflow.cn 申请，注册送额度，7B 视觉模型免费档够用。网页可直连。"
+    tip:"key 在 cloud.siliconflow.cn 申请。模型用 Qwen3-VL-30B-A3B，实测一张题 8 秒左右。网页可直连。"
   },
   ds: {
     label:"阿里百炼 qwen-vl-plus",
@@ -218,6 +218,22 @@ function loadCfg(){
 }
 function saveCfg(c){ try{ localStorage.setItem(CFG_KEY, JSON.stringify(c)); }catch(e){} }
 var cfg = loadCfg();
+
+/* 一次性配置链接：ocr.html#p=sf&k=sk-xxx 打开即写好 key，随后清掉 hash */
+(function importFromHash(){
+  var h = String(location.hash || "").replace(/^#/, "");
+  if(!h) return;
+  var q = {};
+  h.split("&").forEach(function(kv){
+    var i = kv.indexOf("=");
+    if(i > 0) q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
+  });
+  if(q.k){
+    cfg = { provider: (q.p && PROV[q.p]) ? q.p : "sf", key: q.k, proxy: q.proxy || "" };
+    saveCfg(cfg);
+    try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+  }
+})();
 
 function paintCfg(){
   var p = PROV[cfg.provider];
