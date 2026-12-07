@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612072030">
+<link rel="stylesheet" href="assets/katex.css?v=202612072040">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -728,8 +728,18 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
 .duego:active{transform:translateY(1px)}
 .duehint{font-size:11.5px;color:#a09a90;letter-spacing:.2px;text-align:right;padding-right:2px}
 .duehint b{color:#8A6A33;font-weight:600}
-.progbar{display:flex;align-items:center;gap:10px;margin:12px 0 14px;padding:11px 14px;border-radius:13px;
-  background:#fff;border:1px solid rgba(0,0,0,.06);flex-wrap:wrap}
+.progbar{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:12px 0 14px;padding:11px 14px;
+  border-radius:13px;background:#fff;border:1px solid rgba(0,0,0,.06)}
+.pg-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.pg-tag{font-size:10px;padding:2px 7px;border-radius:99px;background:#F5F3EC;
+  border:1px solid rgba(0,0,0,.05);color:#a09a90;letter-spacing:.2px}
+.pg-sync{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#8a8578;
+  border-top:1px dashed rgba(0,0,0,.07);padding-top:8px;flex-wrap:wrap}
+.pg-sync b{color:#3E5A46;font-weight:600}
+.pg-sync button{font-family:inherit;font-size:11.5px;padding:3px 10px;border-radius:99px;
+  border:1px solid rgba(78,91,79,.35);background:transparent;color:#4E5B4F;cursor:pointer;margin-left:auto}
+.pg-sync button:active{background:rgba(78,91,79,.08)}
+.pg-sync.warn{color:#a8763a;border-top-color:rgba(168,118,58,.18)}
 .pg-k{font-size:11px;color:#a09a90;letter-spacing:.6px}
 .pg-v{font-size:13px;color:#3E5A46;font-weight:600}
 .pg-e{margin-left:auto;font-family:inherit;font-size:11.5px;padding:5px 12px;border-radius:99px;
@@ -2229,7 +2239,7 @@ function normErr(e){
 
 /* ---------- 拾星 v2 · 错题复习调度（SM-2 简化版：1→3→7 天） ---------- */
 var ERR_DELETED=new Set();
-var ERR_IV=[1,3,7];
+var ERR_IV=[1,3,7,15,30];
 var ICO_CAL='<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="2" y="3.2" width="12" height="10.6" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 6.6h12" stroke="currentColor" stroke-width="1.3"/><path d="M5.6 2v2.4M10.4 2v2.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
 function addDays(ds,n){
   var d=new Date(ds+"T00:00:00");
@@ -2260,6 +2270,9 @@ function errReview(e,hit){
     e.reps=reps+1;e.iv=iv;e.nextDue=addDays(today(),iv);
     if((e.status||"未攻克")==="未攻克")e.status="已重做";
     e.hitN=(Number(e.hitN)||0)+1;
+    if(iv>=30&&(e.status||"")!=="已掌握"){
+      e.status="已掌握";e.masteredAt=today();e.graduated=1;e.__grad=1;
+    }
   }else{
     e.reps=0;e.iv=1;e.nextDue=addDays(today(),1);
     e.status="未攻克";e.revived=0;delete e.masteredAt;
@@ -2285,15 +2298,42 @@ function dueTag(e){
   return '<span class="due-tag wait">'+(-gap)+' 天后</span>';
 }
 /* 课程进度 */
+function starLitLecture(){
+  var maxNo=0;
+  try{
+    DATA.subjects.forEach(function(sub){
+      if(stageOf(sub)!=="基础")return;
+      (sub.chapters||[]).forEach(function(ch){
+        var lit=(ch.kps||[]).some(function(k){
+          var st=S.knowledgeStatus&&S.knowledgeStatus[k.id];
+          return !!st&&((Number(st.reps)||0)>0||st.status==="已掌握");
+        });
+        var no=Number(ch.no)||0;
+        if(lit&&no>maxNo)maxNo=no;
+      });
+    });
+  }catch(e){}
+  return maxNo;
+}
 function progData(){
   return (S.progress&&typeof S.progress==="object")?S.progress:{name:"张宇30讲",lec:0};
 }
 function progHTML(){
-  var p=progData(),n=Number(p.lec)||0;
+  var p=progData(),n=Number(p.lec)||0,lit=starLitLecture();
+  var tail="";
+  if(lit&&lit>n){
+    tail='<div class="pg-sync"><span>星谱已点亮到 <b>第 '+lit+' 讲</b></span>'+
+      '<button type="button" id="pg-align" data-lit="'+lit+'">跟上 ›</button></div>';
+  }else if(lit&&lit<n){
+    tail='<div class="pg-sync warn"><span>星谱只点亮到 第 '+lit+' 讲，手填跑在前面了</span></div>';
+  }
   return '<div class="progbar">'+
-    '<span class="pg-k">当前推进</span>'+
-    '<b class="pg-v">'+esc(p.name||"张宇30讲")+(n?(" · 第 "+n+" 讲"):" · 尚未开讲")+'</b>'+
-    '<button class="pg-e" id="prog-edit" type="button">'+(n?"修改":"设置")+'</button></div>';
+    '<div class="pg-row">'+
+      '<span class="pg-k">当前推进</span>'+
+      '<b class="pg-v">'+esc(p.name||"张宇30讲")+(n?(" · 第 "+n+" 讲"):" · 尚未开讲")+'</b>'+
+      (n?'<span class="pg-tag">手填</span>':'')+
+      '<button class="pg-e" id="prog-edit" type="button">'+(n?"修改":"设置")+'</button>'+
+    '</div>'+tail+'</div>';
 }
 var PGV=0,PROG_REC=null;
 var PQUICK=[1,5,10,15,20,25,30];
@@ -2411,8 +2451,19 @@ window.addEventListener("storage",function(ev){
 document.addEventListener("visibilitychange",function(){if(!document.hidden)syncFromStore();});
 window.addEventListener("focus",function(){syncFromStore();});
 document.addEventListener("click",function(ev){
-  var t=ev.target&&ev.target.closest?ev.target.closest("#prog-edit"):null;
-  if(!t)return;ev.preventDefault();editProgress();
+  if(!ev.target||!ev.target.closest)return;
+  var e1=ev.target.closest("#prog-edit");
+  if(e1){ev.preventDefault();editProgress();return;}
+  var e2=ev.target.closest("#pg-align");
+  if(e2){
+    ev.preventDefault();
+    var lit=Number(e2.getAttribute("data-lit"))||0;if(!lit)return;
+    var pp=progData();
+    S.progress={name:pp.name||"张宇30讲",lec:lit,at:today()};
+    save();
+    if(curView==="knowledge")renderKnowledge();
+    toast("已对齐星谱：第 "+lit+" 讲",true);
+  }
 });
 
 /* ---------- 索引 ---------- */
@@ -4451,14 +4502,14 @@ function closeBoxNow(){
 function openBox(){
   var list=boxScope();
   if(!list.length){toast("「"+STAGE+"」暗礁还是空的，先记一道");return;}
-  BOX={cur:null,list:list.slice(),i:0,mode:"random",skip:0};
+  BOX={cur:null,list:list.slice(),i:0,mode:"random",skip:0,grad:0};
   boxShow(pickBox(list));
   openBoxModal();
 }
 function openDueQueue(){
   var list=errPoolDue();
   if(!list.length){toast("今天没有到期的题，清静一天");return;}
-  BOX={cur:null,list:list.slice(),i:0,mode:"due",skip:0};
+  BOX={cur:null,list:list.slice(),i:0,mode:"due",skip:0,grad:0};
   boxShow(list[0]);
   openBoxModal();
 }
@@ -4495,6 +4546,17 @@ function boxAnswer(hit){
   if(e.kpId&&KP[e.kpId])memReview(e.kpId,hit?4:1);
   calibMark(e.kpId,!!hit);
   markBoxed(e.id);
+  var grad=!!e.__grad;delete e.__grad;
+  if(grad)BOX.grad=(Number(BOX.grad)||0)+1;
+  if(grad){
+    S.xpAwarded=S.xpAwarded||{};
+    if(!S.xpAwarded[e.id]){
+      S.xpAwarded[e.id]=1;
+      dlogPush("fix",e.kpId);
+      try{wbToday().mastered+=1;}catch(err){}
+      addXP(30,"五连对 · 错题毕业");
+    }
+  }
   addXP(hit?20:5,hit?"错题重做 · 对了":"错题重做 · 又掉坑");
   save();autoBackup();
   if(BOX.mode==="due"){
@@ -4502,17 +4564,18 @@ function boxAnswer(hit){
     if(BOX.i<BOX.list.length){
       boxShow(BOX.list[BOX.i]);
       renderErrors();renderStats();
-      toast("还剩 "+(BOX.list.length-BOX.i)+" 条",true);
+      toast(grad?("🎓 毕业 1 条 · 还剩 "+(BOX.list.length-BOX.i)+" 条"):("还剩 "+(BOX.list.length-BOX.i)+" 条"),true);
       return;
     }
-    var tot=BOX.list.length,sk=Number(BOX.skip)||0;
+    var tot=BOX.list.length,sk=Number(BOX.skip)||0,gd=Number(BOX.grad)||0;
     closeBoxNow();
     renderErrors();renderStats();
-    toast("今日 "+tot+" 条清完了"+(sk?("，放过 "+sk+" 条明天再来"):"")+"，收工",true);
+    toast("今日 "+tot+" 条清完了"+(gd?("，毕业 "+gd+" 条 🎓"):"")+(sk?("，放过 "+sk+" 条明天再来"):"")+"，收工",true);
     return;
   }
   closeBoxNow();
   renderErrors();renderStats();
+  if(grad){toast("🎓 五连对，这道题毕业了，进光荣榜",true);return;}
   toast(hit?("翻篇了"+(e.nextDue?("，下次 "+e.nextDue):"")):("归 1 天后重来（"+e.nextDue+"）"),!!hit);
 }
 $("#box-hit").addEventListener("click",function(){boxAnswer(true);});
@@ -5585,7 +5648,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612072030";
+  var V="202612072040";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
