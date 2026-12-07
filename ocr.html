@@ -359,11 +359,55 @@ function readPanelRaw(){
     return raw;
   }catch(e){ return null; }
 }
+/* 与面板同库镜像，清缓存后仍能从 IndexedDB 捞回这条 */
+function idbMirror(raw){
+  try{
+    if(!window.indexedDB) return;
+    var r = indexedDB.open("zju_math_panel", 1);
+    r.onupgradeneeded = function(){ if(!r.result.objectStoreNames.contains("kv")) r.result.createObjectStore("kv"); };
+    r.onsuccess = function(){
+      try{
+        var db = r.result;
+        if(!db.objectStoreNames.contains("kv")){ db.close(); return; }
+        var tx = db.transaction("kv","readwrite");
+        tx.objectStore("kv").put(JSON.parse(JSON.stringify(raw)), "state");
+        tx.oncomplete = function(){ db.close(); };
+      }catch(e){ try{ r.result.close(); }catch(_){} }
+    };
+    r.onerror = function(){};
+  }catch(e){}
+}
+/* 站内快照：与面板同规则，6 小时一份，留最近 5 份 */
+var SNAP_KEY2 = "zju_math_snaps_v1";
+function snapMaybe(raw){
+  try{
+    var a;
+    try{ a = JSON.parse(localStorage.getItem(SNAP_KEY2) || "[]"); }catch(e){ a = []; }
+    if(!Array.isArray(a)) a = [];
+    var n = (raw.errors || []).length;
+    var pack = {t:new Date().toISOString(), n:n, s:JSON.stringify(raw)};
+    var last = a.length ? a[a.length-1] : null;
+    if(last && (Date.now() - new Date(last.t).getTime() < 10*60*1000)){
+      /* 10 分钟内又录了新题：覆盖最后一份，不刷爆配额 */
+      if(n > last.n){ a[a.length-1] = pack; } else { return; }
+    }else{
+      a.push(pack);
+    }
+    while(a.length > 5) a.shift();
+    try{ localStorage.setItem(SNAP_KEY2, JSON.stringify(a)); }
+    catch(e){
+      while(a.length > 2) a.shift();
+      try{ localStorage.setItem(SNAP_KEY2, JSON.stringify(a)); }catch(_){}
+    }
+  }catch(e){}
+}
 function writePanel(rec){
   var raw = readPanelRaw();
   if(!raw) return {ok:false, msg:"这台设备还没打开过拾星。先打开一次 index.html，让它把数据建好。"};
   if(!Array.isArray(raw.errors)) raw.errors = [];
   rec.date = todayStr();
+  if(!rec.nextDue) rec.nextDue = rec.date;   /* 新录的题：今天就该刷 */
+  if(rec.reps == null) rec.reps = 0;
   raw.errors.unshift(rec);
   raw.updated = todayStr();
 
@@ -385,6 +429,8 @@ function writePanel(rec){
   }catch(e){
     return {ok:false, msg:"浏览器拒绝写入本地存储（可能是隐私模式）。"};
   }
+  idbMirror(raw);
+  snapMaybe(raw);
   /* 拾星眼里的你：事件日志 */
   try{
     var a = JSON.parse(localStorage.getItem(DLOG_KEY) || "[]");

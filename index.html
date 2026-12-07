@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612071720">
+<link rel="stylesheet" href="assets/katex.css?v=202612072028">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -675,6 +675,22 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
 .due-tag.wait{background:#F5F4F0;color:#8a8578;border:1px solid rgba(0,0,0,.05);font-weight:500}
 /* ---- 课程进度：站内弹层，不用系统 prompt ---- */
 #prog{background:rgba(46,43,37,.42)}
+#box .erow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+#box .erow .btn{min-height:46px;border-radius:14px;justify-content:center;margin:0;font-size:14px;
+  box-shadow:none;letter-spacing:.3px}
+#box #box-hit{grid-column:1/-1;order:-1}
+#box .erow .btn.primary{background:linear-gradient(180deg,#55665A,#3E4E43);color:#FAFCFA;border:none;
+  box-shadow:0 3px 14px rgba(62,78,67,.22)}
+#box .erow .btn.primary:hover{background:linear-gradient(180deg,#4C5D51,#36453B)}
+#box #box-miss{background:#FFFDF8;border:1px solid rgba(0,0,0,.08);color:#6f6a5e}
+#box #box-miss:hover{background:#FBF8F0;color:#4E5B4F}
+#box #box-skip{background:#F7F5EF;border:1px dashed rgba(0,0,0,.09);color:#8a8578}
+#box #box-skip:hover{background:#F2EFE6;color:#6f6a5e}
+@media(max-width:900px){
+  #box{align-items:center;padding:18px}
+  #box .mbox{height:auto;max-height:84vh;max-height:84dvh;width:100%;border-radius:18px;
+    padding:22px 18px calc(20px + env(safe-area-inset-bottom));overflow-y:auto}
+}
 #prog .pbox{max-width:400px}
 .pnum{display:flex;align-items:center;justify-content:center;gap:16px;margin:10px 0 16px}
 .pnum button{width:52px;height:52px;border-radius:16px;border:1px solid rgba(0,0,0,.08);background:#FFFDF8;
@@ -1849,6 +1865,7 @@ body{background-color:#FCFCFA!important}
     <div class="boxbody" id="box-body"></div>
     <div class="erow">
       <button class="btn" id="box-miss">又掉坑里了</button>
+      <button class="btn" id="box-skip">今天先放过</button>
       <button class="btn primary" id="box-hit">重做对了 (+20 XP)</button>
     </div>
   </div>
@@ -2003,7 +2020,9 @@ function snapMaybe(){
   try{
     const a=snapList(),last=a.length?a[a.length-1]:null;
     if(last&&(Date.now()-new Date(last.t).getTime()<6*36e5))return;
-    a.push({t:new Date().toISOString(),n:(S.errors||[]).length,s:JSON.stringify(S)});
+    const n=(S.errors||[]).length;
+    if(!n)return;                       /* 空数据不压快照，免得把好快照挤掉 */
+    a.push({t:new Date().toISOString(),n:n,s:JSON.stringify(S)});
     while(a.length>5)a.shift();
     localStorage.setItem(SNAP_KEY,JSON.stringify(a));
   }catch(e){}
@@ -4395,6 +4414,10 @@ function boxShow(e){
   BOX.cur=e||null;
   if(!e)return;
   var kp=KP[e.kpId];
+  var sub=document.querySelector("#box .mbox p");
+  if(sub)sub.textContent = (BOX.mode==="due")
+    ? "今天到期的题，一条条过。做不出来就「今天先放过」，明天再来，别硬凑答案。"
+    : "从暗礁里按到期顺序捞一道，别翻书，先在心里重做一遍。";
   $("#box-src").textContent=boxCountText()+" · 记于 "+(e.date||"—")+(e.nextDue?(" · 下次 "+e.nextDue):"");
   var rows=[["来源",e.source||"未记来源"],
             ["关联知识点",kp?kp.title:"—"],
@@ -4402,6 +4425,7 @@ function boxShow(e){
             ["纠正建议",e.note||"—"]];
   $("#box-body").innerHTML=rows.map(function(r){
     return '<div class="brow"><b>'+r[0]+'</b><span>'+esc(r[1])+'</span></div>';}).join("");
+  try{$("#box-body").querySelectorAll("span").forEach(function(el){renderMath(el);});}catch(err){}
 }
 function openBoxModal(){
   var m=$("#box");m.classList.add("on");
@@ -4425,16 +4449,42 @@ function closeBoxNow(){
 function openBox(){
   var list=boxScope();
   if(!list.length){toast("「"+STAGE+"」暗礁还是空的，先记一道");return;}
-  BOX={cur:null,list:list.slice(),i:0,mode:"random"};
+  BOX={cur:null,list:list.slice(),i:0,mode:"random",skip:0};
   boxShow(pickBox(list));
   openBoxModal();
 }
 function openDueQueue(){
   var list=errPoolDue();
   if(!list.length){toast("今天没有到期的题，清静一天");return;}
-  BOX={cur:null,list:list.slice(),i:0,mode:"due"};
+  BOX={cur:null,list:list.slice(),i:0,mode:"due",skip:0};
   boxShow(list[0]);
   openBoxModal();
+}
+function boxSkip(){
+  var e=BOX.cur;
+  if(!e){closeBoxNow();return;}
+  e.skipN=(Number(e.skipN)||0)+1;
+  e.lastSkip=today();
+  e.nextDue=addDays(today(),1);
+  BOX.skip=(Number(BOX.skip)||0)+1;
+  save();autoBackup();
+  if(BOX.mode==="due"){
+    BOX.i++;
+    if(BOX.i<BOX.list.length){
+      boxShow(BOX.list[BOX.i]);
+      renderErrors();renderStats();
+      toast("先放过，明天再来 · 还剩 "+(BOX.list.length-BOX.i)+" 条");
+      return;
+    }
+    var tot=BOX.list.length,sk=Number(BOX.skip)||0;
+    closeBoxNow();
+    renderErrors();renderStats();
+    toast("今日 "+tot+" 条走完"+(sk?("（放过 "+sk+" 条，明天再来）"):"），收工"),true);
+    return;
+  }
+  closeBoxNow();
+  renderErrors();renderStats();
+  toast("先放过，明天再来（"+e.nextDue+"）");
 }
 function boxAnswer(hit){
   var e=BOX.cur;
@@ -4453,10 +4503,10 @@ function boxAnswer(hit){
       toast("还剩 "+(BOX.list.length-BOX.i)+" 条",true);
       return;
     }
-    var tot=BOX.list.length;
+    var tot=BOX.list.length,sk=Number(BOX.skip)||0;
     closeBoxNow();
     renderErrors();renderStats();
-    toast("今日 "+tot+" 条清完了，收工",true);
+    toast("今日 "+tot+" 条清完了"+(sk?("，放过 "+sk+" 条明天再来"):"")+"，收工",true);
     return;
   }
   closeBoxNow();
@@ -4465,6 +4515,7 @@ function boxAnswer(hit){
 }
 $("#box-hit").addEventListener("click",function(){boxAnswer(true);});
 $("#box-miss").addEventListener("click",function(){boxAnswer(false);});
+$("#box-skip").addEventListener("click",boxSkip);
 function closeBox(){rtBack(function(){$("#box").classList.remove("on");});}
 
 function openAI(){
@@ -5520,9 +5571,10 @@ renderMailLine();
   const newer=(remote.updated||"")>(S.updated||"")||remote.errors.length>S.errors.length;
   idbReady=true;
   if(!newer){idbPut(S);return;}
-  S={version:remote.version||1,updated:remote.updated||today(),
-     knowledgeStatus:remote.knowledgeStatus||{},errors:remote.errors.map(normErr),
-     forged:remote.forged||{}};
+  var merged=Object.assign({},S,remote);
+  merged.errors=remote.errors.map(normErr);
+  merged.knowledgeStatus=remote.knowledgeStatus||S.knowledgeStatus||{};
+  S=merged;
   save();buildTree();renderStats();renderKnowledge();
   toast("已从本机索引恢复 "+S.errors.length+" 条记录");
 })();
@@ -5531,7 +5583,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612071720";
+  var V="202612072028";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
