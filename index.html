@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612061142">
+<link rel="stylesheet" href="assets/katex.css?v=202612071606">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -1539,7 +1539,29 @@ body{background-color:#FCFCFA!important}
 .mf-card.warn .mf-title{color:#B4443A;letter-spacing:1.6px}
 .mf-warn{color:#B4443A;font-size:15px;line-height:2;text-align:center;letter-spacing:.6px;
   padding:14px 4px 10px;animation:mfShake .34s ease}
-@keyframes mfShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}</style>
+@keyframes mfShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.bkbar{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:9px 12px;
+  border:1px solid rgba(180,150,100,.28);background:#FFFDF6;border-radius:10px;
+  font-size:12.5px;color:#6d6656;line-height:1.5}
+.bkbar .bkdot{width:6px;height:6px;border-radius:50%;background:#c9a15c;flex:0 0 auto;
+  box-shadow:0 0 0 3px rgba(201,161,92,.16)}
+.bkbar b{color:#4a463c;font-weight:600}
+.bkbar .bkd{color:#9a9284}
+.bkbar .grow{flex:1}
+.bkbar button{font-family:inherit;font-size:12px;padding:6px 12px;border-radius:8px;cursor:pointer;
+  border:1px solid rgba(0,0,0,.08);background:#fff;color:#5a5446}
+.bkbar button.go{background:linear-gradient(180deg,#565248,#423E36);color:#FBF9F4;border:none;
+  box-shadow:0 2px 6px rgba(66,62,54,.14);transition:transform .12s ease}
+.bkbar button.go:active{transform:translateY(1px)}
+.bkbar button.x{padding:3px 8px;background:none;border:none;color:#b3ab9c;font-size:15px;line-height:1}
+.bkbar button.x:hover{color:#7a7264}
+@media(max-width:640px){.bkbar{flex-wrap:wrap;gap:6px 8px}.bkbar .bkd{display:none}}
+#bk-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);
+  background:#33302A;color:#FBF9F4;font-size:12.5px;padding:9px 16px;border-radius:999px;
+  opacity:0;transition:.22s;z-index:9999;pointer-events:none;max-width:86vw;text-align:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.16)}
+#bk-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
 </head>
 <body>
 <div id="boot" style="position:fixed;inset:0;z-index:9000;background:#FCFCFA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .4s ease;-webkit-tap-highlight-color:transparent"><div style="font-family:'Songti SC','Noto Serif SC',serif;font-size:13px;letter-spacing:.34em;color:#8d8880">拾星中…</div><div id="boot-s" style="font-size:11px;letter-spacing:.14em;color:#b7b2a8">正在取回 124 颗星</div></div>
@@ -4481,9 +4503,15 @@ $("#file-import").addEventListener("change",e=>{
   const r=new FileReader();
   r.onload=()=>{
     try{
-      const d=JSON.parse(r.result);
+      const raw=JSON.parse(r.result);
+      /* 兼容两种包：旧的纯 S 对象，以及 v2 完整包（panel/diary/snaps/stage） */
+      const full=(raw&&raw.panel&&Array.isArray(raw.panel.errors))?raw:null;
+      const d=full?raw.panel:raw;
       if(!d||typeof d!=="object"||!Array.isArray(d.errors))throw new Error("格式不对");
-      if(!confirm("将用该文件覆盖当前浏览器里的记录，继续？"))return;
+      const tip=full?("\n\n这个包还带 "+((raw.diary||[]).length)+" 篇日记、"+((raw.snaps||[]).length)+" 张快照，会一起恢复。"):"";
+      if(!confirm("将用该文件覆盖当前浏览器里的记录，继续？"+tip))return;
+      /* 覆盖前先把当前状态存一份，误点也有退路 */
+      try{downloadBackup();}catch(e){}
       /* 导入不能把星历的历史冲掉：备份里没有的字段，沿用当前值 */
       const prev=S;
       S={version:d.version||1,updated:d.updated||today(),
@@ -4497,6 +4525,13 @@ $("#file-import").addEventListener("change",e=>{
          forged:(d.forged&&typeof d.forged==="object")?d.forged:((prev&&prev.forged)||{}),
          calib:(d.calib&&typeof d.calib==="object")?d.calib:((prev&&prev.calib)||{}),
          mockExams:Array.isArray(d.mockExams)?d.mockExams:((prev&&prev.mockExams)||[])};
+      if(full){
+        try{
+          if(Array.isArray(raw.diary))localStorage.setItem(DLOG_KEY,JSON.stringify(raw.diary));
+          if(Array.isArray(raw.snaps))localStorage.setItem(SNAP_KEY,JSON.stringify(raw.snaps));
+          if(raw.stage)localStorage.setItem(STAGE_KEY,raw.stage);
+        }catch(e){}
+      }
       save();buildTree();renderStats();
       showView("knowledge");renderKnowledge();
       alert("已导入 "+S.errors.length+" 条错题"+(S.wallet?"，XP "+(S.wallet.xp||0)+"、连续 "+((S.wallet.streak)||0)+" 天一并恢复":"")+"。");
@@ -5165,7 +5200,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612061142";
+  var V="202612071606";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
@@ -5478,6 +5513,104 @@ renderMailLine();
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) mfGlow(); });
   window.addEventListener("resize", function(){ if(!mask.hidden) mfPlace(); });
   window.__mfCore = { data: mfData, open: mfOpen, close: mfClose, glow: mfGlow, list: MANIFESTOS };
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var K_PANEL="zju_math_panel_v1",K_DLOG="zju_diary_log_v1",K_SNAP="zju_math_snaps_v1",K_STAGE="zju_math_stage";
+var K_AT="zju_math_backup_at",K_SNOOZE="zju_bk_snooze";
+var DAY=86400000;
+function rd(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+function pad(n){return String(n).padStart(2,"0");}
+function ymd(d){d=d||new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function panel(){
+  try{var b=window.__mfBridge;if(b&&b.S)return JSON.parse(JSON.stringify(b.S));}catch(e){}
+  return rd(K_PANEL)||null;
+}
+function toast(msg){
+  var t=document.getElementById("bk-toast");
+  if(!t){t=document.createElement("div");t.id="bk-toast";document.body.appendChild(t);}
+  t.textContent=msg;t.classList.add("on");
+  clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on");},2800);
+}
+function pack(withSnaps){
+  var p=panel()||{},dlog=rd(K_DLOG)||[],snaps=rd(K_SNAP)||[];
+  return {app:"拾星",kind:"full-backup",ver:2,exportedAt:new Date().toISOString(),
+    counts:{errors:(p.errors||[]).length,diary:dlog.length,snaps:snaps.length},
+    panel:p,diary:dlog,snaps:withSnaps?snaps:[],stage:localStorage.getItem(K_STAGE)||""};
+}
+function save2file(b){
+  var s=JSON.stringify(b,null,2);
+  try{
+    var blob=new Blob([s],{type:"application/json"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");a.href=url;a.download="拾星备份-"+ymd()+".json";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},3000);
+  }catch(e){}
+  localStorage.setItem(K_AT,new Date().toISOString());
+}
+function exportAll(){
+  var snaps=rd(K_SNAP)||[],size=0;
+  try{size=JSON.stringify(snaps).length;}catch(e){}
+  var withSnaps=true;
+  if(size>6*1024*1024){
+    withSnaps=confirm("快照体积约 "+Math.round(size/1048576)+" MB，一起导出会比较慢。\n\n确定＝连快照一起导出\n取消＝只导错题与日记");
+  }
+  var b=pack(withSnaps);
+  save2file(b);
+  toast("已导出 · 错题 "+b.counts.errors+" 条 / 日记 "+b.counts.diary+" 篇 / 快照 "+(withSnaps?b.counts.snaps:0)+" 张");
+  paint();
+}
+function daysSince(){
+  var t=localStorage.getItem(K_AT);if(!t)return null;
+  var d=new Date(t);if(isNaN(d.getTime()))return null;
+  return Math.floor((Date.now()-d.getTime())/DAY);
+}
+function hasData(){
+  var p=panel()||{};
+  if((p.errors||[]).length)return true;
+  if(p.wallet&&((p.wallet.totalXp||0)>0||(p.wallet.xp||0)>0))return true;
+  if((rd(K_DLOG)||[]).length)return true;
+  return false;
+}
+function shouldShow(){
+  if(!hasData())return false;
+  var sn=localStorage.getItem(K_SNOOZE);
+  if(sn&&ymd()<=sn)return false;
+  var d=daysSince();
+  if(d===null)return true;
+  return d>=30;
+}
+var bar=null;
+function build(){
+  if(bar)return bar;
+  bar=document.createElement("div");
+  bar.className="bkbar";bar.id="bkbar";bar.hidden=true;
+  bar.innerHTML='<i class="bkdot"></i><b id="bk-t">该备份了</b><span class="bkd">错题 · 日记 · 快照，打成一个包</span><span class="grow"></span><button type="button" class="go" id="bk-go">立即备份</button><button type="button" class="x" id="bk-x" title="7 天后再提醒">×</button>';
+  var hd=document.querySelector("header");
+  if(hd&&hd.parentNode)hd.parentNode.insertBefore(bar,hd.nextSibling);
+  else document.body.insertBefore(bar,document.body.firstChild);
+  bar.querySelector("#bk-go").addEventListener("click",function(e){e.preventDefault();exportAll();});
+  bar.querySelector("#bk-x").addEventListener("click",function(e){
+    e.preventDefault();
+    localStorage.setItem(K_SNOOZE,ymd(new Date(Date.now()+7*DAY)));
+    bar.hidden=true;
+  });
+  return bar;
+}
+function paint(){
+  var b=build();
+  if(!shouldShow()){b.hidden=true;return;}
+  var d=daysSince();
+  b.querySelector("#bk-t").textContent=(d===null)?"这台设备还没备份过":("上次备份 "+d+" 天前");
+  b.hidden=false;
+}
+window.__bk={export:exportAll,pack:pack,days:daysSince,paint:paint};
+setTimeout(paint,1000);
+setTimeout(paint,2500);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(paint,300);});
 })();
 </script>
 </body>
