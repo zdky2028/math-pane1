@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612071611">
+<link rel="stylesheet" href="assets/katex.css?v=202612071710">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -664,19 +664,51 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
 .kp-foot .btn{display:block;width:100%;padding:12px;border-radius:10px;font-size:13.5px;letter-spacing:.5px}
 .kp-foot .btn:disabled{background:#D8D4CC;color:#fff;opacity:1;cursor:not-allowed}
 
+
+/* ---------- 拾星 v2 · 今日到期队列 / 进度 / 到期标签 ---------- */
+.eitem{position:relative}
+.due-tag{position:absolute;top:10px;right:30px;font-size:10px;line-height:1;padding:4px 7px;
+  border-radius:99px;letter-spacing:.2px;white-space:nowrap;font-weight:600}
+.due-tag.late{background:#FBEFEC;color:#B0453F;border:1px solid #F0D9D5}
+.due-tag.now{background:#FCF4E2;color:#8A6A33;border:1px solid #EFE0C2}
+.due-tag.ok{background:#EEF7F1;color:#3F7A5A;border:1px solid #D6E9DD}
+.due-tag.wait{background:#F5F4F0;color:#8a8578;border:1px solid rgba(0,0,0,.05);font-weight:500}
+.duewrap{display:flex;flex-direction:column;align-items:stretch;gap:7px;margin:10px 0 12px}
+.duego{flex:1;min-width:190px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 15px;border-radius:13px;cursor:pointer;font-family:inherit;font-size:13.5px;
+  border:1px solid rgba(200,169,106,.55);background:linear-gradient(180deg,#FFFDF6,#FBF9F2);
+  color:#5a4520;-webkit-tap-highlight-color:transparent;transition:background .18s ease,transform .12s ease}
+.duego .dg-l{display:flex;align-items:center;gap:8px}
+.duego .dg-l svg{flex:none;opacity:.9}
+.duego .dg-l b{font-size:15px;color:#8A6A33;font-weight:700}
+.duego .dg-r{font-size:12px;color:#a8946a;letter-spacing:.4px}
+.duego:hover{background:linear-gradient(180deg,#FFFBF0,#F7F3E7)}
+.duego:active{transform:translateY(1px)}
+.duehint{font-size:11.5px;color:#a09a90;letter-spacing:.2px;text-align:right;padding-right:2px}
+.duehint b{color:#8A6A33;font-weight:600}
+.progbar{display:flex;align-items:center;gap:10px;margin:12px 0 14px;padding:11px 14px;border-radius:13px;
+  background:#fff;border:1px solid rgba(0,0,0,.06);flex-wrap:wrap}
+.pg-k{font-size:11px;color:#a09a90;letter-spacing:.6px}
+.pg-v{font-size:13px;color:#3E5A46;font-weight:600}
+.pg-e{margin-left:auto;font-family:inherit;font-size:11.5px;padding:5px 12px;border-radius:99px;
+  border:1px solid rgba(78,91,79,.35);background:transparent;color:#4E5B4F;cursor:pointer}
+.pg-e:active{background:rgba(78,91,79,.08)}
 .erow{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
 /* ---- 录入表单：移动端手感 ---- */
 .ef input[type=text],.ef select{min-height:46px;padding:11px 12px;font-size:16px;border-radius:10px}
 .ef textarea{min-height:120px;padding:11px 12px;font-size:16px;line-height:1.7;border-radius:10px}
 .ef input[type=text]::placeholder,.ef textarea::placeholder{color:#c3beb4}
 #entry .erow{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-top:22px}
-#entry .erow .btn{min-height:48px;font-size:15px;border-radius:12px;justify-content:center;margin:0;
+#entry .erow .btn{min-height:50px;font-size:15px;border-radius:16px;justify-content:center;margin:0;
   border:none;box-shadow:none;letter-spacing:.4px;transition:background .18s ease,transform .12s ease}
-#entry .erow .btn:not(.primary){background:rgba(0,0,0,.028);color:#8a8578}
-#entry .erow .btn:not(.primary):hover{background:rgba(0,0,0,.05);color:#5f5a50}
-#entry .erow .btn.primary{background:linear-gradient(180deg,#565248,#423E36);color:#FBF9F4;
-  box-shadow:0 2px 10px rgba(66,62,54,.18)}
-#entry .erow .btn.primary:hover{background:linear-gradient(180deg,#4E4A40,#3A362F)}
+#entry .erow .btn:not(.primary){background:#FFFDF8;border:1px solid rgba(0,0,0,.07);color:#6f6a5e}
+#entry .erow .btn:not(.primary):hover{background:#FBF8F0;color:#4E5B4F}
+#entry .erow .btn.primary{background:linear-gradient(180deg,#55665A,#3E4E43);color:#FAFCFA;
+  box-shadow:0 3px 14px rgba(62,78,67,.24)}
+#entry .erow .btn.primary:hover{background:linear-gradient(180deg,#4C5D51,#36453B)}
+.eact .btn.primary{background:linear-gradient(180deg,#55665A,#3E4E43);color:#FAFCFA;border:none;
+  box-shadow:0 3px 14px rgba(62,78,67,.22)}
+.eact .btn.primary:hover{background:linear-gradient(180deg,#4C5D51,#36453B)}
 #entry .erow .btn:active{transform:translateY(1px)}
 /* ---- 拍照识别：只留一个入口，跳错题切割机 ---- */
 .ocrbar{margin:0 0 15px}
@@ -1886,7 +1918,8 @@ const KEY = "zju_math_panel_v1";
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function defaults(){return {version:1,updated:today(),knowledgeStatus:{},errors:[],
   wallet:{xp:0,totalXp:0,streak:0,lastSettleDate:"",shields:0},
-  today:null,dailyLogs:[],wishlist:null,xpAwarded:{},redeemed:[],forged:{},calib:{},mockExams:[]};}
+  today:null,dailyLogs:[],wishlist:null,xpAwarded:{},redeemed:[],forged:{},calib:{},mockExams:[],
+  reviewLog:[],boxRecent:[],progress:null};}
 function load(){
   try{const raw=JSON.parse(localStorage.getItem(KEY));
     if(!raw||typeof raw!=="object") return defaults();
@@ -1900,11 +1933,25 @@ function load(){
       redeemed:Array.isArray(raw.redeemed)?raw.redeemed:[],
       forged:(raw.forged&&typeof raw.forged==="object")?raw.forged:{},
       calib:(raw.calib&&typeof raw.calib==="object")?raw.calib:{},
-      mockExams:Array.isArray(raw.mockExams)?raw.mockExams:[]};
+      mockExams:Array.isArray(raw.mockExams)?raw.mockExams:[],
+      reviewLog:Array.isArray(raw.reviewLog)?raw.reviewLog:[],
+      boxRecent:Array.isArray(raw.boxRecent)?raw.boxRecent:[],
+      progress:(raw.progress&&typeof raw.progress==="object")?raw.progress:null};
   }catch(e){return defaults();}
 }
 let idbReady=false;
-function save(){S.updated=today();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){alert("浏览器阻止了本地存储，请用「导出数据」保存。");}if(idbReady)idbPut(S);snapMaybe();}
+function mergeExternalErrors(){
+  /* 写盘前先把别处（切割机 / 另一标签页）新录入的题并进来，避免旧数据覆盖新错题 */
+  try{
+    var raw=JSON.parse(localStorage.getItem(KEY)||"null");
+    if(!raw||!Array.isArray(raw.errors))return 0;
+    var mine={};(S.errors||[]).forEach(function(e){if(e&&e.id)mine[e.id]=1;});
+    var extra=raw.errors.filter(function(e){return e&&e.id&&!mine[e.id]&&!ERR_DELETED.has(e.id);});
+    if(extra.length){S.errors=extra.map(normErr).concat(S.errors||[]);}
+    return extra.length;
+  }catch(e){return 0;}
+}
+function save(){mergeExternalErrors();S.updated=today();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){alert("浏览器阻止了本地存储，请用「导出数据」保存。");}if(idbReady)idbPut(S);snapMaybe();}
 
 /* ---------- 站内快照：每 6 小时压一份，留最近 5 份，可一键回滚 ---------- */
 const SNAP_KEY="zju_math_snaps_v1";
@@ -2117,11 +2164,145 @@ function normErr(e){
   if(!e.status)e.status="未攻克";
   return e;
 }
+
+/* ---------- 拾星 v2 · 错题复习调度（SM-2 简化版：1→3→7 天） ---------- */
+var ERR_DELETED=new Set();
+var ERR_IV=[1,3,7];
+var ICO_CAL='<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="2" y="3.2" width="12" height="10.6" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 6.6h12" stroke="currentColor" stroke-width="1.3"/><path d="M5.6 2v2.4M10.4 2v2.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+function addDays(ds,n){
+  var d=new Date(ds+"T00:00:00");
+  if(isNaN(d.getTime()))return ds;
+  d.setDate(d.getDate()+n);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function diffDays(a,b){
+  if(!a||!b)return 0;
+  var x=new Date(a+"T00:00:00"),y=new Date(b+"T00:00:00");
+  if(isNaN(x.getTime())||isNaN(y.getTime()))return 0;
+  return Math.round((y-x)/864e5);
+}
+function errDue(e){return !e.nextDue||e.nextDue<=today();}
+function errPoolDue(){
+  return stageErrors().filter(function(e){return e.status!=="已掌握"&&errDue(e);});
+}
+function logReview(hit){
+  if(!Array.isArray(S.reviewLog))S.reviewLog=[];
+  S.reviewLog.push({d:today(),h:hit?1:0});
+  if(S.reviewLog.length>800)S.reviewLog=S.reviewLog.slice(-800);
+}
+function errReview(e,hit){
+  if(!e)return e;
+  var reps=Number(e.reps)||0;
+  if(hit){
+    var iv=ERR_IV[Math.min(reps,ERR_IV.length-1)];
+    e.reps=reps+1;e.iv=iv;e.nextDue=addDays(today(),iv);
+    if((e.status||"未攻克")==="未攻克")e.status="已重做";
+    e.hitN=(Number(e.hitN)||0)+1;
+  }else{
+    e.reps=0;e.iv=1;e.nextDue=addDays(today(),1);
+    e.status="未攻克";e.revived=0;delete e.masteredAt;
+  }
+  e.lastReview=today();
+  e.reviewN=(Number(e.reviewN)||0)+1;
+  logReview(!!hit);
+  return e;
+}
+function weekStat(){
+  var from=addDays(today(),-6);
+  var log=(S.reviewLog||[]).filter(function(x){return x&&x.d>=from;});
+  var n=log.length,h=log.filter(function(x){return x.h;}).length;
+  return {n:n,h:h,pct:n?Math.round(h*100/n):0};
+}
+function dueTag(e){
+  if(!e)return "";
+  if((e.status||"")==="已掌握"&&!isGhost(e))return '<span class="due-tag ok">已通关</span>';
+  if(!e.nextDue)return '<span class="due-tag now">今日待刷</span>';
+  var gap=diffDays(e.nextDue,today());
+  if(gap>0)return '<span class="due-tag late">逾期 '+gap+' 天</span>';
+  if(gap===0)return '<span class="due-tag now">今日待刷</span>';
+  return '<span class="due-tag wait">'+(-gap)+' 天后</span>';
+}
+/* 课程进度 */
+function progData(){
+  return (S.progress&&typeof S.progress==="object")?S.progress:{name:"张宇30讲",lec:0};
+}
+function progHTML(){
+  var p=progData(),n=Number(p.lec)||0;
+  return '<div class="progbar">'+
+    '<span class="pg-k">当前推进</span>'+
+    '<b class="pg-v">'+esc(p.name||"张宇30讲")+(n?(" · 第 "+n+" 讲"):" · 尚未开讲")+'</b>'+
+    '<button class="pg-e" id="prog-edit" type="button">'+(n?"修改":"设置")+'</button></div>';
+}
+function editProgress(){
+  var p=progData();
+  var v=prompt("当前推进到《张宇30讲》第几讲？（0-30 的数字）",String(Number(p.lec)||0));
+  if(v===null)return;
+  var n=parseInt(v,10);if(isNaN(n)||n<0)n=0;if(n>30)n=30;
+  S.progress={name:p.name||"张宇30讲",lec:n,at:today()};
+  save();
+  if(curView==="knowledge")renderKnowledge();
+  toast(n?("已记下：张宇30讲 第 "+n+" 讲"):"已清空当前进度",true);
+}
+/* 盲盒 · 按 nextDue 最早 + 刚抽过降权 */
+function boxScope(){
+  var p=stageErrors().filter(function(e){return e.status!=="已掌握";});
+  return p.length?p:stageErrors();
+}
+function cmpNum(a,b){
+  for(var i=0;i<a.length;i++){if(a[i]!==b[i])return a[i]-b[i];}
+  return 0;
+}
+function pickBox(list){
+  var recent=(S.boxRecent||[]).slice(-3);
+  var best=null,bk=null;
+  list.forEach(function(e){
+    var due=e.nextDue||"";
+    var isDue=(!due||due<=today())?0:1;
+    var late=due?Math.max(0,diffDays(due,today())):99;
+    var pen=recent.indexOf(e.id)>=0?1:0;
+    var key=[pen,isDue,-late,Math.random()];
+    if(!best||cmpNum(key,bk)<0){best=e;bk=key;}
+  });
+  return best;
+}
+function markBoxed(id){
+  if(!Array.isArray(S.boxRecent))S.boxRecent=[];
+  S.boxRecent=S.boxRecent.filter(function(x){return x!==id;});
+  S.boxRecent.push(id);
+  if(S.boxRecent.length>8)S.boxRecent=S.boxRecent.slice(-8);
+}
 const STAGES=["未攻克","已重做","已掌握"];
 let SHOWCOLD=(function(){try{return localStorage.getItem("zju_cold_show")==="1";}catch(e){return false;}})();
 let S=load();
 window.__mfBridge={get S(){return S},get STAGE(){return STAGE},kps:function(st){return kpsOfStage(st)},status:function(id){return statusOf(id)},today:today};
 
+/* ---------- 跨页同步：切割机 / 另一标签页写入后自动刷新 ---------- */
+function syncFromStore(){
+  var raw;try{raw=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){return;}
+  if(!raw||!Array.isArray(raw.errors))return;
+  var mine=S.errors||[];
+  var added=raw.errors.filter(function(e){return e&&e.id&&!mine.some(function(m){return m.id===e.id;})&&!(typeof ERR_DELETED!=="undefined"&&ERR_DELETED.has(e.id));});
+  var gone=mine.filter(function(m){return !raw.errors.some(function(e){return e&&e.id===m.id;});});
+  if(!added.length&&!gone.length)return;
+  S.errors=raw.errors.map(normErr);
+  if(Array.isArray(raw.reviewLog))S.reviewLog=raw.reviewLog;
+  buildTree();
+  renderStats();
+  if(curView==="errors")renderErrors();
+  if(curView==="heat")renderHeat();
+  if(curView==="map")renderStarmap();
+  if(curView==="knowledge")renderKnowledge();
+  if(added.length)toast("检测到外部录入，已自动更新（+"+added.length+" 条）",true);
+}
+window.addEventListener("storage",function(ev){
+  if(!ev.key||ev.key===KEY)setTimeout(syncFromStore,30);
+});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)syncFromStore();});
+window.addEventListener("focus",function(){syncFromStore();});
+document.addEventListener("click",function(ev){
+  var t=ev.target&&ev.target.closest?ev.target.closest("#prog-edit"):null;
+  if(!t)return;ev.preventDefault();editProgress();
+});
 
 /* ---------- 索引 ---------- */
 const ALL=[],KP={},CH={},SUBSTAGE={};
@@ -3218,7 +3399,7 @@ function renderKnowledge(){
   const idx=ALL.indexOf(k),prev=ALL[idx-1],next=ALL[idx+1];
   const errs=S.errors.filter(e=>e.kpId===k.id);
   var isChapHead=(ch.kps[0]&&ch.kps[0].id===k.id);
-  box.innerHTML=(isChapHead?heroHTML():personaBlock("hpersona"))+
+  box.innerHTML=(AT_HOME?progHTML():"")+(isChapHead?heroHTML():personaBlock("hpersona"))+
   (AT_HOME?dayHTML():'')+
   (AT_HOME?debtHTML():'')+
   '<div class="kbar"><button class="kback" id="k-back">'+backLabel+'</button></div>'+
@@ -4109,44 +4290,89 @@ function vmConfirm(){
   afterAddError(kpId);
   toast("已入库，+"+VM_XP[vmScore]+" XP",true);
 }
-let boxPick=null;
-function openBox(){
-  const scope=stageErrors();
-  if(!scope.length){toast("「"+STAGE+"」暗礁还是空的");return;}
-  const pool=scope.filter(function(e){return e.status!=="已掌握";});
-  const list=pool.length?pool:scope;
-  boxPick=list[Math.floor(Math.random()*list.length)];
-  const kp=KP[boxPick.kpId];
-  const pos=list.indexOf(boxPick)+1;
-  $("#box-src").textContent="第 "+pos+" / "+list.length+" 条 · 记于 "+(boxPick.date||"—");
-  const rows=[["来源",boxPick.source||"未记来源"],
-              ["关联知识点",kp?kp.title:"—"],
-              ["错误类型",boxPick.type||"—"],
-              ["纠正建议",boxPick.note||"—"]];
+var BOX={cur:null,list:[],i:0,mode:"random"};
+function boxCountText(){
+  if(BOX.mode==="due"){
+    var pos=Math.min(BOX.i+1,BOX.list.length);
+    return "今日到期 "+pos+" / "+BOX.list.length+" 条";
+  }
+  var idx=BOX.list.indexOf(BOX.cur)+1;
+  return "第 "+(idx>0?idx:1)+" / "+BOX.list.length+" 条";
+}
+function boxShow(e){
+  BOX.cur=e||null;
+  if(!e)return;
+  var kp=KP[e.kpId];
+  $("#box-src").textContent=boxCountText()+" · 记于 "+(e.date||"—")+(e.nextDue?(" · 下次 "+e.nextDue):"");
+  var rows=[["来源",e.source||"未记来源"],
+            ["关联知识点",kp?kp.title:"—"],
+            ["错误类型",e.type||"—"],
+            ["纠正建议",e.note||"—"]];
   $("#box-body").innerHTML=rows.map(function(r){
     return '<div class="brow"><b>'+r[0]+'</b><span>'+esc(r[1])+'</span></div>';}).join("");
-  if(!$("#box-hit").dataset.bound){
-    $("#box-hit").dataset.bound="1";
-    $("#box-hit").addEventListener("click",function(){
-      const pk=boxPick;
-      calibMark(pk&&pk.kpId,true);
-      if(pk&&pk.kpId&&KP[pk.kpId])memReview(pk.kpId,4);
-      addXP(20,"错题盲盒 · 重做对了");
-      toast(pk&&pk.source?("翻篇："+pk.source):"翻篇了",true);
-      closeBox();
-    });
-    $("#box-miss").addEventListener("click",function(){
-      const pk=boxPick;
-      calibMark(pk&&pk.kpId,false);
-      if(pk&&pk.kpId&&KP[pk.kpId]){memReview(pk.kpId,1);save();}
-      if(pk&&KP[pk.kpId])toast("先回「"+KP[pk.kpId].title+"」把这一步再过一遍");
-      else toast("先回原卡把这一步再过一遍");
-      closeBox();
-    });
-  }
-  $("#box").classList.add("on");
-  if(!rtTopModal())rtPush({kind:"modal",close:function(){$("#box").classList.remove("on");}});
 }
+function openBoxModal(){
+  var m=$("#box");m.classList.add("on");
+  BOX.rec=null;
+  if(!rtTopModal()){
+    var rec={kind:"modal",close:function(){m.classList.remove("on");}};
+    BOX.rec=rec;rtPush(rec);
+  }
+}
+function closeBoxNow(){
+  var m=$("#box");if(!m)return;
+  if(BOX.rec&&rtTop()===BOX.rec){
+    rtBack(function(){m.classList.remove("on");});
+    setTimeout(function(){if(m.classList.contains("on"))m.classList.remove("on");},320);
+  }else{
+    m.classList.remove("on");
+    if(BOX.rec){var i=RT.indexOf(BOX.rec);if(i>=0)RT.splice(i,1);}
+  }
+  BOX.rec=null;
+}
+function openBox(){
+  var list=boxScope();
+  if(!list.length){toast("「"+STAGE+"」暗礁还是空的，先记一道");return;}
+  BOX={cur:null,list:list.slice(),i:0,mode:"random"};
+  boxShow(pickBox(list));
+  openBoxModal();
+}
+function openDueQueue(){
+  var list=errPoolDue();
+  if(!list.length){toast("今天没有到期的题，清静一天");return;}
+  BOX={cur:null,list:list.slice(),i:0,mode:"due"};
+  boxShow(list[0]);
+  openBoxModal();
+}
+function boxAnswer(hit){
+  var e=BOX.cur;
+  if(!e){closeBoxNow();return;}
+  errReview(e,!!hit);
+  if(e.kpId&&KP[e.kpId])memReview(e.kpId,hit?4:1);
+  calibMark(e.kpId,!!hit);
+  markBoxed(e.id);
+  addXP(hit?20:5,hit?"错题重做 · 对了":"错题重做 · 又掉坑");
+  save();autoBackup();
+  if(BOX.mode==="due"){
+    BOX.i++;
+    if(BOX.i<BOX.list.length){
+      boxShow(BOX.list[BOX.i]);
+      renderErrors();renderStats();
+      toast("还剩 "+(BOX.list.length-BOX.i)+" 条",true);
+      return;
+    }
+    var tot=BOX.list.length;
+    closeBoxNow();
+    renderErrors();renderStats();
+    toast("今日 "+tot+" 条清完了，收工",true);
+    return;
+  }
+  closeBoxNow();
+  renderErrors();renderStats();
+  toast(hit?("翻篇了"+(e.nextDue?("，下次 "+e.nextDue):"")):("归 1 天后重来（"+e.nextDue+"）"),!!hit);
+}
+$("#box-hit").addEventListener("click",function(){boxAnswer(true);});
+$("#box-miss").addEventListener("click",function(){boxAnswer(false);});
 function closeBox(){rtBack(function(){$("#box").classList.remove("on");});}
 
 function openAI(){
@@ -4160,7 +4386,15 @@ function closeAI(){rtBack(function(){$("#ai").classList.remove("on");});}
 function renderErrors(){
   const box=$("#v-errors");
   const E=stageErrors(),otherN=S.errors.length-E.length;
+  const ws=weekStat(),dueN=errPoolDue().length;
   box.innerHTML=
+  '<div class="duewrap">'+
+    '<button class="duego" id="due-go" type="button">'+
+      '<span class="dg-l">'+ICO_CAL+'今日到期：<b>'+dueN+'</b> 条</span>'+
+      '<span class="dg-r">'+(dueN?"开刷 ›":"今天清完了 ✓")+'</span></button>'+
+    (ws.n?('<div class="duehint">本周重做 <b>'+ws.n+'</b> 条 · 正确率 <b>'+ws.pct+'%</b>（对 '+ws.h+' / 错 '+(ws.n-ws.h)+'）</div>')
+         :'<div class="duehint">本周还没重做过，先从今日到期开始</div>')+
+  '</div>'+
   '<div class="crumb">暗礁 · 当前只看「'+STAGE+'」的题'+(otherN?'（另有 '+otherN+' 条在「'+(STAGE==="强化"?"基础":"强化")+'」，切上面的题库可看）':'')+'</div>'+
   ((crossHint&&curStageKey()==="strong")?'<div class="xhint"><span>⚠️ 发现你在基础期，「'+esc(crossHint.title)+'」这个考点也栽过跟头（'+crossHint.n+' 条未攻克）。要顺便复习一下吗？</span><button class="btn ghost" id="x-go">切到基础重做</button><button class="xh-x" id="x-close" aria-label="关闭">×</button></div>':'')+
   (function(){
@@ -4186,6 +4420,7 @@ function renderErrors(){
 
   const aiBtn=$("#e-ai");if(aiBtn)aiBtn.addEventListener("click",()=>openAI());
   const boxBtn=$("#e-box");if(boxBtn)boxBtn.addEventListener("click",()=>openBox());
+  const dueBtn=$("#due-go");if(dueBtn)dueBtn.addEventListener("click",()=>openDueQueue());
   box.querySelectorAll("[data-ft]").forEach(b=>b.addEventListener("click",()=>{
     filterType=b.dataset.ft;
     box.querySelectorAll("[data-ft]").forEach(x=>x.classList.toggle("on",x===b));
@@ -4225,7 +4460,7 @@ function paintList(){
     const k=KP[e.kpId];
     const stt=e.status||"未攻克",si=STAGES.indexOf(stt)+1;
     const gh=isGhost(e);
-    return '<div class="eitem'+(gh?" ghost":"")+'"><span class="etag t-'+e.type+'">'+e.type+'</span>'+
+    return '<div class="eitem'+(gh?" ghost":"")+'">'+(gh?"":dueTag(e))+'<span class="etag t-'+e.type+'">'+e.type+'</span>'+
       (e.mood?'<span class="mood-dot" title="那时的心绪">'+e.mood+'</span>':'')+
       '<div class="body">'+
       (gh?'<div class="revtag">🔁 已掌握 '+daysSince(e.masteredAt)+' 天 · 今天它回来了</div>':'')+
@@ -4262,18 +4497,21 @@ function paintList(){
   box.querySelectorAll("[data-rev]").forEach(b=>b.addEventListener("click",()=>{
     const e=S.errors.find(x=>x.id===b.dataset.id);if(!e)return;
     if(b.dataset.rev==="ok"){
-      e.revived=1;e.masteredAt=today();addXP(10,"复活赛 · 归来仍是你");
+      e.revived=1;e.masteredAt=today();e.nextDue=addDays(today(),7);e.lastReview=today();addXP(10,"复活赛 · 归来仍是你");
       toast("🔁 进光荣榜了：这道题 30 天后不会再出现");
     }else{
       e.status="未攻克";delete e.masteredAt;e.revived=0;
-      toast("☠️ 又掉坑了，它变回红灯了");
+      errReview(e,false);
+      toast("☠️ 又掉坑了，它变回红灯了，1 天后重刷");
     }
     save();autoBackup();paintList();renderStats();renderKnowledge();
   }));
   box.querySelectorAll("[data-ink]").forEach(b=>b.addEventListener("click",()=>openInk(b.dataset.ink)));
   box.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
+    ERR_DELETED.add(b.dataset.del);
     S.errors=S.errors.filter(e=>e.id!==b.dataset.del);save();autoBackup();renderErrors();buildTree();renderStats();
   }));
+  try{box.querySelectorAll(".note,.disg").forEach(function(el){renderMath(el);});}catch(err){}
 }
 
 /* ---------- 热力图 ---------- */
@@ -5201,7 +5439,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612071611";
+  var V="202612071710";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
