@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612071710">
+<link rel="stylesheet" href="assets/katex.css?v=202612071720">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -673,6 +673,32 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
 .due-tag.now{background:#FCF4E2;color:#8A6A33;border:1px solid #EFE0C2}
 .due-tag.ok{background:#EEF7F1;color:#3F7A5A;border:1px solid #D6E9DD}
 .due-tag.wait{background:#F5F4F0;color:#8a8578;border:1px solid rgba(0,0,0,.05);font-weight:500}
+/* ---- 课程进度：站内弹层，不用系统 prompt ---- */
+#prog{background:rgba(46,43,37,.42)}
+#prog .pbox{max-width:400px}
+.pnum{display:flex;align-items:center;justify-content:center;gap:16px;margin:10px 0 16px}
+.pnum button{width:52px;height:52px;border-radius:16px;border:1px solid rgba(0,0,0,.08);background:#FFFDF8;
+  color:#4E5B4F;font-size:24px;line-height:1;cursor:pointer;font-family:inherit;padding:0;
+  transition:background .15s ease,transform .1s ease;-webkit-tap-highlight-color:transparent}
+.pnum button:active{background:#F1EFE6;transform:translateY(1px)}
+.pv{display:flex;align-items:baseline;justify-content:center;gap:4px;min-width:112px}
+.pv b{font-size:36px;line-height:1;color:#3E5A46;font-weight:600;font-variant-numeric:tabular-nums}
+.pv span{font-size:12px;color:#a09a90}
+.pquick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:18px}
+.pquick button{font-family:inherit;font-size:12px;padding:6px 13px;border-radius:99px;cursor:pointer;
+  border:1px solid rgba(0,0,0,.07);background:#fff;color:#6f6a5e;-webkit-tap-highlight-color:transparent}
+.pquick button.on{background:#EEF2EE;border-color:rgba(78,91,79,.38);color:#3E5A46;font-weight:600}
+#prog .erow{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-top:4px}
+#prog .erow .btn{min-height:50px;border-radius:16px;justify-content:center;font-size:15px;margin:0;border:none;letter-spacing:.4px}
+#prog .erow .btn:not(.primary){background:#FFFDF8;border:1px solid rgba(0,0,0,.07);color:#6f6a5e}
+#prog .erow .btn.primary{background:linear-gradient(180deg,#55665A,#3E4E43);color:#FAFCFA;
+  box-shadow:0 3px 14px rgba(62,78,67,.24)}
+#prog .erow .btn.primary:hover{background:linear-gradient(180deg,#4C5D51,#36453B)}
+@media(max-width:900px){
+  #prog{align-items:center;padding:18px}
+  #prog .mbox{height:auto;max-height:none;width:100%;border-radius:18px;
+    padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+}
 .duewrap{display:flex;flex-direction:column;align-items:stretch;gap:7px;margin:10px 0 12px}
 .duego{flex:1;min-width:190px;display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:12px 15px;border-radius:13px;cursor:pointer;font-family:inherit;font-size:13.5px;
@@ -1798,6 +1824,23 @@ body{background-color:#FCFCFA!important}
   </div>
 </div>
 
+<div class="modal" id="prog">
+  <div class="mbox pbox">
+    <h3>课程进度</h3>
+    <p>《张宇30讲》现在推进到第几讲？星谱顶部会按这个数字显示你的宏观位置。</p>
+    <div class="pnum">
+      <button type="button" id="pg-minus" aria-label="减一讲">−</button>
+      <div class="pv"><b id="pg-val">0</b><span>/ 30 讲</span></div>
+      <button type="button" id="pg-plus" aria-label="加一讲">+</button>
+    </div>
+    <div class="pquick" id="pg-quick"></div>
+    <div class="erow">
+      <button class="btn" id="pg-cancel" type="button">取消</button>
+      <button class="btn primary" id="pg-ok" type="button">存下</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="box">
   <div class="mbox">
     <h3>🎲 往日错题</h3>
@@ -2233,16 +2276,65 @@ function progHTML(){
     '<b class="pg-v">'+esc(p.name||"张宇30讲")+(n?(" · 第 "+n+" 讲"):" · 尚未开讲")+'</b>'+
     '<button class="pg-e" id="prog-edit" type="button">'+(n?"修改":"设置")+'</button></div>';
 }
-function editProgress(){
+var PGV=0,PROG_REC=null;
+var PQUICK=[1,5,10,15,20,25,30];
+function paintProgModal(){
+  var v=document.getElementById("pg-val");if(v)v.textContent=String(PGV);
+  var q=document.getElementById("pg-quick");
+  if(q){
+    q.innerHTML=PQUICK.map(function(n){
+      return '<button type="button" data-pg="'+n+'"'+(n===PGV?' class="on"':'')+'>第 '+n+' 讲</button>';
+    }).join("");
+    q.querySelectorAll("[data-pg]").forEach(function(b){
+      b.addEventListener("click",function(){PGV=Number(b.dataset.pg)||0;paintProgModal();});
+    });
+  }
+}
+function openProgModal(){
+  PGV=Number(progData().lec)||0;
+  paintProgModal();
+  var m=document.getElementById("prog");if(!m)return;
+  m.classList.add("on");
+  PROG_REC=null;
+  if(!rtTopModal()){
+    PROG_REC={kind:"modal",close:function(){m.classList.remove("on");}};
+    rtPush(PROG_REC);
+  }
+}
+function closeProgModal(){
+  var m=document.getElementById("prog");if(!m)return;
+  if(PROG_REC&&rtTop()===PROG_REC){
+    rtBack(function(){m.classList.remove("on");});
+    setTimeout(function(){if(m.classList.contains("on"))m.classList.remove("on");},320);
+  }else{
+    m.classList.remove("on");
+    if(PROG_REC){var i=RT.indexOf(PROG_REC);if(i>=0)RT.splice(i,1);}
+  }
+  PROG_REC=null;
+}
+function editProgress(){openProgModal();}
+function saveProgress(){
   var p=progData();
-  var v=prompt("当前推进到《张宇30讲》第几讲？（0-30 的数字）",String(Number(p.lec)||0));
-  if(v===null)return;
-  var n=parseInt(v,10);if(isNaN(n)||n<0)n=0;if(n>30)n=30;
+  var n=Math.max(0,Math.min(30,Number(PGV)||0));
   S.progress={name:p.name||"张宇30讲",lec:n,at:today()};
   save();
+  closeProgModal();
   if(curView==="knowledge")renderKnowledge();
-  toast(n?("已记下：张宇30讲 第 "+n+" 讲"):"已清空当前进度",true);
+  toast(n?("已记下：张宇30讲 · 第 "+n+" 讲"):"已清空当前进度",true);
 }
+var elMinus=document.getElementById("pg-minus"),elPlus=document.getElementById("pg-plus"),
+    elCancel=document.getElementById("pg-cancel"),elOk=document.getElementById("pg-ok");
+if(elMinus)elMinus.addEventListener("click",function(){PGV=Math.max(0,PGV-1);paintProgModal();});
+if(elPlus)elPlus.addEventListener("click",function(){PGV=Math.min(30,PGV+1);paintProgModal();});
+if(elCancel)elCancel.addEventListener("click",closeProgModal);
+if(elOk)elOk.addEventListener("click",saveProgress);
+document.addEventListener("keydown",function(ev){
+  if(!ev)return;
+  var m=document.getElementById("prog");
+  if(!m||!m.classList.contains("on"))return;
+  if(ev.key==="Escape")closeProgModal();
+  if(ev.key==="Enter")saveProgress();
+});
 /* 盲盒 · 按 nextDue 最早 + 刚抽过降权 */
 function boxScope(){
   var p=stageErrors().filter(function(e){return e.status!=="已掌握";});
@@ -5439,7 +5531,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612071710";
+  var V="202612071720";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
