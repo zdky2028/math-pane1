@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612072040">
+<link rel="stylesheet" href="assets/katex.css?v=202612092050">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -141,6 +141,22 @@ header{position:sticky;top:0;z-index:100;background:rgba(5,8,17,.82);
   font-variant-numeric:tabular-nums;letter-spacing:0;flex:none}
 .kmeta .hzp{margin-left:auto;font-size:10.5px;color:var(--ink3);opacity:.9;
   font-variant-numeric:tabular-nums;white-space:nowrap}
+/* ---------- 真题坐标 ---------- */
+.qzb{margin:10px 0 12px;border-radius:10px;border:1px solid rgba(255,207,122,.20);
+  background:rgba(255,207,122,.05);cursor:pointer;overflow:hidden;transition:.2s}
+.qzb:hover{border-color:rgba(255,207,122,.34)}
+.qzb-h{display:flex;align-items:center;gap:7px;padding:7px 11px;font-size:11.5px;
+  color:var(--gold);opacity:.92;letter-spacing:.02em}
+.qzb-h em{margin-left:auto;font-style:normal;color:var(--ink3);font-size:11px;transition:.2s}
+.qzb.on .qzb-h em{transform:rotate(90deg)}
+.qz-l{display:none;padding:0 11px 8px}
+.qzb.on .qz-l{display:block}
+.qz-r{display:flex;gap:8px;font-size:11.5px;line-height:1.85;color:var(--ink2);
+  border-top:1px dashed rgba(255,207,122,.14);padding:4px 0}
+.qz-y{flex:none;width:36px;color:var(--gold);opacity:.85;font-variant-numeric:tabular-nums}
+.qz-n{flex:none;width:44px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.qz-t{flex:1;color:var(--ink2)}
+.hzp.hz0{opacity:.55;letter-spacing:.04em}
 .coldtog{display:flex;align-items:center;gap:5px;padding:4px 9px;margin-left:2px;
   font-size:11.5px;color:var(--ink3);opacity:.7;cursor:pointer;border-left:1px dashed var(--line)}
 .coldtog:hover{opacity:1}
@@ -2452,6 +2468,8 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)sync
 window.addEventListener("focus",function(){syncFromStore();});
 document.addEventListener("click",function(ev){
   if(!ev.target||!ev.target.closest)return;
+  var qz1=ev.target.closest(".qzb");
+  if(qz1){ev.preventDefault();qz1.classList.toggle("on");return;}
   var e1=ev.target.closest("#prog-edit");
   if(e1){ev.preventDefault();editProgress();return;}
   var e2=ev.target.closest("#pg-align");
@@ -3489,6 +3507,17 @@ function heroHTML(){
 
 
 /* ---------- 卡面 · 线代结构网 ---------- */
+/* ---------- 卡面 · 真题坐标（2021-2026 六套卷）---------- */
+function qzHTML(k){
+  var a=(k&&k.qz)||[];if(!a.length)return "";
+  var rows=a.map(function(r){
+    return '<div class="qz-r"><span class="qz-y">'+r.y+'</span>'+
+      '<span class="qz-n">第 '+r.no+' 题</span>'+
+      '<span class="qz-t">'+esc((r.ty||"")+' '+(r.p||"")+' 分 · '+(r.t||""))+'</span></div>';
+  }).join("");
+  return '<div class="qzb"><div class="qzb-h">📜 真题坐标 · '+a.length+' 次<em>›</em></div>'+
+    '<div class="qz-l">'+rows+'</div></div>';
+}
 function xdCard(k){
   var out='<div class="card-section"><h4 class="section-title">空间本质</h4>'+
     '<div class="qlook">'+mdInline(k.geo||"")+'</div></div>';
@@ -3574,7 +3603,8 @@ function renderKnowledge(){
     '</div></div>'+
     '<div class="kmeta"><span class="stars">'+"★".repeat(k.pri)+"☆".repeat(3-k.pri)+'</span>'+
       '<span>'+(ch.subject.stage==="强化"?"张宇《高数 18 讲》· 强化专题":"张宇《基础30讲》"+(ch.zy||""))+'</span>'+
-      ((k.hz&&k.hz.n)?'<span class="hzp">近六年 '+k.hz.n+' 次</span>':'')+'</div>'+
+      ((k.hz&&k.hz.n)?'<span class="hzp">近六年 '+k.hz.n+' 次</span>':(k.cold?'':'<span class="hzp hz0">六年未考</span>'))+'</div>'+
+    qzHTML(k)+
     (k.cold?'<div class="coldbar">❄ 冷宫卡 · 六年真题零命中。大纲仍要求，认识即可，别在它身上耗整块时间。</div>':'')+
     ((k.verify&&k.verify.pending&&k.verify.pending.length)?'<div class="verify">⚠ 待核验：'+k.verify.pending.map(esc).join("；")+'</div>':'')+
     ((k.style==="xd")?xdCard(k):((k.style==="gl")?glCard(k):(
@@ -5648,7 +5678,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612072040";
+  var V="202612092050";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
