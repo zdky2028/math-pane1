@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612130958">
+<link rel="stylesheet" href="assets/katex.css?v=202612131005">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -1063,6 +1063,32 @@ body[data-daypart="midnight"] #dawn{opacity:1;background-image:
 .meth-t{font-size:12.5px;font-weight:600;color:#4a453d;letter-spacing:.3px}
 .meth-w{font-size:12px;line-height:1.78;color:#8a8377;margin-top:3px}
 .meth-x{margin-top:12px;padding-top:10px;border-top:1px dashed #E4DECF;font-size:11.5px;line-height:1.7;color:#a09789}
+.core-hero h2{font-size:26px;line-height:1.35;margin:0 0 10px;color:#3f3a32;letter-spacing:.5px}
+.core-hero p{font-size:13px;line-height:1.95;color:#8a8377;margin:0}
+.core-path{display:flex;align-items:center;gap:6px;margin:16px 0 0;font-size:11.5px;color:#a09789;flex-wrap:wrap}
+.core-path span{background:#F3EEE2;border-radius:999px;padding:4px 10px}
+.core-step{display:flex;gap:14px;padding:20px 0;border-bottom:1px dashed #E7E1D4}
+.core-step:last-child{border-bottom:0;padding-bottom:4px}
+.core-n{flex:0 0 auto;font-size:11px;letter-spacing:1px;color:#b0a896;padding-top:3px}
+.core-b{flex:1}
+.core-b h4{margin:0 0 7px;font-size:15px;font-weight:600;color:#4a453d;letter-spacing:.4px}
+.core-b p{margin:0 0 8px;font-size:12.5px;line-height:1.95;color:#7f786c}
+.core-warn{font-size:12px;line-height:1.8;color:#9c6b52;background:#FBF1E9;border-left:2px solid #E0B79B;
+  border-radius:0 6px 6px 0;padding:7px 10px;margin:0 0 8px}
+.core-key{font-size:11.5px;color:#a48d5f;letter-spacing:.3px}
+.core-apply{display:flex;gap:12px;margin-top:12px;align-items:flex-start}
+.core-apply .core-n{color:#a48d5f}
+.core-apply b{display:block;font-size:12.5px;font-weight:600;color:#4a453d;margin-bottom:3px}
+.core-apply em{font-style:normal;font-size:12px;line-height:1.8;color:#8a8377}
+.core-src{font-size:11.5px;color:#a8a094;line-height:1.9}
+.core-src a{color:#7f786c}
+.core-entry{margin:14px 0 6px;background:#F8F6F0;border:1px solid #E7E1D4;border-radius:12px;
+  padding:13px 15px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.core-entry:hover{background:#F5F1E6}
+.core-entry .ce-b{font-size:13px;color:#4a453d;font-weight:600;letter-spacing:.4px}
+.core-entry .ce-s{font-size:11.5px;color:#a8a094;margin-top:3px;line-height:1.7}
+.core-entry .ce-go{font-size:11.5px;color:#b0a896;margin-left:auto;flex:0 0 auto}
+.core-entry .ce-tag{font-size:10.5px;color:#a48d5f;background:#F3EEE2;border-radius:999px;padding:2px 7px;margin-left:3px;letter-spacing:.3px}
 .debt{margin:16px 0 6px;background:#F8F6F0;border:1px solid #E7E1D4;border-radius:12px;padding:14px 15px}
 .debt-h{display:flex;align-items:baseline;gap:8px;font-size:13px;color:#4a453d}
 .debt-h b{font-weight:600;letter-spacing:.5px}
@@ -1700,6 +1726,7 @@ body{background-color:#FCFCFA!important}
     <button class="tab" data-view="heat">光年</button>
     <button class="tab" data-view="map">🌌 星野</button>
     <button class="tab" data-view="warband">🌠 星历</button>
+    <button class="tab" data-view="core">心法</button>
   </div>
   <div class="stagebar" id="stagebar">
     <span class="sbl">题库</span>
@@ -1721,6 +1748,7 @@ body{background-color:#FCFCFA!important}
     <section class="view" id="v-heat" hidden></section>
     <section class="view" id="v-map" hidden></section>
     <section class="view" id="v-warband" hidden></section>
+    <section class="view" id="v-core" hidden></section>
   </main>
 </div>
 </div>
@@ -3420,7 +3448,7 @@ $("#q").addEventListener("keydown",function(e){
 });
 
 /* ---------- 视图切换 ---------- */
-const VIEWS={knowledge:"#v-knowledge",errors:"#v-errors",heat:"#v-heat",map:"#v-map",warband:"#v-warband"};
+const VIEWS={knowledge:"#v-knowledge",errors:"#v-errors",heat:"#v-heat",map:"#v-map",warband:"#v-warband",core:"#v-core"};
 function showView(v){
   curView=v;
   Object.entries(VIEWS).forEach(([k,sel])=>{$(sel).hidden=(k!==v);});
@@ -3431,6 +3459,7 @@ function showView(v){
   if(v==="heat")renderHeat();
   if(v==="map")renderStarmap();
   if(v==="warband")renderWarband();
+  if(v==="core")renderCore();
 }
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
   const v=t.dataset.view;
@@ -3671,6 +3700,7 @@ function renderKnowledge(){
   '</div>';
   renderMath($("#kcard"));
   initSections(k);
+  (function(){const cg=$("#core-go");if(cg)cg.onclick=function(){const t=document.querySelector('.tab[data-view="core"]');if(t)t.click();};})();
   (function(){
     const mt=$("#mytip"),hint=$("#mytip-hint");
     if(!mt)return;
@@ -4019,15 +4049,54 @@ function debtList(){
   return out.slice(0,8);
 }
 function methodHTML(){
-  return '<div class="meth"><div class="meth-h"><b>🔭 复习三步法</b><em>三步走完，一考就懵的知识点才焊得住</em></div>'+
-    '<div class="meth-row"><div class="meth-n">1</div><div><div class="meth-t">闭眼回想</div>'+
-      '<div class="meth-w">合上书，逼大脑自己把这一章调出来。卡在哪儿，哪儿就是漏洞——先把卡点记下来，别一想不起来就立刻翻书看答案。这个「费力回想」的过程本身，就是加固记忆的关键。</div></div></div>'+
-    '<div class="meth-row"><div class="meth-n">2</div><div><div class="meth-t">浓缩成线</div>'+
-      '<div class="meth-w">把一堆零散的考点串成一根清晰的主线，试着用一句话概括整章核心，讲明白这一段到底在讲什么。自己串不动，就把这章丢给 AI 让它生成一张思维导图，直接对着主线往下顺。</div></div></div>'+
-    '<div class="meth-row"><div class="meth-n">3</div><div><div class="meth-t">在题目里检测</div>'+
-      '<div class="meth-w">光「觉得会了」不算，要拿题验。把学过的内容喂给 AI，按历年考频出题，连犄角旮旯的考点也给你排上——漏网的鱼才捞得出来。</div></div></div>'+
-    '<div class="meth-x">一句话版：合书回想 → 串成一条线 → 用题验。<br>「看第三遍」永远比不上「回想一遍」。</div>'+
-  '</div>';
+  return '<div class="core-entry" id="core-go">'+
+    '<div><div class="ce-b">复习三步法 <span class="ce-tag">心法</span></div>'+
+    '<div class="ce-s">合书回想 → 串成一条线 → 用题验。看第三遍，不如回想一遍。</div></div>'+
+    '<span class="ce-go">心法 ›</span></div>';
+}
+
+function renderCore(){
+  const box=$("#v-core"); if(!box)return;
+  box.innerHTML=
+  '<div class="card core-hero">'+
+    '<div class="crumb">心法 · 复习</div>'+
+    '<h2>复习不是重看，<br>是重做。</h2>'+
+    '<p>把书从头翻一遍，大脑只会给你一个「我好熟悉」的错觉——看着眼熟，一合上书就宕机。真正加固记忆的，是费力把东西从脑子里调出来的那一下。</p>'+
+    '<div class="core-path"><span>① 闭眼回想</span><span>② 浓缩成线</span><span>③ 题中检测</span></div>'+
+  '</div>'+
+  '<div class="card">'+
+    '<div class="section-title">三步 · 复习的正确打开方式</div>'+
+    '<div class="core-step"><div class="core-n">01</div><div class="core-b">'+
+      '<h4>闭眼回想：逼大脑自己把这一章调出来</h4>'+
+      '<p>合上书，不看笔记，凭记忆把这一讲的骨架在脑子里过一遍：这一讲在解决什么问题、有哪几条主线、公式长什么样。卡住的地方就是漏洞——把卡点记下来，留到后面专门攻克。</p>'+
+      '<div class="core-warn">别：一想不起来就立刻翻书看答案。那样只是「读懂了」，不是「记住了」。</div>'+
+      '<div class="core-key">口诀：先记卡点，后翻书。</div>'+
+    '</div></div>'+
+    '<div class="core-step"><div class="core-n">02</div><div class="core-b">'+
+      '<h4>浓缩成线：把零散考点串成一根主线</h4>'+
+      '<p>一堆散点记不住，一条线才记得住。试着用一句话概括整章核心——「这一段到底在讲什么」。串不动就把它丢给 AI，让它生成一张脉络清晰的思维导图，你对着那条主线往下顺，而不是对着目录背标题。</p>'+
+      '<div class="core-warn">别：把知识点当孤立的清单背。散点越多，考场越乱。</div>'+
+      '<div class="core-key">口诀：一句话概括不了，就是还没懂。</div>'+
+    '</div></div>'+
+    '<div class="core-step"><div class="core-n">03</div><div class="core-b">'+
+      '<h4>题中检测：用题把「以为会了」照出来</h4>'+
+      '<p>光「觉得会了」不算数，要拿题验。把学过的内容喂给 AI，按历年考频出题，连犄角旮旯的考点也排上——漏网的鱼只有做题才捞得出来。做错的直接进暗礁，按 1→3→7 天回访。</p>'+
+      '<div class="core-warn">别：只做熟题、只看解析。熟题给的是安全感，不是分数。</div>'+
+      '<div class="core-key">口诀：能讲清、能做对，才算过。</div>'+
+    '</div></div>'+
+  '</div>'+
+  '<div class="card">'+
+    '<div class="section-title">落地到拾星 · 三步怎么压进现有流程</div>'+
+    '<div class="core-apply"><div class="core-n">A</div><div><b>星谱看完一讲 → 先合屏回想 30 秒</b>'+
+      '<em>别急着点下一讲。回想不出骨架，就说明这一讲只是「看过」。</em></div></div>'+
+    '<div class="core-apply"><div class="core-n">B</div><div><b>暗礁 / 灰卡 → 只给一句主线提示</b>'+
+      '<em>先自己在心里顺一遍，再展开卡片核对；直接看答案等于白复习。</em></div></div>'+
+    '<div class="core-apply"><div class="core-n">C</div><div><b>真题坐标 → 按考频出题，错的进暗礁</b>'+
+      '<em>真题坐标就是你的考频表；做错的自动排进 1→3→7 天队列。</em></div></div>'+
+  '</div>'+
+  '<div class="card"><div class="core-src">出处：抖音「背书匠APP运营小明」 · '+
+    '<a href="https://www.douyin.com/video/7713545291316987769" target="_blank" rel="noopener">看原视频</a>'+
+    '<br>一句话版：合书回想 → 串成一条线 → 用题验。</div></div>';
 }
 
 function debtHTML(){
@@ -5701,7 +5770,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612130958";
+  var V="202612131005";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
