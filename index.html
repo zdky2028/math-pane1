@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612092050">
+<link rel="stylesheet" href="assets/katex.css?v=202612130958">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -1053,6 +1053,16 @@ body[data-daypart="midnight"] #dawn{opacity:1;background-image:
 
 
 /* ---------- 今日待收债 ---------- */
+.meth{margin:14px 0 6px;background:#F8F6F0;border:1px solid #E7E1D4;border-radius:12px;padding:14px 15px}
+.meth-h{display:flex;align-items:baseline;gap:8px;font-size:13px;color:#4a453d}
+.meth-h b{font-weight:600;letter-spacing:.5px}
+.meth-h em{font-style:normal;font-size:11px;color:#b0a896;margin-left:auto}
+.meth-row{display:flex;gap:10px;margin-top:11px;align-items:flex-start}
+.meth-n{flex:0 0 auto;width:19px;height:19px;border-radius:50%;background:#ECE6D9;color:#8a7f6c;
+  font-size:11px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.meth-t{font-size:12.5px;font-weight:600;color:#4a453d;letter-spacing:.3px}
+.meth-w{font-size:12px;line-height:1.78;color:#8a8377;margin-top:3px}
+.meth-x{margin-top:12px;padding-top:10px;border-top:1px dashed #E4DECF;font-size:11.5px;line-height:1.7;color:#a09789}
 .debt{margin:16px 0 6px;background:#F8F6F0;border:1px solid #E7E1D4;border-radius:12px;padding:14px 15px}
 .debt-h{display:flex;align-items:baseline;gap:8px;font-size:13px;color:#4a453d}
 .debt-h b{font-weight:600;letter-spacing:.5px}
@@ -3592,6 +3602,7 @@ function renderKnowledge(){
   var isChapHead=(ch.kps[0]&&ch.kps[0].id===k.id);
   box.innerHTML=(AT_HOME?progHTML():"")+(isChapHead?heroHTML():personaBlock("hpersona"))+
   (AT_HOME?dayHTML():'')+
+  (AT_HOME?methodHTML():'')+
   (AT_HOME?debtHTML():'')+
   '<div class="kbar"><button class="kback" id="k-back">'+backLabel+'</button></div>'+
   (isChapHead?"":bookmarkHTML())+
@@ -4007,6 +4018,18 @@ function debtList(){
   out.sort(function(a,b){return b.score-a.score;});
   return out.slice(0,8);
 }
+function methodHTML(){
+  return '<div class="meth"><div class="meth-h"><b>🔭 复习三步法</b><em>三步走完，一考就懵的知识点才焊得住</em></div>'+
+    '<div class="meth-row"><div class="meth-n">1</div><div><div class="meth-t">闭眼回想</div>'+
+      '<div class="meth-w">合上书，逼大脑自己把这一章调出来。卡在哪儿，哪儿就是漏洞——先把卡点记下来，别一想不起来就立刻翻书看答案。这个「费力回想」的过程本身，就是加固记忆的关键。</div></div></div>'+
+    '<div class="meth-row"><div class="meth-n">2</div><div><div class="meth-t">浓缩成线</div>'+
+      '<div class="meth-w">把一堆零散的考点串成一根清晰的主线，试着用一句话概括整章核心，讲明白这一段到底在讲什么。自己串不动，就把这章丢给 AI 让它生成一张思维导图，直接对着主线往下顺。</div></div></div>'+
+    '<div class="meth-row"><div class="meth-n">3</div><div><div class="meth-t">在题目里检测</div>'+
+      '<div class="meth-w">光「觉得会了」不算，要拿题验。把学过的内容喂给 AI，按历年考频出题，连犄角旮旯的考点也给你排上——漏网的鱼才捞得出来。</div></div></div>'+
+    '<div class="meth-x">一句话版：合书回想 → 串成一条线 → 用题验。<br>「看第三遍」永远比不上「回想一遍」。</div>'+
+  '</div>';
+}
+
 function debtHTML(){
   const list=debtList();
   if(!list.length){
@@ -5678,7 +5701,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612092050";
+  var V="202612130958";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
