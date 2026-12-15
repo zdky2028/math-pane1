@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FCFCFA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>英迹 · 一天一张图</title>
+<style>
+:root{
+  --bg:#FCFCFA;--card:#FFFFFF;--ink:#22302A;--ink2:#4A5A50;--ink3:#8A968D;
+  --line:#E8E6DD;--green:#2E6B4F;--green-soft:#EAF1E9;--gold:#C08A34;--gold-soft:#F7EEDC;
+  --shadow:0 2px 10px rgba(60,72,62,.06);--r:16px;
+}
+*{box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:clip;overscroll-behavior-x:none;margin:0}
+body{touch-action:pan-y;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-text-size-adjust:100%;line-height:1.65;padding-bottom:40px}
+.wrap{max-width:720px;margin:0 auto;padding:14px 16px 0}
+a{color:var(--green)}
+h1,h2,h3{font-family:"Songti SC","STSong",Georgia,serif;font-weight:600;letter-spacing:.02em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.hd{padding:8px 2px 12px}
+.hd h1{margin:0;font-size:30px;letter-spacing:.12em}
+.hd p{margin:6px 0 0;font-size:12.5px;color:var(--ink3)}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 14px}
+.stat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 8px;text-align:center}
+.stat b{display:block;font-size:19px;color:var(--green);font-family:Georgia,serif}
+.stat span{font-size:10.5px;color:var(--ink3)}
+.stat b small{font-size:11px;color:var(--ink3);font-family:inherit}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tbtn{border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:11.5px;
+  padding:6px 11px;border-radius:10px;font-family:inherit;cursor:pointer}
+.tbtn:active{background:#F4F3EE}
+.hint{display:none;align-items:center;gap:8px;background:var(--gold-soft);border:1px solid #EFDCBB;
+  color:#8A6A2C;font-size:11.5px;padding:9px 12px;border-radius:12px;margin-bottom:12px}
+.hint.on{display:flex}
+.hint b{margin-left:auto;text-decoration:underline;cursor:pointer;font-weight:600}
+.sec-h{display:flex;align-items:baseline;gap:8px;margin:0 0 10px}
+.sec-h h3{margin:0;font-size:17px}
+.sec-h em{margin-left:auto;font-style:normal;font-size:11px;color:var(--ink3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;
+  background:var(--green);color:#fff;font-size:13.5px;padding:11px 16px;font-family:inherit;cursor:pointer;width:100%}
+.btn[disabled]{background:#C9D3CB;cursor:default}
+.btn.ghost{background:#fff;color:var(--green);border:1px solid #CBDDD1}
+.btn.gold{background:var(--gold)}
+.thumb{display:none;margin:10px 0 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#F6F5F0}
+.thumb.on{display:block}
+.thumb img{display:block;width:100%;height:auto}
+.thumb .tm{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink3);padding:6px 10px}
+textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:12px;padding:10px;
+  font-family:inherit;font-size:13px;color:var(--ink);background:#FDFDFB;resize:vertical;outline:none}
+textarea:focus{border-color:#C3D6C8}
+.moods{display:flex;gap:8px;margin-top:10px}
+.mood{flex:1;border:1px solid var(--line);background:#FDFDFB;border-radius:11px;padding:8px 0;text-align:center;
+  font-size:12px;color:var(--ink2);cursor:pointer;font-family:inherit}
+.mood.on{border-color:var(--green);background:var(--green-soft);color:var(--green);font-weight:600}
+.lbl{font-size:11px;color:var(--ink3);margin:12px 0 6px;letter-spacing:.02em}
+.done{display:flex;align-items:center;gap:10px;background:var(--green-soft);border:1px solid #CBDDD1;
+  border-radius:12px;padding:11px 13px;font-size:12.5px;color:#2A5A44}
+.done b{font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:6px}
+.cwd{font-size:10.5px;color:var(--ink3);text-align:center;padding:2px 0}
+.cell{position:relative;aspect-ratio:1/1;border-radius:10px;background:#F2F1EA;border:1px solid #EAE8DF;
+  display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink3);cursor:pointer;overflow:hidden}
+.cell.empty{background:transparent;border:0;cursor:default}
+.cell.on{background:linear-gradient(140deg,#2E6B4F,#3C7A5B);color:#fff;border-color:transparent;font-weight:600}
+.cell.gold{background:linear-gradient(140deg,#D6A14B,#C08A34);color:#fff;border-color:transparent;font-weight:600}
+.cell.make{background:repeating-linear-gradient(45deg,#F5E7CC,#F5E7CC 6px,#EFDCBB 6px,#EFDCBB 12px);
+  color:#8A6A2C;border-color:#E9D3AC;font-weight:600}
+.cell.today{box-shadow:0 0 0 2px #C08A34}
+.cell.future{opacity:.45;cursor:default}
+.heat{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:12px}
+.hc{aspect-ratio:1/1;border-radius:7px;background:#F2F1EA;border:1px solid #EAE8DF}
+.hc.on{background:linear-gradient(140deg,#2E6B4F,#4C8A69);border-color:transparent}
+.hc.make{background:repeating-linear-gradient(45deg,#F5E7CC,#F5E7CC 4px,#EFDCBB 4px,#EFDCBB 8px);border-color:#E9D3AC}
+.hc.today{box-shadow:0 0 0 2px #C08A34}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bg{border:1px solid var(--line);border-radius:13px;padding:12px 10px;text-align:center;background:#FDFDFB}
+.bg.on{border-color:#CBDDD1;background:var(--green-soft)}
+.bg em{display:block;font-style:normal;font-size:20px;line-height:1.3}
+.bg b{display:block;font-size:12px;margin-top:4px;color:var(--ink2)}
+.bg span{display:block;font-size:10px;color:var(--ink3);margin-top:2px}
+.wish{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.wish:last-child{border-bottom:0}
+.wish .nm{flex:1;font-size:13px}
+.wish .nm small{display:block;font-size:10.5px;color:var(--ink3)}
+.wish button{border:1px solid var(--line);background:#fff;border-radius:9px;font-size:11px;padding:5px 10px;
+  color:var(--ink3);font-family:inherit;cursor:pointer}
+.wish button.ok{border-color:var(--green);color:var(--green);background:var(--green-soft);font-weight:600}
+.wish button.del{border-color:transparent;color:#B9C0B6;padding:5px 6px}
+.wrow{display:flex;gap:8px;margin-top:10px}
+.wrow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;
+  font-family:inherit;font-size:12.5px;background:#FDFDFB;outline:none}
+.wrow input[type=number]{max-width:86px}
+.trend{display:flex;gap:4px;margin-top:10px}
+.tr{flex:1;height:26px;border-radius:6px;background:#F2F1EA;border:1px solid #EAE8DF}
+.tr.on{background:linear-gradient(180deg,#4C8A69,#2E6B4F);border-color:transparent}
+.tr.make{background:repeating-linear-gradient(45deg,#F5E7CC,#F5E7CC 4px,#EFDCBB 4px,#EFDCBB 8px);border-color:#E9D3AC}
+.kv{display:flex;justify-content:space-between;font-size:12px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--ink3)}
+.kv b{font-weight:600;color:var(--ink2)}
+.quote{font-size:12px;color:var(--ink2);background:#FBFAF5;border-left:3px solid var(--gold);
+  border-radius:0 10px 10px 0;padding:9px 11px;margin-top:10px;line-height:1.75}
+.fold{cursor:pointer;user-select:none}
+.fold .ar{display:inline-block;transition:transform .2s}
+.fold.open .ar{transform:rotate(90deg)}
+.fbody{display:none}
+.fbody.open{display:block}
+.foot{text-align:center;font-size:10.5px;color:var(--ink3);line-height:1.8;padding:16px 8px 8px}
+.mask{position:fixed;inset:0;background:rgba(30,38,33,.45);display:none;align-items:flex-end;justify-content:center;
+  z-index:60;padding:0}
+.mask.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;
+  padding:16px 16px 22px}
+.sheet .sh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sheet .sh h3{margin:0;font-size:16px}
+.sheet .sh button{margin-left:auto;border:0;background:none;font-size:18px;color:var(--ink3);cursor:pointer}
+.sheet img{width:100%;border-radius:12px;border:1px solid var(--line);margin-bottom:10px}
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);background:#22302A;color:#fff;
+  font-size:12.5px;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:82vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.stamp{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%) scale(.6);z-index:90;pointer-events:none;
+  width:132px;height:132px;border-radius:50%;border:3px solid rgba(46,107,79,.55);color:#2E6B4F;
+  display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:1.5;
+  background:rgba(255,255,255,.82);opacity:0;transition:opacity .25s,transform .25s}
+.stamp.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hd">
+    <h1>英迹</h1>
+    <p>一天一张图，把坚持留成证据。</p>
+  </div>
+
+  <div class="bar">
+    <button class="tbtn" id="btn-export">导出备份</button>
+    <button class="tbtn" id="btn-import">导入备份</button>
+    <button class="tbtn" id="btn-demo">演示数据</button>
+  </div>
+
+  <div class="hint" id="backup-hint">超过 7 天没备份了，建议导出一次<b>现在导出</b></div>
+  <div class="hint" id="lazy-hint">已经几天没碰了，今天回来碰一下就算赢<b>就在今天</b></div>
+
+  <div class="stat">
+    <div><b id="s-streak">0</b><span>连续打卡</span></div>
+    <div><b id="s-total">0</b><span>累计天数</span></div>
+    <div><b id="s-month">0</b><span>本月天数</span></div>
+    <div><b id="s-points">0</b><span>可用积分</span></div>
+  </div>
+
+  <div class="card" id="today-card">
+    <div class="sec-h"><h3 id="today-t">今日打卡</h3><em id="today-d">—</em></div>
+
+    <div id="today-body">
+      <button class="btn ghost" id="btn-pick">上传今日打卡截图</button>
+      <input type="file" id="file-in" accept="image/*" style="display:none">
+      <div class="thumb" id="thumb"><img id="thumb-img" alt="打卡截图"><div class="tm"><span id="thumb-size">—</span><span id="thumb-name">—</span></div></div>
+
+      <div class="lbl">今日一句（≥8 字才拿深度分）</div>
+      <textarea id="note" maxlength="200" placeholder="今天背了什么、哪里卡住、明天想怎么改…"></textarea>
+
+      <div class="moods" id="moods">
+        <button class="mood" data-m="稳">稳</button>
+        <button class="mood" data-m="累">累</button>
+        <button class="mood" data-m="烦">烦</button>
+        <button class="mood" data-m="燃">燃</button>
+      </div>
+
+      <div style="margin-top:14px"><button class="btn" id="btn-checkin">盖章打卡</button></div>
+      <div class="lbl" id="pick-tip" style="margin-bottom:0">选一张截图再盖章；同一天可以替换，不重复加分。</div>
+    </div>
+
+    <div id="today-done" style="display:none">
+      <div class="done"><b>今日已完成 ✓</b><span id="done-info">—</span></div>
+      <div style="margin-top:12px"><button class="btn ghost" id="btn-replace">替换截图 / 改备注</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-h"><h3>日历墙</h3><em id="cal-t">本月</em></div>
+    <div class="cal" id="cal-grid"></div>
+    <div class="heat" id="heat"></div>
+    <div class="lbl" style="margin-bottom:0">上排是本月月历，下排是最近 30 天；点任意已打卡日期看详情。</div>
+  </div>
+
+  <div class="card">
+    <div class="sec-h"><h3>徽章墙</h3><em id="badge-n">0 / 5</em></div>
+    <div class="badges" id="badges"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-h"><h3>心愿池</h3><em id="wish-n">—</em></div>
+    <div id="wish-list"></div>
+    <div class="wrow">
+      <input id="wish-name" placeholder="新心愿，比如：看一场电影">
+      <input id="wish-cost" type="number" min="1" step="1" placeholder="分数">
+      <button class="tbtn" id="wish-add">添加</button>
+    </div>
+    <div class="lbl" style="margin-bottom:0">积分是坚持的勋章，别为刷分欺骗自己。</div>
+    <div id="redeem-his" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-h fold" id="wk-h"><h3><span class="ar">›</span> 本周周报</h3><em id="wk-t">—</em></div>
+    <div class="fbody" id="wk-b">
+      <div id="wk-kv"></div>
+      <div class="trend" id="wk-trend"></div>
+      <div class="quote" id="wk-quote">—</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-h fold" id="mo-h"><h3><span class="ar">›</span> 本月结算</h3><em id="mo-t">—</em></div>
+    <div class="fbody" id="mo-b"><div id="mo-kv"></div><div id="mo-his"></div></div>
+  </div>
+
+  <div class="foot">本地保存，不上传服务器 · 建议每周导出一次备份<br>英迹 · 一天一张图，把坚持留成证据</div>
+</div>
+
+<div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<div class="stamp" id="stamp">已收进<br>英迹</div>
+
+<script>
+/* ================= 基础 ================= */
+const KEY = "english_checkin_v1";
+const KEY_DEMO = "english_checkin_demo_v1";
+const DB_NAME = "english_checkin_db";
+const STORE = "images";
+const STORE_DEMO = "images_demo";
+const GOAL_BACKUP_GAP = 7;
+
+const $ = (s) => document.querySelector(s);
+const pad = (n) => (n < 10 ? "0" + n : "" + n);
+const ymd = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const today = () => ymd(new Date());
+const prevDay = (s) => { const d = new Date(s + "T00:00:00"); d.setDate(d.getDate() - 1); return ymd(d); };
+const parseD = (s) => new Date(s + "T00:00:00");
+const daysBetween = (a, b) => Math.round((parseD(b) - parseD(a)) / 86400000);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] || c));
+
+let DEMO = false;
+let META = null;
+let IDB_OK = true;
+let dbp = null;
+
+/* ================= 存储 ================= */
+function blankMeta() {
+  return {
+    v: 1, days: {},
+    wallet: { points: 0, totalEarned: 0 },
+    badges: {}, milestones: {}, makeupUsed: 0,
+    wishes: [
+      { id: "w1", name: "一杯奶茶", cost: 100 },
+      { id: "w2", name: "看一集剧", cost: 60 },
+      { id: "w3", name: "休息半天", cost: 150 }
+    ],
+    redeems: [], lastBackup: ""
+  };
+}
+function loadMeta() {
+  const k = DEMO ? KEY_DEMO : KEY;
+  let o = null;
+  try { o = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { o = null; }
+  if (!o || typeof o !== "object") o = blankMeta();
+  if (!o.days || typeof o.days !== "object") o.days = {};
+  if (!o.wallet) o.wallet = { points: 0, totalEarned: 0 };
+  o.wallet.points = Number(o.wallet.points) || 0;
+  o.wallet.totalEarned = Number(o.wallet.totalEarned) || 0;
+  if (!Array.isArray(o.wishes) || !o.wishes.length) o.wishes = blankMeta().wishes;
+  if (!Array.isArray(o.redeems)) o.redeems = [];
+  if (!o.badges) o.badges = {};
+  if (!o.milestones) o.milestones = {};
+  META = o;
+  return o;
+}
+function saveMeta() {
+  try { localStorage.setItem(DEMO ? KEY_DEMO : KEY, JSON.stringify(META)); }
+  catch (e) { toast("浏览器阻止了本地存储，先导出备份"); }
+}
+
+/* ---- IndexedDB ---- */
+function openDB() {
+  if (dbp) return dbp;
+  dbp = new Promise((res, rej) => {
+    if (!indexedDB) { rej(new Error("no idb")); return; }
+    const r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = () => {
+      const db = r.result;
+      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+      if (!db.objectStoreNames.contains(STORE_DEMO)) db.createObjectStore(STORE_DEMO);
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error || new Error("idb error"));
+  });
+  return dbp;
+}
+function storeName() { return DEMO ? STORE_DEMO : STORE; }
+function imgPut(key, data) {
+  return openDB().then((db) => new Promise((res, rej) => {
+    const tx = db.transaction(storeName(), "readwrite");
+    tx.objectStore(storeName()).put(data, key);
+    tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error);
+  }));
+}
+function imgGet(key) {
+  return openDB().then((db) => new Promise((res) => {
+    const tx = db.transaction(storeName(), "readonly");
+    const rq = tx.objectStore(storeName()).get(key);
+    rq.onsuccess = () => res(rq.result || "");
+    rq.onerror = () => res("");
+  })).catch(() => "");
+}
+function imgDel(key) {
+  return openDB().then((db) => new Promise((res) => {
+    const tx = db.transaction(storeName(), "readwrite");
+    tx.objectStore(storeName()).delete(key);
+    tx.oncomplete = () => res(true); tx.onerror = () => res(false);
+  })).catch(() => false);
+}
+function imgAll() {
+  return openDB().then((db) => new Promise((res) => {
+    const out = {};
+    const tx = db.transaction(storeName(), "readonly");
+    const st = tx.objectStore(storeName());
+    const rq = st.openCursor();
+    rq.onsuccess = () => {
+      const c = rq.result;
+      if (c) { out[c.key] = c.value; c.continue(); } else res(out);
+    };
+    rq.onerror = () => res(out);
+  })).catch(() => ({}));
+}
+function imgKeys() {
+  return openDB().then((db) => new Promise((res) => {
+    const tx = db.transaction(storeName(), "readonly");
+    const rq = tx.objectStore(storeName()).getAllKeys();
+    rq.onsuccess = () => res(rq.result || []);
+    rq.onerror = () => res([]);
+  })).catch(() => []);
+}
+
+/* ================= 图片压缩 ================= */
+function compress(file) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 900;
+        let w = img.naturalWidth, h = img.naturalHeight;
+        const sc = Math.min(1, max / Math.max(w, h));
+        w = Math.round(w * sc); h = Math.round(h * sc);
+        const cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        cv.getContext("2d").drawImage(img, 0, 0, w, h);
+        const data = cv.toDataURL("image/jpeg", 0.68);
+        res({ data, w, h, bytes: Math.round((data.length - 22) * 3 / 4) });
+      };
+      img.onerror = () => rej(new Error("图片读不出来"));
+      img.src = fr.result;
+    };
+    fr.onerror = () => rej(new Error("文件读不出来"));
+    fr.readAsDataURL(file);
+  });
+}
+function kb(n) { return (n / 1024).toFixed(0) + " KB"; }
+
+/* ================= 统计 ================= */
+function realDay(d) { const e = META.days[d]; return !!e && !e.makeup; }
+function hasDay(d) { return !!META.days[d]; }
+function streak() {
+  let d = today();
+  if (!realDay(d)) { d = prevDay(d); if (!realDay(d)) return 0; }
+  let n = 0;
+  while (realDay(d) && n < 400) { n++; d = prevDay(d); }
+  return n;
+}
+function totalDays() { return Object.keys(META.days).length; }
+function monthDays(ym) {
+  const pre = ym || today().slice(0, 7);
+  return Object.keys(META.days).filter((d) => d.slice(0, 7) === pre).length;
+}
+function monthMakeup(ym) {
+  const pre = ym || today().slice(0, 7);
+  return Object.keys(META.days).filter((d) => d.slice(0, 7) === pre && META.days[d].makeup).length;
+}
+function maxStreak() {
+  const ds = Object.keys(META.days).filter((d) => !META.days[d].makeup).sort();
+  let best = 0, cur = 0, last = "";
+  ds.forEach((d) => {
+    cur = (last && daysBetween(last, d) === 1) ? cur + 1 : 1;
+    last = d;
+    if (cur > best) best = cur;
+  });
+  return best;
+}
+function weekStart() {
+  const d = new Date();
+  const w = (d.getDay() + 6) % 7;   /* 0 = 周一 */
+  d.setDate(d.getDate() - w);
+  return ymd(d);
+}
+
+/* ================= 积分 / 徽章 ================= */
+const BADGE_DEF = [
+  { id: "first", em: "🕯", name: "初火", desc: "第一次打卡" },
+  { id: "w7", em: "🌱", name: "一周不断", desc: "连续 7 天真实打卡" },
+  { id: "w14", em: "🌿", name: "双周", desc: "连续 14 天" },
+  { id: "m30", em: "🏅", name: "月度", desc: "累计 30 天" },
+  { id: "makeup", em: "🧩", name: "补卡者", desc: "补过一次卡" }
+];
+const MILESTONE = [{ n: 7, pts: 30 }, { n: 14, pts: 60 }, { n: 30, pts: 120 }];
+
+function grantBadge(id) {
+  if (META.badges[id]) return false;
+  META.badges[id] = today();
+  return true;
+}
+function calcPoints(entry) {
+  let p = 10;
+  if (String(entry.note || "").trim().length >= 8) p += 5;
+  if (entry.makeup) p = 5;             /* 补卡只给基础 5 分 */
+  return p;
+}
+function syncAwards() {
+  let changed = false;
+  if (totalDays() >= 1) changed = grantBadge("first") || changed;
+  if (Object.keys(META.days).some((d) => META.days[d].makeup)) changed = grantBadge("makeup") || changed;
+  if (streak() >= 7) changed = grantBadge("w7") || changed;
+  if (streak() >= 14) changed = grantBadge("w14") || changed;
+  if (totalDays() >= 30) changed = grantBadge("m30") || changed;
+  if (awardMilestones()) changed = true;
+  if (changed) saveMeta();
+  return changed;
+}
+function awardMilestones() {
+  const st = streak();
+  let got = false;
+  MILESTONE.forEach((m) => {
+    if (st >= m.n && !META.milestones[m.n]) {
+      META.milestones[m.n] = today();
+      META.wallet.points += m.pts;
+      META.wallet.totalEarned += m.pts;
+      toast("连续 " + m.n + " 天，里程碑 +" + m.pts + " 分");
+      got = true;
+    }
+  });
+  if (st >= 7) grantBadge("w7");
+  if (st >= 14) grantBadge("w14");
+  if (totalDays() >= 30) grantBadge("m30");
+  return got;
+}
+
+/* ================= 渲染 ================= */
+function renderStats() {
+  const st = streak();
+  $("#s-streak").textContent = st;
+  $("#s-total").textContent = totalDays();
+  $("#s-month").textContent = monthDays();
+  $("#s-points").textContent = META.wallet.points;
+  const last = Object.keys(META.days).sort().pop();
+  const gap = last ? daysBetween(last, today()) : 0;
+  const lz = $("#lazy-hint");
+  lz.classList.toggle("on", !!last && gap >= 4);
+  const lb = $("#backup-hint");
+  lb.classList.toggle("on", !META.lastBackup || daysBetween(META.lastBackup, today()) > GOAL_BACKUP_GAP);
+}
+
+let PICK = null;       /* {data,bytes,w,h} */
+let MOOD = "";
+let EDIT_DATE = "";    /* 正在替换的日期，空 = 今天 */
+
+function renderToday() {
+  const d = EDIT_DATE || today();
+  const e = META.days[d];
+  const isToday = d === today();
+  $("#today-t").textContent = isToday ? "今日打卡" : "修改 " + d.slice(5) + " 的打卡";
+  $("#today-d").textContent = d;
+  const body = $("#today-body"), done = $("#today-done");
+  if (e && !EDIT_DATE) {
+    body.style.display = "none"; done.style.display = "block";
+    $("#done-info").textContent = e.makeup
+      ? "补卡 · " + e.points + " 分 · " + (e.mood || "未选状态")
+      : e.points + " 分 · " + (e.mood || "未选状态") + (e.note ? " · 已留今日一句" : "");
+  } else {
+    body.style.display = "block"; done.style.display = "none";
+    $("#btn-checkin").textContent = e ? "保存修改（不重复加分）" : (isToday ? "盖章打卡" : "补上这一天的卡（+5）");
+    $("#btn-checkin").disabled = false;
+  }
+}
+
+function resetEditor() {
+  PICK = null; MOOD = ""; EDIT_DATE = "";
+  $("#thumb").classList.remove("on");
+  $("#note").value = "";
+  document.querySelectorAll(".mood").forEach((b) => b.classList.remove("on"));
+  $("#btn-checkin").disabled = false;
+  renderToday();
+}
+
+function renderCalendar() {
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth();
+  const first = new Date(y, m, 1);
+  const startIdx = (first.getDay() + 6) % 7;
+  const dim = new Date(y, m + 1, 0).getDate();
+  const grid = $("#cal-grid");
+  let html = ["一", "二", "三", "四", "五", "六", "日"].map((w) => '<div class="cwd">' + w + "</div>").join("");
+  for (let i = 0; i < startIdx; i++) html += '<div class="cell empty"></div>';
+  for (let day = 1; day <= dim; day++) {
+    const ds = y + "-" + pad(m + 1) + "-" + pad(day);
+    const e = META.days[ds];
+    let cls = "cell";
+    if (e) cls += e.makeup ? " make" : " on";
+    else if (daysBetween(ds, today()) < 0) cls += " future";
+    if (ds === today()) cls += " today";
+    html += '<div class="' + cls + '" data-d="' + ds + '">' + day + "</div>";
+  }
+  grid.innerHTML = html;
+  $("#cal-t").textContent = (m + 1) + " 月 · " + monthDays() + " 天" + (monthMakeup() ? "（补 " + monthMakeup() + "）" : "");
+
+  /* 近 30 天热力 */
+  let heat = "";
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const ds = ymd(d), e = META.days[ds];
+    heat += '<div class="hc' + (e ? (e.makeup ? " make" : " on") : "") + (ds === today() ? " today" : "") + '" data-d="' + ds + '" title="' + ds + '"></div>';
+  }
+  $("#heat").innerHTML = heat;
+}
+
+function renderBadges() {
+  const got = BADGE_DEF.filter((b) => META.badges[b.id]).length;
+  $("#badge-n").textContent = got + " / " + BADGE_DEF.length;
+  $("#badges").innerHTML = BADGE_DEF.map((b) => {
+    const on = !!META.badges[b.id];
+    return '<div class="bg' + (on ? " on" : "") + '"><em>' + (on ? b.em : "○") + "</em><b>" + b.name +
+      "</b><span>" + (on ? b.desc : "未解锁") + "</span></div>";
+  }).join("");
+}
+
+function renderWishes() {
+  $("#wish-list").innerHTML = META.wishes.map((w) => {
+    const ok = META.wallet.points >= w.cost;
+    return '<div class="wish"><div class="nm">' + esc(w.name) + "<small>" + w.cost + " 分</small></div>" +
+      '<button class="' + (ok ? "ok" : "") + '" data-buy="' + w.id + '"' + (ok ? "" : " disabled") + ">" +
+      (ok ? "兑换" : "分数不够") + "</button>" +
+      '<button class="del" data-del="' + w.id + '" title="删除">✕</button></div>';
+  }).join("");
+  $("#wish-n").textContent = "可用 " + META.wallet.points + " 分";
+  const rs = META.redeems.slice(-4).reverse();
+  $("#redeem-his").innerHTML = rs.length
+    ? '<div class="lbl">最近兑换</div>' + rs.map((r) => '<div class="kv"><span>' + r.date + "</span><b>" + esc(r.name) + " · -" + r.cost + "</b></div>").join("")
+    : "";
+}
+
+function renderWeek() {
+  const ws = weekStart(), td = today();
+  const span = daysBetween(ws, td);
+  let cnt = 0, mk = 0, pts = 0;
+  const notes = [];
+  for (let i = 0; i <= Math.max(0, span); i++) {
+    const d = new Date(ws + "T00:00:00"); d.setDate(d.getDate() + i);
+    const ds = ymd(d), e = META.days[ds];
+    if (e) { cnt++; if (e.makeup) mk++; pts += Number(e.points) || 0; if (e.note && e.note.length >= 8) notes.push(e.note); }
+  }
+  $("#wk-t").textContent = cnt + " / 7";
+  $("#wk-kv").innerHTML =
+    '<div class="kv"><span>本周打卡</span><b>' + cnt + " / 7</b></div>" +
+    '<div class="kv"><span>最长连续</span><b>' + maxStreak() + " 天</b></div>" +
+    '<div class="kv"><span>本周补卡</span><b>' + mk + " 次</b></div>" +
+    '<div class="kv"><span>本周积分</span><b>+' + pts + "</b></div>";
+  let trend = "";
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const ds = ymd(d), e = META.days[ds];
+    trend += '<div class="tr' + (e ? (e.makeup ? " make" : " on") : "") + '" title="' + ds + '"></div>';
+  }
+  $("#wk-trend").innerHTML = trend;
+  $("#wk-quote").textContent = notes.length
+    ? "「" + notes[Math.floor(Math.random() * notes.length)].slice(0, 90) + "」"
+    : "本周还没有留下今日一句，写满 8 个字就会出现在这里。";
+}
+
+function renderMonth() {
+  const mm = today().slice(0, 7), n = monthDays(), mk = monthMakeup();
+  $("#mo-t").textContent = mm;
+  const ms = Object.keys(META.milestones);
+  $("#mo-kv").innerHTML =
+    '<div class="kv"><span>本月打卡</span><b>' + n + " 天</b></div>" +
+    '<div class="kv"><span>其中补卡</span><b>' + mk + " 次</b></div>" +
+    '<div class="kv"><span>解锁徽章</span><b>' + (BADGE_DEF.filter((b) => META.badges[b.id]).map((b) => b.name).join("、") || "暂无") + "</b></div>" +
+    '<div class="kv"><span>里程碑</span><b>' + (ms.length ? ms.map((x) => x + " 天").join("、") : "暂无") + "</b></div>";
+  const rs = META.redeems.filter((r) => String(r.date).slice(0, 7) === mm);
+  $("#mo-his").innerHTML = rs.length
+    ? '<div class="lbl">本月兑换</div>' + rs.map((r) => '<div class="kv"><span>' + r.date + "</span><b>" + esc(r.name) + " · -" + r.cost + "</b></div>").join("")
+    : '<div class="lbl" style="margin-bottom:0">本月还没有兑换，攒着不亏。</div>';
+}
+
+function renderAll() {
+  renderStats(); renderToday(); renderCalendar(); renderBadges(); renderWishes(); renderWeek(); renderMonth();
+}
+
+/* ================= 交互：选图 / 打卡 ================= */
+$("#btn-pick").addEventListener("click", () => $("#file-in").click());
+$("#btn-replace").addEventListener("click", () => {
+  const d = today();
+  const e = META.days[d];
+  EDIT_DATE = d;
+  $("#btn-pick").click();
+  if (e) {
+    $("#note").value = e.note || "";
+    MOOD = e.mood || "";
+    document.querySelectorAll(".mood").forEach((b) => b.classList.toggle("on", b.dataset.m === MOOD));
+    imgGet(d).then((src) => {
+      if (!src) return;
+      $("#thumb-img").src = src;
+      $("#thumb-size").textContent = kb(Math.round((src.length - 22) * 3 / 4));
+      $("#thumb-name").textContent = "原图";
+      $("#thumb").classList.add("on");
+    });
+  }
+  renderToday();
+});
+
+$("#file-in").addEventListener("change", (ev) => {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  compress(f).then((r) => {
+    PICK = r;
+    $("#thumb-img").src = r.data;
+    $("#thumb-size").textContent = kb(r.bytes) + " · " + r.w + "×" + r.h;
+    $("#thumb-name").textContent = f.name.slice(0, 18);
+    $("#thumb").classList.add("on");
+    $("#btn-checkin").disabled = false;
+  }).catch((e) => toast("这张图处理失败：" + e.message));
+  ev.target.value = "";
+});
+
+document.querySelectorAll(".mood").forEach((b) => {
+  b.addEventListener("click", () => {
+    MOOD = (MOOD === b.dataset.m) ? "" : b.dataset.m;
+    document.querySelectorAll(".mood").forEach((x) => x.classList.toggle("on", x.dataset.m === MOOD));
+  });
+});
+
+$("#btn-checkin").addEventListener("click", () => {
+  const d = EDIT_DATE || today();
+  const old = META.days[d];
+  const isMakeup = (!old) && d !== today();
+  const note = $("#note").value.trim();
+  if (!PICK && !(old && old.hasImg !== false && EDIT_DATE)) {
+    if (!old) { toast("先选一张截图再盖章"); return; }
+  }
+  const entry = old ? Object.assign({}, old) : { date: d, makeup: isMakeup };
+  entry.note = note;
+  entry.mood = MOOD;
+  entry.ts = Date.now();
+
+  const firstTime = !old;
+  if (firstTime) {
+    entry.points = calcPoints(entry);
+    META.days[d] = entry;
+    META.wallet.points += entry.points;
+    META.wallet.totalEarned += entry.points;
+    if (isMakeup) META.makeupUsed = (META.makeupUsed || 0) + 1;
+  } else {
+    entry.points = old.points || 0;          /* 替换不重复加分 */
+    META.days[d] = entry;
+  }
+
+  const save = PICK ? imgPut(d, PICK.data) : Promise.resolve();
+  save.then(() => {
+    saveMeta();
+    syncAwards();
+    saveMeta();
+    stamp();
+    const st = streak();
+    if (firstTime) {
+      let msg;
+      if (isMakeup) msg = "补卡也算回来，不内疚，明天正常打。";
+      else if (st >= 2) msg = "火苗稳了，今天这张图收进英迹。";
+      else if (totalDays() > 1) msg = "断一天不怕，今天回来就算赢。";
+      else msg = "第一张图落地了，从今天开始算。";
+      toast("+" + entry.points + " 分 · " + msg);
+    } else {
+      toast("已更新，分数不变");
+    }
+    resetEditor();
+    renderAll();
+  });
+});
+
+function stamp() {
+  const s = $("#stamp");
+  s.classList.add("on");
+  setTimeout(() => s.classList.remove("on"), 1500);
+}
+let tT = null;
+function toast(msg, long) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(tT);
+  tT = setTimeout(() => t.classList.remove("on"), long ? 3200 : 2200);
+}
+
+/* ================= 日历点击 / 详情 ================= */
+function openSheet(html) {
+  $("#sheet").innerHTML = html;
+  $("#mask").classList.add("on");
+}
+function closeSheet() { $("#mask").classList.remove("on"); $("#sheet").innerHTML = ""; }
+$("#mask").addEventListener("click", (e) => { if (e.target.id === "mask") closeSheet(); });
+
+document.addEventListener("click", (e) => {
+  const cell = e.target.closest && e.target.closest("[data-d]");
+  if (cell && !cell.classList.contains("future") && !cell.classList.contains("hc")) {
+    const d = cell.dataset.d;
+    if (!META.days[d]) { openDaySheet(d, true); return; }
+    openDaySheet(d, false);
+  }
+  const hc = e.target.closest && e.target.closest(".hc[data-d]");
+  if (hc) {
+    const d = hc.dataset.d;
+    if (META.days[d]) openDaySheet(d, false);
+    else toast(d + " 那天没有记录");
+  }
+});
+
+function openDaySheet(d, empty) {
+  const e = META.days[d];
+  const isYest = d === prevDay(today());
+  if (empty) {
+    const canMake = isYest;
+    openSheet(
+      '<div class="sh"><h3>' + d + "</h3><button id=\"sx\">✕</button></div>" +
+      '<div class="kv"><span>状态</span><b>空白</b></div>' +
+      (canMake
+        ? '<p style="font-size:12.5px;color:#4A5A50;margin:10px 0">这天还空着。只允许补昨天——补卡 +5 分，不续连续火苗。</p>' +
+          '<button class="btn gold" id="s-make">补上昨天的卡</button>'
+        : '<p style="font-size:12.5px;color:#8A968D;margin:10px 0">更早的漏卡不追、不扣分，留白就好。</p>')
+    );
+  } else {
+    imgGet(d).then((src) => {
+      openSheet(
+        '<div class="sh"><h3>' + d + (e.makeup ? " · 补卡" : "") + "</h3><button id=\"sx\">✕</button></div>" +
+        (src ? '<img src="' + src + '" alt="打卡图">' : '<p style="font-size:12px;color:#8A968D">这张图没有存在本地。</p>') +
+        '<div class="kv"><span>今日一句</span><b>' + (e.note ? esc(e.note) : "—") + "</b></div>" +
+        '<div class="kv"><span>状态</span><b>' + (e.mood || "—") + "</b></div>" +
+        '<div class="kv"><span>当天积分</span><b>+' + (e.points || 0) + "</b></div>" +
+        '<div style="display:flex;gap:8px;margin-top:14px">' +
+        '<button class="btn ghost" id="s-rep">替换这张</button>' +
+        '<button class="btn ghost" id="s-del" style="color:#9A6B4A;border-color:#E7D2BF">删除</button></div>'
+      );
+      $("#sx").onclick = closeSheet;
+      $("#s-rep").onclick = () => { closeSheet(); EDIT_DATE = d; $("#btn-pick").click(); $("#note").value = e.note || ""; MOOD = e.mood || ""; document.querySelectorAll(".mood").forEach((b) => b.classList.toggle("on", b.dataset.m === MOOD)); renderToday(); };
+      $("#s-del").onclick = () => {
+        if (!confirm("删除 " + d + " 的记录？分数会一起退回。")) return;
+        META.wallet.points -= (e.points || 0);
+        META.wallet.totalEarned -= (e.points || 0);
+        delete META.days[d];
+        imgDel(d).then(() => { saveMeta(); closeSheet(); renderAll(); toast("已删除"); });
+      };
+    });
+  }
+  const sx = $("#sx"); if (sx) sx.onclick = closeSheet;
+  const mk = $("#s-make"); if (mk) mk.onclick = () => { closeSheet(); startMakeup(); };
+}
+
+function startMakeup() {
+  const d = prevDay(today());
+  EDIT_DATE = d;
+  $("#file-in").click();
+  renderToday();
+  toast("选了图就能补上昨天，+5 分");
+}
+
+/* ================= 心愿池交互 ================= */
+$("#wish-list").addEventListener("click", (e) => {
+  const buy = e.target.closest("[data-buy]");
+  const del = e.target.closest("[data-del]");
+  if (buy) {
+    const w = META.wishes.find((x) => x.id === buy.dataset.buy);
+    if (!w) return;
+    if (META.wallet.points < w.cost) { toast("还差 " + (w.cost - META.wallet.points) + " 分，再稳几天"); return; }
+    if (!confirm("用 " + w.cost + " 分兑换「" + w.name + "」？")) return;
+    META.wallet.points -= w.cost;
+    META.redeems.push({ date: today(), name: w.name, cost: w.cost });
+    saveMeta(); renderAll();
+    toast("兑换成功 · 去享受吧，这是你挣来的", true);
+  }
+  if (del) {
+    const w = META.wishes.find((x) => x.id === del.dataset.del);
+    if (!w) return;
+    if (!confirm("删除心愿「" + w.name + "」？")) return;
+    META.wishes = META.wishes.filter((x) => x.id !== w.id);
+    saveMeta(); renderAll();
+  }
+});
+$("#wish-add").addEventListener("click", () => {
+  const name = $("#wish-name").value.trim();
+  const cost = Math.round(Number($("#wish-cost").value));
+  if (!name) { toast("先给心愿起个名字"); return; }
+  if (!cost || cost <= 0) { toast("分数得是正整数"); return; }
+  META.wishes.push({ id: "w" + Date.now(), name: name.slice(0, 20), cost: Math.min(cost, 9999) });
+  $("#wish-name").value = ""; $("#wish-cost").value = "";
+  saveMeta(); renderAll(); toast("心愿已加入池子");
+});
+
+/* ================= 备份 ================= */
+$("#btn-export").addEventListener("click", () => {
+  imgAll().then((imgs) => {
+    const payload = { app: "english-checkin", v: 1, exportedAt: new Date().toISOString(), meta: META, images: imgs };
+    const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "english-backup-" + today().replace(/-/g, "") + ".json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    META.lastBackup = today();
+    saveMeta(); renderStats();
+    toast("已导出 · 可发微信文件传输助手或存网盘", true);
+  });
+});
+
+$("#btn-import").addEventListener("click", () => {
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = "application/json,.json";
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0];
+    if (!f) return;
+    f.text().then((txt) => {
+      let data;
+      try { data = JSON.parse(txt); } catch (e) { toast("这不是有效的备份文件"); return; }
+      if (!data || !data.meta || !data.meta.days) { toast("备份内容不完整"); return; }
+      const merge = confirm("点「确定」= 合并（同日以新导入为准）\n点「取消」= 覆盖全部（本机现有记录将被替换）");
+      if (!merge && !confirm("覆盖会清空当前所有打卡记录，确定吗？")) return;
+      const newMeta = merge ? Object.assign({}, META) : blankMeta();
+      if (merge) {
+        newMeta.days = Object.assign({}, META.days);
+        newMeta.wishes = META.wishes.slice();
+        newMeta.redeems = META.redeems.slice();
+      }
+      Object.keys(data.meta.days).forEach((d) => { newMeta.days[d] = data.meta.days[d]; });
+      if (merge) {
+        /* 合并：本机已有的日期不重复加分，只为新增日期补分 */
+        let added = 0;
+        Object.keys(data.meta.days).forEach((d) => { if (!META.days[d]) added += Number(data.meta.days[d].points) || 0; });
+        newMeta.wallet = {
+          points: Math.max(0, META.wallet.points) + added,
+          totalEarned: Math.max(0, META.wallet.totalEarned) + added,
+        };
+      } else {
+        newMeta.wallet = data.meta.wallet || { points: 0, totalEarned: 0 };
+      }
+      newMeta.badges = Object.assign({}, merge ? META.badges : {}, data.meta.badges || {});
+      newMeta.milestones = Object.assign({}, merge ? META.milestones : {}, data.meta.milestones || {});
+      if (merge && Array.isArray(data.meta.wishes)) {
+        const names = newMeta.wishes.map((w) => w.name);
+        data.meta.wishes.forEach((w) => { if (!names.includes(w.name)) newMeta.wishes.push(w); });
+      }
+      newMeta.lastBackup = newMeta.lastBackup || today();
+      META = newMeta;
+      const imgs = data.images || {};
+      const keys = Object.keys(imgs);
+      Promise.all(keys.map((k) => imgPut(k, imgs[k]))).then(() => {
+        saveMeta(); renderAll();
+        toast("导入完成 · " + keys.length + " 张图 + " + Object.keys(data.meta.days).length + " 天记录", true);
+      });
+    });
+  };
+  inp.click();
+});
+
+$("#backup-hint").addEventListener("click", (e) => {
+  if (e.target.tagName === "B") $("#btn-export").click();
+});
+$("#lazy-hint").addEventListener("click", (e) => {
+  if (e.target.tagName === "B") { $("#btn-pick").click(); toast("选一张就够，今天回来就算赢"); }
+});
+
+/* ================= 演示数据 ================= */
+function demoSeed() {
+  const m = blankMeta();
+  const imgs = {};
+  for (let i = 0; i < 22; i++) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const ds = ymd(d);
+    if (i === 4 || i === 9) continue;           /* 留两个空白 */
+    const makeup = (i === 5);
+    m.days[ds] = {
+      date: ds, makeup: makeup,
+      note: i % 3 === 0 ? "今天把 list 3 又过了一遍，长难句还是慢，明天定时练。" : "",
+      mood: ["稳", "累", "烦", "燃"][i % 4],
+      points: makeup ? 5 : (i % 3 === 0 ? 15 : 10),
+      ts: Date.now()
+    };
+    imgs[ds] = demoImage(i);
+  }
+  m.wallet.points = 145; m.wallet.totalEarned = 210;
+  m.badges = { first: ymd(new Date()), w7: ymd(new Date()), makeup: ymd(new Date()) };
+  m.redeems = [{ date: ymd(new Date()), name: "一杯奶茶", cost: 100 }];
+  return { m, imgs };
+}
+function demoImage(i) {
+  const cv = document.createElement("canvas");
+  cv.width = 300; cv.height = 200;
+  const g = cv.getContext("2d");
+  const grd = g.createLinearGradient(0, 0, 300, 200);
+  const pal = [["#EAF1E9", "#F7EEDC"], ["#F2F5EC", "#EAF1E9"], ["#F7EEDC", "#F2F5EC"]][i % 3];
+  grd.addColorStop(0, pal[0]); grd.addColorStop(1, pal[1]);
+  g.fillStyle = grd; g.fillRect(0, 0, 300, 200);
+  g.fillStyle = "#2E6B4F"; g.font = "600 15px sans-serif";
+  g.fillText("DEMO · 单词打卡 " + (i + 1), 18, 40);
+  g.fillStyle = "#8A968D"; g.font = "12px sans-serif";
+  for (let r = 0; r < 4; r++) g.fillRect(18, 70 + r * 22, 170 - r * 18, 8);
+  return cv.toDataURL("image/jpeg", 0.6);
+}
+
+$("#btn-demo").addEventListener("click", () => {
+  if (!DEMO) {
+    if (!confirm("进入演示数据？真实记录不会被改动，演示可一键清除。")) return;
+    DEMO = true;
+    loadMeta();
+    imgKeys().then((ks) => {
+      if (!ks.length) {
+        const { m, imgs } = demoSeed();
+        META = m;
+        Promise.all(Object.keys(imgs).map((k) => imgPut(k, imgs[k]))).then(() => {
+          saveMeta(); renderAll(); toast("演示数据已载入", true);
+        });
+      } else { renderAll(); toast("演示数据已载入", true); }
+    });
+    $("#btn-demo").textContent = "退出演示 · 清除";
+    $("#btn-demo").style.borderColor = "#C08A34";
+    $("#btn-demo").style.color = "#8A6A2C";
+    return;
+  }
+  if (!confirm("清除演示数据并回到真实记录？")) return;
+  openDB().then((db) => {
+    const tx = db.transaction(STORE_DEMO, "readwrite");
+    tx.objectStore(STORE_DEMO).clear();
+    tx.oncomplete = () => {
+      localStorage.removeItem(KEY_DEMO);
+      DEMO = false;
+      loadMeta();
+      $("#btn-demo").textContent = "演示数据";
+      $("#btn-demo").style.borderColor = "";
+      $("#btn-demo").style.color = "";
+      renderAll(); toast("演示数据已清除");
+    };
+  }).catch(() => {
+    localStorage.removeItem(KEY_DEMO); DEMO = false; loadMeta(); renderAll();
+  });
+});
+
+/* ================= 折叠 ================= */
+[["#wk-h", "#wk-b"], ["#mo-h", "#mo-b"]].forEach(([h, b]) => {
+  $(h).addEventListener("click", () => {
+    $(h).classList.toggle("open");
+    $(b).classList.toggle("open");
+  });
+});
+
+/* ================= 启动 ================= */
+(function boot() {
+  loadMeta();
+  syncAwards();
+  renderAll();
+  openDB().then(() => { IDB_OK = true; })
+    .catch(() => {
+      IDB_OK = false;
+      toast("这台设备的 IndexedDB 不可用，图片会降级存本地，建议勤导出", true);
+    });
+  /* 若今天已打卡，把图读回来做缩略提示 */
+  imgGet(today()).then((src) => {
+    if (!src || !META.days[today()]) return;
+    $("#thumb-img").src = src;
+    $("#thumb-size").textContent = kb(Math.round((src.length - 22) * 3 / 4));
+    $("#thumb-name").textContent = "今日已存的图";
+    $("#thumb").classList.add("on");
+  });
+})();
+</script>
+</body>
+</html>
