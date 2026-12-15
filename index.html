@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612151551">
+<link rel="stylesheet" href="assets/katex.css?v=202612151606">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -1672,6 +1672,33 @@ html{overflow-x:clip}
   border-top:1px solid #D2C9B2;font-size:9.8px;color:#7C8571;line-height:1.6}
 .src-foot em{font-style:normal}
 .src-no{flex:none;font-size:10px;letter-spacing:.08em;color:#25493B;font-weight:600}
+/* 母题地图索引 */
+.src-idx{margin-top:38px;padding-top:20px;border-top:1.5px solid #25493B}
+.src-idx-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.src-idx-h h3{margin:0;font-family:"Songti SC","STSong",serif;font-size:21px;font-weight:600;letter-spacing:.03em;color:#1D3B31}
+.src-idx-h span{flex:none;font-size:10.5px;letter-spacing:.06em;color:#25493B;font-weight:600}
+.src-idx-note{margin-top:7px;font-size:11.2px;color:#7C8571;line-height:1.85}
+.src-part{display:flex;align-items:baseline;gap:8px;margin-top:22px;padding-bottom:5px;border-bottom:1px solid #D2C9B2;
+  font-size:11px;letter-spacing:.16em;color:#22483A;font-weight:600}
+.src-part em{font-style:normal;letter-spacing:.02em;font-size:10px;color:#8C9279;font-weight:400}
+.src-ch[data-open="0"] .src-bd{display:none}
+.src-chb{display:flex;align-items:baseline;gap:7px;width:100%;padding:10px 0 8px;background:none;border:0;
+  border-bottom:1px dashed #E1D9C4;font-family:inherit;text-align:left;cursor:pointer;color:#33453B}
+.src-chc{flex:none;width:11px;font-size:12px;color:#C08A34;font-weight:700}
+.src-chb b{flex:none;font-size:12.4px;font-weight:600;color:#22483A;letter-spacing:.02em}
+.src-chn{font-size:11.4px;color:#7C8571;line-height:1.5}
+.src-chb em{flex:none;margin-left:auto;font-style:normal;font-size:10px;color:#8C9279}
+.src-bd{padding:2px 0 6px 11px}
+.src-m{padding:9px 0;border-bottom:1px dotted #E7E1D0}
+.src-m:last-child{border-bottom:0}
+.src-mh{display:flex;align-items:baseline;gap:8px}
+.src-mt{font-size:12.2px;color:#1F3550;line-height:1.7}
+.src-st{flex:none;margin-left:auto;font-size:9.5px;padding:1px 7px;border-radius:8px;letter-spacing:.04em}
+.src-st[data-lit="1"]{background:#25493B;color:#F6F1E3}
+.src-st[data-lit="0"]{background:transparent;border:1px solid #D5CCB6;color:#9A9D8C}
+.src-ms{display:block;font-style:normal;font-size:11px;color:#5D6B5E;line-height:1.8;margin-top:3px}
+.src-mg{display:block;font-style:normal;font-size:10.6px;color:#8C9279;line-height:1.7;margin-top:2px}
+.src-idx-foot{margin-top:16px;padding-top:9px;border-top:1px solid #D2C9B2;font-size:9.8px;color:#7C8571;line-height:1.7}
 @media (max-width:430px){#v-source .src-tex .katex{font-size:.9em}#v-source .src-ext-t .katex{font-size:.93em}#v-source .src-cmp-t .katex{font-size:.95em}}
 /* 报错兜底条 */
 #crashbar{position:fixed;left:10px;right:10px;bottom:12px;z-index:9999;padding:12px 14px;border-radius:14px;
@@ -4261,10 +4288,19 @@ function renderCore(){
 /* ---------- 【本源】看懂数学 ---------- */
 var SRC={loaded:false,open:{},cardId:""};
 function srcLoad(cb){
-  if(window.DATA_INTUITION){SRC.loaded=true;cb();return;}
+  if(window.DATA_INTUITION&&window.DATA_INTUITION_INDEX){SRC.loaded=true;cb();return;}
+  function done(){SRC.loaded=true;cb();}
+  function addIdx(){
+    if(window.DATA_INTUITION_INDEX){done();return;}
+    const q=document.createElement("script");
+    q.src="data_intuition_index.js";
+    q.onload=done; q.onerror=done;
+    document.head.appendChild(q);
+  }
+  if(window.DATA_INTUITION){addIdx();return;}
   const sc=document.createElement("script");
   sc.src="data_intuition.js";
-  sc.onload=function(){SRC.loaded=true;cb();};
+  sc.onload=addIdx;
   sc.onerror=function(){SRC.loaded=false;cb();};
   document.head.appendChild(sc);
 }
@@ -4278,6 +4314,35 @@ function srcFold(key,n,t,inner){
   return '<div class="src-fold" data-open="'+(open?"1":"0")+'">'+
     '<button class="src-more" type="button" data-sopen="'+key+'">'+(open?"收起":"先自己想，卡住再看")+'</button>'+
     '<div class="src-body">'+inner+'</div></div>';
+}
+function srcIndexHTML(){
+  const X=window.DATA_INTUITION_INDEX;
+  if(!X||!Array.isArray(X.parts))return '<div class="src-idx"><div class="src-idx-h"><h3>母题地图</h3><span>索引暂未载入</span></div></div>';
+  const total=X.total||0, lit=X.lit||0;
+  let out='<div class="src-idx"><div class="src-idx-h"><h3>母题地图</h3><span>已点亮 '+lit+' / '+total+'</span></div>'+
+    '<div class="src-idx-note">'+esc(X.motto||"")+'</div>';
+  X.parts.forEach(function(p,pi){
+    out+='<div class="src-part">'+esc(p.name||"")+(p.count?'<em>'+esc(p.count)+'</em>':'')+'</div>';
+    (p.chapters||[]).forEach(function(c,ci){
+      const key="idx"+pi+"-"+ci, open=!!SRC.open[key];
+      const items=c.items||[];
+      const litn=items.filter(function(it){return it.status==="已点亮";}).length;
+      out+='<div class="src-ch" data-open="'+(open?"1":"0")+'">'+
+        '<button class="src-chb" type="button" data-idx="'+key+'">'+
+          '<span class="src-chc">'+(open?"−":"+")+'</span>'+
+          '<b>第 '+esc(String(c.no))+' 讲</b><span class="src-chn">'+esc(c.name||"")+'</span>'+
+          '<em>'+(litn?("★"+litn+" / "+items.length):String(items.length))+'</em></button>'+
+        '<div class="src-bd">'+items.map(function(it){
+          const on=it.status==="已点亮";
+          return '<div class="src-m"><div class="src-mh"><span class="src-mt">'+esc(it.title||"")+'</span>'+
+            '<span class="src-st" data-lit="'+(on?"1":"0")+'">'+esc(it.status||"待点亮")+'</span></div>'+
+            (it.signal?'<em class="src-ms">信号 · '+esc(it.signal)+'</em>':'')+
+            (it.migrate?'<em class="src-mg">迁移 · '+esc(it.migrate)+'</em>':'')+
+          '</div>';
+        }).join("")+'</div></div>';
+    });
+  });
+  return out+'<div class="src-idx-foot">'+esc(X.sub||"")+'　大肥鱼 · 本源索引 v1 · 只在学到时点亮</div></div>';
 }
 function renderSource(){
   const box=$("#v-source"); if(!box)return;
@@ -4326,7 +4391,7 @@ function renderSource(){
         '<ul class="src-list">'+(tr.items||[]).map(function(t){return '<li>'+t+'</li>';}).join("")+'</ul>'+
       '<div class="src-foot"><em>'+esc(c.foot||"")+'</em><span class="src-no">'+esc(c.no||"01 / 12")+'</span></div>'+
     '</article>';
-  }).join("");
+  }).join("")+srcIndexHTML();
   renderMath(box);
   box.querySelectorAll("[data-sopen]").forEach(function(b){
     b.addEventListener("click",function(){
@@ -4336,6 +4401,14 @@ function renderSource(){
       w.setAttribute("data-open",SRC.open[k]?"1":"0");
       b.textContent=SRC.open[k]?"收起":"先自己想，卡住再看";
       if(SRC.open[k])renderMath(w);
+    });
+  });
+  box.querySelectorAll("[data-idx]").forEach(function(b){
+    b.addEventListener("click",function(){
+      const k=b.getAttribute("data-idx"), ch=b.parentNode;
+      SRC.open[k]=!SRC.open[k];
+      ch.setAttribute("data-open",SRC.open[k]?"1":"0");
+      const c=b.querySelector(".src-chc"); if(c)c.textContent=SRC.open[k]?"−":"+";
     });
   });
 }
@@ -6147,7 +6220,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612151551";
+  var V="202612151606";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
