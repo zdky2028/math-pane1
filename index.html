@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612151451">
+<link rel="stylesheet" href="assets/katex.css?v=202612151527">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -1615,6 +1615,48 @@ html{overflow-x:clip}
 .bk-h-t em{display:block;font-style:normal;font-size:10.6px;color:#9a8663;margin-top:3px;line-height:1.7}
 .bk-h-b{display:flex;align-items:center;gap:8px;margin-top:8px}
 .bk-x{border:none;background:none;font-size:11px;color:#a08a63;font-family:inherit;cursor:pointer;padding:4px}
+/* ---------- 【本源】 ---------- */
+#v-source{padding-bottom:44px}
+.src-motto{position:sticky;top:0;z-index:11;margin:0 0 14px;padding:9px 2px 8px;text-align:center;
+  background:rgba(252,252,250,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border-bottom:1px solid #EFE9DC;font-size:11px;letter-spacing:.05em;color:#8A8272}
+.src-load{padding:40px 0;text-align:center;font-size:12px;color:#A9A395}
+.src-card{background:#FCFCFA;border:1px solid #EAE3D4;border-radius:14px;padding:22px 18px 26px;margin-bottom:16px;
+  box-shadow:0 1px 0 rgba(90,80,60,.03)}
+.src-kicker{font-size:10px;letter-spacing:.18em;color:#A2906A}
+.src-h{font-family:"Songti SC","Source Han Serif SC",Georgia,"Times New Roman",serif;font-size:21px;line-height:1.4;
+  color:#22352C;margin:7px 0 0;font-weight:600;letter-spacing:.01em}
+.src-thin{height:1px;background:#EAE3D4;margin:15px 0 2px}
+.src-lab{display:flex;align-items:center;gap:8px;margin:22px 0 8px}
+.src-lab i{display:block;width:15px;height:1px;background:#C3B69A;flex:none}
+.src-lab b{font-size:10.8px;font-weight:600;letter-spacing:.1em;color:#8A7B5C}
+.src-tex{text-align:center;margin:12px 0;color:#23324A;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.src-tex.mid .katex{font-size:1.02em}
+@media (max-width:430px){#v-source .src-tex .katex{font-size:.9em}#v-source .src-ext-t .katex{font-size:.94em}#v-source .src-cmp-t .katex{font-size:.95em}}
+.src-why{font-size:12.4px;line-height:1.95;color:#6B665C;margin:10px 0 0}
+.src-p{font-size:13px;line-height:2;color:#3F4A42;margin:10px 0 0}
+.src-fig{display:block;width:100%;max-width:320px;margin:12px auto 2px}
+.src-fold[data-open="0"] .src-body{display:none}
+.src-more{display:inline-block;margin:6px 0 0;border:1px solid #E4DAC6;background:#FFFDF8;color:#8A7350;
+  font-family:inherit;font-size:11.5px;padding:6px 12px;border-radius:9px;cursor:pointer}
+.src-more:active{background:#F7EFE0}
+.src-quote{margin:12px 0 0;padding:11px 13px;border-left:2px solid #7E8F6E;background:#F7F8F4;
+  font-size:12.4px;line-height:1.95;color:#4C5A4C}
+.src-cmp{margin:12px 0 0;border-top:1px dashed #EFE9DC}
+.src-cmp-r{padding:10px 0;border-bottom:1px dashed #EFE9DC}
+.src-cmp-r:last-child{border-bottom:0}
+.src-cmp-t{font-size:12px;color:#23324A;overflow-x:auto;overflow-y:hidden}
+.src-cmp-x{margin-top:4px;font-size:11.5px;color:#8A8478;line-height:1.8}
+.src-ext{margin:6px 0 0;border-top:1px dashed #EFE9DC}
+.src-ext-r{display:flex;gap:9px;padding:11px 0;border-bottom:1px dashed #EFE9DC}
+.src-ext-r:last-child{border-bottom:0}
+.src-ext-n{flex:none;font-size:12px;color:#A2906A;line-height:1.7}
+.src-ext-t{font-size:11.8px;color:#23324A;overflow-x:auto;overflow-y:hidden;line-height:1.9}
+.src-ext em{display:block;font-style:normal;font-size:11px;color:#98917F;margin-top:3px;line-height:1.7}
+.src-list{margin:8px 0 0;padding-left:0;list-style:none}
+.src-list li{position:relative;padding-left:14px;font-size:12.4px;line-height:2;color:#4A5450}
+.src-list li + li{margin-top:4px}
+.src-list li::before{content:"";position:absolute;left:1px;top:.85em;width:5px;height:5px;border-radius:50%;background:#C9BE9F}
 /* 报错兜底条 */
 #crashbar{position:fixed;left:10px;right:10px;bottom:12px;z-index:9999;padding:12px 14px;border-radius:14px;
   background:#FFF9F1;border:1px solid #E7C9AE;box-shadow:0 8px 24px rgba(110,86,54,.16)}
@@ -1777,6 +1819,7 @@ font-size:10.8px;line-height:1.75;color:#6E5636}
     <button class="tab" data-view="map">🌌 星野</button>
     <button class="tab" data-view="warband">🌠 星历</button>
     <button class="tab" data-view="core">心法</button>
+    <button class="tab" data-view="source">本源</button>
     <button class="tab" data-view="health">体检</button>
   </div>
   <div class="stagebar" id="stagebar">
@@ -1801,6 +1844,7 @@ font-size:10.8px;line-height:1.75;color:#6E5636}
     <section class="view" id="v-warband" hidden></section>
     <section class="view" id="v-core" hidden></section>
     <section class="view" id="v-health" hidden></section>
+    <section class="view" id="v-source" hidden></section>
   </main>
 </div>
 </div>
@@ -3500,7 +3544,7 @@ $("#q").addEventListener("keydown",function(e){
 });
 
 /* ---------- 视图切换 ---------- */
-const VIEWS={knowledge:"#v-knowledge",errors:"#v-errors",heat:"#v-heat",map:"#v-map",warband:"#v-warband",core:"#v-core",health:"#v-health"};
+const VIEWS={knowledge:"#v-knowledge",errors:"#v-errors",heat:"#v-heat",map:"#v-map",warband:"#v-warband",core:"#v-core",health:"#v-health",source:"#v-source"};
 function showView(v){
   curView=v;
   Object.entries(VIEWS).forEach(([k,sel])=>{$(sel).hidden=(k!==v);});
@@ -3513,6 +3557,7 @@ function showView(v){
   if(v==="warband")renderWarband();
   if(v==="core")renderCore();
   if(v==="health")renderHealth();
+  if(v==="source")renderSource();
 }
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
   const v=t.dataset.view;
@@ -4195,6 +4240,83 @@ function renderCore(){
   '<div class="card"><div class="core-src">出处：抖音「背书匠APP运营小明」 · '+
     '<a href="https://www.douyin.com/video/7713545291316987769" target="_blank" rel="noopener">看原视频</a>'+
     '<br>一句话版：合书回想 → 串成一条线 → 用题验。</div></div>';
+}
+
+/* ---------- 【本源】看懂数学 ---------- */
+var SRC={loaded:false,open:{},cardId:""};
+function srcLoad(cb){
+  if(window.DATA_INTUITION){SRC.loaded=true;cb();return;}
+  const sc=document.createElement("script");
+  sc.src="data_intuition.js";
+  sc.onload=function(){SRC.loaded=true;cb();};
+  sc.onerror=function(){SRC.loaded=false;cb();};
+  document.head.appendChild(sc);
+}
+function srcMottoHTML(){
+  const m=(window.DATA_INTUITION&&window.DATA_INTUITION.motto)||"让数学能够被看见，给直觉以理性，给符号以灵魂。";
+  return '<div class="src-motto"><span>'+esc(m)+'</span></div>';
+}
+function srcLabel(t){ return '<div class="src-lab"><i></i><b>'+esc(t)+'</b></div>'; }
+function srcFold(key,n,t,inner){
+  const open=!!SRC.open[key];
+  return '<div class="src-fold" data-open="'+(open?"1":"0")+'">'+
+    '<button class="src-more" type="button" data-sopen="'+key+'">'+(open?"收起":"先自己想，卡住再看")+'</button>'+
+    '<div class="src-body">'+inner+'</div></div>';
+}
+function renderSource(){
+  const box=$("#v-source"); if(!box)return;
+  if(!SRC.loaded){
+    box.innerHTML=srcMottoHTML()+'<div class="src-load">正在铺纸…</div>';
+    srcLoad(function(){ if(curView==="source")renderSource(); });
+    return;
+  }
+  const D=window.DATA_INTUITION;
+  if(!D||!Array.isArray(D.cards)||!D.cards.length){
+    box.innerHTML=srcMottoHTML()+'<div class="src-load">本源还没有卡。</div>'; return;
+  }
+  box.innerHTML=srcMottoHTML()+D.cards.map(function(c,ci){
+    const B=c.blocks||{}, k="c"+ci, o=B.orig||{}, e=B.eye||{}, es=B.essence||{}, sv=B.solve||{}, ed=B.edge||{}, tr=B.trans||{};
+    return '<article class="src-card">'+
+      '<div class="src-kicker">'+esc(c.kicker||"")+'</div>'+
+      '<h2 class="src-h">'+esc(c.title||"")+'</h2>'+
+      '<div class="src-thin"></div>'+
+      srcLabel("01　原题 · 先看结构")+
+        '<div class="src-tex">$$'+o.tex+'$$</div>'+
+        (o.note?'<p class="src-why">'+o.note+'</p>':'')+
+        (c.fig?c.fig:'')+
+      srcLabel("02　题眼")+
+        srcFold(k+":eye","题眼",e.says||"",
+          (e.shape?'<p class="src-p">'+e.shape+'</p>':'')+
+          (e.tex?'<div class="src-tex mid">$$'+e.tex+'$$</div>':'')+
+          (e.says?'<div class="src-quote">'+e.says+'</div>':''))+
+      srcLabel("03　本质拆解")+
+        (es.p?'<p class="src-p">'+es.p+'</p>':'')+
+        (es.cmp&&es.cmp.length?'<div class="src-cmp">'+es.cmp.map(function(x){
+          return '<div class="src-cmp-r"><div class="src-cmp-t">$'+x.tex+'$</div><div class="src-cmp-x">'+x.txt+'</div></div>';
+        }).join("")+'</div>':'')+
+      srcLabel("04　关键妙解")+
+        srcFold(k+":solve","妙解",sv.tex||"",
+          (sv.tex?'<div class="src-tex">$$'+sv.tex+'$$</div>':'')+
+          (sv.ext&&sv.ext.length?'<div class="src-ext">'+sv.ext.map(function(x,n){
+            return '<div class="src-ext-r"><span class="src-ext-n">'+(String.fromCharCode(9312+n))+'</span><div><div class="src-ext-t">$'+x.tex+'$</div><em>'+x.txt+'</em></div></div>';
+          }).join("")+'</div>':''))+
+      srcLabel("05　边界与反例")+
+        '<ul class="src-list">'+(ed.items||[]).map(function(t){return '<li>'+t+'</li>';}).join("")+'</ul>'+
+      srcLabel("06　迁移")+
+        '<ul class="src-list">'+(tr.items||[]).map(function(t){return '<li>'+t+'</li>';}).join("")+'</ul>'+
+    '</article>';
+  }).join("");
+  renderMath(box);
+  box.querySelectorAll("[data-sopen]").forEach(function(b){
+    b.addEventListener("click",function(){
+      const k=b.getAttribute("data-sopen");
+      SRC.open[k]=!SRC.open[k];
+      const w=b.parentNode;
+      w.setAttribute("data-open",SRC.open[k]?"1":"0");
+      b.textContent=SRC.open[k]?"收起":"先自己想，卡住再看";
+      if(SRC.open[k])renderMath(w);
+    });
+  });
 }
 
 /* ---------- 🩺 体检（只读自检，不改数据） ---------- */
@@ -6004,7 +6126,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612151451";
+  var V="202612151527";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
