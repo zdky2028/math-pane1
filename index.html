@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612151422">
+<link rel="stylesheet" href="assets/katex.css?v=202612151451">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -1584,6 +1584,50 @@ html{overflow-x:clip}
   .wrap.flip-bg-out-f,.wrap.flip-bg-out-b,.wrap.flip-bg-in-f,.wrap.flip-bg-in-b{animation:none!important}
   .cardnav a:hover{transform:none}
 }
+/* ---------- 🩺 体检页 ---------- */
+.hp-hero h2{font-size:20px;line-height:1.35;margin:6px 0 8px;color:var(--ink)}
+.hp-hero p{font-size:12.5px;line-height:1.9;color:var(--ink2);margin:0}
+.hp-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.hp-btn{border:1px solid #E0D6C4;background:#FFF;color:#6E5636;font-size:12px;padding:8px 14px;
+  border-radius:10px;font-family:inherit;cursor:pointer}
+.hp-btn.main{background:#A9803C;border-color:#A9803C;color:#FFF}
+.hp-btn.mini{padding:5px 11px;font-size:11.5px;border-radius:9px}
+.hp-btn:active{opacity:.8}
+.hp-row{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px dashed #EFE8DA}
+.hp-row:last-child{border-bottom:0}
+.hp-dot{flex:none;width:18px;height:18px;border-radius:50%;background:#EAF2EA;color:#5E7F63;
+  font-size:11px;line-height:18px;text-align:center;margin-top:1px}
+.hp-dot.bad{background:#FBEAE3;color:#B4562E}
+.hp-b b{display:block;font-size:12.5px;font-weight:600;color:var(--ink)}
+.hp-b em{display:block;font-style:normal;font-size:11.5px;line-height:1.7;color:#B4562E;margin-top:2px;word-break:break-all}
+.hp-b s{display:block;text-decoration:none;font-size:11px;color:var(--ink3);margin-top:3px}
+.hp-lead{font-size:12px;line-height:1.9;color:var(--ink2);margin:0 0 4px}
+.hp-sc{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #EFE8DA}
+.hp-sc:last-child{border-bottom:0}
+.hp-sc .hp-b{flex:1;min-width:0}
+.hp-sc .hp-b em{color:#8a8377}
+.hp-sc .hp-b s{color:#a8a094}
+.hp-note{font-size:11.5px;line-height:1.9;color:var(--ink3)}
+/* 每周日备份提醒 */
+.bk-hint{margin:12px 0 10px;padding:11px 13px;border-radius:12px;background:rgba(200,169,106,.13);
+  border:1px solid rgba(200,169,106,.28)}
+.bk-h-t b{display:block;font-size:12.6px;color:#6E5636}
+.bk-h-t em{display:block;font-style:normal;font-size:10.6px;color:#9a8663;margin-top:3px;line-height:1.7}
+.bk-h-b{display:flex;align-items:center;gap:8px;margin-top:8px}
+.bk-x{border:none;background:none;font-size:11px;color:#a08a63;font-family:inherit;cursor:pointer;padding:4px}
+/* 报错兜底条 */
+#crashbar{position:fixed;left:10px;right:10px;bottom:12px;z-index:9999;padding:12px 14px;border-radius:14px;
+  background:#FFF9F1;border:1px solid #E7C9AE;box-shadow:0 8px 24px rgba(110,86,54,.16)}
+#crashbar .cb-t b{display:block;font-size:12.8px;color:#8C4A26}
+#crashbar .cb-t em{display:block;font-style:normal;font-size:11px;color:#a08a63;margin-top:3px}
+#crashbar .cb-b{display:flex;gap:8px;margin-top:9px}
+#crashbar .cb-b button{border:1px solid #E0D6C4;background:#FFF;color:#6E5636;font-size:11.5px;
+  padding:5px 12px;border-radius:9px;font-family:inherit;cursor:pointer}
+#crashbar .cb-m{margin-top:7px;font-size:10px;color:#b9a992;word-break:break-all;max-height:48px;overflow:hidden}
+/* 防手机左右晃 */
+html,body{overflow-x:clip;max-width:100vw}
+body{overscroll-behavior-x:none;touch-action:pan-y}
+.tabs{touch-action:pan-x}
 </style>
 <style>
 :root{color-scheme:only light}
@@ -1733,6 +1777,7 @@ font-size:10.8px;line-height:1.75;color:#6E5636}
     <button class="tab" data-view="map">🌌 星野</button>
     <button class="tab" data-view="warband">🌠 星历</button>
     <button class="tab" data-view="core">心法</button>
+    <button class="tab" data-view="health">体检</button>
   </div>
   <div class="stagebar" id="stagebar">
     <span class="sbl">题库</span>
@@ -1755,6 +1800,7 @@ font-size:10.8px;line-height:1.75;color:#6E5636}
     <section class="view" id="v-map" hidden></section>
     <section class="view" id="v-warband" hidden></section>
     <section class="view" id="v-core" hidden></section>
+    <section class="view" id="v-health" hidden></section>
   </main>
 </div>
 </div>
@@ -3454,7 +3500,7 @@ $("#q").addEventListener("keydown",function(e){
 });
 
 /* ---------- 视图切换 ---------- */
-const VIEWS={knowledge:"#v-knowledge",errors:"#v-errors",heat:"#v-heat",map:"#v-map",warband:"#v-warband",core:"#v-core"};
+const VIEWS={knowledge:"#v-knowledge",errors:"#v-errors",heat:"#v-heat",map:"#v-map",warband:"#v-warband",core:"#v-core",health:"#v-health"};
 function showView(v){
   curView=v;
   Object.entries(VIEWS).forEach(([k,sel])=>{$(sel).hidden=(k!==v);});
@@ -3466,6 +3512,7 @@ function showView(v){
   if(v==="map")renderStarmap();
   if(v==="warband")renderWarband();
   if(v==="core")renderCore();
+  if(v==="health")renderHealth();
 }
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
   const v=t.dataset.view;
@@ -3638,6 +3685,7 @@ function renderKnowledge(){
   box.innerHTML=(AT_HOME?progHTML():"")+(isChapHead?heroHTML():personaBlock("hpersona"))+
   (AT_HOME?dayHTML():'')+
   (AT_HOME?methodHTML():'')+
+  (AT_HOME?backupHintHTML():'')+
   (AT_HOME&&!(fixInfo().fix.length?1:0)?debtHTML():'')+   /* 今天先补卡时不出「巡视领地」，避免又摆一堆待办 */
   '<div class="kbar"><button class="kback" id="k-back">'+backLabel+'</button></div>'+
   (isChapHead?"":bookmarkHTML())+
@@ -3829,6 +3877,7 @@ function renderKnowledge(){
     });
   });
   renderStats();
+  try{ bindBackupHint(); }catch(e){}
 }
 
 
@@ -4148,6 +4197,119 @@ function renderCore(){
     '<br>一句话版：合书回想 → 串成一条线 → 用题验。</div></div>';
 }
 
+/* ---------- 🩺 体检（只读自检，不改数据） ---------- */
+var HCHECK_KEY="zju_health_check.v1";
+function hcGet(){
+  try{ var o=JSON.parse(localStorage.getItem(HCHECK_KEY)||"{}"); return (o&&typeof o==="object")?o:{}; }catch(e){ return {}; }
+}
+function hcSet(k){
+  var o=hcGet(); o[k]=today(); try{ localStorage.setItem(HCHECK_KEY,JSON.stringify(o)); }catch(e){}
+  renderHealth(); toast("已记为通过 · "+today());
+}
+function healthChecks(){
+  const rows=[], ids={}, dup=[], badDue=[], badStar=[], errOrph=[], dupErr=[], logBad=[];
+  (ALL||[]).forEach(function(k){ if(!k||!k.id)return; if(ids[k.id])dup.push(k.id); ids[k.id]=1; });
+  const ks=S.knowledgeStatus||{}, t=today();
+  const maxD=(function(){const d=new Date();d.setDate(d.getDate()+400);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");})();
+  const orphan=[];
+  Object.keys(ks).forEach(function(id){
+    if(!ids[id]){ orphan.push(id); return; }
+    const st=ks[id]||{};
+    if(st.due){
+      const ok=/^\d{4}-\d{2}-\d{2}$/.test(st.due);
+      if(!ok||st.due<"2025-01-01"||st.due>maxD) badDue.push(id.slice(0,12)+" · "+st.due);
+    }
+    if(st.confidence!==undefined&&st.confidence!==null){
+      const c=st.confidence;
+      if(typeof c!=="number"||isNaN(c)||c<0||c>5) badStar.push(id.slice(0,12)+" · "+c);
+    }
+  });
+  const es=S.errors||[], eIds={};
+  es.forEach(function(e){
+    if(!e||!e.id)return;
+    if(eIds[e.id])dupErr.push(e.id); eIds[e.id]=1;
+    if(e.kpId&&!ids[e.kpId]) errOrph.push((e.q||"").slice(0,14)||e.id);
+  });
+  const logs=Array.isArray(S.dailyLogs)?S.dailyLogs:[], ld={};
+  logs.forEach(function(l){
+    if(!l||!l.date)return;
+    if(ld[l.date]) logBad.push(l.date+" 重复");
+    ld[l.date]=1;
+    if(l.date>t) logBad.push(l.date+" 是未来");
+  });
+  if(logs.length>600) logBad.push("共 "+logs.length+" 条，超过上限 600");
+  const q=(function(){ try{ return planQueue(); }catch(e){ return null; } })();
+  const qBad=[];
+  if(q){
+    if(q.length>DAY_QUOTA) qBad.push("派了 "+q.length+" 张，超过配额 "+DAY_QUOTA);
+    if(q.some(function(k){return k.cold;})) qBad.push("队列里有冷宫卡");
+    if(q.some(function(k){return !ids[k.id];})) qBad.push("队列里有未知卡");
+    if(q.some(function(k,c){return c>0&&q[c-1].id===k.id;})) qBad.push("同一张卡排了两次");
+  }else qBad.push("队列计算报错");
+  rows.push({n:"卡片 id 重复",v:dup});
+  rows.push({n:"状态指向不存在的卡",v:orphan});
+  rows.push({n:"到期日越界或格式错",v:badDue});
+  rows.push({n:"星级缺失或越界",v:badStar});
+  rows.push({n:"错题挂在已不存在的卡上",v:errOrph});
+  rows.push({n:"错题 id 重复",v:dupErr});
+  rows.push({n:"今日队列异常",v:qBad});
+  rows.push({n:"日记日期异常",v:logBad});
+  return rows;
+}
+function renderHealth(){
+  const box=$("#v-health"); if(!box)return;
+  const rows=healthChecks(), bad=rows.filter(function(r){return r.v.length;});
+  const hc=hcGet();
+  const sc=[{k:"d1",t:"断 1 天",d:"昨天欠了 3 张 → 首页出现「先补昨天」一行，队列仍是 3 张，新卡顺延"},
+    {k:"d2",t:"连断 2 天以上",d:"更早的欠账从队列淡出，只留「已放下」一句，不占今天的 3 张"},
+    {k:"d3",t:"周日清零",d:"结算日不推新卡，本周未补的在结算日放下，不跨周"}];
+  box.innerHTML=
+  '<div class="card hp-hero">'+
+    '<div class="crumb">体检 · 只读自检</div>'+
+    '<h2>'+(bad.length?"发现 "+bad.length+" 项要看看":"8 项全正常")+'</h2>'+
+    '<p>只报告，不自动改。哪项红了，你确认后再动；改调度逻辑之前，先点「导出备份」留一份。</p>'+
+    '<div class="hp-btns"><button class="hp-btn main" type="button" id="hp-export">导出 JSON 备份</button>'+
+      '<button class="hp-btn" type="button" id="hp-rerun">重跑一遍</button></div>'+
+  '</div>'+
+  '<div class="card"><div class="section-title">数据自检 · 8 项</div>'+
+    rows.map(function(r){
+      const ok=!r.v.length;
+      return '<div class="hp-row"><span class="hp-dot'+(ok?"":" bad")+'">'+(ok?"✓":"!")+'</span>'+
+        '<div class="hp-b"><b>'+esc(r.n)+'</b>'+(ok?"":'<em>'+esc(r.v.slice(0,3).join(" · "))+(r.v.length>3?" 等 "+r.v.length+" 处":"")+'</em>')+'</div></div>';
+    }).join("")+
+  '</div>'+
+  '<div class="card"><div class="section-title">三个手测场景 · 改完调度过一遍</div>'+
+    '<p class="hp-lead">点「我验过」记下日期。不改代码不用跑；改完队列、补卡或结算逻辑，三个都过一遍再推送。</p>'+
+    sc.map(function(x){
+      return '<div class="hp-sc"><div class="hp-b"><b>'+esc(x.t)+'</b><em>'+esc(x.d)+'</em>'+
+        '<s>上次：'+(hc[x.k]?esc(hc[x.k]):"还没验")+'</s></div>'+
+        '<button class="hp-btn mini" type="button" data-hc="'+x.k+'">我验过</button></div>';
+    }).join("")+
+  '</div>'+
+  '<div class="card"><div class="hp-note">'+
+    '备份放在手机本地等于没有备份：每周日首页会提醒一次，把导出的 JSON 发到微信「文件传输助手」。'+
+    '<br>不做自动修复、不做云端同步、不接监控平台——够用就行。</div></div>';
+  const ex=$("#hp-export"); if(ex)ex.addEventListener("click",function(){ exportAll(); });
+  const rr=$("#hp-rerun"); if(rr)rr.addEventListener("click",function(){ renderHealth(); toast("已重跑"); });
+  box.querySelectorAll("[data-hc]").forEach(function(b){
+    b.addEventListener("click",function(){ hcSet(b.getAttribute("data-hc")); });
+  });
+}
+
+/* 每周日：备份提醒（点过就算，一天只提一次） */
+function backupHintHTML(){
+  if(!isSettleDay())return "";
+  try{ if(localStorage.getItem("zju_bk_hint")===today()) return ""; }catch(e){}
+  return '<div class="bk-hint" id="bk-hint"><div class="bk-h-t"><b>本周日 · 导出一份备份</b>'+
+    '<em>发到微信「文件传输助手」或网盘，别只留在手机上</em></div>'+
+    '<div class="bk-h-b"><button class="hp-btn mini" type="button" id="bk-do">导出</button>'+
+    '<button class="bk-x" type="button" id="bk-no">今天不导</button></div></div>';
+}
+function bindBackupHint(){
+  const d=$("#bk-do"), n=$("#bk-no");
+  if(d)d.onclick=function(){ try{localStorage.setItem("zju_bk_hint",today());}catch(e){} exportAll(); const h=$("#bk-hint"); if(h)h.remove(); };
+  if(n)n.onclick=function(){ try{localStorage.setItem("zju_bk_hint",today());}catch(e){} const h=$("#bk-hint"); if(h)h.remove(); };
+}
 function debtHTML(){
   const list=debtList();
   if(!list.length){
@@ -5801,6 +5963,29 @@ renderMailLine();
     showView(v);
   }
 })();
+/* 全局报错兜底：出错别白屏，给一条能自救的路 */
+(function(){
+  function show(ev){
+    try{
+      if(document.getElementById("crashbar"))return;
+      if(sessionStorage.getItem("zju_crash_off")==="1")return;
+      var d=document.createElement("div");
+      d.id="crashbar";
+      d.innerHTML='<div class="cb-t"><b>页面出了点问题</b><em>数据还在本机，先导一份备份再刷新</em></div>'+
+        '<div class="cb-b"><button type="button" id="cb-exp">导出备份</button><button type="button" id="cb-x">知道了</button></div>'+
+        '<div class="cb-m"></div>';
+      document.body.appendChild(d);
+      var m=d.querySelector(".cb-m");
+      if(m)m.textContent=(ev&&(ev.message||ev.reason&&ev.reason.message))||"未知错误";
+      var ex=d.querySelector("#cb-exp");
+      if(ex)ex.onclick=function(){ try{ if(typeof exportAll==="function")exportAll(); }catch(e){} };
+      var x=d.querySelector("#cb-x");
+      if(x)x.onclick=function(){ try{sessionStorage.setItem("zju_crash_off","1");}catch(e){} d.remove(); };
+    }catch(e){}
+  }
+  window.addEventListener("error",show);
+  window.addEventListener("unhandledrejection",show);
+})();
 (async function(){
   const remote=await idbGet();
   if(!remote||!Array.isArray(remote.errors)){idbReady=true;idbPut(S);return;}
@@ -5819,7 +6004,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612151422";
+  var V="202612151451";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
