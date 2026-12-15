@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612131005">
+<link rel="stylesheet" href="assets/katex.css?v=202612151422">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -1602,6 +1602,12 @@ body{background-color:#FCFCFA!important}
   background:rgba(255,255,255,.5);border:1px solid rgba(200,169,106,.2);white-space:nowrap}
 .daybar .dc.on{color:#A9803C;border-color:rgba(200,169,106,.42);text-decoration:line-through;opacity:.7}
 .daybar .dc-cal{margin-left:auto;background:transparent;border:none;color:#A9803C;padding:2px 1px;font-size:10.5px;cursor:pointer}
+.daybar .db-fix{margin-top:8px;padding:7px 9px;border-radius:9px;background:rgba(200,169,106,.12);
+font-size:10.8px;line-height:1.75;color:#6E5636}
+.daybar .db-fix b{font-weight:600;color:#A9803C}
+.daybar .db-fix em{font-style:normal;display:block;color:#a08a63;font-size:10.2px;margin-top:2px}
+.daybar .db-deep{margin-top:5px;font-size:10.2px;color:#a8a094;line-height:1.7}
+.core-lead{font-size:12.5px;line-height:1.9;color:#6b6459;margin:0 0 6px}
 .pwk{border:1px solid var(--line);border-radius:10px;margin:7px 0;overflow:hidden;background:rgba(255,255,255,.5)}
 .pwh{display:flex;align-items:baseline;gap:7px;padding:9px 11px;cursor:pointer}
 .pwh b{font-size:11.5px;color:#A9803C;letter-spacing:.5px;flex:none}
@@ -3632,7 +3638,7 @@ function renderKnowledge(){
   box.innerHTML=(AT_HOME?progHTML():"")+(isChapHead?heroHTML():personaBlock("hpersona"))+
   (AT_HOME?dayHTML():'')+
   (AT_HOME?methodHTML():'')+
-  (AT_HOME?debtHTML():'')+
+  (AT_HOME&&!(fixInfo().fix.length?1:0)?debtHTML():'')+   /* 今天先补卡时不出「巡视领地」，避免又摆一堆待办 */
   '<div class="kbar"><button class="kback" id="k-back">'+backLabel+'</button></div>'+
   (isChapHead?"":bookmarkHTML())+
   '<div class="crumb">'+ch.subject.name+' · '+(ch.subject.stage==="强化"?"专题 ":"第 ")+ch.no+(ch.subject.stage==="强化"?"":" 讲")+' / '+esc(ch.name)+' / <span style="color:var(--ink2)">'+esc(k.title)+'</span></div>'+
@@ -3961,6 +3967,7 @@ function planQueue(n){
         if(st.due){
           const over=smDaySince(st.due);
           if(over<0)return;                 /* 还没到期，不打扰 */
+          if(over>=2&&!st.lastOpen)return;  /* 连断两天以上：更早的欠账淡出，不催也不加量 */
           cand.push({k:k,over:over,isNew:false});
         }else{
           if((Number(st.confidence)||0)>=4)return;   /* 老数据：四星以上仍按旧规则不派 */
@@ -3993,6 +4000,26 @@ function settleHTML(){
     '<div class="db-l"><span class="dc">只做题，不推进度</span><span class="dc">把这周发虚的挑出来重做</span>'+
     (STAGE==="基础"?'<span class="dc dc-cal" id="dcal">日历 ›</span>':'')+'</div></div>';
 }
+function fixInfo(){
+  /* 补卡队列：断一天只补昨天那几张（替换新卡，不叠加）；更早的只计数，不催 */
+  var t=today(),fix=[],deep=0,skip=false;
+  if(!lastActiveDay())skip=true;          /* 启动期豁免：还没有有效记录，直接按今天重新起算 */
+  if(skip)return {fix:fix,deep:deep,skip:true};
+  DATA.subjects.forEach(function(sub){
+    if(stageOf(sub)!==STAGE)return;
+    sub.chapters.forEach(function(ch){
+      ch.kps.forEach(function(k){
+        if(k.cold)return;
+        var st=S.knowledgeStatus[k.id]||{};
+        if(!st.due||st.lastOpen===t)return;
+        var over=smDaySince(st.due);
+        if(over===1&&fix.length<3)fix.push(k);
+        else if(over>=2&&!st.lastOpen)deep++;
+      });
+    });
+  });
+  return {fix:fix,deep:deep,skip:false};
+}
 function dayHTML(){
   AT_HOME_DRAWN=true;
   var ps=preStartDays();
@@ -4024,8 +4051,18 @@ function dayHTML(){
     var st=S.knowledgeStatus[k.id]||{};
     return '<span class="dc'+(st.lastOpen===t?" on":"")+'">'+esc(plain(k.title))+'</span>';
   }).join("");
+  var fi=fixInfo(),fixLine="";
+  if(fi.fix.length){
+    fixLine='<div class="db-fix"><b>先补昨天 '+fi.fix.length+' 张</b>：'+
+      fi.fix.map(function(k){return esc(plain(k.title));}).join(" · ")+
+      '<em>新卡顺延，今天不加量</em></div>';
+  }
+  if(fi.deep){
+    fixLine+='<div class="db-deep">更早欠的 '+fi.deep+' 张已放下 · 不催、不扣 XP，后面真题里再重逢</div>';
+  }
   return '<div class="daybar" id="daybar" data-kp="'+target.id+'">'+
     '<div class="db-h"><b>⏰ '+head+'</b>'+(dim?'<em>'+dim+'</em>':'')+'<span class="db-go">'+go+'</span></div>'+
+    fixLine+
     '<div class="db-l">'+names+(STAGE==="基础"?'<span class="dc dc-cal" id="dcal">日历 ›</span>':'')+'</div></div>';
 }
 function debtList(){
@@ -4093,6 +4130,18 @@ function renderCore(){
       '<em>先自己在心里顺一遍，再展开卡片核对；直接看答案等于白复习。</em></div></div>'+
     '<div class="core-apply"><div class="core-n">C</div><div><b>真题坐标 → 按考频出题，错的进暗礁</b>'+
       '<em>真题坐标就是你的考频表；做错的自动排进 1→3→7 天队列。</em></div></div>'+
+  '</div>'+
+  '<div class="card">'+
+    '<div class="section-title">补卡规矩 · 别让积压滚成雪球</div>'+
+    '<p class="core-lead">卡只有一天补的机会。第二天还不补，就不再跟它较劲——积压不是资产，是负债。</p>'+
+    '<div class="core-apply"><div class="core-n">1</div><div><b>断一天：隔天只补昨天那几张</b>'+
+      '<em>最多 3 张，今天的新卡整体顺延 1 天，整个队列往后挪。补是替换，不是叠加，绝不同时做 6 张。</em></div></div>'+
+    '<div class="core-apply"><div class="core-n">2</div><div><b>连断两天以上：只补最近一天</b>'+
+      '<em>更早的自动进冷宫——不报警、不扣 XP、不进热力图，只淡出。缺的基础靠后面的真题和错题自然重逢。</em></div></div>'+
+    '<div class="core-apply"><div class="core-n">3</div><div><b>周日结算日：清零，不跨周</b>'+
+      '<em>这一周没补完的，在结算日真的放下，下周重新开。别为了清账熬夜，也别搞报复性清仓。</em></div></div>'+
+    '<div class="core-apply"><div class="core-n">4</div><div><b>启动期豁免：刚起步不算欠债</b>'+
+      '<em>昨天没有有效记录、也还没进入正式节奏的，今天直接从今天算起，不背昨天的账。</em></div></div>'+
   '</div>'+
   '<div class="card"><div class="core-src">出处：抖音「背书匠APP运营小明」 · '+
     '<a href="https://www.douyin.com/video/7713545291316987769" target="_blank" rel="noopener">看原视频</a>'+
@@ -5770,7 +5819,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612131005";
+  var V="202612151422";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
