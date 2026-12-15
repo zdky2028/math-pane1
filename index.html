@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612151714">
+<link rel="stylesheet" href="assets/katex.css?v=202612151911">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -1710,6 +1710,28 @@ html{overflow-x:clip}
 .src-card[data-hi="1"]{box-shadow:0 0 0 2px #C08A34 inset;transition:box-shadow .3s}
 .src-idx-foot{margin-top:18px;padding-top:9px;border-top:1px solid #D2C9B2;font-size:9.8px;color:#7C8571;line-height:1.7}
 @media (max-width:430px){#v-source .src-tex .katex{font-size:.9em}#v-source .src-ext-t .katex{font-size:.93em}#v-source .src-cmp-t .katex{font-size:.95em}}
+/* 🎁 玄策皮肤 · 打卡奖励 */
+.sk-card{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.sk-h{display:flex;align-items:baseline;gap:8px}
+.sk-tag{font-size:12.5px;color:#25493B;font-weight:600;letter-spacing:.02em}
+.sk-n{margin-left:auto;font-size:11.5px;color:var(--ink3)}
+.sk-n b{font-size:14px;color:#C08A34}
+.sk-dots{display:flex;gap:5px;margin:10px 0 8px}
+.sk-dot{flex:1;height:8px;border-radius:4px;background:#EFE7D6;border:1px solid #E1D6BF}
+.sk-dot.on{background:linear-gradient(90deg,#2E6B4F,#C08A34);border-color:transparent}
+.sk-tip{font-size:11px;color:var(--ink3);line-height:1.7;margin:0}
+.sk-act{display:flex;gap:8px;margin-top:9px}
+.sk-btn{border:1px solid #2E6B4F;background:#25493B;color:#F6F1E3;font-size:11.5px;padding:6px 12px;
+  border-radius:9px;font-family:inherit;cursor:pointer}
+.sk-face{position:relative;border-radius:16px;padding:18px 16px 16px;margin:0 0 12px;overflow:hidden;
+  background:linear-gradient(140deg,#1D3B31 0%,#2E6B4F 52%,#8E6A2C 100%);color:#F6F1E3}
+.sk-face::after{content:"";position:absolute;right:-30px;top:-40px;width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle,rgba(246,241,227,.16),transparent 70%)}
+.sk-face .sf-k{font-size:10px;letter-spacing:.24em;opacity:.8}
+.sk-face .sf-n{font-family:"Songti SC","STSong",serif;font-size:27px;margin:6px 0 2px;letter-spacing:.06em}
+.sk-face .sf-s{font-size:11.5px;opacity:.9;line-height:1.7}
+.sk-face .sf-r{margin-top:12px;font-size:10.5px;letter-spacing:.06em;opacity:.86}
+.sk-face.off{background:linear-gradient(140deg,#3A4038,#5D6455 60%,#8A8474)}
 /* 报错兜底条 */
 #crashbar{position:fixed;left:10px;right:10px;bottom:12px;z-index:9999;padding:12px 14px;border-radius:14px;
   background:#FFF9F1;border:1px solid #E7C9AE;box-shadow:0 8px 24px rgba(110,86,54,.16)}
@@ -3190,6 +3212,7 @@ function renderWarband(){
           (next?'　距「'+next.n+'」还差 '+Math.max(0,next.min-w.activeDays)+' 天':'　已达最高，稳住')+'</div>'+
         '<div class="sub">🛡️ 护盾 '+w.shields+'/'+WB_SHIELD_MAX+' · 连续 7 天得 1 张，断签自动抵扣</div></div>'+
         '<div class="wb-xp"><b>'+w.xp+'</b><span>可用 XP</span></div></div>'+
+      skinWallHTML()+
       '<div class="wb-two"><button class="wb-rep" id="wb-rep">📊 月度报告</button>'+
       '<button class="wb-settle" id="wb-do"'+(settled?" disabled":"")+'>'+
         (settled?"今日已收工，早点休息":"🌙 结束今日复盘，生成记录")+'</button></div>'+
@@ -3332,7 +3355,8 @@ function wbSettle(){
     if(p.gainShield&&w.shields<WB_SHIELD_MAX)w.shields+=1;
     w.activeDays=(Number(w.activeDays)||0)+1;
     w.lastSettleDate=d;
-    save();wbPlan=null;$("#night")?.classList.remove("on");
+    save();wbPlan=null;
+    if(skinMaybeClaim())toast("🎁 连续 14 天达成，玄策皮肤券已到手！",true);$("#night")?.classList.remove("on");
     if(rtTopModal()){try{history.back();}catch(e){}}
     wbToday();renderWarband();
     if(p.useShield)toast("🛡️ 消耗 "+p.useShield+" 个护盾，保住了连续记录！",true);
@@ -3341,6 +3365,97 @@ function wbSettle(){
     else toast("记录已入账，晚安",true);
   }catch(err){console.warn("wbSettle",err);}
 }
+
+/* ---------- 🎁 玄策皮肤 · 连续打卡 14 天 ---------- */
+var SKIN_GOAL=14;
+function skinGet(){
+  if(!S.skin||typeof S.skin!=="object")S.skin={makeupDays:[],claimed:false,no:"",at:""};
+  const k=S.skin;
+  if(!Array.isArray(k.makeupDays))k.makeupDays=[];
+  k.makeupDays=k.makeupDays.filter(function(x){return typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x);});
+  k.claimed=!!k.claimed;k.no=k.no||"";k.at=k.at||"";
+  return k;
+}
+function skinPrevYmd(d){const x=new Date(d+"T00:00:00");x.setDate(x.getDate()-1);return ymd(x);}
+function skinSet(){
+  const set={};
+  (Array.isArray(S.dailyLogs)?S.dailyLogs:[]).forEach(function(l){if(l&&l.date)set[l.date]=1;});
+  skinGet().makeupDays.forEach(function(d){set[d]=1;});
+  return set;
+}
+function skinStreak(){
+  const set=skinSet(), k=skinGet();
+  let d=today();
+  if(!set[d]){ d=skinPrevYmd(d); if(!set[d])return {n:0,hole:""}; }
+  let n=0, hole="";
+  for(let i=0;i<400;i++){
+    if(set[d])n++;
+    else if(hole==="")hole=d;          /* 断一天：留作补卡位 */
+    else break;
+    d=skinPrevYmd(d);
+  }
+  return {n:n,hole:hole};
+}
+function skinMaybeClaim(){
+  const k=skinGet(), r=skinStreak();
+  if(k.claimed||r.n<SKIN_GOAL)return false;
+  k.claimed=true;k.at=today();
+  k.no="CN-"+today().replace(/-/g,"")+"-"+String(Math.floor(Math.random()*9000)+1000);
+  try{save();}catch(e){}
+  return true;
+}
+function skinDotsHTML(n,goal){
+  let out="";
+  for(let i=0;i<(goal||SKIN_GOAL);i++)out+='<i class="sk-dot'+(i<n?" on":"")+'"></i>';
+  return out;
+}
+function skinHTML(){
+  const k=skinGet(), r=skinStreak(), n=r.n;
+  if(skinMaybeClaim())return skinHTML();
+  const left=Math.max(0,SKIN_GOAL-n);
+  const holeBtn=(!k.claimed&&r.hole&&!k.makeupDays.length)
+    ? '<div class="sk-act"><button class="sk-btn" data-skmakeup="1">用补卡券补上 '+r.hole.slice(5)+'</button></div>'
+    : '';
+  return '<div class="sk-card" id="sk-card">'+
+    '<div class="sk-h"><span class="sk-tag">🎁 玄策皮肤 · 连续打卡</span>'+
+      '<span class="sk-n"><b>'+Math.min(n,SKIN_GOAL)+'</b> / '+SKIN_GOAL+' 天</span></div>'+
+    '<div class="sk-dots">'+skinDotsHTML(Math.min(n,SKIN_GOAL))+'</div>'+
+    '<p class="sk-tip">'+(k.claimed
+        ? '皮肤券已到手 · 编号 '+esc(k.no)+' · 生成于 '+esc(k.at)
+        : '连续打卡满 14 天到手；断一天可用 1 次补卡，断两天从头再来。还差 '+left+' 天。')+'</p>'+
+    holeBtn+'</div>';
+}
+function skinWallHTML(){
+  const k=skinGet(), r=skinStreak(), n=Math.min(r.n,SKIN_GOAL);
+  const face=(k.claimed
+    ? '<div class="sk-face"><div class="sf-k">SKIN TICKET · 已到手</div><div class="sf-n">玄策 · 皮肤券</div>'+
+      '<div class="sf-s">连续打卡 '+SKIN_GOAL+' 天，达成。</div>'+
+      '<div class="sf-r">券号 '+esc(k.no)+' · '+esc(k.at)+' · 截图即可兑现</div></div>'
+    : '<div class="sk-face off"><div class="sf-k">SKIN TICKET · 未到手</div><div class="sf-n">玄策 · 皮肤券</div>'+
+      '<div class="sf-s">还差 '+(SKIN_GOAL-n)+' 天，进度 '+n+' / '+SKIN_GOAL+'。</div>'+
+      '<div class="sf-r">断一天可用 1 次补卡 · 断两天从头开始</div></div>');
+  const holeBtn=(!k.claimed&&r.hole&&!k.makeupDays.length)
+    ? '<button class="sk-btn" data-skmakeup="1" style="margin-top:10px">用补卡券补上 '+r.hole.slice(5)+'</button>' : '';
+  return '<div class="wb-sec"><h4>🎁 玄策皮肤 · 连续 14 天</h4>'+
+    '<p class="tip">每天「结束今日复盘，生成记录」算一次打卡。满 14 天自动发券，券号和日期固定下来。</p>'+
+    face+
+    '<div class="sk-dots">'+skinDotsHTML(n)+'</div>'+
+    '<p class="sk-tip" style="margin:8px 0 0">打卡日历（近 14 次）：'+((Array.isArray(S.dailyLogs)?S.dailyLogs:[]).slice(-14).map(function(l){return esc(String(l.date).slice(5));}).join(" · ")||"还没有记录")+'</p>'+
+    holeBtn+'</div>';
+}
+function skinMakeup(d){
+  const k=skinGet();
+  if(k.claimed||k.makeupDays.length||!d)return;
+  k.makeupDays=[d];
+  save();toast("补卡成功，连续天数保住了",true);
+  if(typeof renderKnowledge==="function"&&AT_HOME)renderKnowledge();
+  if(curView==="warband")renderWarband();
+}
+document.addEventListener("click",function(e){
+  const b=e.target.closest&&e.target.closest("[data-skmakeup]");
+  if(!b)return;
+  const r=skinStreak();skinMakeup(r.hole);
+});
 
 function statusOf(id){
   const st=S.knowledgeStatus[id];
@@ -3782,6 +3897,7 @@ function renderKnowledge(){
   var isChapHead=(ch.kps[0]&&ch.kps[0].id===k.id);
   box.innerHTML=(AT_HOME?progHTML():"")+(isChapHead?heroHTML():personaBlock("hpersona"))+
   (AT_HOME?dayHTML():'')+
+  (AT_HOME?skinHTML():'')+
   (AT_HOME?methodHTML():'')+
   (AT_HOME?backupHintHTML():'')+
   (AT_HOME&&!(fixInfo().fix.length?1:0)?debtHTML():'')+   /* 今天先补卡时不出「巡视领地」，避免又摆一堆待办 */
@@ -6256,7 +6372,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612151714";
+  var V="202612151911";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
