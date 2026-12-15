@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612151708">
+<link rel="stylesheet" href="assets/katex.css?v=202612151714">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -1672,12 +1672,18 @@ html{overflow-x:clip}
   border-top:1px solid #D2C9B2;font-size:9.8px;color:#7C8571;line-height:1.6}
 .src-foot em{font-style:normal}
 .src-no{flex:none;font-size:10px;letter-spacing:.08em;color:#25493B;font-weight:600}
-/* 母题地图索引 */
-.src-idx{margin-top:38px;padding-top:20px;border-top:1.5px solid #25493B}
-.src-idx-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.src-idx-h h3{margin:0;font-family:"Songti SC","STSong",serif;font-size:21px;font-weight:600;letter-spacing:.03em;color:#1D3B31}
-.src-idx-h span{flex:none;font-size:10.5px;letter-spacing:.06em;color:#25493B;font-weight:600}
-.src-idx-note{margin-top:7px;font-size:11.2px;color:#7C8571;line-height:1.85}
+/* 母题地图索引（开头 · 默认折叠） */
+.src-idx{margin:4px 0 30px;padding-bottom:16px;border-bottom:1.5px solid #25493B}
+.src-idx[data-open="0"] .src-idx-body{display:none}
+.src-idx-tog{display:flex;align-items:baseline;gap:8px;width:100%;padding:0;background:none;border:0;
+  font-family:inherit;text-align:left;cursor:pointer;color:#1D3B31}
+.src-idx-tog .src-chc{font-size:13px;width:12px;top:0}
+.src-idx-h b{font-family:"Songti SC","STSong",serif;font-size:19px;font-weight:600;letter-spacing:.03em}
+.src-idx-h em{font-style:normal;font-size:10.5px;letter-spacing:.05em;color:#25493B;margin-left:10px}
+.src-idx-h{display:flex;align-items:baseline;gap:2px;flex-wrap:wrap}
+
+
+.src-idx-note{margin-top:9px;font-size:11.2px;color:#7C8571;line-height:1.85}
 .src-part{display:flex;align-items:baseline;gap:8px;margin-top:22px;padding-bottom:5px;border-bottom:1px solid #D2C9B2;
   font-size:11px;letter-spacing:.16em;color:#22483A;font-weight:600}
 .src-part em{font-style:normal;letter-spacing:.02em;font-size:10px;color:#8C9279;font-weight:400}
@@ -1702,7 +1708,7 @@ html{overflow-x:clip}
 .src-m.has-card:hover .src-mt{color:#25493B}
 .src-m.has-card .src-st[data-lit="1"]{background:#25493B;color:#F6F1E3}
 .src-card[data-hi="1"]{box-shadow:0 0 0 2px #C08A34 inset;transition:box-shadow .3s}
-.src-idx-foot{margin-top:16px;padding-top:9px;border-top:1px solid #D2C9B2;font-size:9.8px;color:#7C8571;line-height:1.7}
+.src-idx-foot{margin-top:18px;padding-top:9px;border-top:1px solid #D2C9B2;font-size:9.8px;color:#7C8571;line-height:1.7}
 @media (max-width:430px){#v-source .src-tex .katex{font-size:.9em}#v-source .src-ext-t .katex{font-size:.93em}#v-source .src-cmp-t .katex{font-size:.95em}}
 /* 报错兜底条 */
 #crashbar{position:fixed;left:10px;right:10px;bottom:12px;z-index:9999;padding:12px 14px;border-radius:14px;
@@ -4291,7 +4297,7 @@ function renderCore(){
 
 /* ---------- 【本源】看懂数学 ---------- */
 var SRC={loaded:false,open:{},cardId:""};
-var SRC_VER="20261215a";
+var SRC_VER="20261215b";
 function srcLoad(cb){
   if(window.DATA_INTUITION&&window.DATA_INTUITION_INDEX){SRC.loaded=true;cb();return;}
   function done(){SRC.loaded=true;cb();}
@@ -4328,9 +4334,12 @@ function srcIndexHTML(){
   const isLit=function(it){ return it.status==="已点亮"||mids[it.id]; };
   let litTotal=0;
   X.parts.forEach(function(p){ (p.chapters||[]).forEach(function(c){ (c.items||[]).forEach(function(it){ if(isLit(it))litTotal++; }); }); });
-  const total=X.total||0;
-  let out='<div class="src-idx"><div class="src-idx-h"><h3>母题地图</h3><span>已点亮 '+litTotal+' / '+total+'</span></div>'+
-    '<div class="src-idx-note">'+esc(X.motto||"")+'</div>';
+  const total=X.total||0, openAll=!!SRC.open["idxmain"];
+  let out='<div class="src-idx" data-open="'+(openAll?"1":"0")+'">'+
+    '<button class="src-idx-tog" type="button" data-idxmain="1">'+
+      '<span class="src-chc">'+(openAll?"−":"+")+'</span>'+
+      '<span class="src-idx-h"><b>母题地图</b><em>已点亮 '+litTotal+' / '+total+' · 30 讲</em></span></button>'+
+    '<div class="src-idx-body"><div class="src-idx-note">'+esc(X.motto||"")+'</div>';
   X.parts.forEach(function(p,pi){
     out+='<div class="src-part">'+esc(p.name||"")+(p.count?'<em>'+esc(p.count)+'</em>':'')+'</div>';
     (p.chapters||[]).forEach(function(c,ci){
@@ -4353,7 +4362,7 @@ function srcIndexHTML(){
         }).join("")+'</div></div>';
     });
   });
-  return out+'<div class="src-idx-foot">'+esc(X.sub||"")+'　本源索引 v1 · 有卡才算点亮</div></div>';
+  return out+'<div class="src-idx-foot">'+esc(X.sub||"")+'　本源索引 v1 · 有卡才算点亮</div></div></div>';
 }
 function renderSource(){
   const box=$("#v-source"); if(!box)return;
@@ -4366,7 +4375,7 @@ function renderSource(){
   if(!D||!Array.isArray(D.cards)||!D.cards.length){
     box.innerHTML=srcMottoHTML()+'<div class="src-load">本源还没有卡。</div>'; return;
   }
-  box.innerHTML=srcMottoHTML()+D.cards.map(function(c,ci){
+  box.innerHTML=srcMottoHTML()+srcIndexHTML()+D.cards.map(function(c,ci){
     const B=c.blocks||{}, k="c"+ci, o=B.orig||{}, e=B.eye||{}, es=B.essence||{}, sv=B.solve||{}, ed=B.edge||{}, tr=B.trans||{};
     const panels=(es.cmp||[]).map(function(x,n){
       return '<div class="src-panel'+(n%2?" blue":" warm")+'"><div class="src-pt">$'+x.tex+'$</div>'+
@@ -4402,7 +4411,7 @@ function renderSource(){
         '<ul class="src-list">'+(tr.items||[]).map(function(t){return '<li>'+t+'</li>';}).join("")+'</ul>'+
       '<div class="src-foot"><em>'+esc(c.foot||"")+'</em><span class="src-no">'+esc(c.no||"01 / 12")+'</span></div>'+
     '</article>';
-  }).join("")+srcIndexHTML();
+  }).join("");
   renderMath(box);
   box.querySelectorAll("[data-sopen]").forEach(function(b){
     b.addEventListener("click",function(){
@@ -4412,6 +4421,13 @@ function renderSource(){
       w.setAttribute("data-open",SRC.open[k]?"1":"0");
       b.textContent=SRC.open[k]?"收起":"先自己想，卡住再看";
       if(SRC.open[k])renderMath(w);
+    });
+  });
+  box.querySelectorAll("[data-idxmain]").forEach(function(b){
+    b.addEventListener("click",function(){
+      SRC.open["idxmain"]=!SRC.open["idxmain"];
+      b.parentNode.setAttribute("data-open",SRC.open["idxmain"]?"1":"0");
+      const c=b.querySelector(".src-chc"); if(c)c.textContent=SRC.open["idxmain"]?"−":"+";
     });
   });
   box.querySelectorAll("[data-goto]").forEach(function(r){
@@ -6240,7 +6256,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612151708";
+  var V="202612151714";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
