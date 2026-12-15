@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612151639">
+<link rel="stylesheet" href="assets/katex.css?v=202612151652">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -1698,6 +1698,10 @@ html{overflow-x:clip}
 .src-st[data-lit="0"]{background:transparent;border:1px solid #D5CCB6;color:#9A9D8C}
 .src-ms{display:block;font-style:normal;font-size:11px;color:#5D6B5E;line-height:1.8;margin-top:3px}
 .src-mg{display:block;font-style:normal;font-size:10.6px;color:#8C9279;line-height:1.7;margin-top:2px}
+.src-m.has-card{cursor:pointer}
+.src-m.has-card:hover .src-mt{color:#25493B}
+.src-m.has-card .src-st[data-lit="1"]{background:#25493B;color:#F6F1E3}
+.src-card[data-hi="1"]{box-shadow:0 0 0 2px #C08A34 inset;transition:box-shadow .3s}
 .src-idx-foot{margin-top:16px;padding-top:9px;border-top:1px solid #D2C9B2;font-size:9.8px;color:#7C8571;line-height:1.7}
 @media (max-width:430px){#v-source .src-tex .katex{font-size:.9em}#v-source .src-ext-t .katex{font-size:.93em}#v-source .src-cmp-t .katex{font-size:.95em}}
 /* 报错兜底条 */
@@ -4339,8 +4343,9 @@ function srcIndexHTML(){
           '<em>'+(litn?("★"+litn+" / "+items.length):String(items.length))+'</em></button>'+
         '<div class="src-bd">'+items.map(function(it){
           const on=isLit(it);
-          return '<div class="src-m"><div class="src-mh"><span class="src-mt">'+esc(it.title||"")+'</span>'+
-            '<span class="src-st" data-lit="'+(on?"1":"0")+'">'+(on?"已点亮":esc(it.status||"待点亮"))+'</span></div>'+
+          return '<div class="src-m'+(on?" has-card":"")+'"'+(on?' data-goto="src-'+esc(it.id)+'"':'')+'>'+
+            '<div class="src-mh"><span class="src-mt">'+esc(it.title||"")+'</span>'+
+            '<span class="src-st" data-lit="'+(on?"1":"0")+'">'+(on?"看卡 ›":esc(it.status||"待点亮"))+'</span></div>'+
             (it.signal?'<em class="src-ms">信号 · '+esc(it.signal)+'</em>':'')+
             (it.migrate?'<em class="src-mg">迁移 · '+esc(it.migrate)+'</em>':'')+
           '</div>';
@@ -4366,7 +4371,7 @@ function renderSource(){
       return '<div class="src-panel'+(n%2?" blue":" warm")+'"><div class="src-pt">$'+x.tex+'$</div>'+
         '<div class="src-px">'+x.txt+'</div></div>';
     }).join("");
-    return '<article class="src-card">'+
+    return '<article class="src-card" data-mid="'+esc(c.mid||"")+'" id="src-'+(c.mid||("c"+ci))+'">'+
       '<div class="src-head"><span class="src-chip">'+esc(c.kicker||"")+'</span>'+
         '<span class="src-meta">'+esc(c.meta||"MatNoble · 数学直觉")+'</span></div>'+
       '<h2 class="src-h">'+esc(c.title||"")+'</h2>'+
@@ -4406,6 +4411,15 @@ function renderSource(){
       w.setAttribute("data-open",SRC.open[k]?"1":"0");
       b.textContent=SRC.open[k]?"收起":"先自己想，卡住再看";
       if(SRC.open[k])renderMath(w);
+    });
+  });
+  box.querySelectorAll("[data-goto]").forEach(function(r){
+    r.addEventListener("click",function(){
+      const id=r.getAttribute("data-goto"), el=document.getElementById(id);
+      if(!el)return;
+      el.scrollIntoView({block:"start"});
+      el.setAttribute("data-hi","1");
+      setTimeout(function(){el.removeAttribute("data-hi");},1400);
     });
   });
   box.querySelectorAll("[data-idx]").forEach(function(b){
@@ -6225,7 +6239,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612151639";
+  var V="202612151652";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
