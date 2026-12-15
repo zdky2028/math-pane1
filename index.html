@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612151652">
+<link rel="stylesheet" href="assets/katex.css?v=202612151708">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -4291,19 +4291,20 @@ function renderCore(){
 
 /* ---------- 【本源】看懂数学 ---------- */
 var SRC={loaded:false,open:{},cardId:""};
+var SRC_VER="20261215a";
 function srcLoad(cb){
   if(window.DATA_INTUITION&&window.DATA_INTUITION_INDEX){SRC.loaded=true;cb();return;}
   function done(){SRC.loaded=true;cb();}
   function addIdx(){
     if(window.DATA_INTUITION_INDEX){done();return;}
     const q=document.createElement("script");
-    q.src="data_intuition_index.js";
+    q.src="data_intuition_index.js?v="+SRC_VER;
     q.onload=done; q.onerror=done;
     document.head.appendChild(q);
   }
   if(window.DATA_INTUITION){addIdx();return;}
   const sc=document.createElement("script");
-  sc.src="data_intuition.js";
+  sc.src="data_intuition.js?v="+SRC_VER;
   sc.onload=addIdx;
   sc.onerror=function(){SRC.loaded=false;cb();};
   document.head.appendChild(sc);
@@ -6239,7 +6240,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612151652";
+  var V="202612151708";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
@@ -6295,7 +6296,7 @@ renderMailLine();
 (function(){
   try{
     if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
-      addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});
+      addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});});
     }
   }catch(e){}
 })();

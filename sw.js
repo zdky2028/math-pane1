@@ -1,6 +1,6 @@
 /* 拾星 · Service Worker —— 导航走网络优先（保证每次更新立刻可见），静态资源走缓存优先 */
-const V = "shixing-v5";
-const CORE = ["./", "./index.html", "./manifest.json", "./data.js", "./assets/katex.css", "./icon-192.png", "./icon-512.png", "./cover.jpg"];
+const V = "shixing-v6";
+const CORE = ["./", "./index.html", "./manifest.json", "./data.js", "./data_intuition.js", "./data_intuition_index.js", "./assets/katex.css", "./icon-192.png", "./icon-512.png", "./cover.jpg"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
@@ -31,6 +31,23 @@ self.addEventListener("fetch", (e) => {
           return res;
         })
         .catch(() => caches.match("./index.html").then((hit) => hit || caches.match("./")))
+    );
+    return;
+  }
+  // 数据脚本与 SW 自身必须网络优先：否则旧缓存会挡住新卡片
+  const u = new URL(req.url);
+  const fresh = /\/(data[^/]*\.js|sw\.js)$/.test(u.pathname);
+  if (fresh) {
+    e.respondWith(
+      fetch(req, { cache: "no-store" })
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(V).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((hit) => hit || Response.error()))
     );
     return;
   }
