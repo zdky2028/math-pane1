@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612151606">
+<link rel="stylesheet" href="assets/katex.css?v=202612151639">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -4318,31 +4318,36 @@ function srcFold(key,n,t,inner){
 function srcIndexHTML(){
   const X=window.DATA_INTUITION_INDEX;
   if(!X||!Array.isArray(X.parts))return '<div class="src-idx"><div class="src-idx-h"><h3>母题地图</h3><span>索引暂未载入</span></div></div>';
-  const total=X.total||0, lit=X.lit||0;
-  let out='<div class="src-idx"><div class="src-idx-h"><h3>母题地图</h3><span>已点亮 '+lit+' / '+total+'</span></div>'+
+  const cards=(window.DATA_INTUITION&&window.DATA_INTUITION.cards)||[];
+  const mids={}; cards.forEach(function(c){ if(c.mid)mids[c.mid]=1; });
+  const isLit=function(it){ return it.status==="已点亮"||mids[it.id]; };
+  let litTotal=0;
+  X.parts.forEach(function(p){ (p.chapters||[]).forEach(function(c){ (c.items||[]).forEach(function(it){ if(isLit(it))litTotal++; }); }); });
+  const total=X.total||0;
+  let out='<div class="src-idx"><div class="src-idx-h"><h3>母题地图</h3><span>已点亮 '+litTotal+' / '+total+'</span></div>'+
     '<div class="src-idx-note">'+esc(X.motto||"")+'</div>';
   X.parts.forEach(function(p,pi){
     out+='<div class="src-part">'+esc(p.name||"")+(p.count?'<em>'+esc(p.count)+'</em>':'')+'</div>';
     (p.chapters||[]).forEach(function(c,ci){
       const key="idx"+pi+"-"+ci, open=!!SRC.open[key];
       const items=c.items||[];
-      const litn=items.filter(function(it){return it.status==="已点亮";}).length;
+      const litn=items.filter(isLit).length;
       out+='<div class="src-ch" data-open="'+(open?"1":"0")+'">'+
         '<button class="src-chb" type="button" data-idx="'+key+'">'+
           '<span class="src-chc">'+(open?"−":"+")+'</span>'+
           '<b>第 '+esc(String(c.no))+' 讲</b><span class="src-chn">'+esc(c.name||"")+'</span>'+
           '<em>'+(litn?("★"+litn+" / "+items.length):String(items.length))+'</em></button>'+
         '<div class="src-bd">'+items.map(function(it){
-          const on=it.status==="已点亮";
+          const on=isLit(it);
           return '<div class="src-m"><div class="src-mh"><span class="src-mt">'+esc(it.title||"")+'</span>'+
-            '<span class="src-st" data-lit="'+(on?"1":"0")+'">'+esc(it.status||"待点亮")+'</span></div>'+
+            '<span class="src-st" data-lit="'+(on?"1":"0")+'">'+(on?"已点亮":esc(it.status||"待点亮"))+'</span></div>'+
             (it.signal?'<em class="src-ms">信号 · '+esc(it.signal)+'</em>':'')+
             (it.migrate?'<em class="src-mg">迁移 · '+esc(it.migrate)+'</em>':'')+
           '</div>';
         }).join("")+'</div></div>';
     });
   });
-  return out+'<div class="src-idx-foot">'+esc(X.sub||"")+'　大肥鱼 · 本源索引 v1 · 只在学到时点亮</div></div>';
+  return out+'<div class="src-idx-foot">'+esc(X.sub||"")+'　本源索引 v1 · 有卡才算点亮</div></div>';
 }
 function renderSource(){
   const box=$("#v-source"); if(!box)return;
@@ -6220,7 +6225,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612151606";
+  var V="202612151639";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
