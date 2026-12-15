@@ -57,6 +57,9 @@ textarea:focus{border-color:#C3D6C8}
 .mood{flex:1;border:1px solid var(--line);background:#FDFDFB;border-radius:11px;padding:8px 0;text-align:center;
   font-size:12px;color:var(--ink2);cursor:pointer;font-family:inherit}
 .mood.on{border-color:var(--green);background:var(--green-soft);color:var(--green);font-weight:600}
+.fb{font-size:13.5px;color:#2E6B4F;line-height:1.8;letter-spacing:.2px;margin-top:14px;padding-left:2px;
+  opacity:0;transform:translateY(4px);transition:opacity .45s ease,transform .45s ease}
+.fb.on{opacity:1;transform:none}
 .lbl{font-size:11px;color:var(--ink3);margin:12px 0 6px;letter-spacing:.02em}
 .done{display:flex;align-items:center;gap:10px;background:var(--green-soft);border:1px solid #CBDDD1;
   border-radius:12px;padding:11px 13px;font-size:12.5px;color:#2A5A44}
@@ -179,6 +182,7 @@ textarea:focus{border-color:#C3D6C8}
     <div id="today-done" style="display:none">
       <div class="done"><b>今日已完成 ✓</b><span id="done-info">—</span></div>
       <div style="margin-top:12px"><button class="btn ghost" id="btn-replace">替换截图 / 改备注</button></div>
+      <div class="fb" id="fb"></div>
     </div>
   </div>
 
@@ -418,6 +422,133 @@ const BADGE_DEF = [
 ];
 const MILESTONE = [{ n: 7, pts: 30 }, { n: 14, pts: 60 }, { n: 30, pts: 120 }];
 
+/* 英迹·文艺小清新鼓励语库（全套 100 条，五组，严格按用户给定原文） */
+const ENCOURAGE_GENTLE = {
+  daily: [
+    "今天这一页，轻轻收好了。",
+    "一张图，一小段安静的坚持。",
+    "今天的英语，落在纸页上了。",
+    "不必盛大，今天有痕迹就很好。",
+    "把今天收进英迹，像夹进书里的一片叶子。",
+    "风很轻，你今天也没断。",
+    "单词慢慢熟，日子慢慢亮。",
+    "今日已盖章，剩下交给时间。",
+    "这一格，是今天认真生活的证据。",
+    "不用急着发光，先稳稳落在今天。",
+    "今天这张图，有认真过的味道。",
+    "页脚又多了一行，心里也多了一点底。",
+    "不求一次记住，先把今天留下。",
+    "今天的你，和昨天接上了。",
+    "一点点背，一点点靠近。",
+    "纸页很轻，坚持很重。",
+    "今日完成，像把窗推开了一条缝。",
+    "你在自己的节奏里，没有掉队。",
+    "这张截图不喧哗，但算数。",
+    "今天没断，火苗就还在。",
+    "把今天收好，明天再翻下一页。",
+    "英迹说：收到，今天这页有光。",
+    "慢一点没关系，你是在往前走。",
+    "今天的坚持，安静得像傍晚的风。",
+    "盖章了，今天可以安心合上书。"
+  ],
+  streak: [
+    "七天，不是奇迹，是每天都没走开。",
+    "这一周，你把日子过成了连续的页。",
+    "火苗不大，但一直亮着。",
+    "连续七天，像一条细细的线，把你牵住了。",
+    "两周了，习惯开始有了形状。",
+    "十四天，足够让一件小事长出根。",
+    "三十天，英迹已经认得你的脚步。",
+    "这一串小格子，是你安静攒下的底气。",
+    "不是爆发，是细水长流。",
+    "你攒下的不是天数，是不断线的自己。",
+    "连续的日子，像窗台上慢慢长高的绿植。",
+    "里程碑不是终点，是回头能看见的路。",
+    "一天一格，连起来就是一条小路。",
+    "走得慢没关系，别停太久就好。",
+    "你已经用行动回答了“我能不能坚持”。",
+    "连续第 N 天，今天照旧，不骄不躁。",
+    "火苗稳了，接下来只需轻轻续上。",
+    "这些连续的小格，会在以后替你说话。",
+    "日子有风，但你的页没有散。",
+    "这一路没有奇迹，只有每天盖的那一下章。"
+  ],
+  comeback: [
+    "补上昨天就好，更早的翻篇。",
+    "断一天不怕，今天回来就算赢。",
+    "空白格不骂你，你回来它就开始亮。",
+    "补卡不丢人，不回来才可惜。",
+    "昨天漏了一格，今天照样往前。",
+    "英迹允许你有空白，不逼你完美。",
+    "回来盖章，比在心里自责有用。",
+    "漏一天是生活，接上才是本事。",
+    "别补雪球，只补最近一天。",
+    "补卡不是作弊，是给自己一次复位。",
+    "今天坐下打开，就已经接上了。",
+    "断了就断了，火苗重新点。",
+    "一张补卡图，说明你没彻底走开。",
+    "不欠昨天的债，今天正常打。",
+    "允许漏，允许补，不允许自我放弃。",
+    "重新开始不可怕，可怕的是再也不打开。",
+    "补完这一格，继续往前翻页。",
+    "英迹不记仇，只记你今天来了。",
+    "昨天留在空白里，今天写进光里。",
+    "回来就好，今天这页重新开始。"
+  ],
+  minimal: [
+    "轻轻盖个章，今天就不算虚度。",
+    "不用响亮的承诺，记下一笔就好。",
+    "把今天折成书签，夹进英迹里。",
+    "风翻过一页，你留下一个小格子。",
+    "少一点喧哗，多一点日积月累。",
+    "今天这页很轻，但很真实。",
+    "安心合上书，明天再续一行。",
+    "一条安静的记录，也是一种前行。",
+    "不求满页生花，先让这一格亮起。",
+    "日子缓缓过去，痕迹慢慢留下。",
+    "你今天来过，纸页记得。",
+    "无需盛大开场，完成今天就是答案。",
+    "像写日记一样，轻轻记下今天。",
+    "节奏放慢些，别让脚步断掉。",
+    "这一小格，是今天送给明天的礼物。"
+  ],
+  weekly: [
+    "今天的英语像一杯温水，不烫，但喝下去了。",
+    "背完这一页，窗外的风都算奖励。",
+    "不用一直很燃，安静坚持也很漂亮。",
+    "今天这张图，是你认真生活的证据。",
+    "慢一点没关系，你在自己的季节里。",
+    "单词不会一下子全记住，好天气也会慢慢来。",
+    "给自己留一句备注，以后看会心软。",
+    "日子很普通，但你把它过成了有痕迹的样子。",
+    "今天不是苦行，是轻轻翻过一页。",
+    "累了就只打卡，不逼自己写长篇。",
+    "英迹会陪你，不催你，也不笑你。",
+    "有些坚持不声不响，但一直在长。",
+    "今天辛苦了，这一格替你记着。",
+    "愿你的英语和心情，都慢慢亮起来。",
+    "明天见，不用保证永远，只保证下一次打开。",
+    "这一周有风有雨，但你的页没丢。",
+    "本周的小格子，像一排安静的灯。",
+    "把这一周收好，下一周继续轻轻写。",
+    "你不需要每天闪闪发光，能接上就好。",
+    "英迹在，今天也在，慢慢来。"
+  ],
+};
+const EG_LAST = {};
+function gentle(kind) {
+  const arr = ENCOURAGE_GENTLE[kind] || ENCOURAGE_GENTLE.minimal;
+  if (arr.length < 2) return arr[0] || "";
+  let i = Math.floor(Math.random() * arr.length);
+  if (i === EG_LAST[kind]) i = (i + 1 + Math.floor(Math.random() * (arr.length - 1))) % arr.length;
+  EG_LAST[kind] = i;
+  return arr[i];
+}
+/* 每日打卡：daily 为主，偶尔混一条 weekly */
+function gentleDaily() { return Math.random() < 0.18 ? gentle("weekly") : gentle("daily"); }
+
+
+
 function grantBadge(id) {
   if (META.badges[id]) return false;
   META.badges[id] = today();
@@ -448,7 +579,7 @@ function awardMilestones() {
       META.milestones[m.n] = today();
       META.wallet.points += m.pts;
       META.wallet.totalEarned += m.pts;
-      toast("连续 " + m.n + " 天，里程碑 +" + m.pts + " 分");
+      toast("+" + m.pts + " 分 · " + gentle("streak"));
       got = true;
     }
   });
@@ -586,7 +717,7 @@ function renderWeek() {
   $("#wk-trend").innerHTML = trend;
   $("#wk-quote").textContent = notes.length
     ? "「" + notes[Math.floor(Math.random() * notes.length)].slice(0, 90) + "」"
-    : "本周还没有留下今日一句，写满 8 个字就会出现在这里。";
+    : "「" + gentle("minimal") + "」";
 }
 
 function renderMonth() {
@@ -679,20 +810,21 @@ $("#btn-checkin").addEventListener("click", () => {
   const save = PICK ? imgPut(d, PICK.data) : Promise.resolve();
   save.then(() => {
     saveMeta();
-    syncAwards();
-    saveMeta();
     stamp();
     const st = streak();
     if (firstTime) {
       let msg;
-      if (isMakeup) msg = "补卡也算回来，不内疚，明天正常打。";
-      else if (st >= 2) msg = "火苗稳了，今天这张图收进英迹。";
-      else if (totalDays() > 1) msg = "断一天不怕，今天回来就算赢。";
-      else msg = "第一张图落地了，从今天开始算。";
-      toast("+" + entry.points + " 分 · " + msg);
+      if (isMakeup) msg = gentle("comeback");
+      else if (totalDays() > 1 && st <= 1) msg = gentle("comeback");
+      else msg = gentleDaily();
+      say(msg);
+      toast("+" + entry.points + " 分");
     } else {
+      say(gentle("minimal"));
       toast("已更新，分数不变");
     }
+    syncAwards();       /* 里程碑提示放在最后，避免被打卡提示盖掉 */
+    saveMeta();
     resetEditor();
     renderAll();
   });
@@ -704,6 +836,16 @@ function stamp() {
   setTimeout(() => s.classList.remove("on"), 1500);
 }
 let tT = null;
+let SAY_T = 0;
+function say(text) {
+  const el = $("#fb");
+  if (!el || !text) return;
+  el.textContent = text;
+  el.classList.add("on");
+  clearTimeout(SAY_T);
+  SAY_T = setTimeout(() => el.classList.remove("on"), 6000);
+}
+
 function toast(msg, long) {
   const t = $("#toast");
   t.textContent = msg;
