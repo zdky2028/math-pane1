@@ -106,6 +106,43 @@ textarea:focus{border-color:#C3D6C8}
 .kv:last-child{border-bottom:0}
 .kv span{color:var(--ink3)}
 .kv b{font-weight:600;color:var(--ink2)}
+
+.jd-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.jd-row .tbtn{flex:1;justify-content:center;text-align:center}
+.jd-bar{display:flex;align-items:center;gap:10px;margin:14px 0 10px;padding:10px 12px;
+  background:#FBFAF5;border:1px solid var(--line);border-radius:12px;font-size:12px;color:var(--ink2)}
+.jd-bar b{font-weight:600;color:var(--green)}
+.jd-bar .tbtn{margin-left:auto;flex:0 0 auto}
+.jd-item{border:1px solid var(--line);border-radius:13px;padding:12px;margin-bottom:10px;background:#FDFDFB}
+.jd-item .s{font-size:12.5px;line-height:1.75;color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+.jd-item .top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.jd-item .tag{font-size:10px;padding:2px 7px;border-radius:8px;background:#F0EFE8;color:var(--ink3)}
+.jd-item .tag.ok{background:var(--green-soft);color:var(--green)}
+.jd-item .go{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:9px;font-size:11px;
+  padding:5px 10px;color:var(--green);font-family:inherit;cursor:pointer}
+.jd-item .go[disabled]{color:#B9C0B6;cursor:default}
+.jd-out{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+.jd-sec{margin-bottom:10px}
+.jd-sec h4{margin:0 0 4px;font-size:11.5px;color:var(--gold);font-weight:600;letter-spacing:.04em}
+.jd-sec .tx{font-size:12.5px;color:var(--ink2);line-height:1.8}
+.jd-sec .tx code{font-family:Georgia,serif;background:#F7F6EF;padding:1px 4px;border-radius:4px}
+.jd-sec ul{margin:0;padding-left:16px}
+.jd-sec li{font-size:12.5px;color:var(--ink2);line-height:1.85}
+.jd-sec .en{font-family:Georgia,"Times New Roman",serif;color:var(--ink)}
+.jd-act{display:flex;gap:8px;margin-top:8px}
+.jd-act button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:11px;
+  padding:7px 0;color:var(--green);font-family:inherit;cursor:pointer}
+.jd-book-item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line)}
+.jd-book-item .t{flex:1;min-width:0}
+.jd-book-item .t b{display:block;font-size:11px;color:var(--ink3);font-weight:400}
+.jd-book-item .t span{display:block;font-size:12.5px;color:var(--ink);line-height:1.7;
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.jd-book-item button{border:0;background:transparent;color:#B9C0B6;font-size:15px;padding:0 4px;cursor:pointer}
+.jd-cfg{display:none;margin-top:12px;padding:12px;border:1px dashed #E2E0D5;border-radius:12px;background:#FBFAF5}
+.jd-cfg.on{display:block}
+.jd-cfg .wrow input{background:#fff}
+.jd-msg{font-size:12px;color:#8A6A2C;background:var(--gold-soft);border:1px solid #EFDCBB;border-radius:10px;
+  padding:8px 10px;margin-top:10px;line-height:1.7}
 .quote{font-size:12px;color:var(--ink2);background:#FBFAF5;border-left:3px solid var(--gold);
   border-radius:0 10px 10px 0;padding:9px 11px;margin-top:10px;line-height:1.75}
 .fold{cursor:pointer;user-select:none}
@@ -183,6 +220,40 @@ textarea:focus{border-color:#C3D6C8}
       <div class="done"><b>今日已完成 ✓</b><span id="done-info">—</span></div>
       <div style="margin-top:12px"><button class="btn ghost" id="btn-replace">替换截图 / 改备注</button></div>
       <div class="fb" id="fb"></div>
+    </div>
+  </div>
+
+
+  <div class="card" id="jd-card">
+    <div class="sec-h fold" id="jd-h"><h3><span class="ar">›</span> 📖 句读 · 长难句收件箱</h3><em id="jd-n">—</em></div>
+    <div class="fbody" id="jd-b">
+
+      <textarea id="jd-paste" maxlength="4000" placeholder="粘贴整段英文 / 多句，一行一句或整段都行"></textarea>
+      <div class="jd-row">
+        <button class="tbtn" id="jd-split">切句入队</button>
+        <button class="tbtn" id="jd-shot">📷 拍一页阅读</button>
+        <button class="tbtn" id="jd-set">设置</button>
+      </div>
+      <input type="file" id="jd-file" accept="image/*" style="display:none">
+      <div class="lbl" id="jd-tip" style="margin-bottom:0">先自己划主干：找谓语动词 → 去枝叶 → 圈逻辑词，再点拆开看。</div>
+
+      <div class="jd-bar" id="jd-bar" style="display:none">
+        <b id="jd-cnt">队列 0 句</b>
+        <button class="tbtn" id="jd-batch">连续拆前 2 句</button>
+      </div>
+      <div id="jd-list"></div>
+
+      <div class="jd-cfg" id="jd-cfg">
+        <div class="lbl" style="margin-top:0">硅基流动 Key（只存本机，不上传）</div>
+        <div class="wrow"><input id="jd-key" type="password" placeholder="sk-..."><button class="tbtn" id="jd-key-save">保存</button><button class="tbtn" id="jd-key-clear">清除</button></div>
+        <div class="wrow"><input id="jd-base" placeholder="接口地址"><input id="jd-model" placeholder="文本模型"></div>
+        <div class="wrow"><input id="jd-vmodel" placeholder="视觉模型（拍页 OCR）"></div>
+        <div class="lbl" style="margin-bottom:0">纯文本拆句用便宜的小模型就够；视觉模型只在拍页时调用。</div>
+      </div>
+
+      <div class="sec-h" style="margin:18px 0 6px"><h3 style="font-size:14px">📚 句读本</h3><em id="jd-book-n">0 句</em></div>
+      <div class="wrow" style="margin-top:0"><input id="jd-q" placeholder="搜原句、搜某个词…"></div>
+      <div id="jd-book"></div>
     </div>
   </div>
 
@@ -265,7 +336,8 @@ function blankMeta() {
       { id: "w2", name: "看一集剧", cost: 60 },
       { id: "w3", name: "休息半天", cost: 150 }
     ],
-    redeems: [], lastBackup: ""
+    redeems: [], lastBackup: "",
+    jd: [], jdPts: {}, jq: []
   };
 }
 function loadMeta() {
@@ -418,8 +490,12 @@ const BADGE_DEF = [
   { id: "w7", em: "🌱", name: "一周不断", desc: "连续 7 天真实打卡" },
   { id: "w14", em: "🌿", name: "双周", desc: "连续 14 天" },
   { id: "m30", em: "🏅", name: "月度", desc: "累计 30 天" },
-  { id: "makeup", em: "🧩", name: "补卡者", desc: "补过一次卡" }
+  { id: "makeup", em: "🧩", name: "补卡者", desc: "补过一次卡" },
+  { id: "jd10", em: "📖", name: "句读十句", desc: "拆过 10 句" },
+  { id: "jd30", em: "🗂", name: "句读三十句", desc: "拆过 30 句" }
 ];
+const JD_PTS = 3;          /* 每句积分 */
+const JD_DAILY_CAP = 3;    /* 每天最多结算 3 句 */
 const MILESTONE = [{ n: 7, pts: 30 }, { n: 14, pts: 60 }, { n: 30, pts: 120 }];
 
 /* 英迹·文艺小清新鼓励语库（全套 100 条，五组，严格按用户给定原文） */
@@ -567,6 +643,9 @@ function syncAwards() {
   if (streak() >= 7) changed = grantBadge("w7") || changed;
   if (streak() >= 14) changed = grantBadge("w14") || changed;
   if (totalDays() >= 30) changed = grantBadge("m30") || changed;
+  const jdn = (META.jd || []).length;
+  if (jdn >= 10) changed = grantBadge("jd10") || changed;
+  if (jdn >= 30) changed = grantBadge("jd30") || changed;
   if (awardMilestones()) changed = true;
   if (changed) saveMeta();
   return changed;
@@ -737,6 +816,7 @@ function renderMonth() {
 
 function renderAll() {
   renderStats(); renderToday(); renderCalendar(); renderBadges(); renderWishes(); renderWeek(); renderMonth();
+  if (typeof renderJD === "function") renderJD();
 }
 
 /* ================= 交互：选图 / 打卡 ================= */
@@ -957,6 +1037,359 @@ $("#wish-add").addEventListener("click", () => {
   saveMeta(); renderAll(); toast("心愿已加入池子");
 });
 
+/* ================= 句读 · 长难句收件箱 ================= */
+const JD_KEY = "jd_cfg_v1";
+const JD_DEF = {
+  base: "https://api.siliconflow.cn/v1",
+  model: "Qwen/Qwen2.5-7B-Instruct",
+  vmodel: "Qwen/Qwen2.5-VL-7B-Instruct",
+};
+let JDBUSY = false;
+
+function jdCfgLoad() {
+  let c = {};
+  try { c = JSON.parse(localStorage.getItem(JD_KEY) || "{}"); } catch (e) { c = {}; }
+  if (!c.key) {
+    /* 同域其它页面若已存过 sk- key，先借用，可在这里手动覆盖 */
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i), v = localStorage.getItem(k) || "";
+        const m = v.match(/sk-[A-Za-z0-9_\-]{12,}/);
+        if (m) { c.key = m[0]; c.inherited = k; break; }
+      }
+    } catch (e) {}
+  }
+  return { key: c.key || "", base: c.base || JD_DEF.base, model: c.model || JD_DEF.model, vmodel: c.vmodel || JD_DEF.vmodel };
+}
+function jdCfgSave(c) { try { localStorage.setItem(JD_KEY, JSON.stringify(c)); } catch (e) { toast("浏览器不让存配置"); } }
+
+function jdNorm(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim(); }
+function jdWords(s) { return String(s || "").split(/\s+/).filter((w) => /[A-Za-z]/.test(w)).length; }
+
+function jdSplitText(text) {
+  const t = String(text || "").replace(/\r/g, " ").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
+  if (!t) return [];
+  let parts = t.match(/[^.!?]+[.!?]+["']?|[^.!?]+$/g) || [];
+  const clean = (x) => x.replace(/^\s*[\d\)\].•·-]+\s*/, "").replace(/^["'(\[]+|["')\]]+$/g, "").trim();
+  parts = parts.map(clean).filter(Boolean);
+  let keep = parts.filter((x) => jdWords(x) >= 15);
+  if (!keep.length) keep = parts.filter((x) => jdWords(x) >= 6);
+  return keep.slice(0, 30);
+}
+
+function jdFindOut(sent) {
+  const n = jdNorm(sent);
+  for (const b of (META.jd || [])) if (jdNorm(b.s) === n && b.out) return b.out;
+  for (const q of (META.jq || [])) if (q.st === 1 && q.out && jdNorm(q.s) === n) return q.out;
+  return null;
+}
+function jdInQueue(sent) {
+  const n = jdNorm(sent);
+  return (META.jq || []).some((q) => jdNorm(q.s) === n) || (META.jd || []).some((b) => jdNorm(b.s) === n);
+}
+
+function jdEnqueue(list) {
+  META.jq = META.jq || [];
+  let added = 0, dup = 0;
+  list.forEach((s) => {
+    if (jdInQueue(s)) { dup++; return; }
+    if (META.jq.length >= 30) return;
+    META.jq.push({ id: "q" + Date.now() + Math.floor(Math.random() * 1000), s: s, st: 0 });
+    added++;
+  });
+  saveMeta(); renderJD();
+  if (added) toast("收了 " + added + " 句进队列");
+  else if (dup) toast("这几句已经收过了");
+  else toast("没切出够长的句子，再检查一下原文");
+}
+
+function jdMsg(text) {
+  let el = $("#jd-msg");
+  if (!el) { $("#jd-tip").insertAdjacentHTML("afterend", '<div class="jd-msg" id="jd-msg"></div>'); el = $("#jd-msg"); }
+  el.textContent = text;
+  el.style.display = "block";
+}
+
+function jdHTML(o) {
+  if (!o) return "";
+  const sec = (t, inner) => '<div class="jd-sec"><h4>' + t + "</h4>" + inner + "</div>";
+  let h = "";
+  if (o.skeleton) h += sec("主干", '<div class="tx en">' + esc(o.skeleton) + "</div>");
+  if (Array.isArray(o.layers) && o.layers.length) {
+    h += sec("修饰层", '<ul>' + o.layers.map((x) => "<li><b>" + esc(x.type || "修饰") + "</b>：<span class=\"en\">" +
+      esc(x.text || "") + "</span>" + (x.note ? " · " + esc(x.note) : "") + "</li>").join("") + "</ul>");
+  }
+  if (Array.isArray(o.words) && o.words.length) {
+    h += sec("词汇与搭配", '<ul>' + o.words.map((x) => "<li><span class=\"en\">" + esc(x.w || "") + "</span> · " +
+      esc(x.m || "") + "</li>").join("") + "</ul>");
+  }
+  if (Array.isArray(o.logic) && o.logic.length) {
+    h += sec("逻辑信号", '<ul>' + o.logic.map((x) => "<li><span class=\"en\">" + esc(x.word || "") + "</span>（" +
+      esc(x.type || "") + "）：" + esc(x.txt || "") + "</li>").join("") + "</ul>");
+  }
+  if (o.literal) h += sec("直译版", '<div class="tx">' + esc(o.literal) + "</div>");
+  if (o.smooth) h += sec("顺译版", '<div class="tx">' + esc(o.smooth) + "</div>");
+  if (o.human) h += sec("人话总结", '<div class="tx" style="color:var(--green)">' + esc(o.human) + "</div>");
+  return h;
+}
+
+function renderJD() {
+  const q = META.jq || [];
+  const pend = q.filter((x) => x.st === 0).length;
+  const bar = $("#jd-bar"), cnt = $("#jd-cnt");
+  if (bar) bar.style.display = q.length ? "flex" : "none";
+  if (cnt) cnt.textContent = "队列 " + q.length + " 句 · 待拆 " + pend;
+  $("#jd-n").textContent = q.length ? "队列 " + q.length + " · 待拆 " + pend : (META.jd || []).length ? "句读本 " + META.jd.length + " 句" : "待用";
+  const b = $("#jd-batch");
+  if (b) { b.disabled = pend === 0 || JDBUSY; b.textContent = pend ? "连续拆前 " + Math.min(2, pend) + " 句" : "没有待拆"; }
+
+  $("#jd-list").innerHTML = q.map((it, i) => {
+    const tag = it.st === 1 ? '<span class="tag ok">已拆</span>' : '<span class="tag">待拆</span>';
+    return '<div class="jd-item" data-i="' + i + '"><div class="top">' + tag + '<span style="font-size:10px;color:var(--ink3)">' +
+      (it.st === 1 ? "结果已缓存" : "先自己划一遍主干") + '</span>' +
+      '<button class="go" data-act="run" data-i="' + i + '"' + (it.st === 1 ? " disabled" : "") + ">拆开看</button></div>" +
+      '<div class="s">' + esc(it.s) + "</div>" + (it.st === 1 ? '<div class="jd-out">' + jdHTML(it.out) + "</div>" : "") + "</div>";
+  }).join("");
+
+  renderBook();
+}
+
+function renderBook() {
+  const all = META.jd || [];
+  const q = ($("#jd-q").value || "").trim().toLowerCase();
+  const list = q ? all.filter((b) => (b.s + " " + JSON.stringify(b.out || "")).toLowerCase().includes(q)) : all;
+  $("#jd-book-n").textContent = all.length + " 句";
+  $("#jd-book").innerHTML = list.length
+    ? list.slice().reverse().slice(0, 40).map((b) => '<div class="jd-book-item" data-id="' + b.id + '">' +
+        '<div class="t"><b>' + b.date + '</b><span>' + esc(b.s) + '</span></div>' +
+        '<button data-del="' + b.id + '" title="删除">✕</button></div>').join("")
+    : '<div class="lbl" style="margin:8px 0 0">' + (all.length ? "没搜到这句" : "还没有存过句子，拆一句试试。") + "</div>";
+}
+
+/* ---- 模型调用 ---- */
+function jdJson(txt) {
+  let t = String(txt || "").trim();
+  t = t.replace(/^```[a-z]*\s*/i, "").replace(/```\s*$/i, "").trim();
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if (a < 0 || b < 0) throw new Error("模型没按 JSON 回话");
+  return JSON.parse(t.slice(a, b + 1));
+}
+async function jdFetch(messages, cfg, vision, dataUrl) {
+  const body = { model: vision ? cfg.vmodel : cfg.model, messages: messages, temperature: 0.2, max_tokens: 1400, stream: false };
+  const res = await fetch(String(cfg.base).replace(/\/+$/, "") + "/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + cfg.key },
+    body: JSON.stringify(body),
+  });
+  const raw = await res.text();
+  if (!res.ok) {
+    let hint = raw.slice(0, 120);
+    try { const j = JSON.parse(raw); hint = j.message || j.error?.message || hint; } catch (e) {}
+    if (res.status === 401 || res.status === 403) throw new Error("Key 没通过验证（401/403）：去设置里换一个");
+    if (res.status === 429) throw new Error("今天额度或频率超了（429），晚点再来");
+    if (res.status === 404) throw new Error("接口地址不对（404）：检查设置里的地址");
+    throw new Error("接口报错 " + res.status + "：" + hint);
+  }
+  let j;
+  try { j = JSON.parse(raw); } catch (e) { throw new Error("接口返回不是 JSON：" + raw.slice(0, 80)); }
+  return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
+}
+
+function jdPrompt(sent) {
+  return [
+    { role: "system", content: "你是考研英语长难句解析老师，回答克制、准确、不啰嗦。只输出 JSON 对象，不要代码块标记。" },
+    { role: "user", content: "分析这句英文长难句：\n" + sent + "\n\n严格按下列 JSON 结构输出（讲解用中文，英文片段保留原文）：\n" +
+      '{"skeleton":"主干：主语+谓语+宾语/表语，直接给出英文骨架","layers":[{"type":"定语从句/非谓语/介词短语/并列/插入语/状语从句","text":"英文片段","note":"修饰谁、起什么作用"}],' +
+      '"words":[{"w":"重点词或搭配","m":"释义，遇熟词僻义要点明"}],"logic":[{"word":"信号词","type":"转折/因果/指代/让步/条件/并列","txt":"它连接哪两层意思"}],' +
+      '"literal":"直译版中文，贴原文语序","smooth":"考研阅读顺译版中文，通顺不添油","human":"一句人话：谁做了什么，作者态度如何"}' },
+  ];
+}
+
+function jdApply(i, out, fromCache) {
+  const it = META.jq[i];
+  if (!it) return;
+  it.st = 1; it.out = out;
+  jdAutoSave(it, fromCache);
+  saveMeta(); renderJD();
+}
+
+function jdAutoSave(it, fromCache) {
+  const n = jdNorm(it.s);
+  if ((META.jd || []).some((b) => jdNorm(b.s) === n)) return;
+  META.jd.push({ id: "j" + Date.now() + Math.floor(Math.random() * 1000), date: today(), s: it.s, out: it.out, ts: Date.now() });
+  let got = 0;
+  const t = today();
+  META.jdPts = META.jdPts || {};
+  const used = META.jdPts[t] || 0;
+  if (used < JD_DAILY_CAP) {
+    META.jdPts[t] = used + 1;
+    META.wallet.points += JD_PTS;
+    META.wallet.totalEarned += JD_PTS;
+    got = JD_PTS;
+  }
+  saveMeta();
+  syncAwards();
+  renderStats(); renderBadges();
+  if (got) toast("+" + got + " 分 · 这句收进句读本了");
+  else toast("已存入句读本（今日拆解积分已满 " + JD_DAILY_CAP + " 句）", true);
+  if (!fromCache) say(gentle("minimal"));
+}
+
+async function jdRun(i) {
+  const it = META.jq[i];
+  if (!it || JDBUSY) return;
+  const cfg = jdCfgLoad();
+  const cached = jdFindOut(it.s);
+  if (cached) { jdApply(i, cached, true); toast("这句拆过，直接用缓存，不花额度"); return; }
+  if (!cfg.key) {
+    jdMsg("还没有配 Key。点下面的「设置」贴一个硅基流动 Key 就能拆；也可以先自己划主干，再回来对照。");
+    $("#jd-cfg").classList.add("on");
+    jdFillCfg(cfg);
+    return;
+  }
+  JDBUSY = true; renderJD();
+  const btn = document.querySelector('.jd-item[data-i="' + i + '"] .go');
+  if (btn) { btn.disabled = true; btn.textContent = "拆解中…"; }
+  try {
+    const txt = await jdFetch(jdPrompt(it.s), cfg, false);
+    const o = jdJson(txt);
+    JDBUSY = false;
+    jdApply(i, o, false);
+  } catch (e) {
+    JDBUSY = false;
+    if (btn) { btn.disabled = false; btn.textContent = "拆开看"; }
+    jdMsg("没拆成：" + e.message);
+    renderJD();
+  }
+}
+
+async function jdBatch() {
+  const pend = (META.jq || []).filter((x) => x.st === 0).map((x) => META.jq.indexOf(x)).slice(0, 2);
+  for (const i of pend) await jdRun(i);
+  if (pend.length) toast("连拆完成 · " + pend.length + " 句");
+}
+
+/* ---- 拍页 OCR ---- */
+function jdCompress(file) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 1400, sc = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        res({ url: c.toDataURL("image/jpeg", 0.75), w: c.width, h: c.height });
+      };
+      img.onerror = () => rej(new Error("这张图打不开"));
+      img.src = fr.result;
+    };
+    fr.onerror = () => rej(new Error("读不到文件"));
+    fr.readAsDataURL(file);
+  });
+}
+async function jdOcr(file) {
+  const cfg = jdCfgLoad();
+  if (!cfg.key) { $("#jd-cfg").classList.add("on"); jdFillCfg(cfg); toast("先配 Key 再拍页"); return; }
+  toast("正在识图，等 10–20 秒…", true);
+  const im = await jdCompress(file);
+  const msgs = [{ role: "user", content: [
+    { type: "text", text: "把图片里的英文原文完整提取出来，按原顺序、保留句子边界输出纯文本，不要翻译，不要解释，不要标题。" },
+    { type: "image_url", image_url: { url: im.url } },
+  ] }];
+  const txt = await jdFetch(msgs, cfg, true);
+  const list = jdSplitText(txt);
+  if (!list.length) { toast("图里没认出够长的英文句子"); return; }
+  jdEnqueue(list);
+}
+
+/* ---- 配置面板 ---- */
+function jdFillCfg(c) {
+  $("#jd-key").value = c.key || "";
+  $("#jd-base").value = c.base;
+  $("#jd-model").value = c.model;
+  $("#jd-vmodel").value = c.vmodel;
+}
+function jdCfgUI() {
+  const c = jdCfgLoad();
+  jdFillCfg(c);
+  $("#jd-set").onclick = () => { $("#jd-cfg").classList.toggle("on"); jdFillCfg(jdCfgLoad()); };
+  $("#jd-key-save").onclick = () => {
+    const c2 = jdCfgLoad();
+    c2.key = $("#jd-key").value.trim();
+    c2.base = $("#jd-base").value.trim() || JD_DEF.base;
+    c2.model = $("#jd-model").value.trim() || JD_DEF.model;
+    c2.vmodel = $("#jd-vmodel").value.trim() || JD_DEF.vmodel;
+    jdCfgSave(c2);
+    toast("配置已存在本机");
+  };
+  $("#jd-key-clear").onclick = () => {
+    const c2 = jdCfgLoad(); c2.key = "";
+    jdCfgSave(c2); $("#jd-key").value = ""; toast("Key 已清除");
+  };
+}
+
+/* ---- 句读本弹层 ---- */
+function jdOpen(id) {
+  const b = (META.jd || []).find((x) => x.id === id);
+  if (!b) return;
+  $("#sheet").innerHTML = '<div style="padding:18px 16px 26px">' +
+    '<div class="sec-h" style="margin-bottom:8px"><h3 style="font-size:17px">📖 ' + b.date + '</h3>' +
+    '<em style="margin-left:auto;font-style:normal;font-size:11px;color:var(--ink3)" id="sx2">关闭 ✕</em></div>' +
+    '<div class="s" style="font-family:Georgia,serif;font-size:13px;line-height:1.8;color:var(--ink)">' + esc(b.s) + "</div>" +
+    '<div class="jd-out" style="border-top:1px dashed var(--line);margin-top:12px;padding-top:12px">' + jdHTML(b.out) + "</div>" +
+    '</div>';
+  $("#mask").classList.add("on");
+  $("#sx2").onclick = () => $("#mask").classList.remove("on");
+  $("#mask").onclick = (e) => { if (e.target.id === "mask") $("#mask").classList.remove("on"); };
+}
+
+/* ---- 事件 ---- */
+$("#jd-h").addEventListener("click", () => {
+  $("#jd-h").classList.toggle("open");
+  $("#jd-b").classList.toggle("open");
+});
+$("#jd-split").addEventListener("click", () => {
+  const raw = $("#jd-paste").value;
+  if (!raw.trim()) { toast("先把整段英文粘进来"); return; }
+  if (raw.length > 4000) { toast("一次别超过 4000 字符，分两次更稳"); return; }
+  const list = jdSplitText(raw);
+  if (!list.length) { toast("没切出句子，检查一下有没有标点"); return; }
+  jdEnqueue(list);
+  $("#jd-paste").value = "";
+});
+$("#jd-shot").addEventListener("click", () => $("#jd-file").click());
+$("#jd-file").addEventListener("change", (ev) => {
+  const f = ev.target.files && ev.target.files[0];
+  ev.target.value = "";
+  if (!f) return;
+  jdOcr(f).catch((e) => toast("识图失败：" + e.message, true));
+});
+$("#jd-list").addEventListener("click", (e) => {
+  const run = e.target.closest("[data-act='run']");
+  if (run && !run.disabled) jdRun(Number(run.dataset.i));
+});
+$("#jd-batch").addEventListener("click", () => jdBatch());
+$("#jd-book").addEventListener("click", (e) => {
+  const del = e.target.closest("[data-del]");
+  if (del) {
+    const id = del.dataset.del;
+    const item0 = (META.jd || []).find((x) => x.id === id);
+    if (!item0) return;
+    if (!confirm("删掉这句？拆解内容和这句一起消失。")) return;
+    const nn = jdNorm(item0.s);
+    META.jd = META.jd.filter((x) => x.id !== id);
+    META.jq = (META.jq || []).filter((x) => jdNorm(x.s) !== nn);
+    saveMeta(); renderJD(); toast("已删除");
+    return;
+  }
+  const item = e.target.closest(".jd-book-item");
+  if (item) jdOpen(item.dataset.id);
+});
+$("#jd-q").addEventListener("input", () => renderBook());
+jdCfgUI();
+
 /* ================= 备份 ================= */
 $("#btn-export").addEventListener("click", () => {
   imgAll().then((imgs) => {
@@ -1002,6 +1435,16 @@ $("#btn-import").addEventListener("click", () => {
         };
       } else {
         newMeta.wallet = data.meta.wallet || { points: 0, totalEarned: 0 };
+      }
+      if (merge) {
+        const have = new Set((newMeta.jd || []).map((x) => jdNorm(x.s)));
+        (data.meta.jd || []).forEach((x) => { if (!have.has(jdNorm(x.s))) newMeta.jd.push(x); });
+        const qhave = new Set((newMeta.jq || []).map((x) => jdNorm(x.s)));
+        (data.meta.jq || []).forEach((x) => { if (!qhave.has(jdNorm(x.s))) newMeta.jq.push(x); });
+      } else {
+        newMeta.jd = (data.meta.jd || []).slice();
+        newMeta.jq = (data.meta.jq || []).slice();
+        newMeta.jdPts = {};
       }
       newMeta.badges = Object.assign({}, merge ? META.badges : {}, data.meta.badges || {});
       newMeta.milestones = Object.assign({}, merge ? META.milestones : {}, data.meta.milestones || {});
