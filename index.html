@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612151527">
+<link rel="stylesheet" href="assets/katex.css?v=202612151535">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -1615,48 +1615,64 @@ html{overflow-x:clip}
 .bk-h-t em{display:block;font-style:normal;font-size:10.6px;color:#9a8663;margin-top:3px;line-height:1.7}
 .bk-h-b{display:flex;align-items:center;gap:8px;margin-top:8px}
 .bk-x{border:none;background:none;font-size:11px;color:#a08a63;font-family:inherit;cursor:pointer;padding:4px}
-/* ---------- 【本源】 ---------- */
-#v-source{padding-bottom:44px}
-.src-motto{position:sticky;top:0;z-index:11;margin:0 0 14px;padding:9px 2px 8px;text-align:center;
-  background:rgba(252,252,250,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  border-bottom:1px solid #EFE9DC;font-size:11px;letter-spacing:.05em;color:#8A8272}
-.src-load{padding:40px 0;text-align:center;font-size:12px;color:#A9A395}
-.src-card{background:#FCFCFA;border:1px solid #EAE3D4;border-radius:14px;padding:22px 18px 26px;margin-bottom:16px;
-  box-shadow:0 1px 0 rgba(90,80,60,.03)}
-.src-kicker{font-size:10px;letter-spacing:.18em;color:#A2906A}
-.src-h{font-family:"Songti SC","Source Han Serif SC",Georgia,"Times New Roman",serif;font-size:21px;line-height:1.4;
-  color:#22352C;margin:7px 0 0;font-weight:600;letter-spacing:.01em}
-.src-thin{height:1px;background:#EAE3D4;margin:15px 0 2px}
-.src-lab{display:flex;align-items:center;gap:8px;margin:22px 0 8px}
-.src-lab i{display:block;width:15px;height:1px;background:#C3B69A;flex:none}
-.src-lab b{font-size:10.8px;font-weight:600;letter-spacing:.1em;color:#8A7B5C}
-.src-tex{text-align:center;margin:12px 0;color:#23324A;overflow-x:auto;overflow-y:hidden;padding:2px 0}
-.src-tex.mid .katex{font-size:1.02em}
-@media (max-width:430px){#v-source .src-tex .katex{font-size:.9em}#v-source .src-ext-t .katex{font-size:.94em}#v-source .src-cmp-t .katex{font-size:.95em}}
-.src-why{font-size:12.4px;line-height:1.95;color:#6B665C;margin:10px 0 0}
-.src-p{font-size:13px;line-height:2;color:#3F4A42;margin:10px 0 0}
-.src-fig{display:block;width:100%;max-width:320px;margin:12px auto 2px}
+/* ---------- 【本源】 · 杂志纸感 ---------- */
+#v-source .katex-display{margin:.6em 0;background:transparent!important;padding:0!important;border-radius:0!important}
+#v-source{padding:0 0 46px}
+.src-motto{position:sticky;top:0;z-index:11;margin:0;padding:9px 14px 8px;text-align:center;
+  background:rgba(244,239,226,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border-bottom:1px solid #DCD3BE;font-size:10.5px;letter-spacing:.12em;color:#6E7A64}
+.src-load{padding:44px 0;text-align:center;font-size:12px;color:#9AA08E}
+.src-card{position:relative;margin:0;padding:20px 18px 14px;background:#F6F1E3;color:#26382E;
+  border-bottom:1px solid #D8CFB8}
+.src-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.src-chip{display:inline-block;background:#25493B;color:#F6F1E3;font-size:10px;letter-spacing:.16em;padding:4px 9px;
+  font-weight:600}
+.src-meta{font-size:9.5px;letter-spacing:.1em;color:#7C8571;text-align:right;line-height:1.5}
+.src-h{font-family:"Songti SC","Source Han Serif SC",Georgia,"Times New Roman",serif;font-size:29px;line-height:1.24;
+  color:#1D3B31;margin:16px 0 0;font-weight:700;letter-spacing:.01em}
+.src-sub{font-family:"Songti SC",Georgia,serif;font-size:12px;color:#6E7A64;margin:8px 0 0;letter-spacing:.04em}
+.src-thin{height:1.5px;background:#22483A;margin:16px 0 0;opacity:.75}
+.src-lab{display:flex;align-items:center;gap:8px;margin:20px 0 10px}
+.src-lab b{display:inline-block;background:#22483A;color:#F7F3E6;font-size:10.5px;font-weight:600;
+  letter-spacing:.12em;padding:3.5px 9px;flex:none}
+.src-lab i{display:block;height:1px;background:#C9D0BE;flex:1}
+.src-tex{text-align:center;margin:12px 0;color:#1F3550;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.src-why{font-size:12.2px;line-height:1.95;color:#54604F;margin:10px 0 0}
+.src-p{font-size:12.8px;line-height:1.95;color:#33453B;margin:10px 0 0}
+.src-fig{display:block;width:100%;max-width:330px;margin:14px auto 4px}
+.src-orig{display:flex;flex-direction:column;gap:8px;border:1px solid #D8CFB8;background:#F9F5E9;padding:12px 12px 11px;margin-top:14px}
+.src-ol{font-size:9.8px;letter-spacing:.12em;color:#7C8571}
+.src-ot .katex{font-size:1.12em}
+.src-orig .src-ot{margin:2px 0 4px}
+.src-ot{text-align:center;color:#1F3550}
+.src-on{border-top:1px dashed #DDD5BF;padding-top:9px;font-size:11.6px;line-height:1.85;color:#5A6652}
 .src-fold[data-open="0"] .src-body{display:none}
-.src-more{display:inline-block;margin:6px 0 0;border:1px solid #E4DAC6;background:#FFFDF8;color:#8A7350;
-  font-family:inherit;font-size:11.5px;padding:6px 12px;border-radius:9px;cursor:pointer}
-.src-more:active{background:#F7EFE0}
-.src-quote{margin:12px 0 0;padding:11px 13px;border-left:2px solid #7E8F6E;background:#F7F8F4;
-  font-size:12.4px;line-height:1.95;color:#4C5A4C}
-.src-cmp{margin:12px 0 0;border-top:1px dashed #EFE9DC}
-.src-cmp-r{padding:10px 0;border-bottom:1px dashed #EFE9DC}
-.src-cmp-r:last-child{border-bottom:0}
-.src-cmp-t{font-size:12px;color:#23324A;overflow-x:auto;overflow-y:hidden}
-.src-cmp-x{margin-top:4px;font-size:11.5px;color:#8A8478;line-height:1.8}
-.src-ext{margin:6px 0 0;border-top:1px dashed #EFE9DC}
-.src-ext-r{display:flex;gap:9px;padding:11px 0;border-bottom:1px dashed #EFE9DC}
+.src-more{display:inline-block;margin:4px 0 0;border:1px solid #B9C4A9;background:#F3EFDF;color:#3C5A48;
+  font-family:inherit;font-size:11px;padding:6px 12px;border-radius:3px;cursor:pointer;letter-spacing:.04em}
+.src-more:active{background:#E9E3CE}
+.src-quote{margin:12px 0 0;padding:11px 13px;border-left:3px solid #C08A34;background:#FBF4E3;
+  font-size:12.2px;line-height:1.9;color:#4B4A3A}
+.src-cmp{display:flex;flex-direction:column;gap:9px;margin:14px 0 0}
+.src-panel{border:1px solid #D8CFB8;background:#FAF6EA;padding:11px 11px 9px}
+.src-panel.blue{border-color:#AFC0CC;background:#F1F4F6}
+.src-panel.warm{border-color:#DCC5A6;background:#FBF5E8}
+.src-pt{text-align:center;color:#1F3550;overflow-x:auto;overflow-y:hidden}
+.src-px{margin-top:8px;font-size:10.8px;line-height:1.7;color:#6A7463}
+.src-ext{margin:8px 0 0;border-top:1px solid #DDD5BF}
+.src-ext-r{display:flex;gap:9px;padding:11px 0;border-bottom:1px dashed #E1D9C4}
 .src-ext-r:last-child{border-bottom:0}
-.src-ext-n{flex:none;font-size:12px;color:#A2906A;line-height:1.7}
-.src-ext-t{font-size:11.8px;color:#23324A;overflow-x:auto;overflow-y:hidden;line-height:1.9}
-.src-ext em{display:block;font-style:normal;font-size:11px;color:#98917F;margin-top:3px;line-height:1.7}
+.src-ext-n{flex:none;font-size:11.5px;color:#8C9279;line-height:1.8}
+.src-ext-t{color:#1F3550;overflow-x:auto;overflow-y:hidden;line-height:1.9}
+.src-ext em{display:block;font-style:normal;font-size:10.8px;color:#7C8571;margin-top:3px;line-height:1.7}
 .src-list{margin:8px 0 0;padding-left:0;list-style:none}
-.src-list li{position:relative;padding-left:14px;font-size:12.4px;line-height:2;color:#4A5450}
-.src-list li + li{margin-top:4px}
-.src-list li::before{content:"";position:absolute;left:1px;top:.85em;width:5px;height:5px;border-radius:50%;background:#C9BE9F}
+.src-list li{position:relative;padding-left:13px;font-size:12.2px;line-height:1.95;color:#414F45}
+.src-list li + li{margin-top:5px}
+.src-list li::before{content:"";position:absolute;left:1px;top:.9em;width:4px;height:4px;border-radius:50%;background:#A9B195}
+.src-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:20px;padding-top:9px;
+  border-top:1px solid #D2C9B2;font-size:9.8px;color:#7C8571;line-height:1.6}
+.src-foot em{font-style:normal}
+.src-no{flex:none;font-size:10px;letter-spacing:.08em;color:#25493B;font-weight:600}
+@media (max-width:430px){#v-source .src-tex .katex{font-size:.9em}#v-source .src-ext-t .katex{font-size:.93em}#v-source .src-cmp-t .katex{font-size:.95em}}
 /* 报错兜底条 */
 #crashbar{position:fixed;left:10px;right:10px;bottom:12px;z-index:9999;padding:12px 14px;border-radius:14px;
   background:#FFF9F1;border:1px solid #E7C9AE;box-shadow:0 8px 24px rgba(110,86,54,.16)}
@@ -4256,7 +4272,7 @@ function srcMottoHTML(){
   const m=(window.DATA_INTUITION&&window.DATA_INTUITION.motto)||"让数学能够被看见，给直觉以理性，给符号以灵魂。";
   return '<div class="src-motto"><span>'+esc(m)+'</span></div>';
 }
-function srcLabel(t){ return '<div class="src-lab"><i></i><b>'+esc(t)+'</b></div>'; }
+function srcLabel(t){ return '<div class="src-lab"><b>'+esc(t)+'</b><i></i></div>'; }
 function srcFold(key,n,t,inner){
   const open=!!SRC.open[key];
   return '<div class="src-fold" data-open="'+(open?"1":"0")+'">'+
@@ -4276,34 +4292,39 @@ function renderSource(){
   }
   box.innerHTML=srcMottoHTML()+D.cards.map(function(c,ci){
     const B=c.blocks||{}, k="c"+ci, o=B.orig||{}, e=B.eye||{}, es=B.essence||{}, sv=B.solve||{}, ed=B.edge||{}, tr=B.trans||{};
+    const panels=(es.cmp||[]).map(function(x,n){
+      return '<div class="src-panel'+(n%2?" blue":" warm")+'"><div class="src-pt">$'+x.tex+'$</div>'+
+        '<div class="src-px">'+x.txt+'</div></div>';
+    }).join("");
     return '<article class="src-card">'+
-      '<div class="src-kicker">'+esc(c.kicker||"")+'</div>'+
+      '<div class="src-head"><span class="src-chip">'+esc(c.kicker||"")+'</span>'+
+        '<span class="src-meta">'+esc(c.meta||"MatNoble · 数学直觉")+'</span></div>'+
       '<h2 class="src-h">'+esc(c.title||"")+'</h2>'+
+      (c.sub?'<p class="src-sub">'+esc(c.sub)+'</p>':'')+
       '<div class="src-thin"></div>'+
-      srcLabel("01　原题 · 先看结构")+
-        '<div class="src-tex">$$'+o.tex+'$$</div>'+
-        (o.note?'<p class="src-why">'+o.note+'</p>':'')+
-        (c.fig?c.fig:'')+
-      srcLabel("02　题眼")+
+      '<div class="src-orig"><div class="src-ol">'+esc(o.label||"原题 · 先看结构")+'</div>'+
+        (o.tex?'<div class="src-ot">$$'+o.tex+'$$</div>':'')+
+        (o.note?'<div class="src-on">'+o.note+'</div>':'')+'</div>'+
+      (c.fig?c.fig:'')+
+      srcLabel("题眼")+
         srcFold(k+":eye","题眼",e.says||"",
           (e.shape?'<p class="src-p">'+e.shape+'</p>':'')+
           (e.tex?'<div class="src-tex mid">$$'+e.tex+'$$</div>':'')+
           (e.says?'<div class="src-quote">'+e.says+'</div>':''))+
-      srcLabel("03　本质拆解")+
+      srcLabel("本质")+
         (es.p?'<p class="src-p">'+es.p+'</p>':'')+
-        (es.cmp&&es.cmp.length?'<div class="src-cmp">'+es.cmp.map(function(x){
-          return '<div class="src-cmp-r"><div class="src-cmp-t">$'+x.tex+'$</div><div class="src-cmp-x">'+x.txt+'</div></div>';
-        }).join("")+'</div>':'')+
-      srcLabel("04　关键妙解")+
+        (panels?'<div class="src-cmp">'+panels+'</div>':'')+
+      srcLabel("妙解")+
         srcFold(k+":solve","妙解",sv.tex||"",
           (sv.tex?'<div class="src-tex">$$'+sv.tex+'$$</div>':'')+
           (sv.ext&&sv.ext.length?'<div class="src-ext">'+sv.ext.map(function(x,n){
             return '<div class="src-ext-r"><span class="src-ext-n">'+(String.fromCharCode(9312+n))+'</span><div><div class="src-ext-t">$'+x.tex+'$</div><em>'+x.txt+'</em></div></div>';
           }).join("")+'</div>':''))+
-      srcLabel("05　边界与反例")+
+      srcLabel("边界 · 反例")+
         '<ul class="src-list">'+(ed.items||[]).map(function(t){return '<li>'+t+'</li>';}).join("")+'</ul>'+
-      srcLabel("06　迁移")+
+      srcLabel("迁移")+
         '<ul class="src-list">'+(tr.items||[]).map(function(t){return '<li>'+t+'</li>';}).join("")+'</ul>'+
+      '<div class="src-foot"><em>'+esc(c.foot||"")+'</em><span class="src-no">'+esc(c.no||"01 / 12")+'</span></div>'+
     '</article>';
   }).join("");
   renderMath(box);
@@ -6126,7 +6147,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612151527";
+  var V="202612151535";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){

@@ -3,12 +3,13 @@ window.DATA_INTUITION = {
  "cards": [
   {
    "id": "int-01",
-   "kicker": "积分 01",
+   "kicker": "积分 01 · 直角三角形模型",
    "title": "直角三角形模型：把根式变成边",
    "blocks": {
     "orig": {
      "tex": "\\int \\frac{x}{\\sqrt{1+x^2}}\\,dx",
-     "note": "看到 $\\sqrt{1+x^2}$，先别背三角换元，把它放进一个直角三角形。"
+     "note": "看到 $\\sqrt{1+x^2}$，先别背三角换元，把它放进一个直角三角形。",
+     "label": "原题 · 先看结构"
     },
     "eye": {
      "shape": "高 1，底 x，斜边 $u=\\sqrt{1+x^2}$。由勾股关系 $u^2-x^2=1$ 两边微分：",
@@ -60,7 +61,11 @@ window.DATA_INTUITION = {
      ]
     }
    },
-   "fig": "<svg class=\"src-fig\" viewBox=\"0 0 320 200\" role=\"img\" aria-label=\"直角三角形：高 1，底 x，斜边 u\"><line x1=\"40\" y1=\"150\" x2=\"268\" y2=\"150\" stroke=\"#3C4A41\" stroke-width=\"1.6\"/><line x1=\"40\" y1=\"150\" x2=\"40\" y2=\"52\" stroke=\"#3C4A41\" stroke-width=\"1.6\"/><line x1=\"40\" y1=\"52\" x2=\"268\" y2=\"150\" stroke=\"#6E7F5E\" stroke-width=\"2\"/><rect x=\"40\" y=\"150\" width=\"9\" height=\"9\" fill=\"none\" stroke=\"#B9B2A3\" stroke-width=\"1\"/><rect x=\"40\" y=\"141\" width=\"9\" height=\"9\" fill=\"none\" stroke=\"#B9B2A3\" stroke-width=\"1\" opacity=\".55\"/><text x=\"27\" y=\"108\" font-size=\"12\" fill=\"#6B6A63\">1</text><text x=\"150\" y=\"168\" font-size=\"12\" fill=\"#6B6A63\">x</text><text x=\"150\" y=\"80\" font-size=\"12\" fill=\"#6E7F5E\">u = √(1+x²)</text><text x=\"40\" y=\"188\" font-size=\"10.5\" fill=\"#A9A395\">u² − x² = 1　→　u du = x dx</text></svg>"
+   "fig": "<svg class=\"src-fig\" viewBox=\"0 0 320 200\" role=\"img\" aria-label=\"直角三角形：高 1，底 x，斜边 u\"><polygon points=\"40,150 268,150 40,52\" fill=\"#EDF1E6\" stroke=\"none\"/><line x1=\"40\" y1=\"150\" x2=\"268\" y2=\"150\" stroke=\"#2E6B4F\" stroke-width=\"2\"/><line x1=\"40\" y1=\"150\" x2=\"40\" y2=\"52\" stroke=\"#33453B\" stroke-width=\"2\"/><line x1=\"40\" y1=\"52\" x2=\"268\" y2=\"150\" stroke=\"#2F6B8F\" stroke-width=\"2\"/><rect x=\"41\" y=\"141\" width=\"9\" height=\"9\" fill=\"none\" stroke=\"#9AA48E\" stroke-width=\"1\"/><circle cx=\"40\" cy=\"52\" r=\"3\" fill=\"#2F6B8F\"/><circle cx=\"268\" cy=\"150\" r=\"3\" fill=\"#2E6B4F\"/><text x=\"26\" y=\"108\" font-size=\"12\" fill=\"#33453B\">1</text><text x=\"150\" y=\"168\" font-size=\"12\" fill=\"#2E6B4F\">x</text><text x=\"146\" y=\"82\" font-size=\"12\" fill=\"#2F6B8F\">u = √(1+x²)</text><text x=\"40\" y=\"190\" font-size=\"10.5\" fill=\"#7C8571\">u² − x² = 1　→　u du = x dx</text></svg>",
+   "meta": "ISSUE 10 · 积分专题阶段特刊",
+   "sub": "不止学会解题，更要学会看题。",
+   "no": "01 / 12",
+   "foot": "几何示意取 x > 0 · 代数结论适用全体实数"
   }
  ]
 };
