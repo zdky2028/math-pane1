@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FCFCFA">
-<link rel="stylesheet" href="assets/katex.css?v=202612152022">
+<link rel="stylesheet" href="assets/katex.css?v=202612161948">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="拾星">
@@ -4210,6 +4210,11 @@ function openDiary(){
 }
 /* ---------- ⏰ 今日配额 / 每日提醒 ---------- */
 var DAY_QUOTA=3;
+function planQuotaDay(){
+  var P=DATA.plan,t=today();
+  if(P&&P.weeks){for(var i=0;i<P.weeks.length;i++){var ds=P.weeks[i].days||[];for(var j=0;j<ds.length;j++){if(ds[j].d===t)return Math.max(1,ds[j].g.length);}}}
+  return DAY_QUOTA;
+}
 function planStartDay(){
   var P=DATA.plan;return (P&&P.start)?P.start:"";
 }
@@ -4244,7 +4249,7 @@ function planQueue(n){
     if(a.isNew!==b.isNew)return a.isNew?1:-1;
     return b.over-a.over;
   });
-  return cand.slice(0,n||DAY_QUOTA).map(function(x){return x.k;});
+  return cand.slice(0,n||planQuotaDay()).map(function(x){return x.k;});
 }
 function lastActiveDay(){
   var m="";
@@ -4299,7 +4304,7 @@ function dayHTML(){
   var t=today(),opened=0;
   q.forEach(function(k){var st=S.knowledgeStatus[k.id]||{};if(st.lastOpen===t)opened++;});
   var all=q.length<=opened;
-  var nextK=all?(planQueue(DAY_QUOTA+3)[DAY_QUOTA]||null):null;
+  var nextK=all?(planQueue(planQuotaDay()+3)[planQuotaDay()]||null):null;
   var target=all?(nextK||q[q.length-1]):q[opened];
   var gap=(function(){var l=lastActiveDay();return l?daysSince(l):0;})();
   var head,dim="",go;
@@ -4609,7 +4614,7 @@ function healthChecks(){
   const q=(function(){ try{ return planQueue(); }catch(e){ return null; } })();
   const qBad=[];
   if(q){
-    if(q.length>DAY_QUOTA) qBad.push("派了 "+q.length+" 张，超过配额 "+DAY_QUOTA);
+    if(q.length>planQuotaDay()) qBad.push("派了 "+q.length+" 张，超过配额 "+planQuotaDay());
     if(q.some(function(k){return k.cold;})) qBad.push("队列里有冷宫卡");
     if(q.some(function(k){return !ids[k.id];})) qBad.push("队列里有未知卡");
     if(q.some(function(k,c){return c>0&&q[c-1].id===k.id;})) qBad.push("同一张卡排了两次");
@@ -4628,8 +4633,8 @@ function renderHealth(){
   const box=$("#v-health"); if(!box)return;
   const rows=healthChecks(), bad=rows.filter(function(r){return r.v.length;});
   const hc=hcGet();
-  const sc=[{k:"d1",t:"断 1 天",d:"昨天欠了 3 张 → 首页出现「先补昨天」一行，队列仍是 3 张，新卡顺延"},
-    {k:"d2",t:"连断 2 天以上",d:"更早的欠账从队列淡出，只留「已放下」一句，不占今天的 3 张"},
+  const sc=[{k:"d1",t:"断 1 天",d:"昨天欠了几张 → 首页出现「先补昨天」一行，队列按当天配额不变，新卡顺延"},
+    {k:"d2",t:"连断 2 天以上",d:"更早的欠账从队列淡出，只留「已放下」一句，不占当天配额"},
     {k:"d3",t:"周日清零",d:"结算日不推新卡，本周未补的在结算日放下，不跨周"}];
   box.innerHTML=
   '<div class="card hp-hero">'+
@@ -6372,7 +6377,7 @@ renderMailLine();
 <script>
 /* 首屏只出壳：题库（data.js）与 KaTeX 都在进「星谱」时才异步取回 */
 (function(){
-  var V="202612152022";
+  var V="202612161948";
   var stages=[["data.js","assets/katex.min.js"],["assets/auto-render.min.js"]];
   var started=false,mask=document.getElementById("boot"),sub=document.getElementById("boot-s");
   function fail(msg){
