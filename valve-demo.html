@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>区域供暖用户侧通断阀迟滞控制演示</title>
+<style>
+  :root{
+    --bg:#F7F6F2; --paper:#FFFFFF; --ink:#22302B; --ink2:#3A3832; --mute:#8B8779;
+    --line:#E8E4DA; --line2:#F1EEE4;
+    --orange:#C4783E; --orange-soft:#FBF1E8;
+    --green:#2F4F45; --green-soft:#EEF3EC;
+    --blue:#6B8CA4;
+    --shadow1:0 1px 2px rgba(46,42,33,.05);
+    --shadow2:0 6px 16px -8px rgba(46,42,33,.14), 0 1px 2px rgba(46,42,33,.04);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink2);-webkit-text-size-adjust:100%;
+    font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:0 14px 30px}
+
+  header{padding:26px 2px 11px;border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-size:22px;line-height:1.35;font-weight:600;color:var(--ink);
+    font-family:Georgia,"Songti SC","STSong","Noto Serif SC",serif;letter-spacing:.005em}
+  header p{margin:7px 0 0;font-size:12.5px;color:var(--mute);letter-spacing:.02em}
+
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;
+    padding:15px 16px;margin:12px 0;box-shadow:var(--shadow2)}
+  .card h2{margin:0 0 11px;font-size:13px;font-weight:600;color:var(--green);
+    letter-spacing:.06em;display:flex;align-items:center;gap:8px}
+  .card h2::before{content:"";width:3px;height:12px;background:var(--orange);border-radius:2px;display:block}
+  .sub{font-size:11.5px;color:var(--mute);margin:-5px 0 10px}
+
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .seg button{font:inherit;font-size:13px;padding:9px 4px;border:1px solid var(--line);
+    background:#FCFBF7;color:#6B675C;border-radius:10px;cursor:pointer;line-height:1.3}
+  .seg button.on{background:var(--orange-soft);border-color:#E3C4A6;color:#8A4F22;font-weight:600}
+  .seg button small{display:block;font-size:10.5px;font-weight:400;color:#9A9384;margin-top:2px}
+  .seg button.on small{color:#A9703F}
+
+  .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px}
+  .prow{display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden}
+  .prow .k{flex:0 0 84px;width:84px;font-size:12px;color:#5E5A50}
+  .prow input[type=range]{flex:1;min-width:0;height:20px;accent-color:var(--orange)}
+  .prow .v{flex:0 0 50px;width:50px;text-align:right;font-size:11.5px;color:#3A3832;
+    font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap}
+  .prow.full{grid-column:1/-1}
+  .chk{display:flex;align-items:center;gap:7px;font-size:12px;color:#5E5A50}
+  .chk input{width:16px;height:16px;accent-color:var(--orange)}
+
+  .scenes{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .scenes button{font:inherit;font-size:12px;padding:6px 11px;border-radius:999px;
+    border:1px solid #E4DFD3;background:#FCFBF7;color:#6B675C;cursor:pointer}
+  .scenes button.on{background:var(--green-soft);border-color:#CBD8C9;color:var(--green);font-weight:600}
+  .scenes .recover{margin-left:auto;border-color:#E3C4A6;background:var(--orange-soft);color:#8A4F22;font-weight:600}
+
+  .kpiwrap{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .kpi{background:var(--paper);border:1px solid var(--line);border-radius:14px;
+    padding:13px 15px;box-shadow:var(--shadow2)}
+  .khd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .khd b{font-size:13.5px;color:var(--ink);font-weight:600}
+  .khd .tag{font-size:10.5px;color:#8B8779;background:#F5F3EC;border-radius:999px;padding:1px 8px}
+  .tval{display:flex;align-items:baseline;gap:4px;margin-top:6px}
+  .tval .n{font-size:34px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15;letter-spacing:-.02em}
+  .tval .u{font-size:12px;color:var(--mute)}
+  .tval .state{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11.5px;color:#5E5A50}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .dot.open{background:var(--orange);box-shadow:0 0 0 3px rgba(196,120,62,.13)}
+  .dot.shut{background:#B9B4A6}
+
+  .slot{position:relative;height:11px;border-radius:6px;margin:11px 0 3px;
+    background:linear-gradient(90deg,#D9E3EA 0%,#E6EEE4 45%,#F1E2C9 75%,#F3C095 100%);
+    box-shadow:inset 0 1px 3px rgba(60,55,45,.13), 0 1px 0 rgba(255,255,255,.8)}
+  .slot i{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;
+    background:#2F4F45;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+  .kmeta{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--mute);margin-top:7px}
+  .kmeta b{color:#3A3832;font-weight:600;font-variant-numeric:tabular-nums}
+
+  canvas{display:block;width:100%}
+  #cBuild{margin:2px auto 0;max-width:660px;border:1px solid #F1EDE3;border-radius:12px;background:#FCFBF7}
+  #cMain{height:206px}
+  #cSup{height:34px}
+  #cVal{height:66px}
+  .cap{font-size:10.5px;color:#A29D93;margin-top:7px;line-height:1.6}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:#77736A;margin-top:9px}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .lg{width:14px;height:3px;border-radius:2px;display:inline-block}
+  .lg.sq{width:10px;height:10px;border-radius:2px}
+
+  .console{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px;
+    padding-top:12px;border-top:1px solid var(--line2)}
+  .clk{font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;color:var(--ink);
+    background:#F7F5EE;border:1px solid var(--line);border-radius:8px;padding:4px 11px}
+  .console button{font:inherit;font-size:12.5px;padding:6px 13px;border:1px solid var(--line);
+    background:#fff;color:#5E5A50;border-radius:8px;cursor:pointer}
+  .console button:active{background:#F7F5EE}
+
+  table.cmp{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px}
+  .cmp th,.cmp td{padding:5px 4px;text-align:right;border-bottom:1px solid #F0EEE8;white-space:nowrap}
+  .cmp th:first-child,.cmp td:first-child{text-align:left}
+  .cmp th{color:var(--mute);font-weight:500;font-size:10.5px}
+  .cmp td b{font-weight:650;color:#3E3B36}
+  .cmp tr.hl td{background:#FBFAF5}
+
+  .notes p{margin:0 0 9px;font-size:12.5px;color:#4C4A43;line-height:1.8}
+  .notes p:last-child{margin-bottom:0}
+  .notes b{color:#7B4A24;font-weight:600}
+  .result{margin-top:11px;padding:10px 12px;border-radius:10px;
+    background:#FAF9F4;border:1px solid #EFEADC;font-size:12.5px;color:#4C4A43;line-height:1.8}
+  .result em{font-style:normal;font-weight:600;color:var(--green)}
+  .warnline{display:none;margin-top:8px;padding:8px 11px;border-radius:9px;
+    background:#FDF4EC;border:1px solid #E9CCB2;color:#8A4F22;font-size:12px;line-height:1.7}
+  .warnline.show{display:block}
+
+  @media (max-width:620px){
+    header h1{font-size:18px}
+    .pgrid{grid-template-columns:1fr}
+    .kpiwrap{grid-template-columns:1fr}
+    #cMain{height:178px}
+    .seg button{font-size:12px}
+    .scenes .recover{margin-left:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>区域供暖用户侧通断阀迟滞控制演示</h1>
+  <p>郑州寒冷地区 · 楼栋东西两侧用户 · ≥3 层 · 课程方案验证</p>
+</header>
+
+<section class="card">
+  <h2>控制方式</h2>
+  <div class="seg" id="modes">
+    <button type="button" data-m="always">常开对照<small>一直供热</small></button>
+    <button type="button" data-m="bang">普通上下限<small>到线就开关</small></button>
+    <button type="button" data-m="hyst" class="on">迟滞补偿方案<small>死区+等待+提前量</small></button>
+  </div>
+
+  <h2 style="margin-top:16px">控制参数</h2>
+  <div class="pgrid">
+    <label class="prow"><span class="k">室外温度</span><input type="range" id="tout" min="-10" max="6" step="0.2" value="-3.8"><span class="v" id="tout_v">-3.8 ℃</span></label>
+    <label class="prow"><span class="k">二次供水温度</span><input type="range" id="ts" min="35" max="60" step="1" value="45"><span class="v" id="ts_v">45 ℃</span></label>
+    <label class="prow"><span class="k">热惰性（响应）</span><input type="range" id="th" min="0" max="2" step="1" value="1"><span class="v" id="th_v">中</span></label>
+    <label class="prow"><span class="k">最小保持时间</span><input type="range" id="hold" min="0" max="45" step="5" value="15"><span class="v" id="hold_v">15 分</span></label>
+    <label class="prow"><span class="k">室温下限</span><input type="range" id="lo" min="17" max="20" step="0.5" value="18"><span class="v" id="lo_v">18.0 ℃</span></label>
+    <label class="prow"><span class="k">室温上限</span><input type="range" id="hi" min="19" max="22" step="0.5" value="20"><span class="v" id="hi_v">20.0 ℃</span></label>
+    <label class="prow"><span class="k">提前量</span><input type="range" id="pre" min="0" max="1" step="0.1" value="0.4"><span class="v" id="pre_v">0.4 ℃</span></label>
+    <label class="prow"><span class="k">东西侧偏置</span><input type="range" id="bias" min="0" max="1.5" step="0.1" value="0.6"><span class="v" id="bias_v">0.6 ℃</span></label>
+    <div class="prow full">
+      <label class="chk"><input type="checkbox" id="stag" checked><span>东西侧错峰开阀（西侧再晚 5 分钟，避免整栋同时抢流量）</span></label>
+    </div>
+  </div>
+
+  <div class="scenes" id="scenes">
+    <button type="button" data-s="calm" class="on">稳定天气</button>
+    <button type="button" data-s="pump">热泵掉温</button>
+    <button type="button" data-s="sunam">晴天上午</button>
+    <button type="button" data-s="sunpm">下午西晒</button>
+    <button type="button" data-s="cold">夜间降温</button>
+    <button type="button" class="recover" id="recover">恢复推荐参数</button>
+  </div>
+</section>
+
+<section class="kpiwrap">
+  <div class="kpi">
+    <div class="khd"><b>东侧用户</b><span class="tag">上午日照强 · 近端</span></div>
+    <div class="tval"><span class="n" id="e_T">18.9</span><span class="u">℃</span>
+      <span class="state"><i class="dot shut" id="e_dot"></i><span id="e_st">关</span></span></div>
+    <div class="slot"><i id="e_mark" style="left:38%"></i></div>
+    <div class="kmeta"><span>动作 <b id="e_n">0</b> 次</span><span>舒适 <b id="e_cf">—</b></span></div>
+  </div>
+  <div class="kpi">
+    <div class="khd"><b>西侧用户</b><span class="tag">下午日照强 · 远端</span></div>
+    <div class="tval"><span class="n" id="w_T">18.9</span><span class="u">℃</span>
+      <span class="state"><i class="dot shut" id="w_dot"></i><span id="w_st">关</span></span></div>
+    <div class="slot"><i id="w_mark" style="left:38%"></i></div>
+    <div class="kmeta"><span>动作 <b id="w_n">0</b> 次</span><span>舒适 <b id="w_cf">—</b></span></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>楼栋剖面与热流路径</h2>
+  <canvas id="cBuild"></canvas>
+  <p class="cap">立体图为水力／热流路径示意，数值由双节点热惰性模型计算：房间正面色块=空气温度，顶面与侧面=围护结构蓄热，所以关阀后颜色还会慢慢回落。</p>
+</section>
+
+<section class="card">
+  <h2>全天室温与阀门动作</h2>
+  <p class="sub">浅绿为舒适带 18–22 ℃；虚线为控制上下限；条带为阀门通断（暖橘=开）。</p>
+  <canvas id="cMain"></canvas>
+  <canvas id="cSup"></canvas>
+  <canvas id="cVal"></canvas>
+  <div class="legend">
+    <span><i class="lg" style="background:#B4693A"></i>东侧室温</span>
+    <span><i class="lg" style="background:#2F4F45"></i>西侧室温</span>
+    <span><i class="lg sq" style="background:#EEF3EC;border:1px solid #DDE6D8"></i>舒适带</span>
+    <span><i class="lg" style="background:#6B8CA4"></i>二次供水温度</span>
+    <span><i class="lg sq" style="background:#D08650"></i>阀门开</span>
+  </div>
+  <div class="console">
+    <span class="clk" id="clock">0:00</span>
+    <button type="button" id="run">暂停</button>
+    <button type="button" id="reset">重置</button>
+    <button type="button" id="speed">速度 ×1</button>
+  </div>
+</section>
+
+<section class="card">
+  <h2>一天跑完的三组对比</h2>
+  <p class="sub">同样一组参数，从 19 ℃ 起步跑满 24 小时。</p>
+  <table class="cmp">
+    <thead><tr><th><span>模式</span></th><th><span>动作</span></th><th><span>供热占比</span></th><th><span>室温范围</span></th><th><span>舒适</span></th></tr></thead>
+    <tbody id="cmpBody"></tbody>
+  </table>
+  <div class="result" id="result">正在计算……</div>
+  <div class="warnline" id="warn">参数整定不当：这组参数下迟滞方案没有优势，建议点“恢复推荐参数”。</div>
+</section>
+
+<section class="card notes">
+  <h2>方案说明</h2>
+  <p><b>为什么加等待时间和提前量：</b>房间温度不会跟阀门联动立刻变化，开阀要过一阵才升温，关阀以后管道、散热器和墙体还会继续放热。再加上温控器读数本身有 ±0.8 ℃ 左右的波动，普通方案直接拿它比阈值，就会被这层波动带着在临界点反复开关；迟滞方案先把读数做平滑，再给一段最小保持时间、让关阀点比上限略微提前，阀就能动得更少。</p>
+  <p><b>为什么东西侧要区别对待：</b>东户上午日照得热强、离热源近，属于有利侧；西户下午晒、又处在管网远端，是水力上的不利侧，设定带要略高一点补偿。两侧再错开几分钟开阀，避免整栋楼同时抢流量。</p>
+  <p><b>为什么盯着二次网供水温度：</b>市政一次网是 95 ℃ 左右的高温水，不能直接进户，必须先经小区换热站换成 45 ℃ 左右的二次水；热泵启停或市政波动时这个温度会上下浮动，同样开一小时阀，屋里得的热差不少，所以控制要按供水温度做修正。</p>
+</section>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ================= 参数 ================= */
+var DEF = {
+  tout:-3.8, ts:45, th:1,
+  lo:18, hi:20, hold:15, pre:0.4, bias:0.6, stag:true
+};
+var P = {};
+function copyDef(){
+  P.tout=DEF.tout; P.ts=DEF.ts; P.th=DEF.th; P.lo=DEF.lo; P.hi=DEF.hi;
+  P.hold=DEF.hold; P.pre=DEF.pre; P.bias=DEF.bias; P.stag=DEF.stag;
+  P.sunBase=0.62; P.sunE=1.0; P.sunW=1.0; P.flux=false;
+}
+copyDef();
+
+var C_ROOM = [7.0e5, 1.2e6, 2.0e6]; // J/K 室内有效热容：快/中/慢
+var CW = 6.0e6;    // J/K 围护结构蓄热
+var HW = 480;      // W/K 空气与围护结构换热
+var UA = 120;      // W/K 围护结构对室外散热
+var K  = 130;      // W/K 开阀时末端换热能力
+var TAU_RES = 240; // 秒，关阀后管道/末端余热衰减时间常数
+var NOISE = 0.8;   // ℃，温控器测量波动（精度 + 水流扰动）
+var OPEN_LEAD = 0.3; // ℃，升温慢，开阀要稍微提前一点
+var LO_GUARD = 0.2;  // ℃，离下限这么近就直接开阀，不等保持时间
+
+var MODE = 'hyst';
+var CLOCK = 0, RUN = true, SPEED = 720, ENDED = false;
+var COMFORT_LO = 18, COMFORT_HI = 22;
+
+function Cof(){ return C_ROOM[P.th]; }
+
+function solar(side, min){
+  var h = min/60;
+  var peak = side === 'e' ? 10.5 : 15.0;
+  var g = Math.exp(-Math.pow(h - peak, 2) / (2*1.7*1.7));
+  return 420 * P.sunBase * (side === 'e' ? P.sunE : P.sunW) * g;
+}
+
+function tsEff(min){
+  if (!P.flux) return P.ts;
+  var t = P.ts + 2.0 * Math.sin(2*Math.PI*min/300);
+  if ((min % 60) < 10) t -= 6;
+  return t;
+}
+
+/* ================= 用户 ================= */
+var SEED = 12345;
+function rnd(){
+  SEED = (SEED * 1103515245 + 12345) & 0x7fffffff;
+  return SEED / 0x7fffffff;
+}
+
+function mkUser(side, T0){
+  return { side:side, T:T0, Tw:T0, fT:T0, valve:0, res:0, n:0, last:-1e9,
+           comf:0, out:0, on:0, max:T0, min:T0 };
+}
+var U = { e:null, w:null };
+var SAMPLES = [];
+
+function resetAll(){
+  CLOCK = 0; ENDED = false; SAMPLES = [];
+  SEED = 12345;
+  var T0 = (P.lo + P.hi)/2;
+  U.e = mkUser('e', T0);
+  U.w = mkUser('w', T0);
+  if (MODE === 'always'){ U.e.valve = 1; U.w.valve = 1; }
+  SAMPLES.push({t:0, te:T0, tw:T0, ts:tsEff(0), ve:U.e.valve, vw:U.w.valve});
+  drawAll();
+}
+
+function bandOf(u){
+  var dev = tsEff(CLOCK) - P.ts;
+  var shift = (u.side === 'w' ? P.bias : 0);
+  var open  = P.lo + shift + OPEN_LEAD + (dev < 0 ? Math.min(0.8, -dev * 0.25) : 0);
+  var close = P.hi + shift - P.pre - (dev > 0 ? Math.min(0.4, dev * 0.10) : 0);
+  return { open:open, close:close };
+}
+
+function decide(u, ns){
+  if (MODE === 'always'){ u.valve = 1; return; }
+  var meas = u.T + ns;
+  var shift = (u.side === 'w' ? P.bias : 0);
+
+  if (MODE === 'bang'){
+    // 裸阈值：直接用带波动的测量值比上下限，没有滤波、没有保持时间
+    if (u.valve === 0 && meas <= P.lo + shift){ u.valve = 1; u.n++; }
+    else if (u.valve === 1 && meas >= P.hi + shift){ u.valve = 0; u.n++; }
+    return;
+  }
+  // 迟滞：先对测量值做一阶滤波，再用带提前量的阈值 + 最小保持时间
+  u.fT = u.fT * 0.72 + meas * 0.28;
+  // 下限保护：一旦掉到下限就直接开阀，不等保持时间（冻着比抖着更糟）
+  if (u.valve === 0 && u.T <= P.lo + shift + LO_GUARD){ u.valve = 1; u.n++; u.last = CLOCK; return; }
+
+  var b = bandOf(u);
+  // 最小保持时间：一次动作后先等一会儿再看温度，避免在阈值附近反复通断
+  var need = P.hold + (P.stag && u.side === 'w' ? 5 : 0);
+  if ((CLOCK - u.last) < need) return;
+  if (u.valve === 0 && u.fT <= b.open){ u.valve = 1; u.n++; u.last = CLOCK; }
+  else if (u.valve === 1 && u.fT >= b.close){ u.valve = 0; u.n++; u.last = CLOCK; }
+}
+
+function step(u, dt){
+  if (u.valve) u.res = 1;
+  else u.res *= Math.exp(-dt / TAU_RES);
+
+  var C = Cof();
+  var q = u.res * K * (tsEff(CLOCK) - u.T)
+        - HW * (u.T - u.Tw)
+        - UA * (u.T - P.tout)
+        + solar(u.side, CLOCK);
+  var qw = HW * (u.T - u.Tw);
+  u.T  += (q / C) * dt;
+  u.Tw += (qw / CW) * dt;
+
+  if (u.T > u.max) u.max = u.T;
+  if (u.T < u.min) u.min = u.T;
+  if (u.valve) u.on += dt/60;
+  if (u.T >= COMFORT_LO && u.T <= COMFORT_HI) u.comf += dt/60;
+  else u.out += dt/60;
+}
+
+/* ================= 全天对比 ================= */
+function runCompare(mode){
+  var T0 = (P.lo + P.hi)/2;
+  var us = [mkUser('e', T0), mkUser('w', T0)];
+  if (mode === 'always'){ us[0].valve = 1; us[1].valve = 1; }
+  var tmp = CLOCK, keepMODE = MODE, dt = 2;
+  MODE = mode; SEED = 12345;
+
+  for (CLOCK = 0; CLOCK < 1440; CLOCK += dt/60){
+    decide(us[0], (rnd()*2-1)*NOISE);
+    decide(us[1], (rnd()*2-1)*NOISE);
+    us.forEach(function(u){
+      if (u.valve) u.res = 1; else u.res *= Math.exp(-dt / TAU_RES);
+      var C = C_ROOM[P.th];
+      var q = u.res * K * (tsEff(CLOCK) - u.T) - HW*(u.T-u.Tw)
+            - UA*(u.T-P.tout) + solar(u.side, CLOCK);
+      var qw = HW*(u.T-u.Tw);
+      u.T += q/C*dt; u.Tw += qw/CW*dt;
+      if (u.T > u.max) u.max = u.T;
+      if (u.T < u.min) u.min = u.T;
+      if (u.valve) u.on += dt/60;
+      if (u.T >= COMFORT_LO && u.T <= COMFORT_HI) u.comf += dt/60;
+      else u.out += dt/60;
+    });
+  }
+  MODE = keepMODE; CLOCK = tmp; SEED = 12345;
+  return {
+    e:{n:us[0].n, comf:us[0].comf, on:us[0].on, max:us[0].max, min:us[0].min, out:us[0].out},
+    w:{n:us[1].n, comf:us[1].comf, on:us[1].on, max:us[1].max, min:us[1].min, out:us[1].out}
+  };
+}
+
+/* ================= 绘制：通用 ================= */
+function $(id){ return document.getElementById(id); }
+
+function setCanvas(cv, w, h){
+  var dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(w*dpr)) cv.width = Math.round(w*dpr);
+  if (cv.height !== Math.round(h*dpr)) cv.height = Math.round(h*dpr);
+  var g = cv.getContext('2d');
+  g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,w,h);
+  return g;
+}
+
+/* ================= 绘制：楼栋剖面 ================= */
+function lerpColor(a, b, t){
+  t = Math.max(0, Math.min(1, t));
+  var s = [];
+  for (var i = 0; i < 3; i++) s.push(Math.round(a[i] + (b[i]-a[i])*t));
+  return 'rgb(' + s.join(',') + ')';
+}
+var AIR_COLD = [205,219,232], AIR_WARM = [241,186,140];
+var WALL_COLD = [222,224,216], WALL_WARM = [229,214,197];
+
+function drawBuilding(){
+  var cv = $('cBuild');
+  var w = cv.clientWidth || 340;
+  var h = Math.round(w * 380 / 600);
+  cv.style.height = h + 'px';
+  var g = setCanvas(cv, w, h);
+  g.scale(w / 600, w / 600);
+  var k = Math.min(1.5, Math.max(0.55, 600 / w));
+
+  var DX = 15, DY = -10;
+
+  g.fillStyle = '#FCFBF7';
+  g.fillRect(0, 0, 600, 400);
+
+  // 地面
+  g.strokeStyle = '#F4F1E8'; g.lineWidth = 1;
+  for (var gx = -300; gx < 700; gx += 28){
+    g.beginPath(); g.moveTo(gx, 360); g.lineTo(gx + 42, 400); g.stroke();
+  }
+  for (var gy = 364; gy < 400; gy += 10){
+    g.beginPath(); g.moveTo(0, gy); g.lineTo(600, gy); g.stroke();
+  }
+  g.fillStyle = '#E7E3D6';
+  g.fillRect(78, 358, 452, 2);
+
+  function topFace(x, y, ww, color){
+    g.fillStyle = color;
+    g.beginPath();
+    g.moveTo(x, y); g.lineTo(x + ww, y);
+    g.lineTo(x + ww + DX, y + DY); g.lineTo(x + DX, y + DY);
+    g.closePath(); g.fill();
+  }
+  function sideFace(x, y, ww, hh, color){
+    g.fillStyle = color;
+    g.beginPath();
+    g.moveTo(x + ww, y);
+    g.lineTo(x + ww + DX, y + DY);
+    g.lineTo(x + ww + DX, y + DY + hh);
+    g.lineTo(x + ww, y + hh);
+    g.closePath(); g.fill();
+  }
+  function shade(c, k){
+    var m = /rgb\((\d+),?(\d*),?(\d*)\)/.exec(c);
+    var r, gg, b;
+    if (m){ r = +m[1]; gg = +m[2]; b = +m[3]; }
+    else { r = parseInt(c.substr(1,2),16); gg = parseInt(c.substr(3,2),16); b = parseInt(c.substr(5,2),16); }
+    return 'rgb(' + Math.round(r*k) + ',' + Math.round(gg*k) + ',' + Math.round(b*k) + ')';
+  }
+
+  /* ---- 换热站 ---- */
+  var st = { x:22, y:22, w:154, h:50 };
+  topFace(st.x, st.y, st.w, '#EDE7D7');
+  sideFace(st.x, st.y, st.w, st.h, '#DAD3BF');
+  g.fillStyle = '#F5F1E5';
+  g.fillRect(st.x, st.y, st.w, st.h);
+  g.strokeStyle = '#E3DBCB'; g.lineWidth = 1; g.strokeRect(st.x, st.y, st.w, st.h);
+  g.fillStyle = '#8A6B45'; g.font = '' + (11 * k).toFixed(1) + 'px -apple-system,sans-serif';
+  g.fillText('换热站', st.x + 10, st.y + 18);
+  g.fillStyle = '#9C9484'; g.font = '' + (9.5 * k).toFixed(1) + 'px -apple-system,sans-serif';
+  g.fillText('95 → 45℃', st.x + 11, st.y + 35);
+  g.fillStyle = '#D9A26A';
+  g.fillRect(st.x + st.w, 42, 300 - (st.x + st.w), 3);
+
+  /* ---- 立管 ---- */
+  var CX = 300, PT = 42, PB = 360;
+  g.fillStyle = '#EFE7D5';
+  g.fillRect(CX - 7, PT, 14, PB - PT);
+  g.fillStyle = '#C98D53';
+  g.fillRect(CX - 2.5, PT, 5, PB - PT);
+  g.fillStyle = '#9C9484'; g.font = '' + (9 * k).toFixed(1) + 'px -apple-system,sans-serif';
+  g.fillText('立管', CX + 11, PT + 34);
+
+  /* ---- 三层六户 ---- */
+  var RH = 70, GAP = 7, TOP = 134;
+  var LX = 92, RX = 362, RW = 142;
+  var floors = [ {y:TOP}, {y:TOP+RH+GAP}, {y:TOP+2*(RH+GAP)} ];
+
+  // 屋顶板
+  g.fillStyle = '#E3E7DC';
+  g.fillRect(LX - 8, TOP - 9, RW + 16, 6);
+  g.fillRect(RX - 8, TOP - 9, RW + 16, 6);
+  g.fillStyle = '#D7DBCF';
+  g.fillRect(LX - 8, TOP - 3, RW + 16, 2);
+  g.fillRect(RX - 8, TOP - 3, RW + 16, 2);
+
+  floors.forEach(function(f, idx){
+    [['e','L'],['w','R']].forEach(function(side){
+      var key = side[0], isL = side[1] === 'L';
+      var x = isL ? LX : RX;
+      var u = U[key];
+      var tAir = Math.max(0, Math.min(1, (u.T - 17) / 5));
+      var air  = lerpColor(AIR_COLD, AIR_WARM, tAir);
+      var wall = lerpColor(WALL_COLD, WALL_WARM, Math.max(0, Math.min(1, (u.Tw - 17) / 5)));
+      var ay = f.y + RH/2;
+
+      // 支管
+      var x1 = isL ? (x + RW) : (CX + 7);
+      var x2 = isL ? (CX - 7) : x;
+      g.fillStyle = u.valve ? 'rgba(206,132,78,.95)' : '#D9D4C7';
+      g.fillRect(x1, ay - 2, x2 - x1, 4);
+      g.fillStyle = u.valve ? '#C4783E' : '#C6C1B3';
+      g.beginPath(); g.arc(x2, ay, 3.2, 0, Math.PI*2); g.fill();
+
+      // 围护（外层）→ 空气（内层）
+      topFace(x, f.y, RW, shade(wall, 0.97));
+      sideFace(x, f.y, RW, RH, shade(wall, 0.90));
+      g.fillStyle = wall;
+      g.fillRect(x, f.y, RW, RH);
+      g.fillStyle = air;
+      g.fillRect(x + 7, f.y + 7, RW - 14, RH - 14);
+      g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1;
+      g.strokeRect(x + 7, f.y + 7, RW - 14, RH - 14);
+
+      if (idx === 1){
+        g.fillStyle = 'rgba(52,50,44,.55)';
+        g.font = '600  ' + (12 * k).toFixed(1) + 'px -apple-system,sans-serif';
+        g.fillText(u.T.toFixed(1) + '℃', x + RW/2 - 18, f.y + RH/2 + 4);
+
+        var vx = isL ? (x + RW + 10) : (CX + 18);
+        var vy = ay - 12;
+        g.fillStyle = u.valve ? '#C4783E' : '#B9B4A6';
+        g.fillRect(vx, vy, 24, 24);
+        g.strokeStyle = 'rgba(255,255,255,.8)'; g.strokeRect(vx, vy, 24, 24);
+        g.fillStyle = u.valve ? '#FBEEE2' : '#6E6A60';
+        g.font = '' + (10.5 * k).toFixed(1) + 'px -apple-system,sans-serif';
+        g.fillText(u.valve ? '开' : '关', vx + 7, vy + 16);
+      }
+    });
+
+    if (idx < 2){
+      g.fillStyle = '#DCD7C8';
+      g.fillRect(LX - 1, f.y + RH + 1, RW + 2, 3);
+      g.fillRect(RX - 1, f.y + RH + 1, RW + 2, 3);
+    }
+  });
+
+  g.fillStyle = '#DCD7C8';
+  g.fillRect(LX - 1, TOP + 3*(RH+GAP) - GAP + 1, RW + 2, 3);
+  g.fillRect(RX - 1, TOP + 3*(RH+GAP) - GAP + 1, RW + 2, 3);
+
+  /* ---- 标签 ---- */
+  g.fillStyle = '#2F4F45'; g.font = '600  ' + (12.5 * k).toFixed(1) + 'px -apple-system,sans-serif';
+  g.fillText('东侧用户', LX, 88);
+  g.fillText('西侧用户', RX, 88);
+  g.fillStyle = '#9C9484'; g.font = '' + (9.5 * k).toFixed(1) + 'px -apple-system,sans-serif';
+  g.fillText('上午日照强 · 近端', LX, 88 + 14*k);
+  g.fillText('下午日照强 · 远端', RX, 88 + 14*k);
+
+  g.fillStyle = '#E8A45E';
+  g.beginPath(); g.arc(LX - 21, 82, 6, 0, Math.PI*2); g.fill();
+  g.beginPath(); g.arc(RX + RW + 27, 82, 5.5, 0, Math.PI*2); g.fill();
+
+  /* ---- 流光 ---- */
+  var ph = (performance.now() / 900) % 1;
+  floors.forEach(function(f, idx){
+    if (idx !== 1) return;
+    [['e','L'],['w','R']].forEach(function(side){
+      var u = U[side[0]];
+      if (!u.valve) return;
+      var isL = side[1] === 'L';
+      var x = isL ? LX : RX;
+      var ay = f.y + RH/2;
+      var from = isL ? (CX - 7) : x;
+      var to   = isL ? (x + RW) : (CX + 7);
+      var off  = ((isL ? ph : (ph + 0.5) % 1) * 26) * (isL ? -1 : 1);
+      g.strokeStyle = '#E39A5C'; g.lineWidth = 4;
+      g.setLineDash([8, 10]); g.lineDashOffset = off;
+      g.beginPath();
+      g.moveTo(Math.min(from, to), ay);
+      g.lineTo(Math.max(from, to), ay);
+      g.stroke();
+      g.lineDashOffset = 0; g.setLineDash([]);
+    });
+  });
+
+}
+
+/* ================= 绘制：曲线 ================= */
+function drawMain(){
+  var cv = $('cMain');
+  var w = cv.clientWidth || 600, h = cv.clientHeight || 206;
+  var g = setCanvas(cv, w, h);
+
+  // 底座网格
+  g.fillStyle = '#FCFBF6';
+  g.fillRect(0,0,w,h);
+
+  var padL = 34, padR = 8, padT = 8, padB = 22;
+  var W = w - padL - padR, H = h - padT - padB;
+  var TMIN = 17.6, TMAX = 21.4;
+  function X(t){ return padL + t/1440*W; }
+  function Y(v){ return padT + (TMAX - v)/(TMAX-TMIN)*H; }
+
+  g.fillStyle = '#EEF3EC';
+  g.fillRect(padL, Y(COMFORT_HI), W, Y(COMFORT_LO)-Y(COMFORT_HI));
+
+  // 网格
+  g.strokeStyle = '#F3F0E8'; g.lineWidth = 1;
+  for (var v = 17.8; v <= 21.4; v += 0.4){
+    var y0 = Y(v);
+    g.beginPath(); g.moveTo(padL, y0); g.lineTo(w-padR, y0); g.stroke();
+  }
+  for (var hh0 = 3; hh0 < 24; hh0 += 3){
+    var x0 = X(hh0*60);
+    g.beginPath(); g.moveTo(x0, padT); g.lineTo(x0, h-padB); g.stroke();
+  }
+
+  g.strokeStyle = '#EDEAE0'; g.lineWidth = 1;
+  for (var v = 18; v <= 21; v += 1){
+    var y = Y(v);
+    g.beginPath(); g.moveTo(padL, y); g.lineTo(w-padR, y); g.stroke();
+    g.fillStyle = '#A7A294'; g.font = '10px -apple-system,sans-serif';
+    g.fillText(v + '', 6, y+3);
+  }
+
+  // 浅灰网格底座
+  g.fillStyle = '#F6F4EE';
+  g.fillRect(0, h-12, w, 12);
+  g.strokeStyle = '#EDEAE0';
+  g.beginPath(); g.moveTo(0, h-12); g.lineTo(w, h-12); g.stroke();
+  g.fillStyle = '#A7A294';
+  [0,6,12,18].forEach(function(hh){ g.fillText(hh + ':00', X(hh*60)-9, h-padB+13); });
+  g.fillText('24:00', w-padR-28, h-padB+13);
+
+  g.setLineDash([4,4]); g.strokeStyle = '#D8D2C2';
+  [P.hi, P.lo].forEach(function(a){
+    g.beginPath(); g.moveTo(padL, Y(a)); g.lineTo(w-padR, Y(a)); g.stroke();
+  });
+  g.setLineDash([]);
+
+  function line(key, color){
+    if (SAMPLES.length < 2) return;
+    g.strokeStyle = color; g.lineWidth = 1.9; g.beginPath();
+    SAMPLES.forEach(function(s, i){
+      var x = X(s.t), y = Y(s[key]);
+      if (i === 0) g.moveTo(x,y); else g.lineTo(x,y);
+    });
+    g.stroke();
+  }
+  line('te', '#B4693A');
+  line('tw', '#2F4F45');
+
+  var last = SAMPLES[SAMPLES.length-1];
+  if (last){
+    g.fillStyle = '#B4693A';
+    g.beginPath(); g.arc(X(last.t), Y(last.te), 3, 0, Math.PI*2); g.fill();
+    g.fillStyle = '#2F4F45';
+    g.beginPath(); g.arc(X(last.t), Y(last.tw), 3, 0, Math.PI*2); g.fill();
+  }
+}
+
+function drawSup(){
+  var cv = $('cSup');
+  var w = cv.clientWidth || 600, h = cv.clientHeight || 34;
+  var g = setCanvas(cv, w, h);
+  var padL = 34, padR = 8, W = w-padL-padR;
+  var top = 30, bot = 62;
+  function X(t){ return padL + t/1440*W; }
+  function Y(v){ return 4 + (bot-v)/(bot-top)*(h-10); }
+
+  g.strokeStyle = '#EDF0F3'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(padL, Y(45)); g.lineTo(w-padR, Y(45)); g.stroke();
+
+  g.strokeStyle = '#6B8CA4'; g.lineWidth = 1.4; g.beginPath();
+  SAMPLES.forEach(function(s,i){
+    var x=X(s.t), y=Y(s.ts);
+    if (i===0) g.moveTo(x,y); else g.lineTo(x,y);
+  });
+  g.stroke();
+
+  g.font = '9.5px -apple-system,sans-serif';
+  g.fillStyle = '#8FA6B7'; g.fillText('供水', 2, 13);
+  var lv = SAMPLES.length ? SAMPLES[SAMPLES.length-1].ts : P.ts;
+  g.fillStyle = '#6B8CA4'; g.fillText(lv.toFixed(1)+'℃', w-44, 13);
+}
+
+function drawVal(){
+  var cv = $('cVal');
+  var w = cv.clientWidth || 600, h = cv.clientHeight || 66;
+  var g = setCanvas(cv, w, h);
+  var padL = 34, padR = 8, W = w-padL-padR;
+  var bin = 5, nb = 1440 / bin, cw = W / nb;
+
+  g.fillStyle = '#F4F2EC';
+  g.fillRect(padL, 8, W, 18);
+  g.fillRect(padL, 38, W, 18);
+
+  var filled = 0;
+  SAMPLES.forEach(function(s){
+    var b = Math.floor(s.t / bin);
+    if (b < filled) return;
+    for (var i = filled; i <= b && i < nb; i++){
+      if (s.ve){ g.fillStyle = '#D08650'; g.fillRect(padL + i*cw, 8, Math.max(1,cw), 18); }
+      if (s.vw){ g.fillStyle = '#E4A777'; g.fillRect(padL + i*cw, 38, Math.max(1,cw), 18); }
+    }
+    filled = Math.max(filled, b+1);
+  });
+
+  g.font = '9.5px -apple-system,sans-serif';
+  g.fillStyle = '#8B8779';
+  g.fillText('东', 10, 21); g.fillText('西', 10, 51);
+  g.fillStyle = '#B0AA9C';
+  g.fillText('开=暖橘', w-54, 21);
+}
+
+function drawKPI(){
+  ['e','w'].forEach(function(k){
+    var u = U[k];
+    $(k+'_T').textContent = u.T.toFixed(1);
+    var dot = $(k+'_dot'), st = $(k+'_st');
+    if (u.valve){ dot.className = 'dot open'; st.textContent = '开'; }
+    else { dot.className = 'dot shut'; st.textContent = '关'; }
+    if (MODE === 'always') st.textContent = '常开';
+    var pct = Math.max(0, Math.min(100, (u.T-16)/(23-16)*100));
+    $(k+'_mark').style.left = pct.toFixed(1)+'%';
+    $(k+'_n').textContent = (MODE === 'always' ? '—' : u.n);
+    $(k+'_cf').textContent = CLOCK > 0 ? (u.comf/CLOCK*100).toFixed(0)+'%' : '—';
+  });
+}
+
+function drawAll(){ drawBuilding(); drawMain(); drawSup(); drawVal(); drawKPI(); }
+
+/* ================= 主循环 ================= */
+var lastTS = 0, acc = 0, sampAcc = 0;
+function fmt(min){
+  var h = Math.floor(min/60), m = Math.floor(min%60);
+  return h + ':' + (m<10?'0'+m:m);
+}
+
+function loop(ts){
+  if (!lastTS) lastTS = ts;
+  var dr = Math.min(0.3, (ts-lastTS)/1000); lastTS = ts;
+
+  if (RUN && !ENDED){
+    acc += dr * SPEED;
+    while (acc >= 2 && CLOCK < 1440){
+      acc -= 2;
+      CLOCK += 2/60;
+      decide(U.e, (rnd()*2-1)*NOISE);
+      decide(U.w, (rnd()*2-1)*NOISE);
+      step(U.e, 2); step(U.w, 2);
+      sampAcc += 2;
+      if (sampAcc >= 300){
+        sampAcc = 0;
+        SAMPLES.push({t:CLOCK, te:U.e.T, tw:U.w.T, ts:tsEff(CLOCK), ve:U.e.valve, vw:U.w.valve});
+        if (SAMPLES.length > 400) SAMPLES.shift();
+      }
+    }
+    if (CLOCK >= 1440){
+      CLOCK = 1440; ENDED = true; RUN = false;
+      SAMPLES.push({t:1440, te:U.e.T, tw:U.w.T, ts:tsEff(1440), ve:U.e.valve, vw:U.w.valve});
+      $('run').textContent = '再跑';
+    }
+    $('clock').textContent = fmt(CLOCK);
+  }
+  drawAll();
+  requestAnimationFrame(loop);
+}
+
+/* ================= 控件 ================= */
+var resTimer = null;
+function scheduleResult(){
+  if (resTimer) clearTimeout(resTimer);
+  resTimer = setTimeout(refreshResult, 160);
+}
+
+function syncUI(){
+  $('tout').value = P.tout; $('tout_v').textContent = P.tout.toFixed(1)+' ℃';
+  $('ts').value = P.ts; $('ts_v').textContent = P.ts+' ℃';
+  $('th').value = P.th; $('th_v').textContent = ['快','中','慢'][P.th];
+  $('hold').value = P.hold; $('hold_v').textContent = P.hold+' 分';
+  $('lo').value = P.lo; $('lo_v').textContent = P.lo.toFixed(1)+' ℃';
+  $('hi').value = P.hi; $('hi_v').textContent = P.hi.toFixed(1)+' ℃';
+  $('pre').value = P.pre; $('pre_v').textContent = P.pre.toFixed(1)+' ℃';
+  $('bias').value = P.bias; $('bias_v').textContent = P.bias.toFixed(1)+' ℃';
+  $('stag').checked = P.stag;
+}
+
+function bind(id, fn){
+  var el = $(id);
+  el.addEventListener('input', function(){
+    fn(parseFloat(el.value));
+    scheduleResult();
+  });
+}
+bind('tout', function(v){ P.tout = v; $('tout_v').textContent = v.toFixed(1)+' ℃'; });
+bind('ts',   function(v){ P.ts = v; $('ts_v').textContent = v+' ℃'; });
+bind('th',   function(v){ P.th = v; $('th_v').textContent = ['快','中','慢'][v]; });
+bind('hold', function(v){ P.hold = v; $('hold_v').textContent = v+' 分'; });
+bind('lo',   function(v){ P.lo = v; $('lo_v').textContent = v.toFixed(1)+' ℃'; });
+bind('hi',   function(v){ P.hi = v; $('hi_v').textContent = v.toFixed(1)+' ℃'; });
+bind('pre',  function(v){ P.pre = v; $('pre_v').textContent = v.toFixed(1)+' ℃'; });
+bind('bias', function(v){ P.bias = v; $('bias_v').textContent = v.toFixed(1)+' ℃'; });
+$('stag').addEventListener('change', function(){ P.stag = this.checked; scheduleResult(); });
+
+$('modes').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  Array.prototype.forEach.call(this.querySelectorAll('button'), function(x){ x.classList.remove('on'); });
+  b.classList.add('on');
+  MODE = b.getAttribute('data-m');
+  RUN = true; resetAll(); $('run').textContent = '暂停';
+});
+
+$('scenes').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'recover'){
+    copyDef(); syncUI(); RUN = true; resetAll(); $('run').textContent = '暂停'; scheduleResult();
+    return;
+  }
+  Array.prototype.forEach.call(this.querySelectorAll('button[data-s]'), function(x){ x.classList.remove('on'); });
+  b.classList.add('on');
+  var s = b.getAttribute('data-s');
+  P.flux = false; P.sunE = 1; P.sunW = 1; P.sunBase = 0.62;
+  if (s === 'pump'){ P.flux = true; }
+  if (s === 'sunam'){ P.sunE = 1.5; P.sunBase = 0.8; }
+  if (s === 'sunpm'){ P.sunW = 1.5; P.sunBase = 0.8; }
+  if (s === 'cold'){ P.tout = -8.5; }
+  if (s === 'calm'){ P.tout = -3.8; }
+  $('tout').value = P.tout; $('tout_v').textContent = P.tout.toFixed(1)+' ℃';
+  RUN = true; resetAll(); $('run').textContent = '暂停'; scheduleResult();
+});
+
+$('run').addEventListener('click', function(){
+  if (ENDED) resetAll();
+  RUN = !RUN; this.textContent = RUN ? '暂停' : '继续';
+});
+$('reset').addEventListener('click', function(){ RUN = false; resetAll(); $('run').textContent = '开始'; });
+$('speed').addEventListener('click', function(){
+  SPEED = (SPEED === 720 ? 1440 : 720);
+  this.textContent = SPEED === 720 ? '速度 ×1' : '速度 ×2';
+});
+
+/* ================= 对比表与结论 ================= */
+function row(label, r, hl){
+  var n = (r.e.n + r.w.n);
+  var on = Math.round((r.e.on + r.w.on) / 2 / 1440 * 100);
+  var lo = Math.min(r.e.min, r.w.min).toFixed(1);
+  var hi = Math.max(r.e.max, r.w.max).toFixed(1);
+  var cf = ((r.e.comf + r.w.comf) / 2 / 1440 * 100).toFixed(0);
+  return '<tr' + (hl ? ' class="hl"' : '') + '><td><span>' + label + '</span></td>' +
+    '<td><b><span>' + (n === 0 && label === '常开' ? '0' : n) + '</span></b></td>' +
+    '<td><span>' + on + '%</span></td>' +
+    '<td><span>' + lo + '–' + hi + ' ℃</span></td>' +
+    '<td><span>' + cf + '%</span></td></tr>';
+}
+
+function refreshResult(){
+  var A = runCompare('always');
+  var B = runCompare('bang');
+  var H = runCompare('hyst');
+
+  $('cmpBody').innerHTML =
+    row('常开（对照）', A, false) +
+    row('普通上下限', B, false) +
+    row('迟滞补偿', H, true);
+
+  var bn = B.e.n + B.w.n, hn = H.e.n + H.w.n;
+  var bcf = ((B.e.comf + B.w.comf)/2/1440*100);
+  var hcf = ((H.e.comf + H.w.comf)/2/1440*100);
+
+  var s = '普通上下限：动作 <em>' + bn + ' 次</em>，室温 ' +
+        Math.min(B.e.min,B.w.min).toFixed(1) + '–' + Math.max(B.e.max,B.w.max).toFixed(1) +
+        ' ℃，舒适 <em>' + bcf.toFixed(0) + '%</em>。';
+  s += ' 迟滞补偿：动作 <em>' + hn + ' 次</em>，室温 ' +
+        Math.min(H.e.min,H.w.min).toFixed(1) + '–' + Math.max(H.e.max,H.w.max).toFixed(1) +
+        ' ℃，舒适 <em>' + hcf.toFixed(0) + '%</em>。';
+
+  var ok = hn < bn && hcf >= bcf - 3;
+  if (hn < bn){
+    s += ' 迟滞把动作压掉约 <em>' + ((1 - hn/(bn||1))*100).toFixed(0) + '%</em>' +
+         (ok ? '，温度没超舒适带，是推荐状态。' : '，但舒适率略降。');
+  } else {
+    s += ' 这组参数下迟滞没有占到便宜。';
+  }
+  $('result').innerHTML = s;
+
+  $('warn').className = 'warnline' + (ok ? '' : ' show');
+}
+
+/* ================= 启动 ================= */
+window.addEventListener('resize', function(){ drawAll(); });
+resetAll();
+syncUI();
+$('run').textContent = '暂停';
+refreshResult();
+requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
