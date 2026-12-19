@@ -1134,6 +1134,50 @@ body[data-daypart="midnight"] #dawn{opacity:1;background-image:
 .zhen-fb{margin-top:6px}
 .zhen-k{font-size:11.8px;line-height:1.95;color:#6d675c;letter-spacing:.2px}
 .zhen-cl{font:inherit;font-size:11px;color:#8a8377;background:#F5F2E9;border:1px solid #E7E1D4;border-radius:999px;padding:4px 12px;margin-top:9px;cursor:pointer}
+/* ---------- 周复盘 · 数据图分析（暖白 + 鼠尾草灰绿） ---------- */
+.wk-wrap{margin-top:4px}
+.wk-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wk-nav{font:inherit;font-size:12px;color:#5f6f62;background:#fff;border:1px solid #E3E7DE;border-radius:999px;padding:6px 11px;cursor:pointer;line-height:1}
+.wk-nav:active{background:#F2F4EF}
+.wk-range{font-size:12.5px;color:#4a453d;letter-spacing:.3px;padding:0 2px}
+.wk-range em{font-style:normal;color:#9aa79a;font-size:11px;margin-left:4px}
+.wk-f2{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+.wk-f2 label{font-size:11px;color:#9aa79a;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.wk-d{font:inherit;font-size:12px;color:#4a453d;background:#fff;border:1px solid #E3E7DE;border-radius:8px;padding:5px 7px;outline:none}
+.wk-sel{font:inherit;font-size:12px;color:#4a453d;background:#fff;border:1px solid #E3E7DE;border-radius:8px;padding:6px 8px;outline:none}
+.wk-copy{font:inherit;font-size:12px;color:#4B6354;background:#EDF1E8;border:1px solid #D7DFD2;border-radius:999px;padding:7px 14px;cursor:pointer;margin-top:9px}
+.wk-copy:active{background:#E2E9DC}
+.wk-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.wk-cell{background:#fff;border:1px solid #EDF0E8;border-radius:13px;padding:11px 12px 10px;box-shadow:0 1px 2px rgba(120,130,110,.045)}
+.wk-cell i{display:block;font-style:normal;font-size:10.5px;letter-spacing:.6px;color:#9aa79a;margin-bottom:5px}
+.wk-cell b{display:block;font-size:19px;font-weight:600;color:#3f4a41;letter-spacing:.2px;line-height:1.25}
+.wk-cell b s{text-decoration:none;font-size:11px;color:#a8b3a3;font-weight:400;margin-left:3px}
+.wk-cell em{display:block;font-style:normal;font-size:10.5px;color:#adb7a9;margin-top:3px}
+.wk-chart{margin-top:16px}
+.wk-ct{font-size:12px;color:#7d8878;letter-spacing:.3px;margin-bottom:8px}
+.wk-cbox{position:relative;width:100%}
+.wk-cbox svg{display:block;width:100%;height:auto}
+.wk-tip{position:absolute;pointer-events:none;background:#fff;border:1px solid #E3E7DE;border-radius:10px;box-shadow:0 4px 14px rgba(110,120,105,.12);padding:8px 10px;font-size:11px;line-height:1.65;color:#5b665a;z-index:5;opacity:0;transition:opacity .12s;white-space:nowrap;transform:translate(-50%,-100%)}
+.wk-tip.on{opacity:1}
+.wk-tip b{display:block;font-size:11.5px;color:#3f4a41;margin-bottom:2px}
+.wk-empty{margin-top:12px;background:#F5F6F1;border:1px dashed #DDE3D6;border-radius:12px;padding:11px 13px;font-size:11.8px;line-height:1.85;color:#7d8878}
+.wk-add{margin-top:16px;border-top:1px dashed #E7EBE0;padding-top:12px}
+.wk-addh{font-size:12px;color:#7d8878;letter-spacing:.3px}
+.wk-frow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.wk-frow label{flex:1 1 30%;min-width:86px;font-size:11px;color:#9aa79a;display:flex;flex-direction:column;gap:4px}
+.wk-num{width:100%;box-sizing:border-box;font:inherit;font-size:12.5px;color:#3f4a41;background:#fff;border:1px solid #E3E7DE;border-radius:9px;padding:7px 9px;outline:none}
+.wk-num:focus{border-color:#B9C9B4}
+.wk-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.wk-tg{font:inherit;font-size:11.5px;color:#7d8878;background:#fff;border:1px solid #E3E7DE;border-radius:999px;padding:5px 11px;cursor:pointer}
+.wk-tg.on{background:#E7EDE4;border-color:#BCCBB6;color:#455c4c}
+.wk-save{font:inherit;font-size:12px;color:#FBFCF9;background:#6F8A76;border:0;border-radius:10px;padding:9px 16px;margin-top:11px;cursor:pointer}
+.wk-save:active{background:#5f7a66}
+.wk-mini{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.wk-q{font:inherit;font-size:11.5px;color:#5f6f62;background:#F4F6F1;border:1px solid #E3E7DE;border-radius:999px;padding:5px 11px;cursor:pointer}
+.wk-demo{font:inherit;font-size:11px;color:#8f9a8a;background:transparent;border:1px dashed #DDE3D6;border-radius:999px;padding:4px 10px;cursor:pointer;margin-left:auto}
+.wk-demo.on{border-style:solid;border-color:#B9C9B4;color:#4B6354;background:#EFF3EA}
+.wk-note{font-size:10.8px;line-height:1.8;color:#a8b3a3;margin-top:10px}
+
 
 .core-src{font-size:11.5px;color:#a8a094;line-height:1.9}
 .core-src a{color:#7f786c}
@@ -2269,7 +2313,7 @@ function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth
 function defaults(){return {version:1,updated:today(),knowledgeStatus:{},errors:[],
   wallet:{xp:0,totalXp:0,streak:0,lastSettleDate:"",shields:0},
   today:null,dailyLogs:[],wishlist:null,xpAwarded:{},redeemed:[],forged:{},calib:{},mockExams:[],
-  reviewLog:[],boxRecent:[],progress:null,zhen:null};}
+  reviewLog:[],boxRecent:[],progress:null,zhen:null,week:null};}
 function load(){
   try{const raw=JSON.parse(localStorage.getItem(KEY));
     if(!raw||typeof raw!=="object") return defaults();
@@ -2287,7 +2331,8 @@ function load(){
       reviewLog:Array.isArray(raw.reviewLog)?raw.reviewLog:[],
       boxRecent:Array.isArray(raw.boxRecent)?raw.boxRecent:[],
       progress:(raw.progress&&typeof raw.progress==="object")?raw.progress:null,
-      zhen:(raw.zhen&&typeof raw.zhen==="object")?raw.zhen:null};
+      zhen:(raw.zhen&&typeof raw.zhen==="object")?raw.zhen:null,
+      week:(raw.week&&typeof raw.week==="object")?raw.week:null};
   }catch(e){return defaults();}
 }
 let idbReady=false;
@@ -4474,6 +4519,435 @@ function renderCore(){
   zhenBind(box);
 }
 
+/* ---------- 周复盘 · 数据图分析 ---------- */
+var WKT=[{id:"english",n:"英语"},{id:"math",n:"数学"},{id:"major",n:"专业课"},{id:"review",n:"复盘"},{id:"life",n:"运动·生活"}];
+var WKS={open:false,off:0,from:"",to:"",tag:"",demo:false,tips:[],form:{date:"",min:"",done:"",total:"",hard:"",tags:{}},chips:{}};
+function wkp2(n){return n<10?"0"+n:""+n;}
+function wkYmd(d){return d.getFullYear()+"-"+wkp2(d.getMonth()+1)+"-"+wkp2(d.getDate());}
+function wkParse(s){return new Date(s+"T00:00:00");}
+function wkAdd(s,n){var d=wkParse(s);d.setDate(d.getDate()+n);return wkYmd(d);}
+function wkDiff(a,b){return Math.round((wkParse(b)-wkParse(a))/864e5);}
+function wkMon(){var d=new Date(),g=d.getDay();d.setDate(d.getDate()-(g===0?6:g-1));return wkYmd(d);}
+function wkFmt(s){var d=wkParse(s);return (d.getMonth()+1)+"/"+d.getDate();}
+function wkName(id){for(var i=0;i<WKT.length;i++){if(WKT[i].id===id)return WKT[i].n;}return id;}
+function wkMinTxt(m){
+  m=Math.round(Number(m)||0);
+  if(m<60)return m+" 分";
+  var h=Math.floor(m/60),r=m%60;
+  return r?(h+" 小时 "+r+" 分"):(h+" 小时");
+}
+function wkRange(){
+  if(WKS.from&&WKS.to&&WKS.from<=WKS.to)return [WKS.from,WKS.to];
+  var mon=wkAdd(wkMon(),WKS.off*7);
+  return [mon,wkAdd(mon,6)];
+}
+function wkEnglish(){
+  try{
+    var m=JSON.parse(localStorage.getItem("english_checkin_v1")||"null");
+    return (m&&m.days&&typeof m.days==="object")?m.days:{};
+  }catch(e){return {};}
+}
+function wkDaily(){
+  var o={};(Array.isArray(S.dailyLogs)?S.dailyLogs:[]).forEach(function(l){if(l&&l.date)o[l.date]=l;});
+  return o;
+}
+function wkStore(){
+  if(!S.week||typeof S.week!=="object")S.week={days:{}};
+  if(!S.week.days||typeof S.week.days!=="object")S.week.days={};
+  return S.week;
+}
+function wkDemoDays(){
+  var out={},base=wkYmd(new Date());
+  var vals=[.4,.5,.67,.5,.75,0,.83,.67,.75,1,.8,.9,1,.67];
+  for(var j=0;j<14;j++){
+    var k=vals[j];
+    if(!k)continue;
+    var d=wkAdd(base,-(13-j));
+    out[d]={min:Math.round(25+45*k),done:Math.round(3*k),total:3,hard:(k>=.8?1:0),
+      tags:{english:1,math:(j%2===0?1:0)}};
+  }
+  return out;
+}
+function wkBuildRange(from,to){
+  var st=wkStore(),eng=wkEnglish(),dl=wkDaily();
+  var demo=WKS.demo?wkDemoDays():null;
+  var days={},d=from,n=0;
+  while(d<=to&&n<400){
+    var rec=demo?demo[d]:st.days[d];
+    var tags={},auto=[],min=0,done=null,total=null,hard=0;
+    if(!demo){
+      if(eng[d]){tags.english=1;auto.push("英迹打卡");}
+      if(dl[d]){tags.math=1;auto.push("拾星结算");}
+    }else if(rec){
+      auto.push("演示");
+    }
+    if(rec){
+      min=Number(rec.min)||0;
+      if(rec.total!=null&&Number(rec.total)>0){total=Number(rec.total);done=Number(rec.done)||0;}
+      hard=Number(rec.hard)||0;
+      if(rec.tags&&typeof rec.tags==="object"){
+        Object.keys(rec.tags).forEach(function(k){if(rec.tags[k])tags[k]=1;});
+      }
+    }
+    days[d]={date:d,min:min,done:done,total:total,hard:hard,tags:tags,auto:auto};
+    d=wkAdd(d,1);n++;
+  }
+  return {from:from,to:to,days:days};
+}
+function wkFilter(agg,tag){
+  if(!tag)return agg;
+  var out={from:agg.from,to:agg.to,days:{}};
+  Object.keys(agg.days).forEach(function(k){
+    if(agg.days[k].tags[tag])out.days[k]=agg.days[k];
+  });
+  return out;
+}
+function wkStat(agg){
+  var min=0,dayn=0,done=0,total=0,hard=0,tagMin={},tagDone={},tagTotal={};
+  Object.keys(agg.days).forEach(function(k){
+    var x=agg.days[k];
+    min+=x.min;hard+=x.hard;
+    if(x.min>0||x.done!=null||x.auto.length)dayn++;
+    if(x.total!=null&&x.total>0){done+=x.done;total+=x.total;}
+    Object.keys(x.tags).forEach(function(t){
+      tagMin[t]=(tagMin[t]||0)+x.min;
+      if(x.total!=null){tagDone[t]=(tagDone[t]||0)+(x.done||0);tagTotal[t]=(tagTotal[t]||0)+x.total;}
+    });
+  });
+  return {min:min,dayn:dayn,done:done,total:total,hard:hard,tagMin:tagMin,tagDone:tagDone,tagTotal:tagTotal};
+}
+function wkDiag(st){
+  var arr=[];
+  WKT.forEach(function(t){
+    var m=st.tagMin[t.id]||0,tot=st.tagTotal[t.id]||0;
+    if(m>0||tot>0)arr.push({id:t.id,min:m,total:tot,done:st.tagDone[t.id]||0});
+  });
+  if(st.dayn<2)return "本周数据还少，下周先保证 3 天把最小三件事做完，再来看趋势。";
+  var msg="";
+  if(arr.length>=2){
+    var s=arr.slice().sort(function(a,b){return b.min-a.min;});
+    if(s[0].min>0&&s[s.length-1].min<s[0].min*0.5){
+      msg="本周"+wkName(s[0].id)+"投入最多，"+wkName(s[s.length-1].id)+"被挤占了";
+    }else{
+      msg="本周"+wkName(s[0].id)+"占的时间最多";
+    }
+  }else if(arr.length===1){
+    msg="本周主要是"+wkName(arr[0].id);
+  }else{
+    msg="本周只看了天数，标签还没记";
+  }
+  var rate=st.total>0?Math.round(st.done/st.total*100):null;
+  if(rate!=null)msg+="，完成率 "+rate+"%";
+  if(!st.hard)msg+="；还没碰到真卡住的点，下周挑一个硬骨头";
+  return msg+"。";
+}
+function wkBest(agg){
+  var best=null,worst=null;
+  Object.keys(agg.days).forEach(function(k){
+    var x=agg.days[k];
+    if(x.total==null||!x.total)return;
+    var p=x.done/x.total;
+    if(!best||p>best.p)best={d:k,p:p,done:x.done,total:x.total};
+    if(!worst||p<worst.p)worst={d:k,p:p,done:x.done,total:x.total};
+  });
+  return {best:best,worst:worst};
+}
+function wkReport(){
+  var r=wkRange(),valid=[];
+  var raw=wkBuildRange(r[0],r[1]);
+  var f=wkFilter(raw,WKS.tag);
+  var st=wkStat(f);
+  var bw=wkBest(f);
+  var nl="\n";
+  var t="📊 周复盘 "+wkFmt(r[0])+"–"+wkFmt(r[1])+"（"+(wkDiff(r[0],r[1])+1)+" 天）"+(WKS.tag?(" · "+wkName(WKS.tag)):"")+nl+nl;
+  t+="· 学习时长："+wkMinTxt(st.min)+nl;
+  t+="· 有效天数："+st.dayn+" / "+(wkDiff(r[0],r[1])+1)+nl;
+  t+="· 任务完成率："+(st.total>0?(Math.round(st.done/st.total*100)+"%（"+st.done+"/"+st.total+"）"):"还没补完成数")+nl;
+  t+="· 困难任务："+st.hard+" 项"+nl+nl;
+  var tline=[];
+  WKT.forEach(function(x){
+    var m=st.tagMin[x.id]||0,tot=st.tagTotal[x.id]||0,dn=st.tagDone[x.id]||0;
+    if(m>0||tot>0)tline.push("· "+x.n+" "+wkMinTxt(m)+(tot?(" · 完成 "+dn+"/"+tot):""));
+  });
+  if(tline.length)t+="标签分布："+nl+tline.join(nl)+nl+nl;
+  if(bw.best)t+="最高："+wkFmt(bw.best.d)+" · "+Math.round(bw.best.p*100)+"%（"+bw.best.done+"/"+bw.best.total+"）"+nl;
+  if(bw.worst&&(!bw.best||bw.worst.d!==bw.best.d))t+="最低："+wkFmt(bw.worst.d)+" · "+Math.round(bw.worst.p*100)+"%（"+bw.worst.done+"/"+bw.worst.total+"）"+nl;
+  t+=nl+"诊断："+wkDiag(st);
+  return t;
+}
+function wkChartHTML(){
+  var W=400,H=200,pl=26,pr=8,pt=12,pb=24;
+  var iw=W-pl-pr,ih=H-pt-pb,base=pt+ih;
+  var r=wkRange(),end=r[1],t0=wkYmd(new Date());
+  if(end>t0)end=t0;
+  var start=wkAdd(end,-13);
+  var agg=wkBuildRange(start,end);
+  if(WKS.tag)agg=wkFilter(agg,WKS.tag);
+  var days=[];for(var i=0;i<14;i++)days.push(wkAdd(start,i));
+  var pts=[];
+  days.forEach(function(d,idx){
+    var rec=agg.days[d],pct=null;
+    if(rec&&rec.total!=null&&rec.total>0){
+      pct=Math.round((rec.done||0)/rec.total*100);
+      if(pct<0)pct=0;if(pct>100)pct=100;
+    }
+    var py=(pct==null)?null:(pt+ih*(1-pct/100));
+    pts.push({d:d,x:pl+iw*(idx/13),pct:pct,rec:rec,y:py});
+  });
+  WKS.tips=[];
+  var grid="";
+  [0,25,50,75,100].forEach(function(v){
+    var y=pt+ih*(1-v/100);
+    grid+='<line x1="'+pl+'" y1="'+y.toFixed(1)+'" x2="'+(W-pr)+'" y2="'+y.toFixed(1)+'" stroke="'+(v===0?"#DCE2D6":"#EFF2EA")+'" stroke-width="1"/>';
+    if(v%50===0)grid+='<text x="'+(pl-5)+'" y="'+(y+3).toFixed(1)+'" text-anchor="end" font-size="8.5" fill="#a8b3a3">'+v+'%</text>';
+  });
+  pts.forEach(function(p,i){
+    if(i%2===1||i===13)grid+='<text x="'+(p.x+(i===13?-3:0)).toFixed(1)+'" y="'+(H-7)+'" text-anchor="'+(i===13?"end":"middle")+'" font-size="8.5" fill="#a8b3a3">'+wkFmt(p.d)+'</text>';
+  });
+  var segs=[],cur=[];
+  pts.forEach(function(p){
+    if(p.pct!=null){cur.push(p);}else{if(cur.length)segs.push(cur);cur=[];}
+  });
+  if(cur.length)segs.push(cur);
+  var line="",area="";
+  segs.forEach(function(s){
+    var dl="";
+    s.forEach(function(p,i){dl+=(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1);});
+    if(!dl)return;
+    dl=dl.replace(/([ML])([0-9.]+) ([0-9.]+)/g,function(m,a,x,y){return a+x+" "+y;});
+    line+='<path d="'+dl+'" fill="none" stroke="#7E9C8B" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>';
+    if(s.length>1){
+      var ad="M"+s[0].x.toFixed(1)+" "+base;
+      s.forEach(function(p){ad+="L"+p.x.toFixed(1)+" "+p.y.toFixed(1);});
+      ad+="L"+s[s.length-1].x.toFixed(1)+" "+base+"Z";
+      area+='<path d="'+ad+'" fill="url(#wkG)"/>';
+    }
+  });
+  var dots="",hits="";
+  pts.forEach(function(p,i){
+    var cy=(p.pct!=null)?p.y:base-5;
+    if(p.pct!=null){
+      dots+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="3.1" fill="#7E9C8B" stroke="#fff" stroke-width="1.4"/>';
+    }else if(p.rec&&p.rec.auto&&p.rec.auto.length){
+      dots+='<circle cx="'+p.x.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="2.4" fill="none" stroke="#C3CFC0" stroke-width="1.3"/>';
+    }
+    hits+='<circle class="wk-hit" data-i="'+i+'" cx="'+p.x.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="11" fill="transparent" style="cursor:pointer"/>';
+    var rec=p.rec||{};
+    var tg=Object.keys(rec.tags||{}).filter(function(k){return rec.tags[k];}).map(wkName);
+    var h="<b>"+wkFmt(p.d)+(rec.auto&&rec.auto.length?"":"")+"</b>";
+    if(p.pct!=null){
+      h+="完成 "+(rec.done||0)+"/"+rec.total+" · "+p.pct+"%<br>";
+      h+="时长 "+(rec.min?wkMinTxt(rec.min):"未记")+"<br>";
+      if(tg.length)h+="标签 "+tg.join("、")+"<br>";
+      if(rec.auto&&rec.auto.length)h+="来源 "+rec.auto.join(" / ");
+    }else if(rec&&(rec.auto&&rec.auto.length)){
+      h+="有打卡记录，还没补完成数<br>点下面「补录」补一条";
+    }else{
+      h+="这天没安排，不用补";
+    }
+    WKS.tips.push({html:h,x:p.x,y:cy});
+  });
+  return '<div class="wk-cbox" id="wkcbox">'+
+    '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="近14天每日任务完成率">'+
+      '<defs><linearGradient id="wkG" x1="0" y1="0" x2="0" y2="1">'+
+        '<stop offset="0" stop-color="#7E9C8B" stop-opacity=".22"/>'+
+        '<stop offset="1" stop-color="#7E9C8B" stop-opacity=".02"/>'+
+      '</linearGradient></defs>'+
+      grid+area+line+dots+hits+
+    '</svg>'+
+    '<div class="wk-tip" id="wktip"></div>'+
+  '</div>';
+}
+function wkBody(){
+  var r=wkRange(),raw=wkBuildRange(r[0],r[1]),f=wkFilter(raw,WKS.tag),st=wkStat(f);
+  var span=wkDiff(r[0],r[1])+1;
+  var rate=st.total>0?Math.round(st.done/st.total*100):null;
+  var minDays=(WKS.demo?14:Object.keys(S.week&&S.week.days||{}).length);
+  return '<div class="wk-bar">'+
+    '<button class="wk-nav" type="button" data-wknav="-1">← 上一周</button>'+
+    '<span class="wk-range">'+wkFmt(r[0])+'—'+wkFmt(r[1])+'<em>'+span+' 天</em></span>'+
+    '<button class="wk-nav" type="button" data-wknav="1">下一周 →</button>'+
+    '<button class="wk-demo'+(WKS.demo?" on":"")+'" type="button" data-wkdemo="1">演示数据</button>'+
+  '</div>'+
+  '<div class="wk-f2">'+
+    '<label>起 <input class="wk-d" type="date" id="wk-from" value="'+r[0]+'"></label>'+
+    '<label>止 <input class="wk-d" type="date" id="wk-to" value="'+r[1]+'"></label>'+
+  '</div>'+
+  '<div class="wk-f2">'+
+    '<label>标签 <select class="wk-sel" id="wk-tag"><option value="">全部标签</option>'+
+      WKT.map(function(t){return '<option value="'+t.id+'"'+(WKS.tag===t.id?" selected":"")+'>'+t.n+'</option>';}).join("")+
+    '</select></label>'+
+  '</div>'+
+  '<button class="wk-copy" type="button" id="wk-copy">📋 复制复盘报告</button>'+
+  '<div class="wk-grid">'+
+    '<div class="wk-cell"><i>区间学习时长</i><b>'+wkMinTxt(st.min)+'</b><em>只算补录与记录</em></div>'+
+    '<div class="wk-cell"><i>有效学习/打卡天数</i><b>'+st.dayn+' <s>/ '+span+'</s></b><em>有记录就算一天</em></div>'+
+    '<div class="wk-cell"><i>任务完成率</i><b>'+(rate==null?'—':rate+'%')+'</b><em>'+(st.total?st.done+' / '+st.total+' 项':'还没补完成数')+'</em></div>'+
+    '<div class="wk-cell"><i>困难任务</i><b>'+st.hard+' <s>项</s></b><em>卡住后自己啃下来的</em></div>'+
+  '</div>'+
+  '<div class="wk-chart"><div class="wk-ct">近 14 天每日任务完成率</div>'+wkChartHTML()+'</div>'+
+  (st.dayn<2?'<div class="wk-empty">本周还没积累到足够数据，先记录 2～3 天再看趋势。空着的地方不是 0 分，是还没开始记。</div>':'')+
+  wkAddHTML()+
+  '<div class="wk-note">数据来源：英迹打卡（english_checkin_v1）、拾星结算（dailyLogs）、补录。补录存在面板数据里，导出备份一并带走。一天只要补一个时长，别为了图好看刷数据。</div>';
+}
+function wkAddHTML(){
+  var f=WKS.form;
+  if(!f.date)f.date=wkYmd(new Date());
+  var tg=WKS.chips;
+  return '<div class="wk-add">'+
+    '<div class="wk-addh">补录 · 一天一条就够</div>'+
+    '<div class="wk-frow">'+
+      '<label>日期<input class="wk-num" type="date" id="wk-f-date" value="'+f.date+'"></label>'+
+      '<label>学习时长（分钟）<input class="wk-num" type="number" min="0" step="5" id="wk-f-min" value="'+(f.min||"")+'" placeholder="45"></label>'+
+    '</div>'+
+    '<div class="wk-frow">'+
+      '<label>完成数<input class="wk-num" type="number" min="0" id="wk-f-done" value="'+(f.done||"")+'" placeholder="3"></label>'+
+      '<label>计划总数<input class="wk-num" type="number" min="0" id="wk-f-total" value="'+(f.total||"")+'" placeholder="3"></label>'+
+      '<label>困难任务<input class="wk-num" type="number" min="0" id="wk-f-hard" value="'+(f.hard||"")+'" placeholder="0"></label>'+
+    '</div>'+
+    '<div class="wk-mini">'+
+      '<button class="wk-q" type="button" data-zq="english">背单词</button>'+
+      '<button class="wk-q" type="button" data-zq="math">看 1 道数学例题</button>'+
+      '<button class="wk-q" type="button" data-zq="math">拾星结算</button>'+
+    '</div>'+
+    '<div class="wk-tags">'+
+      WKT.map(function(t){
+        return '<button class="wk-tg'+(tg[t.id]?" on":"")+'" type="button" data-wktg="'+t.id+'">'+t.n+'</button>';
+      }).join("")+
+    '</div>'+
+    '<button class="wk-save" type="button" id="wk-save">存一条</button>'+
+  '</div>';
+}
+function wkShell(){
+  return '<div id="wk-root">'+
+    '<div class="section-title">📊 周复盘 · 数据图分析</div>'+
+    (WKS.open
+      ? '<p class="core-lead">一周看一次。先看趋势，再看哪一科被挤占，最后只定一件事。</p><div class="wk-wrap">'+wkBody()+'</div>'
+      : '<p class="core-lead">一周看一次就够，不天天盯完成率。空着的地方不是 0 分，是还没开始记。</p>'+
+        '<button class="wk-copy" type="button" id="wk-open">展开本周复盘</button>')+
+  '</div>';
+}
+function wkRepaint(box){
+  if(!box)return;
+  var old=box.querySelector("#wk-root");
+  if(!old)return;
+  var tpl=document.createElement("div");
+  tpl.innerHTML=wkShell();
+  var neu=tpl.firstElementChild;
+  if(!neu)return;
+  old.parentNode.replaceChild(neu,old);
+  wkBind(box);
+}
+function wkSaveEntry(){
+  if(WKS.demo){toast("演示模式只读 · 先关掉「演示数据」");return false;}
+  var f=WKS.form,tg=WKS.chips;
+  var d=(document.getElementById("wk-f-date")||{}).value||f.date||wkYmd(new Date());
+  var st=wkStore();
+  var rec=st.days[d]||{};
+  var any=false;
+  function num(id,cur){
+    var el=document.getElementById(id);
+    if(!el)return cur;
+    var v=el.value;
+    if(v===""||v==null)return null;
+    var n=Number(v);
+    return isNaN(n)?null:Math.max(0,Math.round(n));
+  }
+  var min=num("wk-f-min"),done=num("wk-f-done"),total=num("wk-f-total"),hard=num("wk-f-hard");
+  var tags={};
+  WKT.forEach(function(t){if(tg[t.id])tags[t.id]=1;});
+  if(min!=null||done!=null||total!=null||hard!=null||Object.keys(tags).length){
+    any=true;
+    rec.date=d;
+    if(min!=null)rec.min=min;
+    if(done!=null)rec.done=done;
+    if(total!=null)rec.total=total;
+    if(hard!=null)rec.hard=hard;
+    if(Object.keys(tags).length)rec.tags=tags;
+    st.days[d]=rec;
+    save();
+    toast("记下了 · "+wkFmt(d));
+    WKS.form={date:d,min:"",done:"",total:"",hard:"",tags:{}};
+    WKS.chips={};
+  }else{
+    toast("至少填一个数，或者点一个标签");
+  }
+  return any;
+}
+function wkBind(box){
+  if(!box)return;
+  var open=box.querySelector("#wk-open");
+  if(open)open.addEventListener("click",function(){WKS.open=true;wkRepaint(box);});
+  Array.prototype.forEach.call(box.querySelectorAll("[data-wknav]"),function(b){
+    b.addEventListener("click",function(){
+      WKS.off+=Number(b.getAttribute("data-wknav"))||0;
+      WKS.from="";WKS.to="";
+      wkRepaint(box);
+    });
+  });
+  var dm=box.querySelector("[data-wkdemo]");
+  if(dm)dm.addEventListener("click",function(){WKS.demo=!WKS.demo;wkRepaint(box);});
+  var fr=box.querySelector("#wk-from");
+  if(fr)fr.addEventListener("change",function(){
+    if(this.value){WKS.from=this.value;if(WKS.to&&WKS.to<WKS.from)WKS.to=WKS.from;wkRepaint(box);}
+  });
+  var to=box.querySelector("#wk-to");
+  if(to)to.addEventListener("change",function(){
+    if(this.value){WKS.to=this.value;if(WKS.from&&WKS.from>WKS.to)WKS.from=WKS.to;wkRepaint(box);}
+  });
+  var tg=box.querySelector("#wk-tag");
+  if(tg)tg.addEventListener("change",function(){WKS.tag=this.value;wkRepaint(box);});
+  var cp=box.querySelector("#wk-copy");
+  if(cp)cp.addEventListener("click",function(){
+    var txt=wkReport();
+    var done=function(){toast("复盘报告已复制");};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done,function(){zhenCopyText(txt)?done():toast("复制失败，长按文字复制");});
+    }else{
+      zhenCopyText(txt)?done():toast("复制失败，长按文字复制");
+    }
+  });
+  Array.prototype.forEach.call(box.querySelectorAll("[data-wktg]"),function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-wktg");
+      WKS.chips[id]=!WKS.chips[id];
+      b.classList.toggle("on",!!WKS.chips[id]);
+    });
+  });
+  Array.prototype.forEach.call(box.querySelectorAll("[data-zq]"),function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-zq");
+      WKS.chips[id]=!WKS.chips[id];
+      var all=box.querySelectorAll("[data-wktg]");
+      Array.prototype.forEach.call(all,function(x){
+        if(x.getAttribute("data-wktg")===id)x.classList.toggle("on",!!WKS.chips[id]);
+      });
+      var doneEl=box.querySelector("#wk-f-done"),totEl=box.querySelector("#wk-f-total");
+      var n=Object.keys(WKS.chips).filter(function(k){return WKS.chips[k];}).length;
+      if(doneEl)doneEl.value=n||"";
+      if(totEl&&!totEl.value)totEl.value=3;
+    });
+  });
+  var sv=box.querySelector("#wk-save");
+  if(sv)sv.addEventListener("click",function(){wkSaveEntry();wkRepaint(box);});
+  Array.prototype.forEach.call(box.querySelectorAll(".wk-hit"),function(c){
+    var i=Number(c.getAttribute("data-i"));
+    var show=function(ev){
+      if(ev&&ev.preventDefault)ev.preventDefault();
+      var t=WKS.tips[i];if(!t)return;
+      var tip=box.querySelector("#wktip");if(!tip)return;
+      tip.innerHTML=t.html;
+      tip.style.left=(t.x/400*100)+"%";
+      tip.style.top=(t.y/200*100)+"%";
+      tip.classList.add("on");
+      clearTimeout(WKS._tt);
+      WKS._tt=setTimeout(function(){tip.classList.remove("on");},3200);
+    };
+    c.addEventListener("mouseenter",show);
+    c.addEventListener("click",show);
+  });
+}
+
 /* ---------- 星诊 · 十问校准台（周校准，不做每日打卡） ---------- */
 var ZHEN=[
  {id:"listen",n:"听不懂",root:"基础不牢",q:"听新课常卡在旧概念、旧公式上？",
@@ -5005,6 +5479,7 @@ function renderHealth(){
         '<div class="hp-b"><b>'+esc(r.n)+'</b>'+(ok?"":'<em>'+esc(r.v.slice(0,3).join(" · "))+(r.v.length>3?" 等 "+r.v.length+" 处":"")+'</em>')+'</div></div>';
     }).join("")+
   '</div>'+
+  '<div class="card">'+wkShell()+'</div>'+
   '<div class="card"><div class="section-title">三个手测场景 · 改完调度过一遍</div>'+
     '<p class="hp-lead">点「我验过」记下日期。不改代码不用跑；改完队列、补卡或结算逻辑，三个都过一遍再推送。</p>'+
     sc.map(function(x){
@@ -5021,6 +5496,7 @@ function renderHealth(){
   box.querySelectorAll("[data-hc]").forEach(function(b){
     b.addEventListener("click",function(){ hcSet(b.getAttribute("data-hc")); });
   });
+  wkBind(box);
 }
 
 /* 每周日：备份提醒（点过就算，一天只提一次） */
@@ -6032,7 +6508,8 @@ $("#file-import").addEventListener("change",e=>{
          forged:(d.forged&&typeof d.forged==="object")?d.forged:((prev&&prev.forged)||{}),
          calib:(d.calib&&typeof d.calib==="object")?d.calib:((prev&&prev.calib)||{}),
          mockExams:Array.isArray(d.mockExams)?d.mockExams:((prev&&prev.mockExams)||[]),
-         zhen:(d.zhen&&typeof d.zhen==="object")?d.zhen:((prev&&prev.zhen)||null)};
+         zhen:(d.zhen&&typeof d.zhen==="object")?d.zhen:((prev&&prev.zhen)||null),
+         week:(d.week&&typeof d.week==="object")?d.week:((prev&&prev.week)||null)};
       if(full){
         try{
           if(Array.isArray(raw.diary))localStorage.setItem(DLOG_KEY,JSON.stringify(raw.diary));
