@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>马原 · 考点卡</title>
+<meta name="theme-color" content="#FAF9F4">
+<style>
+:root{--bg:#FAF9F4;--card:#FFFFFF;--ink:#3F3A32;--sub:#8A8377;--line:#EDE8DC;
+--green:#2F4F45;--gl:#EEF3EC;--red:#A6503F;--rl:#FAF0EB;--warm:#F6F2E8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+padding-bottom:78px;-webkit-font-smoothing:antialiased}
+a{color:var(--green)}
+.hd{position:sticky;top:0;z-index:9;padding:14px 18px 10px;background:rgba(250,249,244,.94);
+backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hd b{font-size:17px;letter-spacing:.6px}
+.hd em{display:block;font-style:normal;font-size:11.5px;color:var(--sub);margin-top:3px;letter-spacing:.2px}
+main{padding:16px 18px 10px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 17px 16px;
+box-shadow:0 1px 3px rgba(120,110,90,.05)}
+.hint{font-size:11.5px;color:var(--sub);margin:0 0 10px;letter-spacing:.3px}
+.hint a{color:var(--green);text-decoration:none;border-bottom:1px solid #CFDCD4}
+.qc-meta{font-size:11.5px;color:var(--sub);letter-spacing:.5px}
+.qc-q{font-size:17px;line-height:1.78;font-weight:600;margin:14px 0 20px;letter-spacing:.2px}
+.qc-a{border-top:1px dashed var(--line);padding-top:14px}
+.qc-ans{font-size:15px;line-height:1.95;color:var(--ink)}
+.qc-tip{font-size:12.5px;line-height:1.8;color:var(--green);background:var(--gl);
+border-radius:10px;padding:9px 11px;margin-top:11px}
+.btn{font:inherit;font-size:13.5px;border-radius:11px;padding:11px 0;border:1px solid var(--line);
+background:#fff;color:var(--ink);cursor:pointer;transition:.15s;flex:1}
+.btn.main{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.main:active{background:#27423a}
+.btns{display:flex;gap:8px;margin-top:18px}
+.btns.three .b-again{background:var(--rl);border-color:#EFDCD2;color:var(--red)}
+.btns.three .b-hard{background:var(--warm);border-color:#E8DFC9;color:#8A7440}
+.btns.three .b-good{background:var(--gl);border-color:#CFDCD4;color:var(--green)}
+.qc-foot{text-align:center;font-size:11.5px;color:#ADA695;margin-top:16px;letter-spacing:.3px}
+.done-h{font-size:18px;font-weight:600;letter-spacing:.5px}
+.done p{font-size:13.5px;color:var(--sub);line-height:1.9;margin:10px 0 0}
+.done p.sub{font-size:12px;color:#A39C8E}
+.ch{border-bottom:1px solid var(--line);padding:13px 0}
+.ch:last-child{border-bottom:0}
+.ch-h{display:flex;align-items:center;gap:8px;cursor:pointer}
+.ch-h b{font-size:13.8px;font-weight:600}
+.ch-h em{font-style:normal;font-size:11px;color:var(--sub);margin-left:auto}
+.ch-h s{text-decoration:none;font-size:10px;color:#C2BBAC}
+.ch-bar{height:3px;background:#F5F2EA;border-radius:999px;margin-top:8px;overflow:hidden}
+.ch-bar i{display:block;height:100%;background:var(--green);border-radius:999px}
+.ch-body{padding-top:6px}
+.row{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed #F2EEE3;cursor:pointer}
+.row:last-child{border-bottom:0}
+.row .st{flex:0 0 auto;font-size:10px;padding:2px 7px;border-radius:999px;background:#F4F1E8;
+color:#A8A094;margin-top:3px}
+.row .st.ok{background:var(--gl);color:var(--green)}
+.row .rt{font-size:12.8px;line-height:1.7;color:#4A453D}
+.pair{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;margin-bottom:12px}
+.pair h4{margin:0 0 10px;font-size:13.6px;font-weight:600;letter-spacing:.3px}
+.pair .side{font-size:12.4px;line-height:1.85;padding:10px 12px;border-radius:10px;color:#4A453D}
+.pair .l{background:#F8F6F0}
+.pair .r{background:var(--gl);margin-top:8px}
+.pair .note{font-size:11.5px;color:var(--red);margin-top:9px;line-height:1.7}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.stat div{border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:#fff}
+.stat b{display:block;font-size:20px;color:var(--green);letter-spacing:.3px}
+.stat i{font-style:normal;font-size:11px;color:var(--sub)}
+.seg{display:flex;gap:8px;margin:10px 0 0}
+.seg button{flex:1;font:inherit;font-size:12.5px;padding:9px 0;border-radius:10px;border:1px solid var(--line);
+background:#fff;color:var(--sub);cursor:pointer}
+.seg button.on{background:var(--gl);border-color:#C6D5CB;color:var(--green)}
+.note{font-size:11.5px;line-height:1.9;color:#A39C8E;margin-top:14px}
+.tb-wrap{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;
+background:rgba(250,249,244,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);
+padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+.tb{flex:1;background:none;border:0;font:inherit;font-size:11px;color:var(--sub);display:flex;
+flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.tb i{font-style:normal;font-size:16px;line-height:1}
+.tb.on{color:var(--green)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);background:#3F3A32;
+color:#fff;font-size:12.5px;padding:9px 16px;border-radius:999px;opacity:0;transition:.22s;pointer-events:none;z-index:20}
+.toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+
+<div class="hd"><div><b>马原 · 考点卡</b><em id="hsub">载入中…</em></div></div>
+<main>
+  <section id="v-today"></section>
+  <section id="v-chap" hidden></section>
+  <section id="v-pair" hidden></section>
+  <section id="v-data" hidden></section>
+</main>
+<div class="tb-wrap">
+  <button class="tb on" data-v="today"><i>◉</i>今日</button>
+  <button class="tb" data-v="chap"><i>☰</i>章节</button>
+  <button class="tb" data-v="pair"><i>⇄</i>易混</button>
+  <button class="tb" data-v="data"><i>◎</i>备份</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var CHS = {"1": "马克思主义总论", "2": "唯物论", "3": "辩证法", "4": "认识论", "5": "唯物史观", "6": "资本主义经济", "7": "垄断与全球化", "8": "科学社会主义"};
+var CARDS = [{"id": "c1", "ch": 1, "q": "马克思主义由哪三个基本组成部分构成？", "a": "马克思主义哲学、马克思主义政治经济学、科学社会主义。", "tip": "哲学给世界观和方法论，政经是主要内容，科社是核心与归宿。"}, {"id": "c2", "ch": 1, "q": "马克思主义的直接理论来源是什么？", "a": "德国古典哲学、英国古典政治经济学、法国空想社会主义。", "tip": "三个来源对三个组成部分，按顺序记，别串。"}, {"id": "c3", "ch": 1, "q": "马克思主义的鲜明特征有哪些？", "a": "科学性、革命性、实践性、人民性、发展性（开放性）。", "tip": "实践性是它区别于其他理论最根本的特征。"}, {"id": "c4", "ch": 1, "q": "马克思一生的两大发现是什么？", "a": "唯物史观和剩余价值学说。", "tip": "这两大发现使社会主义从空想变成科学。"}, {"id": "c5", "ch": 1, "q": "马克思主义的根本价值目标是什么？", "a": "实现人的自由而全面的发展，最终实现共产主义。", "tip": "落脚点永远落在人身上。"}, {"id": "c6", "ch": 2, "q": "哲学的基本问题是什么？", "a": "思维和存在的关系问题，包括两个方面：物质和意识何者第一性；思维能否正确认识存在。", "tip": "第一方面划分唯物与唯心，第二方面划分可知论与不可知论。"}, {"id": "c7", "ch": 2, "q": "物质的唯一特性是什么？", "a": "客观实在性。", "tip": "是客观实在，不是客观存在——后者还包括精神现象。"}, {"id": "c8", "ch": 2, "q": "运动和静止是什么关系？", "a": "运动是绝对的、无条件的；静止是相对的、有条件的；静中有动、动中有静。", "tip": "承认相对静止，才能区分事物、测量运动。"}, {"id": "c9", "ch": 2, "q": "意识的本质是什么？", "a": "意识是人脑的机能和属性，是客观世界的主观映象。", "tip": "一句话：内容是客观的，形式是主观的。"}, {"id": "c10", "ch": 2, "q": "意识的能动作用表现在哪些方面？", "a": "目的性和计划性；创造性；指导实践改造客观世界；调控人的行为和生理活动。", "tip": "四条按从想到做排序。"}, {"id": "c11", "ch": 2, "q": "主观能动性与客观规律性的关系？", "a": "尊重客观规律是正确发挥主观能动性的前提；发挥主观能动性是认识和利用规律的必要条件。", "tip": "先规律后能动，顺序不能反。"}, {"id": "c12", "ch": 2, "q": "世界的物质统一性原理讲的是什么？", "a": "世界的本原是物质，世界统一于物质；物质世界的统一性是多样性的统一。", "tip": "是统一于物质，不是统一于存在。"}, {"id": "c13", "ch": 2, "q": "实践在自然与社会的关系中起什么作用？", "a": "实践是自然存在与社会存在区分和统一的基础，也是人与自然关系的中介。", "tip": "人化自然，就是被实践改造过的自然。"}, {"id": "c14", "ch": 3, "q": "联系的特点有哪些？", "a": "客观性、普遍性、多样性、条件性。", "tip": "四个词按客观—普遍—多样—条件记。"}, {"id": "c15", "ch": 3, "q": "发展的实质是什么？", "a": "新事物的产生和旧事物的灭亡。", "tip": "发展不等于一切变化，只有前进上升的变化才是发展。"}, {"id": "c16", "ch": 3, "q": "为什么新事物必然战胜旧事物？", "a": "新事物符合事物发展的必然趋势；新事物优越于旧事物；新事物得到人民群众的拥护和支持。", "tip": "三条：合规律、更优越、得人心。"}, {"id": "c17", "ch": 3, "q": "唯物辩证法的实质和核心是什么？", "a": "对立统一规律（矛盾规律）。", "tip": "它是理解其他规律和范畴的钥匙。"}, {"id": "c18", "ch": 3, "q": "矛盾的同一性和斗争性是什么关系？", "a": "同一性是相对的、有条件的，斗争性是绝对的、无条件的；二者相互联结，共同推动事物发展。", "tip": "同一性讲依存和转化，斗争性讲相互排斥。"}, {"id": "c19", "ch": 3, "q": "矛盾普遍性与特殊性的关系？", "a": "普遍性寓于特殊性之中，特殊性包含普遍性，二者在一定条件下相互转化。", "tip": "共性寓于个性，别说成个性寓于共性。"}, {"id": "c20", "ch": 3, "q": "矛盾发展不平衡性原理的方法论意义？", "a": "坚持两点论与重点论相统一：既抓主要矛盾和矛盾的主要方面，又不忽视次要方面。", "tip": "两点论不是平均论，重点论不是一点论。"}, {"id": "c21", "ch": 3, "q": "量变与质变的辩证关系？", "a": "量变是质变的必要准备，质变是量变的必然结果；量变和质变相互渗透。", "tip": "量变到一定程度必然引起质变，不是可不可以的问题。"}, {"id": "c22", "ch": 3, "q": "否定之否定规律揭示了什么？", "a": "事物发展是前进性与曲折性的统一，表现为两次否定、三个阶段，呈螺旋式上升。", "tip": "方向前进，道路曲折。"}, {"id": "c23", "ch": 3, "q": "辩证否定观的实质是什么？", "a": "扬弃——既克服又保留，是事物联系和发展的环节。", "tip": "否定不是一笔勾销，是去掉旧质、保留合理因素。"}, {"id": "c24", "ch": 3, "q": "唯物辩证法的五对基本范畴是哪些？", "a": "原因与结果、必然与偶然、可能与现实、现象与本质、内容与形式。", "tip": "五对按教材顺序背，别漏。"}, {"id": "c25", "ch": 3, "q": "主观辩证法与客观辩证法是什么关系？", "a": "客观辩证法是客观世界本身的辩证运动，主观辩证法是客观辩证法的反映，二者在本质上是统一的。", "tip": "先有客观，后有反映。"}, {"id": "c26", "ch": 4, "q": "实践的本质是什么？", "a": "实践是人类能动地改造世界的社会性的物质活动。", "tip": "三个定语：能动、社会性、物质活动。"}, {"id": "c27", "ch": 4, "q": "实践的基本特征有哪些？", "a": "直接现实性、自觉能动性、社会历史性。", "tip": "直接现实性是它高于理论认识的地方。"}, {"id": "c28", "ch": 4, "q": "实践的基本结构包括哪些要素？", "a": "实践主体、实践客体、实践中介。", "tip": "主体是人，客体是对象，中介是工具手段。"}, {"id": "c29", "ch": 4, "q": "实践对认识的决定作用表现在哪些方面？", "a": "实践是认识的来源、动力、目的，也是检验认识真理性的唯一标准。", "tip": "来源、动力、目的、标准，四句话。"}, {"id": "c30", "ch": 4, "q": "认识的本质是什么？", "a": "认识是主体在实践基础上对客体的能动反映。", "tip": "先实践，再反映，而且能动。"}, {"id": "c31", "ch": 4, "q": "感性认识与理性认识是什么关系？", "a": "感性认识是认识的初级阶段，理性认识是高级阶段；二者相互渗透、相互依存，统一于实践。", "tip": "理性认识依赖于感性，感性认识有待于发展为理性。"}, {"id": "c32", "ch": 4, "q": "真理的客观性指什么？", "a": "真理的内容是客观的，形式是主观的；真理是主观与客观相符合。", "tip": "真理没有阶级性。"}, {"id": "c33", "ch": 4, "q": "真理的绝对性与相对性是什么关系？", "a": "任何真理都是绝对性与相对性的统一；绝对真理寓于相对真理之中。", "tip": "绝对性讲无条件、无限，相对性讲有条件、近似。"}, {"id": "c34", "ch": 4, "q": "为什么实践是检验真理的唯一标准？", "a": "由真理的本性（主观与客观相符合）和实践的特点（直接现实性）决定的。", "tip": "逻辑证明是辅助，不能替代实践。"}, {"id": "c35", "ch": 5, "q": "社会存在与社会意识的辩证关系？", "a": "社会存在决定社会意识；社会意识具有相对独立性，对社会存在有反作用。", "tip": "相对独立性包括不平衡性和历史继承性。"}, {"id": "c36", "ch": 5, "q": "生产力与生产关系的矛盾运动规律？", "a": "生产力决定生产关系，生产关系反作用于生产力；生产关系一定要适合生产力状况。", "tip": "这是人类社会发展的最基本规律。"}, {"id": "c37", "ch": 5, "q": "经济基础与上层建筑的矛盾运动规律？", "a": "经济基础决定上层建筑，上层建筑反作用于经济基础。", "tip": "上层建筑要适合经济基础状况。"}, {"id": "c38", "ch": 5, "q": "社会形态更替有哪些特点？", "a": "统一性与多样性、必然性与人们的历史选择性、前进性与曲折性的统一。", "tip": "三对词，成对记。"}, {"id": "c39", "ch": 5, "q": "社会发展的根本动力是什么？", "a": "社会基本矛盾，即生产力与生产关系、经济基础与上层建筑的矛盾。", "tip": "根本动力是基本矛盾，直接动力在阶级社会是阶级斗争。"}, {"id": "c40", "ch": 5, "q": "阶级斗争和革命在阶级社会中的作用？", "a": "阶级斗争是阶级社会发展的直接动力；革命是历史的火车头。", "tip": "一个是直接动力，一个是火车头。"}, {"id": "c41", "ch": 5, "q": "科学技术在历史发展中起什么作用？", "a": "科学技术是第一生产力，是先进生产力的集中体现和主要标志。", "tip": "科技是生产力中的渗透性要素。"}, {"id": "c42", "ch": 5, "q": "人民群众在历史发展中的作用？", "a": "人民群众是历史的创造者：社会物质财富的创造者、社会精神财富的创造者、社会变革的决定力量。", "tip": "三个创造，缺一不可。"}, {"id": "c43", "ch": 6, "q": "商品的二因素与劳动二重性是什么关系？", "a": "具体劳动创造使用价值，抽象劳动形成价值；劳动二重性决定商品二因素。", "tip": "同一劳动的两重属性，不是两次劳动。"}, {"id": "c44", "ch": 6, "q": "商品的价值量由什么决定？", "a": "由生产商品的社会必要劳动时间决定，与社会劳动生产率成反比。", "tip": "是社必要劳动时间，不是个别劳动时间。"}, {"id": "c45", "ch": 6, "q": "货币的职能有哪些？", "a": "价值尺度、流通手段、贮藏手段、支付手段、世界货币。", "tip": "价值尺度和流通手段是基本职能。"}, {"id": "c46", "ch": 6, "q": "价值规律的表现形式是什么？", "a": "价格围绕价值上下波动。", "tip": "波动不是否定规律，而是规律起作用的形式。"}, {"id": "c47", "ch": 6, "q": "劳动力成为商品的两个基本条件？", "a": "劳动者有人身自由；劳动者丧失一切生产资料和生活资料。", "tip": "自由得一无所有。"}, {"id": "c48", "ch": 6, "q": "劳动力商品的价值由什么构成？", "a": "维持劳动者自身生存、繁育后代、接受教育训练所必需的生活资料价值。", "tip": "三部分含历史和道德因素。"}, {"id": "c49", "ch": 6, "q": "剩余价值的实质是什么？", "a": "雇佣工人剩余劳动创造的、被资本家无偿占有的超过劳动力价值的价值。", "tip": "来源是剩余劳动，不是流通领域。"}, {"id": "c50", "ch": 6, "q": "绝对剩余价值与相对剩余价值有什么区别？", "a": "绝对剩余价值靠延长工作日；相对剩余价值靠提高社会劳动生产率、缩短必要劳动时间。", "tip": "一个是拉长时间，一个是压缩必要时间。"}, {"id": "c51", "ch": 6, "q": "资本积累的实质与后果？", "a": "实质是剩余价值资本化；后果是资本有机构成提高、相对过剩人口形成、贫富分化。", "tip": "积累 → 有机构成提高 → 相对过剩人口。"}, {"id": "c52", "ch": 6, "q": "产业资本循环的三个阶段和三种职能形式？", "a": "购买阶段（货币资本）、生产阶段（生产资本）、售卖阶段（商品资本）；三种形式在空间上并存、时间上继起。", "tip": "并存和继起缺一不可。"}, {"id": "c53", "ch": 6, "q": "固定资本与流动资本按什么划分？", "a": "按价值周转方式划分：固定资本价值逐步转移，流动资本价值一次全部转移。", "tip": "这与不变资本、可变资本是两套划分，别混。"}, {"id": "c54", "ch": 6, "q": "资本主义经济危机的实质和根源？", "a": "实质是生产相对过剩；根源是资本主义基本矛盾，即生产社会化与生产资料私人占有之间的矛盾。", "tip": "是相对过剩，不是绝对过剩。"}, {"id": "c55", "ch": 7, "q": "垄断是怎样形成的？", "a": "自由竞争引起生产集中和资本集中，生产集中发展到一定程度必然产生垄断。", "tip": "垄断没有消除竞争，而是使竞争更复杂。"}, {"id": "c56", "ch": 7, "q": "垄断利润的来源是什么？", "a": "垄断资本家凭借垄断地位获得的超过平均利润的高额利润，归根到底来自无产阶级和劳动人民的剩余劳动。", "tip": "垄断价格不创造价值，只是重新分配。"}, {"id": "c57", "ch": 7, "q": "国家垄断资本主义的实质是什么？", "a": "资产阶级国家与私人垄断资本相结合，为垄断资本服务，没有改变资本主义的本质。", "tip": "是形式调整，不是性质改变。"}, {"id": "c58", "ch": 7, "q": "经济全球化的表现和后果？", "a": "表现在生产、贸易、金融、企业经营的全球化；后果具有二重性，既促进生产力发展，又加剧两极分化。", "tip": "二重性要两面都写。"}, {"id": "c59", "ch": 7, "q": "当代资本主义新变化的原因与实质？", "a": "原因是科技革命、工人阶级斗争、社会主义制度影响、资产阶级改良主义；实质是资本主义制度的自我调整，没有改变其本质。", "tip": "四条原因，一句实质。"}, {"id": "c60", "ch": 8, "q": "社会主义从空想到科学的两大理论基石？", "a": "唯物史观和剩余价值学说。", "tip": "与马克思的两大发现是同一组。"}, {"id": "c61", "ch": 8, "q": "科学社会主义的基本原则有哪些？", "a": "在生产资料公有制基础上组织生产、按劳分配、无产阶级专政（人民民主）、共产党的领导、人的自由全面发展。", "tip": "五条按经济、政治、主体、目标排。"}, {"id": "c62", "ch": 8, "q": "共产主义社会的基本特征？", "a": "物质财富极大丰富、人民精神境界极大提高、每个人自由而全面的发展。", "tip": "三条，最后一条是根本特征。"}, {"id": "c63", "ch": 8, "q": "必然王国与自由王国是什么关系？", "a": "必然王国是人受盲目必然性支配的状态；自由王国是人成为自然和社会主人的状态；共产主义是自由王国的开端。", "tip": "从受支配到当家作主。"}, {"id": "c64", "ch": 8, "q": "马克思主义政党的性质是什么？", "a": "工人阶级的先锋队，由工人阶级先进分子组成，以马克思主义为指导。", "tip": "先锋队三个字要写出来。"}, {"id": "c65", "ch": 8, "q": "共产主义远大理想与中国特色社会主义共同理想是什么关系？", "a": "前者是最终目标，后者是阶段性目标；二者是最高纲领与最低纲领的统一。", "tip": "一个最高，一个最低，统一于实践。"}];
+var PAIRS = [{"t": "具体劳动 / 抽象劳动", "l": "具体劳动：创造使用价值，体现人与自然的关系。", "r": "抽象劳动：形成价值，体现商品生产者之间的社会关系。", "note": "同一劳动的两重属性，不是两种劳动。"}, {"t": "不变资本 / 可变资本", "l": "不变资本（生产资料）：价值只是转移，不创造剩余价值。", "r": "可变资本（劳动力）：能带来剩余价值，是剩余价值的唯一源泉。", "note": "按在剩余价值生产中的作用划分。"}, {"t": "固定资本 / 流动资本", "l": "固定资本：价值逐步转移到产品中（厂房、机器）。", "r": "流动资本：价值一次全部转移（原料、燃料、工资）。", "note": "按价值周转方式划分，与不变/可变不是一套。"}, {"t": "绝对剩余价值 / 相对剩余价值", "l": "绝对：延长工作日，增加剩余劳动时间。", "r": "相对：提高社会劳动生产率，缩短必要劳动时间。", "note": "一个拉长，一个压缩。"}, {"t": "感性认识 / 理性认识", "l": "感性：感觉、知觉、表象，是认识的初级阶段。", "r": "理性：概念、判断、推理，是认识的高级阶段。", "note": "感性是基础，理性是飞跃，统一于实践。"}, {"t": "矛盾的普遍性 / 特殊性", "l": "普遍性：矛盾无处不在、无时不有，即共性。", "r": "特殊性：具体事物的矛盾各有特点，即个性。", "note": "共性寓于个性之中，不能说个性寓于共性。"}, {"t": "真理的绝对性 / 相对性", "l": "绝对性：真理的无条件性、无限性，客观真理不可推翻。", "r": "相对性：真理的有条件性、近似性，有待扩展和深化。", "note": "任何真理都是二者的统一。"}, {"t": "生产力 / 生产关系", "l": "生产力：决定生产关系，是最活跃最革命的因素。", "r": "生产关系：反作用于生产力，适合时就促进发展。", "note": "生产力决定，生产关系反作用。"}];
+var KEY = "politics_ma_v1";
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pad(n){return n<10?"0"+n:""+n;}
+function today(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function addDays(s,n){var d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function md(s){var p=String(s).split("-");return (+p[1])+"/"+(+p[2]);}
+
+function blank(){return {v:1,cards:{},log:{},cfg:{newPerDay:12}};}
+function load(){
+  try{
+    var o=JSON.parse(localStorage.getItem(KEY)||"null");
+    if(!o||typeof o!=="object")return blank();
+    o.cards=(o.cards&&typeof o.cards==="object")?o.cards:{};
+    o.log=(o.log&&typeof o.log==="object")?o.log:{};
+    o.cfg=(o.cfg&&typeof o.cfg==="object")?o.cfg:{newPerDay:12};
+    if(!o.cfg.newPerDay)o.cfg.newPerDay=12;
+    return o;
+  }catch(e){return blank();}
+}
+var st=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){alert("浏览器不让存，先去「备份」导出。");}}
+
+function card(id){for(var i=0;i<CARDS.length;i++){if(CARDS[i].id===id)return CARDS[i];}return null;}
+function isMastered(id){var x=st.cards[id];return !!(x&&x.iv>=15);}
+function toast(msg){
+  var t=document.getElementById("toast");if(!t)return;
+  t.textContent=msg;t.classList.add("on");
+  clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on");},1600);
+}
+
+var V="today", SINGLE=null, OPEN={}, Q={list:[],i:0};
+
+function buildQueue(force){
+  var t=today(),due=[],fresh=[];
+  CARDS.forEach(function(c){
+    var x=st.cards[c.id];
+    if(x&&x.due&&x.due<=t)due.push(c);
+    else if(!x)fresh.push(c);
+  });
+  due.sort(function(a,b){
+    var da=(st.cards[a.id]||{}).due||"",db=(st.cards[b.id]||{}).due||"";
+    return da<db?-1:(da>db?1:0);
+  });
+  var cap=st.cfg.newPerDay||12;
+  if(!force){
+    var tn=0;for(var k in st.cards){if(st.cards[k].first===t)tn++;}
+    cap=Math.max(0,cap-tn);
+  }
+  Q.list=due.concat(fresh.slice(0,cap));
+  Q.i=0;
+}
+
+function subtitle(){
+  var t=today(),lg=st.log[t]||{n:0};
+  return CARDS.length+" 张 · 今天背了 "+(lg.n||0)+" 张 · 已学 "+Object.keys(st.cards).length+"/"+CARDS.length;
+}
+
+function qcardInner(c,idx,total){
+  return '<div class="qc-meta">第 '+c.ch+' 章 · '+esc(CHS[c.ch])+(total>1?(" · "+idx+" / "+total):"")+'</div>'+
+    '<div class="qc-q">'+esc(c.q)+'</div>'+
+    '<div class="qc-a" id="qca" hidden>'+
+      '<div class="qc-ans">'+esc(c.a)+'</div>'+
+      (c.tip?'<div class="qc-tip">记忆钩子：'+esc(c.tip)+'</div>':'')+
+      '<div class="btns three">'+
+        '<button class="btn b-again" data-g="again">忘了</button>'+
+        '<button class="btn b-hard" data-g="hard">模糊</button>'+
+        '<button class="btn b-good" data-g="good">会了</button>'+
+      '</div>'+
+    '</div>'+
+    '<button class="btn main" id="qs">看答案</button>';
+}
+
+function bindQ(root){
+  var s=root.querySelector("#qs");
+  if(s)s.addEventListener("click",function(){
+    var a=root.querySelector("#qca");
+    if(a)a.hidden=false;
+    s.style.display="none";
+  });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-g]"),function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-g");
+      var cid=SINGLE||(Q.list[Q.i]&&Q.list[Q.i].id);
+      if(cid)rate(cid,id);
+    });
+  });
+  var back=root.querySelector("#back-ch");
+  if(back)back.addEventListener("click",function(e){
+    e.preventDefault();SINGLE=null;V="chap";render();
+  });
+}
+
+function rate(id,g){
+  var t=today(),x=st.cards[id]||{iv:0,n:0,r:0,w:0};
+  if(!x.n&&!x.first)x.first=t;
+  x.n=(x.n||0)+1;
+  if(g==="again"){x.w=(x.w||0)+1;x.iv=0;x.due=t;}
+  else if(g==="hard"){x.iv=Math.max(1,Math.round((x.iv||1)*1.4));x.due=addDays(t,x.iv);}
+  else{x.r=(x.r||0)+1;x.iv=x.iv?Math.round(x.iv*2.2):1;if(x.iv>45)x.iv=45;x.due=addDays(t,x.iv);}
+  x.last=t;
+  st.cards[id]=x;
+  st.log[t]=st.log[t]||{n:0,g:0};
+  st.log[t].n=(st.log[t].n||0)+1;
+  if(g==="good")st.log[t].g=(st.log[t].g||0)+1;
+  save();
+  if(SINGLE){SINGLE=null;V="chap";render();toast("记下了");return;}
+  if(g==="again"&&Q.list.length>1)Q.list.push(Q.list[Q.i]);
+  Q.i++;
+  renderToday();
+}
+
+function renderToday(){
+  var el=document.getElementById("v-today");
+  var t=today(),lg=st.log[t]||{n:0,g:0};
+  if(SINGLE){
+    var c=card(SINGLE);
+    el.innerHTML='<div class="hint"><a href="#" id="back-ch">‹ 返回章节</a></div>'+
+      '<div class="card">'+qcardInner(c,0,1)+'</div>';
+    bindQ(el);return;
+  }
+  if(!Q.list.length)buildQueue();
+  if(Q.i>=Q.list.length){
+    var cap=st.cfg.newPerDay||12;
+    el.innerHTML='<div class="card done"><div class="done-h">今天到这 ✓</div>'+
+      '<p>今天背了 '+(lg.n||0)+' 张，会了 '+(lg.g||0)+' 张。</p>'+
+      '<p class="sub">背过的卡会按 1 / 2 / 4 / 9 / 20 天的间隔自动回来，不用自己排。</p>'+
+      '<div class="btns"><button class="btn" id="again">再来一轮</button>'+
+      '<button class="btn main" id="go-chap">看看章节</button></div></div>';
+    var a=el.querySelector("#again");
+    if(a)a.addEventListener("click",function(){buildQueue(true);renderToday();});
+    var g=el.querySelector("#go-chap");
+    if(g)g.addEventListener("click",function(){V="chap";render();});
+    return;
+  }
+  var cur=Q.list[Q.i];
+  el.innerHTML='<div class="card">'+qcardInner(cur,Q.i+1,Q.list.length)+'</div>'+
+    '<div class="qc-foot">这一轮还剩 '+(Q.list.length-Q.i)+' 张 · 今天已背 '+(lg.n||0)+' 张</div>';
+  bindQ(el);
+}
+
+function rowHTML(c){
+  var x=st.cards[c.id];
+  var s=!x?"未学":(isMastered(c.id)?"已稳":"学习中");
+  var cls=isMastered(c.id)?"ok":"";
+  return '<div class="row" data-id="'+c.id+'"><span class="st '+cls+'">'+s+'</span>'+
+    '<span class="rt">'+esc(c.q)+'</span></div>';
+}
+
+function renderChap(){
+  var el=document.getElementById("v-chap"),h="";
+  for(var ch=1;ch<=8;ch++){
+    var list=CARDS.filter(function(c){return c.ch===ch;});
+    var ok=list.filter(function(c){return isMastered(c.id);}).length;
+    var pct=list.length?Math.round(ok/list.length*100):0;
+    h+='<div class="ch">'+
+      '<div class="ch-h" data-ch="'+ch+'"><b>第 '+ch+' 章 · '+esc(CHS[ch])+'</b>'+
+        '<em>'+ok+' / '+list.length+' 已稳</em><s>'+(OPEN[ch]?"▴":"▾")+'</s></div>'+
+      '<div class="ch-bar"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="ch-body"'+(OPEN[ch]?"":" hidden")+'>'+list.map(rowHTML).join("")+'</div>'+
+    '</div>';
+  }
+  el.innerHTML='<div class="card">'+h+'</div>'+
+    '<div class="note">「已稳」= 这张卡的间隔已经推到 15 天以上。点任意一张可以直接单卡复习。</div>';
+  Array.prototype.forEach.call(el.querySelectorAll("[data-ch]"),function(b){
+    b.addEventListener("click",function(){
+      var k=b.getAttribute("data-ch");
+      OPEN[k]=!OPEN[k];renderChap();
+    });
+  });
+  Array.prototype.forEach.call(el.querySelectorAll(".row"),function(r){
+    r.addEventListener("click",function(){
+      SINGLE=r.getAttribute("data-id");V="today";render();
+    });
+  });
+}
+
+function renderPair(){
+  var el=document.getElementById("v-pair");
+  el.innerHTML=PAIRS.map(function(p){
+    return '<div class="pair"><h4>'+esc(p.t)+'</h4>'+
+      '<div class="side l">'+esc(p.l)+'</div>'+
+      '<div class="side r">'+esc(p.r)+'</div>'+
+      '<div class="note">'+esc(p.note)+'</div></div>';
+  }).join("")+'<div class="note">易混点只在做选择题时坑人，背的时候成对看一遍就够。</div>';
+}
+
+function streak(){
+  var n=0,d=today(),lg0=st.log[d];
+  if(!(lg0&&lg0.n>0))d=addDays(d,-1);
+  for(var i=0;i<400;i++){
+    var lg=st.log[d];
+    if(!(lg&&lg.n>0))break;
+    n++;d=addDays(d,-1);
+  }
+  return n;
+}
+
+function renderData(){
+  var el=document.getElementById("v-data");
+  var total=CARDS.length,learned=0,ok=0,learning=0;
+  CARDS.forEach(function(c){
+    var x=st.cards[c.id];
+    if(x&&x.n>0)learned++;
+    if(isMastered(c.id))ok++;
+    else if(x&&x.n>0)learning++;
+  });
+  el.innerHTML='<div class="stat">'+
+      '<div><b>'+ok+'</b><i>已稳</i></div>'+
+      '<div><b>'+learning+'</b><i>学习中</i></div>'+
+      '<div><b>'+(total-learned)+'</b><i>还没开始</i></div>'+
+      '<div><b>'+streak()+' 天</b><i>连续背卡</i></div>'+
+    '</div>'+
+    '<div class="card"><div class="qc-meta">每天新卡</div>'+
+      '<div class="seg">'+
+        [6,12,20].map(function(n){return '<button data-cap="'+n+'" class="'+(st.cfg.newPerDay===n?"on":"")+'">'+n+' 张</button>';}).join("")+
+      '</div>'+
+      '<div class="btns"><button class="btn" id="exp">导出备份</button>'+
+      '<button class="btn" id="imp">导入备份</button></div>'+
+      '<div class="btns"><button class="btn b-again" id="clr">清空进度</button></div>'+
+      '<input type="file" id="file" accept=".json,application/json" hidden>'+
+      '<div class="note">数据只存在这台设备的浏览器里。换手机、清缓存之前，先导出一份 JSON 发到微信「文件传输助手」。<br>'+
+      '卡片按教材标准表述整理，具体提法以你手上的 2026 版大纲和大纲解析为准。</div>'+
+    '</div>';
+  Array.prototype.forEach.call(el.querySelectorAll("[data-cap]"),function(b){
+    b.addEventListener("click",function(){
+      st.cfg.newPerDay=Number(b.getAttribute("data-cap"));save();renderData();
+    });
+  });
+  el.querySelector("#exp").addEventListener("click",exportAll);
+  el.querySelector("#imp").addEventListener("click",function(){el.querySelector("#file").click();});
+  el.querySelector("#file").addEventListener("change",importFile);
+  el.querySelector("#clr").addEventListener("click",function(){
+    if(!confirm("清空全部背卡进度？导出过的备份不受影响。"))return;
+    st=blank();save();render();toast("已清空");
+  });
+}
+
+function exportAll(){
+  var b={app:"马原考点卡",v:1,at:new Date().toISOString(),data:st};
+  var blob=new Blob([JSON.stringify(b,null,2)],{type:"application/json"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url;a.download="马原考点卡-"+today()+".json";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},3000);
+  toast("备份已下载");
+}
+
+function importFile(e){
+  var f=e.target.files&&e.target.files[0];
+  if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var o=JSON.parse(r.result);
+      var d=o&&o.data?o.data:o;
+      if(!d||typeof d!=="object"||!d.cards)throw new Error("bad");
+      if(!confirm("用这份备份覆盖当前进度？"))return;
+      st=d;
+      st.cards=st.cards||{};st.log=st.log||{};st.cfg=st.cfg||{newPerDay:12};
+      save();render();toast("已导入");
+    }catch(err){alert("这不是有效的备份文件。");}
+    e.target.value="";
+  };
+  r.readAsText(f);
+}
+
+function render(){
+  ["today","chap","pair","data"].forEach(function(v){
+    var s=document.getElementById("v-"+v);
+    if(s)s.hidden=(v!==V);
+  });
+  if(V==="today")renderToday();
+  else if(V==="chap")renderChap();
+  else if(V==="pair")renderPair();
+  else renderData();
+  Array.prototype.forEach.call(document.querySelectorAll(".tb"),function(b){
+    b.classList.toggle("on",b.getAttribute("data-v")===V);
+  });
+  document.getElementById("hsub").textContent=subtitle();
+}
+
+Array.prototype.forEach.call(document.querySelectorAll(".tb"),function(b){
+  b.addEventListener("click",function(){
+    var v=b.getAttribute("data-v");
+    if(v===V)return;
+    SINGLE=null;V=v;render();
+  });
+});
+
+document.addEventListener("keydown",function(e){
+  if(V!=="today"||SINGLE)return;
+  var a=document.getElementById("qca");
+  var vis=a&&!a.hidden;
+  if(e.code==="Space"){
+    e.preventDefault();
+    if(!vis){var s=document.getElementById("qs");if(s)s.click();}
+  }
+  if(vis){
+    var map={"1":"again","2":"hard","3":"good"};
+    var g=map[e.key];
+    if(g){
+      var cid=Q.list[Q.i]&&Q.list[Q.i].id;
+      if(cid)rate(cid,g);
+    }
+  }
+});
+
+buildQueue();
+render();
+</script>
+</body>
+</html>
