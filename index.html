@@ -1081,6 +1081,60 @@ body[data-daypart="midnight"] #dawn{opacity:1;background-image:
 .core-apply b{display:block;font-size:12.5px;font-weight:600;color:#4a453d;margin-bottom:3px}
 .core-apply em{font-style:normal;font-size:12px;line-height:1.8;color:#8a8377}
 .core-root{font-style:normal;color:#B0673A}
+/* ---------- 星诊 · 十问校准台 ---------- */
+.zhen-tips{margin:10px 0 0}
+.zhen-tip{font-size:12px;line-height:1.75;color:#6d8a7e;background:#F3F6F2;border-radius:9px;padding:6px 10px;margin-top:6px}
+.zhen-top{display:flex;align-items:baseline;gap:8px;margin:16px 0 9px;flex-wrap:wrap}
+.zhen-cnt{font-size:12.5px;color:#4a453d;letter-spacing:.3px}
+.zhen-cnt b{font-size:15px;color:#2F4F45;letter-spacing:.5px}
+.zhen-cnt2{font-size:11.5px;color:#a8a094}
+.zhen-stars{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.zhen-star{font:inherit;text-align:left;border:1px solid #E7E1D4;background:#FDFCF9;border-radius:12px;padding:8px 11px;cursor:pointer;transition:border-color .16s,background .16s,box-shadow .16s;display:flex;flex-direction:column;gap:1px;-webkit-tap-highlight-color:transparent;min-width:0}
+.zhen-star b{font-size:13px;font-weight:600;color:#4a453d;letter-spacing:.3px}
+.zhen-star em{font-style:normal;font-size:11px;color:#a8a094;letter-spacing:.2px}
+.zhen-star.on{border-color:#2F4F45;background:#F3F6F2;box-shadow:inset 0 1px 0 rgba(47,79,69,.05)}
+.zhen-star.on b{color:#2F4F45}
+.zhen-star.on em{color:#7d968b}
+.zhen-det{border-left:2px solid #2F4F45;background:#F9F8F3;border-radius:0 10px 10px 0;padding:9px 12px;margin-top:9px}
+.zhen-det b{font-size:12.5px;color:#3f3a32}
+.zhen-dq{font-size:11.8px;line-height:1.75;color:#8a8377;margin-top:3px}
+.zhen-da{font-size:11.8px;line-height:1.75;color:#B0673A;margin-top:3px}
+.zhen-mk{margin-top:14px;width:100%;font:inherit;font-size:13px;letter-spacing:.6px;color:#FBF9F3;background:#2F4F45;border:0;border-radius:11px;padding:11px 0;cursor:pointer;transition:background .16s}
+.zhen-mk[disabled]{background:#DCD6C8;cursor:not-allowed}
+.zhen-rx{position:relative;border:1px dashed #D9D1BE;background:#FEFDF8;border-radius:14px;padding:16px 14px 13px;margin-top:16px}
+.zhen-seal{position:absolute;right:10px;top:-10px;background:#FEF7EF;border:1.5px solid rgba(176,103,58,.45);color:#B0673A;border-radius:6px;font-size:10px;letter-spacing:2px;padding:3px 8px;transform:rotate(-3deg)}
+.zhen-rl{font-size:11px;letter-spacing:1.5px;color:#a48d5f;margin:12px 0 6px}
+.zhen-rx .zhen-rl:first-of-type{margin-top:0}
+.zhen-pills span{display:inline-block;font-size:11.5px;color:#2F4F45;background:#EEF3EC;border-radius:999px;padding:3px 10px;margin:0 6px 4px 0}
+.zhen-in{width:100%;box-sizing:border-box;font:inherit;font-size:12.5px;color:#3f3a32;background:#fff;border:1px solid #E7E1D4;border-radius:9px;padding:8px 10px;outline:none}
+.zhen-in:focus{border-color:#B9C7B7;box-shadow:0 0 0 3px rgba(47,79,69,.06)}
+.zhen-arow{margin-top:8px}
+.zhen-arow b{display:block;font-size:11.5px;color:#8a8377;margin-bottom:4px}
+.zhen-ta{width:100%;box-sizing:border-box;font:inherit;font-size:12.5px;line-height:1.7;color:#3f3a32;background:#fff;border:1px solid #E7E1D4;border-radius:9px;padding:8px 10px;resize:vertical;outline:none}
+.zhen-ta:focus{border-color:#B9C7B7;box-shadow:0 0 0 3px rgba(47,79,69,.06)}
+.zhen-rf{display:flex;align-items:center;gap:10px;margin-top:9px;flex-wrap:wrap}
+.zhen-rt{font:inherit;font-size:12px;color:#2F4F45;background:transparent;border:1px solid #C9D3C8;border-radius:999px;padding:6px 14px;cursor:pointer}
+.zhen-rt:active{background:#EEF3EC}
+.zhen-rf span{font-size:11px;color:#a8a094}
+.zhen-chk3{margin-top:14px;padding:12px 13px;background:#FBF7F1;border:1px solid #EFE7DA;border-radius:12px}
+.zhen-cp-lead{font-size:11.5px;color:#8a8377;margin:0 0 8px}
+.zhen-chk{display:block;width:100%;box-sizing:border-box;text-align:left;font:inherit;background:#fff;border:1px solid #E7E1D4;border-radius:10px;padding:8px 11px;margin-top:6px;cursor:pointer}
+.zhen-chk b{display:block;font-size:12px;color:#4a453d}
+.zhen-chk em{font-style:normal;font-size:11px;color:#a8a094}
+.zhen-chk.on{border-color:#B0673A;background:#FEF6EF}
+.zhen-chk.on b{color:#B0673A}
+.zhen-hist{margin-top:16px}
+.zhen-hrow{display:flex;align-items:baseline;gap:8px;padding:7px 2px;border-bottom:1px dashed #EFE9DC;font-size:11.5px}
+.zhen-hrow i{font-style:normal;color:#a8a094;flex:0 0 auto;font-size:11px}
+.zhen-hrow b{font-weight:600;color:#4a453d;min-width:0}
+.zhen-hrow em{font-style:normal;margin-left:auto;color:#b0a896;font-size:10.5px;flex:0 0 auto}
+.zhen-fold{margin-top:16px;border-top:1px dashed #EFE9DC;padding-top:12px}
+.zhen-ft{width:100%;display:flex;align-items:center;justify-content:space-between;font:inherit;font-size:12px;color:#7f786c;background:transparent;border:0;padding:4px 2px;cursor:pointer}
+.zhen-ft i{font-style:normal;color:#c6c1b7;font-size:10px}
+.zhen-fb{margin-top:6px}
+.zhen-k{font-size:11.8px;line-height:1.95;color:#6d675c;letter-spacing:.2px}
+.zhen-cl{font:inherit;font-size:11px;color:#8a8377;background:#F5F2E9;border:1px solid #E7E1D4;border-radius:999px;padding:4px 12px;margin-top:9px;cursor:pointer}
+
 .core-src{font-size:11.5px;color:#a8a094;line-height:1.9}
 .core-src a{color:#7f786c}
 .core-entry{margin:14px 0 6px;background:#F8F6F0;border:1px solid #E7E1D4;border-radius:12px;
@@ -2215,7 +2269,7 @@ function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth
 function defaults(){return {version:1,updated:today(),knowledgeStatus:{},errors:[],
   wallet:{xp:0,totalXp:0,streak:0,lastSettleDate:"",shields:0},
   today:null,dailyLogs:[],wishlist:null,xpAwarded:{},redeemed:[],forged:{},calib:{},mockExams:[],
-  reviewLog:[],boxRecent:[],progress:null};}
+  reviewLog:[],boxRecent:[],progress:null,zhen:null};}
 function load(){
   try{const raw=JSON.parse(localStorage.getItem(KEY));
     if(!raw||typeof raw!=="object") return defaults();
@@ -2232,7 +2286,8 @@ function load(){
       mockExams:Array.isArray(raw.mockExams)?raw.mockExams:[],
       reviewLog:Array.isArray(raw.reviewLog)?raw.reviewLog:[],
       boxRecent:Array.isArray(raw.boxRecent)?raw.boxRecent:[],
-      progress:(raw.progress&&typeof raw.progress==="object")?raw.progress:null};
+      progress:(raw.progress&&typeof raw.progress==="object")?raw.progress:null,
+      zhen:(raw.zhen&&typeof raw.zhen==="object")?raw.zhen:null};
   }catch(e){return defaults();}
 }
 let idbReady=false;
@@ -4370,31 +4425,7 @@ function renderCore(){
     '<p>把书从头翻一遍，大脑只会给你一个「我好熟悉」的错觉——看着眼熟，一合上书就宕机。真正加固记忆的，是费力把东西从脑子里调出来的那一下。</p>'+
     '<div class="core-path"><span>① 闭眼回想</span><span>② 浓缩成线</span><span>③ 题中检测</span></div>'+
   '</div>'+
-  '<div class="card">'+
-    '<div class="section-title">十种卡壳 · 十种病根</div>'+
-    '<p class="core-lead">学不进去不一定是天赋问题——每种症状底下都垫着一个具体的病根。对上号，就直接改那一处。</p>'+
-    '<div class="core-apply"><div class="core-n">01</div><div><b>听不懂 → <i class="core-root">基础不牢</i></b>'+
-      '<em>回「本源」看直觉卡，把这句公式「为什么长这样」补齐；抄笔记不算补齐。</em></div></div>'+
-    '<div class="core-apply"><div class="core-n">02</div><div><b>记不住 → <i class="core-root">理解不深</i></b>'+
-      '<em>合书回想，用自己的话说清这一讲在解决什么问题；说不清就是没懂。</em></div></div>'+
-    '<div class="core-apply"><div class="core-n">03</div><div><b>不会做 → <i class="core-root">练习不够</i></b>'+
-      '<em>灰卡看完就动笔，看解析只算「读过」，不算「做过」。</em></div></div>'+
-    '<div class="core-apply"><div class="core-n">04</div><div><b>总出错 → <i class="core-root">审题不清</i></b>'+
-      '<em>动笔前先写一行：求什么 / 给了什么 / 有什么限制。</em></div></div>'+
-    '<div class="core-apply"><div class="core-n">05</div><div><b>学得慢 → <i class="core-root">方法不对</i></b>'+
-      '<em>先闭眼回想、再翻书核对；一上来就读解析最费时间。</em></div></div>'+
-    '<div class="core-apply"><div class="core-n">06</div><div><b>拖延 → <i class="core-root">目标不明</i></b>'+
-      '<em>别看整章，只看今天那几张，做完就关。</em></div></div>'+
-    '<div class="core-apply"><div class="core-n">07</div><div><b>浮躁 → <i class="core-root">急于求成</i></b>'+
-      '<em>不追量，一张一张做完，做完就算今天满了。</em></div></div>'+
-    '<div class="core-apply"><div class="core-n">08</div><div><b>偏科 → <i class="core-root">投入失衡</i></b>'+
-      '<em>星谱里灰得最久的章节，明天第一张就挑它。</em></div></div>'+
-    '<div class="core-apply"><div class="core-n">09</div><div><b>粗心 → <i class="core-root">熟练不足</i></b>'+
-      '<em>反复错的地方多是没熟到不用想，回炉三道同类题。</em></div></div>'+
-    '<div class="core-apply"><div class="core-n">10</div><div><b>迷茫 → <i class="core-root">缺少规划</i></b>'+
-      '<em>不用自己排，打开星谱跟着「今日 N 张」走。</em></div></div>'+
-    '<div class="core-src">出处：抖音 @郏县升学规划魏老师 · 当自检清单用，不必全信。</div>'+
-  '</div>'+
+  zhenHTML()+
   '<div class="card">'+
     '<div class="section-title">三步 · 复习的正确打开方式</div>'+
     '<div class="core-step"><div class="core-n">01</div><div class="core-b">'+
@@ -4440,6 +4471,303 @@ function renderCore(){
   '<div class="card"><div class="core-src">出处：抖音「背书匠APP运营小明」 · '+
     '<a href="https://www.douyin.com/video/7713545291316987769" target="_blank" rel="noopener">看原视频</a>'+
     '<br>一句话版：合书回想 → 串成一条线 → 用题验。</div></div>';
+  zhenBind(box);
+}
+
+/* ---------- 星诊 · 十问校准台（周校准，不做每日打卡） ---------- */
+var ZHEN=[
+ {id:"listen",n:"听不懂",root:"基础不牢",q:"听新课常卡在旧概念、旧公式上？",
+  act:"把卡住的那一步标出来，倒回去补前置概念，再重做一遍课本例题。",key:"听不懂 → 补基础"},
+ {id:"memo",n:"记不住",root:"理解不深",q:"只会死背，合上书就说不出来？",
+  act:"合上书用自己的话讲一遍、或者画一张框架，第二天再回忆一次。",key:"记不住 → 讲出来"},
+ {id:"solve",n:"不会做",root:"练习不够",q:"听懂了，一动手就卡？",
+  act:"独立重做例题，再补 2～3 道变式，写完把步骤用一句话总结。",key:"不会做 → 独立练"},
+ {id:"err",n:"总出错",root:"审题不清",q:"漏条件、看错单位或符号？",
+  act:"动笔前圈出关键词和限制条件，先用一句话复述题意。",key:"总出错 → 圈条件"},
+ {id:"slow",n:"学得慢",root:"方法不对",q:"时间多花在抄笔记、看已会的内容上？",
+  act:"改成回忆 + 限时练习 + 错题复盘；笔记只写卡点，不抄原文。",key:"学得慢 → 换方法"},
+ {id:"delay",n:"拖延",root:"目标不明",q:"坐下了却不知道先干哪件？",
+  act:"每天写 3 个具体小目标，先做 5 分钟把启动门槛降下来。",key:"拖延 → 拆小目标"},
+ {id:"rash",n:"浮躁",root:"急于求成",q:"想一口提很多分、资料换得太勤？",
+  act:"一次只盯一个薄弱点，只记过程完成度，不给自己打分。",key:"浮躁 → 盯一个点"},
+ {id:"bias",n:"偏科",root:"投入失衡",q:"时间都给了强项，弱项在躲？",
+  act:"弱科每天固定 15～20 分钟，只做基础题或课本。",key:"偏科 → 补最低投入"},
+ {id:"care",n:"粗心",root:"熟练不足",q:"简单题一紧张就出错？",
+  act:"基础题限时练到不用想，固定三查：单位、符号、答句。",key:"粗心 → 练熟 + 固定检查"},
+ {id:"lost",n:"迷茫",root:"缺少规划",q:"不知道这周的重点是哪块？",
+  act:"从目标分往下推：薄弱模块 → 周任务，周日复盘一次。",key:"迷茫 → 做周规划"}
+];
+var ZHEN_CHK=[
+ {id:"sleep",t:"睡眠够吗",d:"这周有没有连着两晚 12 点后才睡"},
+ {id:"load",t:"任务太大吗",d:"拆到 25 分钟能做完的那种"},
+ {id:"feed",t:"练完对答案了吗",d:"找错因、问人，而不是只写个答案"}
+];
+function zhenItem(id){for(var i=0;i<ZHEN.length;i++){if(ZHEN[i].id===id)return ZHEN[i];}return null;}
+function zhenPad(n){return n<10?"0"+n:""+n;}
+function wsMon(d){
+  var t=new Date(d.getFullYear(),d.getMonth(),d.getDate()),g=t.getDay();
+  t.setDate(t.getDate()-(g===0?6:g-1));
+  return t.getFullYear()+"-"+zhenPad(t.getMonth()+1)+"-"+zhenPad(t.getDate());
+}
+function zhenPrevWeek(ws){
+  var d=new Date(ws+"T00:00:00");
+  d.setDate(d.getDate()-7);
+  return d.getFullYear()+"-"+zhenPad(d.getMonth()+1)+"-"+zhenPad(d.getDate());
+}
+function zhenWeekRec(ws){
+  var z=zhenData(),h=null;
+  z.hist.forEach(function(r){if(r&&r.week===ws)h=r;});
+  return h;
+}
+function zhenData(){
+  if(!S.zhen||typeof S.zhen!=="object")S.zhen={draft:[],rx:null,hist:[],calib:null};
+  var z=S.zhen;
+  if(!Array.isArray(z.draft))z.draft=[];
+  if(!Array.isArray(z.hist))z.hist=[];
+  if(z.rx&&typeof z.rx!=="object")z.rx=null;
+  return z;
+}
+function zhenNames(ids){
+  return (ids||[]).map(function(id){var it=zhenItem(id);return it?it.n:id;}).join("、");
+}
+function zhenFmtWeek(w){
+  var d=new Date(w+"T00:00:00"),e=new Date(w+"T00:00:00");
+  e.setDate(e.getDate()+6);
+  return (d.getMonth()+1)+"/"+d.getDate()+"–"+(e.getMonth()+1)+"/"+e.getDate();
+}
+function zhenHTML(){
+  var z=zhenData(), ws=wsMon(new Date()), now=new Date();
+  var rx=(z.rx&&z.rx.week===ws)?z.rx:null;
+  var shown=(rx&&Array.isArray(rx.picks))?rx.picks:(Array.isArray(z.draft)?z.draft:[]);
+  var isSun=now.getDay()===0;
+  var tips=[];
+  if(isSun&&!rx)tips.push("🗓 今天是周日 · 想的话花三分钟做一次周校准");
+  if(rx&&(!rx.review||!rx.review.at)&&isSun)tips.push("📮 这周的处方还没复盘，两分钟收个尾就好");
+  var nc=(S.errors||[]).filter(function(e){return (e.status||"未攻克")==="未攻克";}).length;
+  if(nc>=3)tips.push("🪨 暗礁里还有 "+nc+" 道没攻克 · 可以对一下「不会做 / 总出错 / 听不懂」");
+
+  var stars=ZHEN.map(function(it){
+    var on=shown.indexOf(it.id)>=0;
+    return '<button type="button" class="zhen-star'+(on?' on':'')+'" data-z="'+it.id+'"><b>'+esc(it.n)+'</b><em>'+esc(it.root)+'</em></button>';
+  }).join("");
+
+  var det=shown.map(function(id){
+    var it=zhenItem(id);if(!it)return "";
+    return '<div class="zhen-det"><b>'+esc(it.n)+' → '+esc(it.root)+'</b>'+
+      '<div class="zhen-dq">自检：'+esc(it.q)+'</div>'+
+      '<div class="zhen-da">微行动：'+esc(it.act)+'</div></div>';
+  }).join("");
+
+  var rxHTML="";
+  if(rx){
+    var rows=rx.picks.map(function(id){
+      var it=zhenItem(id);if(!it)return "";
+      var v=(rx.acts&&rx.acts[id])||it.act;
+      return '<div class="zhen-arow"><b>'+esc(it.n)+'</b>'+
+        '<input class="zhen-in" type="text" data-zact="'+id+'" value="'+esc(v)+'" spellcheck="false"></div>';
+    }).join("");
+    var rev=rx.review||{};
+    rxHTML='<div class="zhen-rx">'+
+      '<div class="zhen-seal">本周处方</div>'+
+      '<div class="zhen-rl">主症</div>'+
+      '<div class="zhen-pills">'+rx.picks.map(function(id){var it=zhenItem(id);return '<span>'+esc(it?it.n:id)+'</span>';}).join("")+'</div>'+
+      '<div class="zhen-rl">这周只改的一件事</div>'+
+      '<input class="zhen-in" id="zhen-one" type="text" value="'+esc(rx.one||"")+'" placeholder="越具体越好，比如每天课后 10 分钟标出卡点" spellcheck="false">'+
+      '<div class="zhen-rl">本周动作</div>'+rows+
+      '<div class="zhen-rl">周日复盘</div>'+
+      '<textarea class="zhen-ta" id="zhen-rv" rows="2" placeholder="做到了吗？卡在哪一步？">'+esc(rev.txt||"")+'</textarea>'+
+      '<div class="zhen-rf"><button class="zhen-rt" id="zhen-rt" type="button">'+(rev.at?"更新复盘":"记下复盘")+'</button>'+
+      (rev.at?'<span>上次 '+esc(rev.at)+' 记下</span>':'<span>不填也行，周日再说</span>')+
+      '</div></div>';
+  }
+
+  var chkHTML="";
+  if(rx){
+    var pwW=zhenPrevWeek(ws), pwR=null;
+    z.hist.forEach(function(r){if(r&&r.week===pwW)pwR=r;});
+    var dupId=null;
+    (rx.picks||[]).forEach(function(id){if(!dupId&&pwR&&pwR.picks&&pwR.picks.indexOf(id)>=0)dupId=id;});
+    if(dupId){
+      var du=zhenItem(dupId);
+      chkHTML='<div class="zhen-chk3"><div class="zhen-rl" style="margin-top:0">'+esc(du?du.n:dupId)+' · 连着两周出现了</div>'+
+        '<p class="zhen-cp-lead">那就未必是态度问题。顺手排查三件（不勾也行）：</p>'+
+        ZHEN_CHK.map(function(c){
+          var on=!!(rx.calib&&rx.calib[c.id]);
+          return '<button type="button" class="zhen-chk'+(on?' on':'')+'" data-zcal="'+c.id+'"><b>'+esc(c.t)+'</b><em>'+esc(c.d)+'</em></button>';
+        }).join("")+'</div>';
+    }
+  }
+
+  var hist=(z.hist||[]).slice().sort(function(a,b){return (b.week||"").localeCompare(a.week||"");}).slice(0,8);
+  var histHTML="";
+  if(hist.length){
+    histHTML='<div class="zhen-hist"><div class="zhen-rl">历史周检</div>'+
+      hist.map(function(r){
+        var mark=(r.review&&r.review.at)?"已复盘":(r.week===ws?"进行中":"");
+        return '<div class="zhen-hrow"><i>'+zhenFmtWeek(r.week)+'</i><b>'+esc(zhenNames(r.picks))+'</b>'+
+          (mark?'<em>'+mark+'</em>':'')+'</div>';
+      }).join("")+'</div>';
+  }
+
+  var fold='<div class="zhen-fold">'+
+    '<button class="zhen-ft" type="button"><span>十句口诀 · 点开当书签</span><i>▾</i></button>'+
+    '<div class="zhen-fb" hidden>'+
+      ZHEN.map(function(it){return '<div class="zhen-k">'+esc(it.key)+'</div>';}).join("")+
+      '<button class="zhen-cl" type="button" data-zcopy="1">复制十句口诀</button>'+
+    '</div></div>';
+
+  return '<div class="card" id="zhen">'+
+    '<div class="section-title">星诊 · 十问校准台</div>'+
+    '<p class="core-lead">不每天打勾，也不强迫全填。周日、考完一场、或者卡住的时候点开一次：先抓一个主症，这周只改一件事。</p>'+
+    (tips.length?'<div class="zhen-tips">'+tips.map(function(t){return '<div class="zhen-tip">'+esc(t)+'</div>';}).join("")+'</div>':'')+
+    '<div class="zhen-top"><span class="zhen-cnt">已选 <b>'+shown.length+'</b> / 2</span><span class="zhen-cnt2">只点这周最像你的那一两颗</span></div>'+
+    '<div class="zhen-stars">'+stars+'</div>'+
+    det+
+    '<button class="zhen-mk" id="zhen-mk" type="button"'+(shown.length?"":" disabled")+'>'+(rx?"更新本周处方":"生成本周处方")+'</button>'+
+    rxHTML+
+    chkHTML+
+    histHTML+
+    fold+
+    '<div class="core-src" style="margin-top:12px">出处：抖音 @郏县升学规划魏老师 · 当自检清单用，不必全信。</div>'+
+  '</div>';
+}
+function zhenMake(box){
+  var z=zhenData(), ws=wsMon(new Date());
+  var picks=((z.rx&&z.rx.week===ws)?z.rx.picks:z.draft)||[];
+  if(!picks.length){toast("先点一颗症状星");return;}
+  picks=picks.slice(0,2);
+  var acts={};
+  picks.forEach(function(id){var it=zhenItem(id);acts[id]=it?it.act:"";});
+  var h=zhenWeekRec(ws);
+  if(h){
+    h.picks=picks.slice();
+    h.acts=h.acts||{};
+    picks.forEach(function(id){if(!h.acts[id])h.acts[id]=acts[id];});
+  }else{
+    h={week:ws,date:today(),picks:picks.slice(),one:"",acts:acts,created:Date.now(),review:null,calib:{}};
+    z.hist.push(h);
+  }
+  h.date=today();
+  z.rx={week:ws,date:h.date,picks:picks.slice(),one:h.one||"",acts:h.acts,created:h.created||Date.now(),review:h.review||null,calib:h.calib||{}};
+  z.draft=picks.slice();
+  save();
+  toast("处方开好了 · 这周只改这一件");
+  if(box)zhenRepaint(box);
+}
+function zhenRepaint(box){
+  if(!box)return;
+  var old=box.querySelector("#zhen");
+  if(!old)return;
+  var tpl=document.createElement("div");
+  tpl.innerHTML=zhenHTML();
+  var neu=tpl.firstElementChild;
+  if(!neu)return;
+  old.parentNode.replaceChild(neu,old);
+  zhenBind(box);
+}
+function zhenSaveSoon(){
+  if(zhenSaveSoon.t)return;
+  zhenSaveSoon.t=setTimeout(function(){zhenSaveSoon.t=null;save();},600);
+}
+function zhenCopyText(txt){
+  try{
+    var t=document.createElement("textarea");
+    t.value=txt;t.style.position="fixed";t.style.opacity="0";t.style.left="-9999px";
+    document.body.appendChild(t);t.select();
+    var ok=document.execCommand("copy");t.remove();return ok;
+  }catch(e){return false;}
+}
+function zhenBind(box){
+  if(!box)return;
+  function q(sel){return box.querySelector(sel);}
+  Array.prototype.forEach.call(box.querySelectorAll("[data-z]"),function(b){
+    b.addEventListener("click",function(){
+      var z=zhenData(), ws=wsMon(new Date()), id=b.getAttribute("data-z");
+      var rx=(z.rx&&z.rx.week===ws)?z.rx:null;
+      var arr=((rx&&rx.picks)?rx.picks:z.draft).slice();
+      var i=arr.indexOf(id);
+      if(i>=0)arr.splice(i,1);
+      else{
+        if(arr.length>=2){toast("最多两颗 · 先把这两件改完");return;}
+        arr.push(id);
+      }
+      if(rx){
+        rx.picks=arr;
+        var h=zhenWeekRec(ws);
+        if(h)h.picks=arr.slice();
+      }
+      z.draft=arr.slice();
+      save();
+      zhenRepaint(box);
+    });
+  });
+  var mk=q("#zhen-mk");
+  if(mk)mk.addEventListener("click",function(){zhenMake(box);});
+  var one=q("#zhen-one");
+  if(one)one.addEventListener("input",function(){
+    var z=zhenData(), ws=wsMon(new Date()), rx=(z.rx&&z.rx.week===ws)?z.rx:null;
+    if(!rx)return;
+    rx.one=this.value;
+    var h=zhenWeekRec(ws);
+    if(h)h.one=this.value;
+    zhenSaveSoon();
+  });
+  Array.prototype.forEach.call(box.querySelectorAll("[data-zact]"),function(inp){
+    inp.addEventListener("input",function(){
+      var z=zhenData(), ws=wsMon(new Date()), rx=(z.rx&&z.rx.week===ws)?z.rx:null;
+      if(!rx)return;
+      var id=inp.getAttribute("data-zact");
+      rx.acts=rx.acts||{};rx.acts[id]=this.value;
+      var h=zhenWeekRec(ws);
+      if(h){h.acts=h.acts||{};h.acts[id]=this.value;}
+      zhenSaveSoon();
+    });
+  });
+  var rt=q("#zhen-rt");
+  if(rt)rt.addEventListener("click",function(){
+    var z=zhenData(), ws=wsMon(new Date()), rx=(z.rx&&z.rx.week===ws)?z.rx:null;
+    if(!rx)return;
+    var v=(q("#zhen-rv")||{}).value||"";
+    rx.review={at:today(),txt:v.trim()};
+    var h=zhenWeekRec(ws);
+    if(h)h.review=rx.review;
+    save();
+    zhenRepaint(box);
+    toast("复盘记下了 · 这周就到此为止");
+  });
+  Array.prototype.forEach.call(box.querySelectorAll("[data-zcal]"),function(b){
+    b.addEventListener("click",function(){
+      var z=zhenData(), ws=wsMon(new Date()), rx=(z.rx&&z.rx.week===ws)?z.rx:null;
+      if(!rx)return;
+      var id=b.getAttribute("data-zcal");
+      rx.calib=rx.calib||{};
+      rx.calib[id]=!rx.calib[id];
+      var h=zhenWeekRec(ws);
+      if(h)h.calib=rx.calib;
+      save();
+      zhenRepaint(box);
+    });
+  });
+  var ft=q(".zhen-ft");
+  if(ft)ft.addEventListener("click",function(){
+    var fb=q(".zhen-fb");
+    if(!fb)return;
+    var hid=fb.hasAttribute("hidden");
+    if(hid)fb.removeAttribute("hidden");else fb.setAttribute("hidden","");
+    var ar=ft.querySelector("i");
+    if(ar)ar.textContent=hid?"▴":"▾";
+  });
+  var cp=q("[data-zcopy]");
+  if(cp)cp.addEventListener("click",function(){
+    var txt=ZHEN.map(function(it){return it.key;}).join(" · ");
+    var ok=false;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){toast("十句口诀已复制");},function(){zhenCopyText(txt);toast("十句口诀已复制");});
+    }else{
+      ok=zhenCopyText(txt);
+      toast(ok?"十句口诀已复制":"复制失败，长按文字复制");
+    }
+  });
 }
 
 /* ---------- 【本源】看懂数学 ---------- */
@@ -5703,7 +6031,8 @@ $("#file-import").addEventListener("change",e=>{
          redeemed:Array.isArray(d.redeemed)?d.redeemed:((prev&&prev.redeemed)||[]),
          forged:(d.forged&&typeof d.forged==="object")?d.forged:((prev&&prev.forged)||{}),
          calib:(d.calib&&typeof d.calib==="object")?d.calib:((prev&&prev.calib)||{}),
-         mockExams:Array.isArray(d.mockExams)?d.mockExams:((prev&&prev.mockExams)||[])};
+         mockExams:Array.isArray(d.mockExams)?d.mockExams:((prev&&prev.mockExams)||[]),
+         zhen:(d.zhen&&typeof d.zhen==="object")?d.zhen:((prev&&prev.zhen)||null)};
       if(full){
         try{
           if(Array.isArray(raw.diary))localStorage.setItem(DLOG_KEY,JSON.stringify(raw.diary));
