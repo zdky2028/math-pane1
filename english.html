@@ -46,6 +46,10 @@ h1,h2,h3{font-family:"Songti SC","STSong",Georgia,serif;font-weight:600;letter-s
 .btn[disabled]{background:#C9D3CB;cursor:default}
 .btn.ghost{background:#fff;color:var(--green);border:1px solid #CBDDD1}
   .fh{position:absolute;left:-9999px;top:auto;width:1px;height:1px;opacity:0;overflow:hidden}
+/* 选图入口：透明 file input 直接铺满按钮，点击落在原生控件上，避免程序化转发被手机浏览器拦截 */
+.pickwrap{position:relative;display:block;width:100%}
+.pickwrap>.cover{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0;z-index:3;-webkit-appearance:none}
+.pickwrap>.btn,.pickwrap>.btn.ghost{width:100%}
 .btn.gold{background:var(--gold)}
 .thumb{display:none;margin:10px 0 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#F6F5F0}
 .thumb.on{display:block}
@@ -169,6 +173,78 @@ textarea:focus{border-color:#C3D6C8}
   display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:1.5;
   background:rgba(255,255,255,.82);opacity:0;transition:opacity .25s,transform .25s}
 .stamp.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+/* ============ 本周手记 · 七页英迹 ============ */
+.wk7-tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:2px 0 10px}
+.wk7-tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:7px 1px 6px;border-radius:9px;border:1px dashed #E2E0D6;background:#FDFDFB;color:#9AA69D;
+  cursor:pointer;line-height:1.15;transition:background .15s,border-color .15s;-webkit-tap-highlight-color:transparent}
+.wk7-tab b{font-size:11.5px;font-weight:600;color:#5B6A60;font-family:"Songti SC","STSong",Georgia,serif}
+.wk7-tab .dt{font-size:8.5px;color:#B9C2BA;letter-spacing:.02em}
+.wk7-tab.done{border-style:solid;background:#F6FAF6;border-color:#D6E3D8}
+.wk7-tab.done b{color:#2E6B4F}
+.wk7-tab[data-m="稳"].done{background:#EAF1E9;border-color:#CFE0D2}
+.wk7-tab[data-m="累"].done{background:#E9EEF3;border-color:#CCD8E3}
+.wk7-tab[data-m="烦"].done{background:#F1F0EC;border-color:#DFDDD5}
+.wk7-tab[data-m="燃"].done{background:#FBEDDD;border-color:#EFD5B4}
+.wk7-tab.mk{background-image:repeating-linear-gradient(135deg,#FBF3E3 0 5px,#F6E9D1 5px 10px);border-color:#E5CFA7}
+.wk7-tab.mk::after{content:"补";position:absolute;top:0;right:3px;font-size:7.5px;color:#B0842F;line-height:1.4}
+.wk7-tab.today{box-shadow:inset 0 0 0 1.5px #A9C9B2}
+.wk7-tab.sel{outline:1px solid #9CBFA6;outline-offset:1px}
+
+.wk7-detail{display:none;margin:0 0 10px;padding:10px 12px;border:1px solid #E8E6DD;border-radius:11px;background:#FCFBF6}
+.wk7-detail.on{display:block}
+.wk7-detail .dhd{display:flex;align-items:baseline;gap:8px;margin-bottom:2px}
+.wk7-detail .dhd b{font-family:"Songti SC","STSong",Georgia,serif;font-size:13.5px;color:#22302A}
+.wk7-detail .dhd em{font-style:normal;font-size:10.5px;color:#9AA69D;margin-left:auto}
+.wk7-detail img{width:100%;max-height:220px;object-fit:cover;border-radius:8px;border:1px solid #ECE9DF;margin:7px 0;display:block}
+.wk7-detail p{margin:3px 0;font-size:12px;color:#4A5A50;line-height:1.7}
+.wk7-detail p i{font-style:normal;color:#9AA69D}
+.wk7-empty{font-size:11.5px;color:#9AA69D;line-height:1.7}
+
+.wk7-h{display:flex;align-items:center;gap:8px;margin:15px 0 7px;font-size:10.5px;color:#9AA69D;letter-spacing:.12em}
+.wk7-h::after{content:"";flex:1;height:1px;background:#EDEBE2}
+
+.receipt{border:1px dashed #DCD8CB;border-radius:10px;padding:9px 12px 10px;background:#FFFDF7}
+.receipt .rl{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:#5B6A60;padding:2.5px 0}
+.receipt .rl span{color:#7C8A80}
+.receipt .rl b{font-weight:500;font-family:Georgia,serif;color:#3D4C43}
+.receipt .rt{border-top:1px dashed #DCD8CB;margin-top:6px;padding-top:6px;display:flex;justify-content:space-between;
+  font-size:12.5px;color:#22302A;align-items:baseline}
+.receipt .rt b{color:#2E6B4F;font-family:Georgia,serif;font-size:15px}
+.receipt .rn{font-size:10.5px;color:#8A968D;margin-top:7px;line-height:1.6}
+
+.wk7-wx{font-size:12.5px;color:#4A5A50;line-height:1.8;font-family:"Songti SC","STSong",Georgia,serif}
+.wk7-wx small{display:block;font-size:10.5px;color:#9AA69D;font-family:inherit;margin-top:2px}
+
+.voice{border-left:2px solid #D9E4DA;padding:1px 0 1px 10px;margin:6px 0;font-size:12.5px;color:#41504A;
+  font-family:"Songti SC","STSong",Georgia,serif;line-height:1.85}
+.voice:last-child{margin-bottom:0}
+
+.wk7-path{display:flex;align-items:center;margin:8px 0 3px}
+.wk7-path .seg{flex:1;height:1px;border-top:1px dashed #DCD8C8}
+.wk7-path .pn{width:15px;height:15px;border-radius:50%;border:1.5px solid #D3D0C1;background:#fff;flex:0 0 auto}
+.wk7-path .pn.on{background:#2E6B4F;border-color:#2E6B4F}
+.wk7-path .pn.mk{background:#E7C686;border-color:#D3A95D}
+.wk7-path .pn.off{border-style:dashed;background:#FDFDFB}
+.wk7-meta{font-size:10.5px;color:#9AA69D;line-height:1.7}
+
+.wk7-close{font-family:"Songti SC","STSong",Georgia,serif;font-size:13px;color:#25332C;line-height:1.95;margin:2px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:11px;padding:5px 11px;border-radius:999px;border:1px solid #E3E1D7;background:#fff;color:#5B6A60;
+  cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.chip.on{background:#EAF1E9;border-color:#B7D2BE;color:#2E6B4F}
+
+.seals{display:grid;grid-template-columns:repeat(4,1fr);gap:9px 6px;margin-top:2px}
+.seal{text-align:center}
+.seal .sg{width:36px;height:36px;margin:0 auto 3px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  border:1.5px solid #2E6B4F;color:#2E6B4F;font-size:14px;background:#F5F9F5}
+.seal.off .sg{border:1px dashed #D8D5C8;color:#BCC2BB;background:#FCFCFA}
+.seal b{display:block;font-size:9.5px;color:#4A5A50;font-weight:600;line-height:1.3}
+.seal span{display:block;font-size:8.5px;color:#A2ABA3;line-height:1.4;margin-top:1px}
+
+.wk7-acts{display:flex;gap:8px;margin-top:14px}
+.wk7-acts .tbtn{flex:1;text-align:center;padding:9px 8px;font-size:11.5px}
 </style>
 </head>
 <body>
@@ -199,8 +275,10 @@ textarea:focus{border-color:#C3D6C8}
     <div class="sec-h"><h3 id="today-t">今日打卡</h3><em id="today-d">—</em></div>
 
     <div id="today-body">
-      <label class="btn ghost" id="btn-pick" for="file-in" role="button" tabindex="0">上传今日打卡截图</label>
-      <input type="file" id="file-in" accept="image/*" class="fh">
+      <div class="pickwrap" id="pick-wrap">
+        <span class="btn ghost" id="btn-pick">上传今日打卡截图</span>
+        <input type="file" id="file-in" accept="image/*" class="cover" aria-label="上传今日打卡截图">
+      </div>
       <div class="thumb" id="thumb"><img id="thumb-img" alt="打卡截图"><div class="tm"><span id="thumb-size">—</span><span id="thumb-name">—</span></div></div>
 
       <div class="lbl">今日一句（≥8 字才拿深度分）</div>
@@ -219,7 +297,10 @@ textarea:focus{border-color:#C3D6C8}
 
     <div id="today-done" style="display:none">
       <div class="done"><b>今日已完成 ✓</b><span id="done-info">—</span></div>
-      <div style="margin-top:12px"><button class="btn ghost" id="btn-replace">替换截图 / 改备注</button></div>
+      <div class="pickwrap" style="margin-top:12px" id="rep-wrap">
+        <span class="btn ghost" id="btn-replace">替换截图 / 改备注</span>
+        <input type="file" id="file-rep" accept="image/*" class="cover" aria-label="替换截图">
+      </div>
       <div class="fb" id="fb"></div>
     </div>
   </div>
@@ -282,12 +363,22 @@ textarea:focus{border-color:#C3D6C8}
     <div id="redeem-his" style="margin-top:6px"></div>
   </div>
 
-  <div class="card">
-    <div class="sec-h fold" id="wk-h"><h3><span class="ar">›</span> 本周周报</h3><em id="wk-t">—</em></div>
+  <div class="card" id="wk-card">
+    <div class="sec-h fold" id="wk-h"><h3><span class="ar">›</span> 本周手记 · 七页英迹</h3><em id="wk-t">—</em></div>
     <div class="fbody" id="wk-b">
-      <div id="wk-kv"></div>
-      <div class="trend" id="wk-trend"></div>
-      <div class="quote" id="wk-quote">—</div>
+      <div class="wk7-tabs" id="wk7-tabs"></div>
+      <div class="wk7-detail" id="wk7-detail"></div>
+      <div id="wk7-receipt"></div>
+      <div id="wk7-weather"></div>
+      <div id="wk7-voice"></div>
+      <div id="wk7-path"></div>
+      <div id="wk7-promise"></div>
+      <div id="wk7-seal"></div>
+      <div class="wk7-acts">
+        <button class="tbtn" id="wk7-copy">复制本周手记</button>
+        <button class="tbtn" id="wk7-pic">存成一张图</button>
+      </div>
+      <div class="lbl" id="wk7-tip" style="margin:8px 0 0">手记只在本机，导出图片可直接发人。</div>
     </div>
   </div>
 
@@ -338,6 +429,7 @@ function blankMeta() {
       { id: "w3", name: "休息半天", cost: 150 }
     ],
     redeems: [], lastBackup: "",
+    weekPromise: { week: "", text: "" },
     jd: [], jdPts: {}, jq: []
   };
 }
@@ -772,33 +864,359 @@ function renderWishes() {
     : "";
 }
 
-function renderWeek() {
-  const ws = weekStart(), td = today();
-  const span = daysBetween(ws, td);
-  let cnt = 0, mk = 0, pts = 0;
-  const notes = [];
-  for (let i = 0; i <= Math.max(0, span); i++) {
-    const d = new Date(ws + "T00:00:00"); d.setDate(d.getDate() + i);
-    const ds = ymd(d), e = META.days[ds];
-    if (e) { cnt++; if (e.makeup) mk++; pts += Number(e.points) || 0; if (e.note && e.note.length >= 8) notes.push(e.note); }
+/* ================= 本周手记 · 七页英迹 ================= */
+let WK_SEL = "";
+const WK_WD = ["一", "二", "三", "四", "五", "六", "日"];
+const WX_TONE = { 稳: "晴", 燃: "晴转暖", 累: "多云", 烦: "阴" };
+
+function weekDates(ws) {
+  const out = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(ws + "T00:00:00");
+    d.setDate(d.getDate() + i);
+    out.push(ymd(d));
   }
-  $("#wk-t").textContent = cnt + " / 7";
-  $("#wk-kv").innerHTML =
-    '<div class="kv"><span>本周打卡</span><b>' + cnt + " / 7</b></div>" +
-    '<div class="kv"><span>最长连续</span><b>' + maxStreak() + " 天</b></div>" +
-    '<div class="kv"><span>本周补卡</span><b>' + mk + " 次</b></div>" +
-    '<div class="kv"><span>本周积分</span><b>+' + pts + "</b></div>";
-  let trend = "";
-  for (let i = 13; i >= 0; i--) {
-    const d = new Date(); d.setDate(d.getDate() - i);
-    const ds = ymd(d), e = META.days[ds];
-    trend += '<div class="tr' + (e ? (e.makeup ? " make" : " on") : "") + '" title="' + ds + '"></div>';
-  }
-  $("#wk-trend").innerHTML = trend;
-  $("#wk-quote").textContent = notes.length
-    ? "「" + notes[Math.floor(Math.random() * notes.length)].slice(0, 90) + "」"
-    : "「" + gentle("minimal") + "」";
+  return out;
 }
+
+function weekModel() {
+  const ws = weekStart(), td = today();
+  const list = weekDates(ws).map((ds, i) => {
+    const e = META.days[ds] || null;
+    return {
+      ds: ds, wd: WK_WD[i],
+      done: !!e,
+      makeup: !!(e && e.makeup),
+      mood: e ? (e.mood || "") : "",
+      note: e ? String(e.note || "").trim() : "",
+      pts: e ? Number(e.points) || 0 : 0,
+      today: ds === td,
+      future: ds > td
+    };
+  });
+  const doneN = list.filter((x) => x.done).length;
+  const mkN = list.filter((x) => x.makeup).length;
+  const noteN = list.filter((x) => !x.makeup && x.note.length >= 8).length;
+  return {
+    ws: ws, list: list, doneN: doneN, mkN: mkN, normalN: doneN - mkN, noteN: noteN,
+    base: (doneN - mkN) * 10, notePts: noteN * 5, mkPts: mkN * 5
+  };
+}
+
+function weekMile(ws) {
+  const dates = weekDates(ws);
+  let sum = 0;
+  const names = [];
+  Object.keys(META.milestones).forEach((n) => {
+    if (dates.indexOf(META.milestones[n]) >= 0) {
+      const m = MILESTONE.filter((x) => x.n === Number(n))[0];
+      if (m) { sum += m.pts; names.push(m.n + " 天"); }
+    }
+  });
+  return { sum: sum, names: names };
+}
+
+function weatherLine(list) {
+  const c = { 稳: 0, 累: 0, 烦: 0, 燃: 0 };
+  list.forEach((x) => { if (x.mood && c[x.mood] !== undefined) c[x.mood]++; });
+  const order = ["稳", "累", "烦", "燃"];
+  const tot = order.reduce((s, k) => s + c[k], 0);
+  if (!tot) return "这周没记天气，风自己吹过去了。";
+  const parts = order.filter((k) => c[k]).map((k) => c[k] + " " + k);
+  const max = Math.max.apply(null, order.map((k) => c[k]));
+  const top = order.filter((k) => c[k] === max)[0];
+  const rest = tot - max;
+  const tail = rest >= 3 ? "，云在走" : (rest >= 1 ? "，偶有风" : "");
+  return "本周 " + parts.join(" ") + "，整体是" + WX_TONE[top] + tail + "。";
+}
+
+function closeLine(n) {
+  if (n === 0) return "这周还是空白页，明天再落笔就好。";
+  if (n === 7) return "七页都落了字，这周没留空白。";
+  if (n === 6) return "六页写满，一页留白，也算完整。";
+  if (n >= 4) return "写了 " + n + " 页，中间断了几笔，笔没停。";
+  if (n >= 2) return "落了两三笔，不算多，但在写。";
+  return "只开了个头，开头也是开头。";
+}
+
+function nextWish() {
+  const p = META.wallet.points;
+  const up = META.wishes.filter((w) => w.cost > p).sort((a, b) => a.cost - b.cost);
+  return up[0] || META.wishes.slice().sort((a, b) => b.cost - a.cost)[0] || null;
+}
+
+function wishLine() {
+  const w = nextWish();
+  if (!w) return "还没设心愿，攒着也不会亏。";
+  const gap = Math.max(0, w.cost - META.wallet.points);
+  if (gap <= 0) return "「" + esc(w.name) + "」已经够了，随时能兑。";
+  return "再攒 " + gap + " 分可兑换「" + esc(w.name) + "」。";
+}
+
+function renderWeek() {
+  const m = weekModel(), mile = weekMile(m.ws);
+  $("#wk-t").textContent = m.doneN + " / 7";
+
+  /* 1. 七页页签 */
+  $("#wk7-tabs").innerHTML = m.list.map((x) => {
+    const cls = ["wk7-tab"];
+    if (x.done) cls.push("done");
+    if (x.makeup) cls.push("mk");
+    if (x.today) cls.push("today");
+    if (WK_SEL === x.ds) cls.push("sel");
+    return '<div class="' + cls.join(" ") + '" data-wk="' + x.ds + '"' +
+      (x.mood ? ' data-m="' + x.mood + '"' : "") + ">" +
+      "<b>" + x.wd + "</b><span class=\"dt\">" + Number(x.ds.slice(8)) + "</span></div>";
+  }).join("");
+
+  /* 当天展开 */
+  const dEl = $("#wk7-detail");
+  const sel = WK_SEL ? m.list.filter((t) => t.ds === WK_SEL)[0] : null;
+  if (!sel) {
+    dEl.className = "wk7-detail";
+    dEl.innerHTML = "";
+  } else {
+    dEl.className = "wk7-detail on";
+    let inner = '<div class="dhd"><b>' + sel.ds.slice(5).replace("-", "/") + " · 周" + sel.wd + "</b><em>" +
+      (sel.done ? (sel.makeup ? "补卡" : "已打卡") : (sel.future ? "还没到" : "空白页")) + "</em></div>";
+    if (sel.done) {
+      inner += '<div id="wk7-shot"><p class="wk7-empty">正在找这张图…</p></div>';
+      inner += sel.note
+        ? '<p>「' + esc(sel.note) + "」</p>"
+        : '<p><i>这天只盖了章，没写字。</i></p>';
+      inner += "<p><i>状态</i>　" + (sel.mood || "—") + "　　<i>当天积分</i>　+" + sel.pts + "</p>";
+    } else if (sel.future) {
+      inner += '<p class="wk7-empty">这一页还空着，到了再写。</p>';
+    } else {
+      inner += '<p class="wk7-empty">留白也是一种写法。漏了的那页不追、不扣分。</p>';
+    }
+    dEl.innerHTML = inner;
+    if (sel.done) {
+      const ds = sel.ds;
+      imgGet(ds).then((src) => {
+        const box = document.getElementById("wk7-shot");
+        if (!box) return;
+        box.innerHTML = src
+          ? '<img src="' + src + '" alt="' + ds + ' 打卡截图">'
+          : '<p class="wk7-empty">这张图当时没存进本机。</p>';
+      });
+    }
+  }
+
+  /* 2. 积分小票 */
+  const total = m.base + m.notePts + m.mkPts + mile.sum;
+  const row = (k, mid, v) => '<div class="rl"><span>' + k + "　" + mid + "</span><b>" + v + "</b></div>";
+  $("#wk7-receipt").innerHTML =
+    '<div class="wk7-h">积分小票</div><div class="receipt">' +
+    row("正常打卡", m.normalN + " × 10", "+" + m.base) +
+    row("今日一句", m.noteN + " × 5", "+" + m.notePts) +
+    row("补卡", m.mkN + " × 5", "+" + m.mkPts) +
+    (mile.sum ? row("里程碑", mile.names.join("、"), "+" + mile.sum) : "") +
+    '<div class="rt"><span>本周合计</span><b>+' + total + "</b></div>" +
+    '<div class="rn">' + wishLine() + "</div></div>";
+
+  /* 3. 气象 */
+  const moodN = m.list.filter((x) => x.mood).length;
+  $("#wk7-weather").innerHTML =
+    '<div class="wk7-h">本周气象</div><div class="wk7-wx">' + esc(weatherLine(m.list)) +
+    (moodN ? "<small>记了 " + moodN + " 天状态，其余日子没标，不勉强归类</small>"
+           : "<small>状态是选填的，不填也不会少算什么</small>") + "</div>";
+
+  /* 4. 留声 */
+  const notes = m.list.filter((x) => x.done && x.note.length >= 8).map((x) => x.note);
+  const pick = notes.slice(0, 2);
+  $("#wk7-voice").innerHTML = '<div class="wk7-h">本周留声</div>' +
+    (pick.length
+      ? pick.map((t) => '<div class="voice">' + esc(t.slice(0, 110)) + "</div>").join("")
+      : '<div class="wk7-empty">这周只留了脚印，没写字，也算。</div>');
+
+  /* 5. 坚持小径 */
+  const seg = '<span class="seg"></span>';
+  let path = "";
+  m.list.forEach((x, i) => {
+    if (i) path += seg;
+    path += '<span class="pn ' + (x.done ? (x.makeup ? "mk" : "on") : "off") + '"></span>';
+  });
+  $("#wk7-path").innerHTML =
+    '<div class="wk7-h">坚持小径</div><div class="wk7-path">' + path + "</div>" +
+    '<div class="wk7-meta">' + m.doneN + " / 7" + (m.mkN ? " · 补 " + m.mkN + " 次" : "") +
+    " · 最长连续 " + maxStreak() + " 天</div>";
+
+  /* 6. 周结 + 下周微约定 */
+  const opts = ["继续 6 天", "补卡 ≤ 1 次", "写 2 次今日一句"];
+  const saved = (META.weekPromise && META.weekPromise.week === m.ws) ? META.weekPromise.text : "";
+  $("#wk7-promise").innerHTML =
+    '<div class="wk7-h">这一周</div><div class="wk7-close">' + esc(closeLine(m.doneN)) + "</div>" +
+    '<div class="lbl" style="margin-bottom:6px">下周微约定 · 选一个就够</div>' +
+    '<div class="chips" id="wk7-chips">' +
+    opts.map((t) => '<span class="chip' + (saved === t ? " on" : "") + '" data-p="' + t + '">' + t + "</span>").join("") +
+    "</div>" +
+    (saved ? '<div class="lbl" style="margin:7px 0 0">下周只这样：' + esc(saved) + "</div>" : "");
+
+  /* 7. 印章 */
+  $("#wk7-seal").innerHTML = '<div class="wk7-h">印章</div><div class="seals">' +
+    BADGE_DEF.map((b) => {
+      const on = !!META.badges[b.id];
+      return '<div class="seal' + (on ? "" : " off") + '"><div class="sg">' + (on ? b.em : "·") + "</div><b>" +
+        b.name + "</b><span>" + (on ? b.desc : "还在路上") + "</span></div>";
+    }).join("") + "</div>";
+}
+
+/* ---- 七页交互 ---- */
+$("#wk7-tabs").addEventListener("click", (e) => {
+  const t = e.target.closest(".wk7-tab");
+  if (!t) return;
+  const d = t.dataset.wk;
+  WK_SEL = (WK_SEL === d) ? "" : d;
+  renderWeek();
+});
+
+$("#wk7-promise").addEventListener("click", (e) => {
+  const c = e.target.closest(".chip");
+  if (!c) return;
+  const ws = weekStart();
+  const t = c.dataset.p;
+  const cur = (META.weekPromise && META.weekPromise.week === ws) ? META.weekPromise.text : "";
+  if (cur === t) {
+    META.weekPromise = { week: ws, text: "" };
+  } else {
+    META.weekPromise = { week: ws, text: t };
+    toast("记下了：下周只这样");
+  }
+  saveMeta();
+  renderWeek();
+});
+
+/* ---- 复制 / 存图 ---- */
+function wkText() {
+  const m = weekModel(), mile = weekMile(m.ws);
+  const total = m.base + m.notePts + m.mkPts + mile.sum;
+  const notes = m.list.filter((x) => x.done && x.note.length >= 8).map((x) => x.note);
+  const saved = (META.weekPromise && META.weekPromise.week === m.ws) ? META.weekPromise.text : "";
+  const L = [];
+  L.push("《本周手记 · 七页英迹》");
+  L.push(m.ws + " ~ " + weekDates(m.ws)[6]);
+  L.push("");
+  L.push("打卡 " + m.doneN + "/7 · 最长连续 " + maxStreak() + " 天 · 补卡 " + m.mkN + " 次");
+  L.push("积分小票：正常打卡 " + m.normalN + "×10 ／ 今日一句 " + m.noteN + "×5 ／ 补卡 " + m.mkN + "×5" +
+    (mile.sum ? " ／ 里程碑 +" + mile.sum : "") + " → 合计 +" + total);
+  L.push("气象：" + weatherLine(m.list));
+  L.push("本周一句：" + (notes.length ? "「" + notes[0].slice(0, 90) + "」" : "只留了脚印，没写字。"));
+  L.push("下周只这样：" + (saved || "还没定，留白也行。"));
+  L.push("");
+  L.push("—— 英迹 · 一天一张图");
+  return L.join("\n");
+}
+
+function copyText(t, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(() => toast(okMsg)).catch(() => fallbackCopy(t, okMsg));
+  } else {
+    fallbackCopy(t, okMsg);
+  }
+}
+function fallbackCopy(t, okMsg) {
+  const ta = document.createElement("textarea");
+  ta.value = t;
+  ta.style.cssText = "position:fixed;left:-9999px;top:0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); toast(okMsg); }
+  catch (e) { toast("复制没成功，长按文字手动选一下"); }
+  ta.remove();
+}
+
+$("#wk7-copy").addEventListener("click", () => copyText(wkText(), "手记已复制"));
+
+/* 存成一张图：Canvas 手绘，不依赖截图库 */
+$("#wk7-pic").addEventListener("click", () => {
+  const m = weekModel(), mile = weekMile(m.ws);
+  const total = m.base + m.notePts + m.mkPts + mile.sum;
+  const notes = m.list.filter((x) => x.done && x.note.length >= 8).map((x) => x.note);
+  const saved = (META.weekPromise && META.weekPromise.week === m.ws) ? META.weekPromise.text : "";
+  const W = 750, PAD = 58, IW = W - PAD * 2;
+  const IT = [];
+  const add = (o) => IT.push(o);
+
+  add({ t: "《本周手记 · 七页英迹》", s: 27, c: "#22302A", h: 50, serif: 1, bold: 1 });
+  add({ t: m.ws + " ~ " + weekDates(m.ws)[6], s: 13, c: "#9AA69D", h: 34 });
+  add({ rule: 1, h: 20 });
+  add({ t: "打卡 " + m.doneN + "/7", s: 17, c: "#2E6B4F", h: 34, serif: 1, bold: 1,
+        t2: "最长连续 " + maxStreak() + " 天　·　补卡 " + m.mkN + " 次", s2: 12, c2: "#8A968D" });
+  add({ h: 8 });
+  add({ t: "正常打卡　" + m.normalN + " × 10", s: 13, c: "#5B6A60", h: 27, right: "+" + m.base });
+  add({ t: "今日一句　" + m.noteN + " × 5", s: 13, c: "#5B6A60", h: 27, right: "+" + m.notePts });
+  add({ t: "补卡　　　" + m.mkN + " × 5", s: 13, c: "#5B6A60", h: 27, right: "+" + m.mkPts });
+  if (mile.sum) add({ t: "里程碑　　" + mile.names.join("、"), s: 13, c: "#5B6A60", h: 27, right: "+" + mile.sum });
+  add({ rule: 1, h: 16 });
+  add({ t: "本周合计", s: 15, c: "#22302A", h: 34, bold: 1, right: "+" + total, rc: "#2E6B4F", rs: 18 });
+  add({ t: wishLine(), s: 11.5, c: "#9AA69D", h: 28 });
+  add({ h: 14 });
+  add({ t: "气象", s: 10.5, c: "#B0B8B0", h: 24, sp: 2 });
+  add({ t: weatherLine(m.list), s: 14, c: "#41504A", h: 32, serif: 1 });
+  add({ h: 8 });
+  add({ t: "本周一句", s: 10.5, c: "#B0B8B0", h: 24, sp: 2 });
+  add({ t: notes.length ? "「" + notes[0].slice(0, 34) + "」" : "这周只留了脚印，没写字，也算。", s: 15, c: "#41504A", h: 32, serif: 1 });
+  add({ h: 12 });
+  add({ t: "下周只这样：" + (saved || "还没定，留白也行。"), s: 13.5, c: "#4A5A50", h: 30, serif: 1 });
+  add({ h: 26 });
+  add({ t: "—— 英迹 · 一天一张图", s: 11, c: "#A2ABA3", h: 24 });
+
+  const H = 64 + IT.reduce((s, x) => s + x.h, 0) + 46;
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const g = cv.getContext("2d");
+  g.fillStyle = "#FCFCFA"; g.fillRect(0, 0, W, H);
+  g.strokeStyle = "#EAE7DD"; g.lineWidth = 2;
+  g.strokeRect(24, 24, W - 48, H - 48);
+
+  const SANS = '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  const SERIF = '"Songti SC","STSong","SimSun",Georgia,serif';
+  let y = 64;
+  IT.forEach((it) => {
+    const base = y + it.h * 0.62;
+    if (it.rule) {
+      g.save();
+      g.strokeStyle = "#DCD8CB"; g.lineWidth = 2; g.setLineDash([6, 6]);
+      g.beginPath(); g.moveTo(PAD, y + it.h / 2); g.lineTo(W - PAD, y + it.h / 2); g.stroke();
+      g.restore();
+      y += it.h; return;
+    }
+    if (it.t) {
+      g.fillStyle = it.c;
+      g.font = (it.bold ? "600 " : "") + it.s + "px " + (it.serif ? SERIF : SANS);
+      if (it.sp) { g.save(); g.letterSpacing = it.sp + "px"; }
+      g.fillText(it.t, PAD, base);
+      if (it.sp) g.restore();
+      if (it.t2) {
+        const tw = g.measureText(it.t).width;
+        g.fillStyle = it.c2;
+        g.font = it.s2 + "px " + SANS;
+        g.fillText(it.t2, PAD + tw + 18, base - 1);
+      }
+    }
+    if (it.right) {
+      g.fillStyle = it.rc || it.c;
+      g.font = (it.rs || it.s) + "px " + SANS;
+      g.textAlign = "right";
+      g.fillText(it.right, W - PAD, base);
+      g.textAlign = "left";
+    }
+    y += it.h;
+  });
+
+  cv.toBlob((b) => {
+    if (!b) { toast("导出没成功，换成手机截屏吧"); return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(b);
+    a.download = "英迹-本周手记-" + today() + ".png";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    toast("已存成图片");
+  }, "image/png");
+});
 
 function renderMonth() {
   const mm = today().slice(0, 7), n = monthDays(), mk = monthMakeup();
@@ -821,31 +1239,42 @@ function renderAll() {
 }
 
 /* ================= 交互：选图 / 打卡 ================= */
-/* 选图入口改用 <label for="file-in">，由浏览器原生命中选择器；
-   不再手动触发隐藏 input 的 click —— 部分手机浏览器会忽略这种转发调用。 */
-$("#btn-replace").addEventListener("click", () => {
-  const d = today();
-  const e = META.days[d];
-  EDIT_DATE = d;
-  $("#btn-pick").click();
-  if (e) {
-    $("#note").value = e.note || "";
-    MOOD = e.mood || "";
-    document.querySelectorAll(".mood").forEach((b) => b.classList.toggle("on", b.dataset.m === MOOD));
-    imgGet(d).then((src) => {
-      if (!src) return;
-      $("#thumb-img").src = src;
-      $("#thumb-size").textContent = kb(Math.round((src.length - 22) * 3 / 4));
-      $("#thumb-name").textContent = "原图";
-      $("#thumb").classList.add("on");
-    });
-  }
-  renderToday();
-});
+/* 选图入口：透明 file input 直接铺在按钮上，点击命中原生控件。
+   不再用 label 转发、也不依赖隐藏 input 的程序化 click —— 后者在部分手机浏览器会被忽略。 */
+let PICK_GUARD = null;
+function pickGuard() {
+  clearTimeout(PICK_GUARD);
+  PICK_GUARD = setTimeout(() => {
+    toast("没弹出选择器？再点一次按钮，或从相册里直接选图");
+  }, 1200);
+}
 
-$("#file-in").addEventListener("change", (ev) => {
-  const f = ev.target.files && ev.target.files[0];
+/* 回填某天的记录到今日卡片（替换 / 补卡共用） */
+function fillFromEntry(d, e) {
+  EDIT_DATE = d;
+  if (!e) {
+    $("#note").value = "";
+    MOOD = "";
+    document.querySelectorAll(".mood").forEach((b) => b.classList.remove("on"));
+    renderToday();
+    return;
+  }
+  $("#note").value = e.note || "";
+  MOOD = e.mood || "";
+  document.querySelectorAll(".mood").forEach((b) => b.classList.toggle("on", b.dataset.m === MOOD));
+  imgGet(d).then((src) => {
+    if (!src) return;
+    $("#thumb-img").src = src;
+    $("#thumb-size").textContent = kb(Math.round((src.length - 22) * 3 / 4));
+    $("#thumb-name").textContent = "原图";
+    $("#thumb").classList.add("on");
+  });
+  renderToday();
+}
+
+function handlePick(f) {
   if (!f) return;
+  clearTimeout(PICK_GUARD);
   compress(f).then((r) => {
     PICK = r;
     $("#thumb-img").src = r.data;
@@ -854,6 +1283,17 @@ $("#file-in").addEventListener("change", (ev) => {
     $("#thumb").classList.add("on");
     $("#btn-checkin").disabled = false;
   }).catch((e) => toast("这张图处理失败：" + e.message));
+}
+
+$("#file-in").addEventListener("change", (ev) => {
+  handlePick(ev.target.files && ev.target.files[0]);
+  ev.target.value = "";
+});
+
+$("#file-rep").addEventListener("change", (ev) => {
+  const d = today();
+  fillFromEntry(d, META.days[d]);
+  handlePick(ev.target.files && ev.target.files[0]);
   ev.target.value = "";
 });
 
@@ -985,7 +1425,12 @@ function openDaySheet(d, empty) {
         '<button class="btn ghost" id="s-del" style="color:#9A6B4A;border-color:#E7D2BF">删除</button></div>'
       );
       $("#sx").onclick = closeSheet;
-      $("#s-rep").onclick = () => { closeSheet(); EDIT_DATE = d; $("#btn-pick").click(); $("#note").value = e.note || ""; MOOD = e.mood || ""; document.querySelectorAll(".mood").forEach((b) => b.classList.toggle("on", b.dataset.m === MOOD)); renderToday(); };
+      $("#s-rep").onclick = () => {
+        closeSheet();
+        fillFromEntry(d, e);
+        pickGuard();
+        $("#file-in").click();
+      };
       $("#s-del").onclick = () => {
         if (!confirm("删除 " + d + " 的记录？分数会一起退回。")) return;
         META.wallet.points -= (e.points || 0);
@@ -1002,8 +1447,9 @@ function openDaySheet(d, empty) {
 function startMakeup() {
   const d = prevDay(today());
   EDIT_DATE = d;
-  $("#file-in").click();
   renderToday();
+  pickGuard();
+  $("#file-in").click();
   toast("选了图就能补上昨天，+5 分");
 }
 
@@ -1471,7 +1917,7 @@ $("#backup-hint").addEventListener("click", (e) => {
   if (e.target.tagName === "B") $("#btn-export").click();
 });
 $("#lazy-hint").addEventListener("click", (e) => {
-  if (e.target.tagName === "B") { $("#btn-pick").click(); toast("选一张就够，今天回来就算赢"); }
+  if (e.target.tagName === "B") { pickGuard(); $("#file-in").click(); toast("选一张就够，今天回来就算赢"); }
 });
 
 /* ================= 演示数据 ================= */
