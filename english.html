@@ -291,6 +291,18 @@ textarea:focus{border-color:#C3D6C8}
 .dacts{display:flex;gap:8px;margin-top:14px}
 .dacts .tbtn{flex:1;text-align:center;padding:9px 8px;font-size:11.5px}
 @media(max-width:360px){.dpw{max-width:100%}.dseal{width:46px;height:46px;font-size:14px}}
+
+/* ---- 手帐翻页 ---- */
+.dnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding:5px 8px;border-radius:12px;background:rgba(255,255,255,.75);border:1px solid #E9E4D6}
+.dnav-b{border:0;background:none;font-size:12.5px;color:#2E6B4F;padding:5px 8px;border-radius:8px;cursor:pointer;font-family:inherit}
+.dnav-b:disabled{color:#D2CBBA;cursor:default}
+.dnav-t{border:0;background:none;font-family:inherit;font-size:11.5px;color:#8C8676;letter-spacing:.02em;cursor:pointer;padding:5px 7px;border-radius:8px}
+.dnav-t:active{background:rgba(46,107,79,.07)}
+.dlist{display:none;flex-wrap:wrap;gap:6px;margin:-6px 0 12px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.72);border:1px dashed #E5DFD0}
+.dlist.on{display:flex}
+.dlist-i{font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid #E4E0D4;background:#FFF;color:#5C6B62;cursor:pointer;font-family:inherit}
+.dlist-i.on{background:#2E6B4F;border-color:#2E6B4F;color:#FFF}
+.dlist-i em{font-style:normal;opacity:.55;margin-left:3px}
 </style>
 </head>
 <body>
@@ -416,6 +428,12 @@ textarea:focus{border-color:#C3D6C8}
         <button class="dseg-b on" data-dseg="week" type="button">本周</button>
         <button class="dseg-b" data-dseg="month" type="button">本月</button>
       </div>
+      <div class="dnav">
+        <button class="dnav-b" id="d-prev" type="button">‹ 上一周</button>
+        <button class="dnav-t" id="d-loc" type="button">本周</button>
+        <button class="dnav-b" id="d-next" type="button" disabled>下一周 ›</button>
+      </div>
+      <div class="dlist" id="d-list"></div>
       <div id="d-body"></div>
       <div class="dacts">
         <button class="tbtn" id="d-copy" type="button">复制手帐文字</button>
@@ -904,6 +922,7 @@ function renderWishes() {
 
 /* ================= 英迹手帐（周 / 月） ================= */
 let DSEL = "week";
+let DOFF = 0;   /* 0=当期，负数=往前翻 */
 let DDAY = "";
 const WK_WD = ["一", "二", "三", "四", "五", "六", "日"];
 const WX_TONE = { 稳: "晴", 燃: "晴转暖", 累: "多云", 烦: "阴" };
@@ -926,6 +945,31 @@ function dWeekDates(ws) {
   return out;
 }
 
+function weekStartOf(ds) {
+  const d = new Date(ds + "T00:00:00");
+  const w = (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - w);
+  return ymd(d);
+}
+function dSW(off) {
+  const d = new Date(weekStart() + "T00:00:00");
+  d.setDate(d.getDate() + (off || 0) * 7);
+  return ymd(d);
+}
+function dMM(off) {
+  const n = new Date();
+  const d = new Date(n.getFullYear(), n.getMonth() + (off || 0), 1);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+}
+function dWeekStreak(list) {
+  let best = 0, cur = 0;
+  list.forEach((x) => {
+    if (x.done && !x.makeup) { cur++; if (cur > best) best = cur; }
+    else cur = 0;
+  });
+  return best;
+}
+
 function dMile(ws) {
   const dates = dWeekDates(ws);
   let sum = 0; const names = [];
@@ -938,20 +982,21 @@ function dMile(ws) {
   return { sum: sum, names: names };
 }
 
-function dWeather(list) {
+function dWeather(list, hist) {
   const c = { 稳: 0, 累: 0, 烦: 0, 燃: 0 };
   list.forEach((x) => { if (x.mood && c[x.mood] !== undefined) c[x.mood]++; });
   const order = ["稳", "累", "烦", "燃"];
   const tot = order.reduce((s, k) => s + c[k], 0);
-  if (!tot) return "这周没记状态，风自己吹过去了。";
+  if (!tot) return (hist ? "那周" : "这周") + "没记状态，风自己吹过去了。";
   const parts = order.filter((k) => c[k]).map((k) => c[k] + " " + k);
   const max = Math.max.apply(null, order.map((k) => c[k]));
   const top = order.filter((k) => c[k] === max)[0];
-  return "本周 " + parts.join(" ") + "，整体是" + WX_TONE[top] + "。";
+  return (hist ? "那周 " : "本周 ") + parts.join(" ") + "，整体是" + WX_TONE[top] + "。";
 }
 
-function diaryWeek() {
-  const ws = weekStart(), td = today();
+function diaryWeek(ws) {
+  ws = ws || weekStart();
+  const td = today();
   const list = dWeekDates(ws).map((ds, i) => {
     const e = META.days[ds] || null;
     return {
@@ -982,8 +1027,9 @@ function diaryWeek() {
   };
 }
 
-function diaryMonth() {
-  const mm = today().slice(0, 7), td = today();
+function diaryMonth(mm) {
+  mm = mm || today().slice(0, 7);
+  const td = today();
   const y = Number(mm.slice(0, 4)), m = Number(mm.slice(5, 7));
   const lastDay = new Date(y, m, 0).getDate();
   const dsAll = Object.keys(META.days).filter((d) => d.slice(0, 7) === mm).sort();
@@ -1022,13 +1068,14 @@ function dEvalMonth(d) {
   return "这个月写得少。少不是错，只是这本子还大部分空着。";
 }
 
-function dRoughWeek(d) {
+function dRoughWeek(d, hist) {
+  const W = hist ? "那周" : "这周";
   const out = [];
   if (d.miss.length) out.push(d.miss.map((x) => "周" + x.wd).join("、") + " 空着，没打卡。");
   if (d.mkN) out.push("补卡 " + d.mkN + " 次，把断的地方接回来了，不算赖账。");
   if (d.stampOnly) out.push("有 " + d.stampOnly + " 天只盖了章，今日一句没写。");
-  if (!d.doneN) out.push("这周没有任何记录，我不替你编。");
-  if (!out.length) out.push("这周没什么卡点，连空白都很干净。");
+  if (!d.doneN) out.push(W + "没有任何记录，我不替你编。");
+  if (!out.length) out.push(W + "没什么卡点，连空白都很干净。");
   return out;
 }
 function dRoughMonth(d) {
@@ -1040,13 +1087,14 @@ function dRoughMonth(d) {
   return out;
 }
 
-function dDidWeek(d) {
-  if (!d.doneN) return "这周还没落笔，7 页都空着。等你想写的时候，它就在这儿。";
-  let s = "这周在 " + d.doneN + " 天里盖了章";
+function dDidWeek(d, hist) {
+  const W = hist ? "那周" : "这周";
+  if (!d.doneN) return W + "还没落笔，7 页都空着。等你想写的时候，它就在这儿。";
+  let s = W + "在 " + d.doneN + " 天里盖了章";
   if (d.mkN) s += "，其中 " + d.mkN + " 天是补的";
   s += "。";
   if (d.noteN) s += "写了 " + d.noteN + " 次今日一句，";
-  s += "积分 " + (d.total >= 0 ? "+" : "") + d.total + "，最长连续 " + maxStreak() + " 天。";
+  s += "积分 " + (d.total >= 0 ? "+" : "") + d.total + "，" + W + "连了 " + dWeekStreak(d.list) + " 天。";
   return s;
 }
 function dDidMonth(d) {
@@ -1057,23 +1105,46 @@ function dDidMonth(d) {
   return s;
 }
 
-function dPromiseKey() { return DSEL === "week" ? weekStart() : today().slice(0, 7); }
-function dPromiseGet() {
-  const p = META.dPromise;
-  return (p && p.k === dPromiseKey() && p.t) ? p.t : "";
+function dPromiseKey() { return DSEL === "week" ? dSW(DOFF) : dMM(DOFF); }
+function dPromiseMap() {
+  if (!META.dPromises || typeof META.dPromises !== "object") META.dPromises = {};
+  const old = META.dPromise;
+  if (old && old.k) {
+    if (old.t && !META.dPromises[old.k]) META.dPromises[old.k] = old.t;
+    delete META.dPromise;
+    saveMeta();
+  }
+  return META.dPromises;
+}
+function dPromiseGet(k) {
+  if (k === undefined) k = dPromiseKey();
+  const m = dPromiseMap();
+  return String(m[k] || "").trim();
+}
+function dPromiseSet(k, v) {
+  const m = dPromiseMap();
+  if (v) m[k] = v; else delete m[k];
+}
+
+function dTitle() {
+  const isW = DSEL === "week";
+  if (DOFF === 0) return isW ? "英迹手帐 · 本周" : "英迹手帐 · 本月";
+  if (DOFF === -1) return isW ? "英迹手帐 · 上周" : "英迹手帐 · 上月";
+  if (isW) return "英迹手帐 · " + dSW(DOFF).slice(5).replace("-", "/") + " 那周";
+  return "英迹手帐 · " + dMM(DOFF).replace("-", " 年 ") + " 月";
 }
 
 function buildDiary() {
   const isW = DSEL === "week";
-  const d = isW ? diaryWeek() : diaryMonth();
+  const d = isW ? diaryWeek(dSW(DOFF)) : diaryMonth(dMM(DOFF));
   const key = dPromiseKey();
-  const saved = dPromiseGet();
+  const saved = dPromiseGet(key);
   const blocks = [];
 
   blocks.push({ t: "h", s: isW ? "我这一周做了什么" : "我这个月做了什么" });
   if (isW) {
     blocks.push({ t: "dots", list: d.list });
-    blocks.push({ t: "p", s: dDidWeek(d) });
+    blocks.push({ t: "p", s: dDidWeek(d, DOFF !== 0) });
   } else {
     blocks.push({ t: "p", s: dDidMonth(d) });
   }
@@ -1083,7 +1154,7 @@ function buildDiary() {
     if (!d.doneN) {
       blocks.push({ t: "p", s: "这周还没攒出高光。等你写下第一页，这里才有东西。" });
     } else {
-      blocks.push({ t: "row", k: "最长连续", v: maxStreak() + " 天" });
+      blocks.push({ t: "row", k: (DOFF === 0 ? "本周" : "那周") + "最长连续", v: dWeekStreak(d.list) + " 天" });
       if (d.best && d.best.pts) blocks.push({ t: "row", k: "最高一天", v: d.best.ds.slice(5).replace("-", "/") + " · +" + d.best.pts + " 分" });
       if (d.longest) blocks.push({ t: "quote", s: "「" + d.longest.note.slice(0, 60) + "」" });
       if (d.mile.sum) blocks.push({ t: "row", k: "里程碑", v: d.mile.names.join("、") + "（+" + d.mile.sum + "）" });
@@ -1101,7 +1172,7 @@ function buildDiary() {
   }
 
   blocks.push({ t: "h", s: "小卡点" });
-  (isW ? dRoughWeek(d) : dRoughMonth(d)).forEach((x) => blocks.push({ t: "p", s: x }));
+  (isW ? dRoughWeek(d, DOFF !== 0) : dRoughMonth(d)).forEach((x) => blocks.push({ t: "p", s: x }));
 
   blocks.push({ t: "h", s: isW ? "这周的评价" : "这个月的评价" });
   blocks.push({ t: "p", s: isW ? dEvalWeek(d) : dEvalMonth(d) });
@@ -1110,7 +1181,7 @@ function buildDiary() {
   const idx = (Number(today().slice(8)) + (isW ? 0 : 2)) % D_ENC.length;
   blocks.push({ t: "enc", s: D_ENC[idx] });
 
-  blocks.push({ t: "h", s: isW ? "下周微约定" : "下月微约定" });
+  blocks.push({ t: "h", s: DOFF === 0 ? (isW ? "下周微约定" : "下月微约定") : "当时的那一件" });
   blocks.push({
     t: "promise",
     k: key,
@@ -1123,9 +1194,9 @@ function buildDiary() {
   return {
     mode: DSEL,
     seal: "英迹",
-    title: isW ? "英迹手帐 · 本周" : "英迹手帐 · 本月",
+    title: dTitle(),
     range: isW ? (d.ws + " — " + dWeekDates(d.ws)[6]) : (d.mm.replace("-", " 年 ") + " 月"),
-    sub: isW ? dWeather(d.list) : ("记了 " + d.doneN + " 天，共 " + d.daysPast + " 天"),
+    sub: isW ? dWeather(d.list, DOFF !== 0) : ("记了 " + d.doneN + " 天，共 " + d.daysPast + " 天"),
     d: d, blocks: blocks
   };
 }
@@ -1168,7 +1239,69 @@ function renderDiary() {
   }).join("");
 
   box.innerHTML = head + body + "</div>";
+  dNav();
   bindDiary();
+}
+
+/* ---- 翻页导航 ---- */
+function dNav() {
+  const isW = DSEL === "week";
+  const loc = document.getElementById("d-loc");
+  const pv = document.getElementById("d-prev");
+  const nx = document.getElementById("d-next");
+  if (pv) pv.textContent = isW ? "\u2039 \u4e0a\u4e00\u5468" : "\u2039 \u4e0a\u4e2a\u6708";
+  if (nx) {
+    nx.textContent = isW ? "\u4e0b\u4e00\u5468 \u203a" : "\u4e0b\u4e2a\u6708 \u203a";
+    nx.disabled = DOFF >= 0;
+  }
+  if (loc) {
+    let t;
+    if (isW) {
+      t = DOFF === 0 ? "\u672c\u5468" : (DOFF === -1 ? "\u4e0a\u5468" : dSW(DOFF).slice(5).replace("-", "/") + " \u90a3\u5468");
+    } else {
+      t = DOFF === 0 ? "\u672c\u6708" : (DOFF === -1 ? "\u4e0a\u6708" : dMM(DOFF).replace("-", " \u5e74 ") + " \u6708");
+    }
+    loc.textContent = t + " \u00b7 \u5f80\u671f";
+  }
+  dListRender();
+}
+
+function dWeekList() {
+  const m = {};
+  Object.keys(META.days).forEach((ds) => {
+    const ws = weekStartOf(ds);
+    m[ws] = (m[ws] || 0) + 1;
+  });
+  const cur = weekStart();
+  if (m[cur] === undefined) m[cur] = 0;
+  return Object.keys(m).sort().reverse().map((ws) => ({
+    ws: ws, n: m[ws], off: Math.round(daysBetween(ws, cur) / 7) * -1
+  }));
+}
+
+function dListRender() {
+  const box = document.getElementById("d-list");
+  if (!box) return;
+  if (DSEL !== "week") { box.classList.remove("on"); box.innerHTML = ""; return; }
+  const cur = dSW(DOFF);
+  const items = dWeekList().slice(0, 26);
+  box.innerHTML = items.map((x) => {
+    const lab = x.ws.slice(5).replace("-", "/");
+    return '<button class="dlist-i' + (x.ws === cur ? " on" : "") + '" data-go="' + x.ws + '" type="button">' +
+      lab + "<em>" + (x.n ? x.n + "\u5929" : "\u7a7a") + "</em></button>";
+  }).join("");
+  if (!box.dataset.bound) {
+    box.dataset.bound = "1";
+    box.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-go]");
+      if (!b) return;
+      const idx = dWeekList().filter((x) => x.ws === b.dataset.go)[0];
+      if (!idx) return;
+      DOFF = idx.off > 0 ? 0 : idx.off;
+      DDAY = "";
+      renderDiary();
+    });
+  }
 }
 
 function bindDiary() {
@@ -1207,9 +1340,22 @@ function bindDiary() {
 
 /* ---- 切换 ---- */
 document.addEventListener("click", (e) => {
+  if (e.target.closest("#d-prev")) {
+    DOFF -= 1; DDAY = ""; renderDiary(); return;
+  }
+  if (e.target.closest("#d-next")) {
+    if (DOFF < 0) { DOFF += 1; DDAY = ""; renderDiary(); }
+    return;
+  }
+  if (e.target.closest("#d-loc")) {
+    const box = document.getElementById("d-list");
+    if (box) box.classList.toggle("on");
+    return;
+  }
   const b = e.target.closest("[data-dseg]");
   if (!b) return;
   DSEL = b.dataset.dseg;
+  DOFF = 0;
   document.querySelectorAll("[data-dseg]").forEach((x) => x.classList.toggle("on", x.dataset.dseg === DSEL));
   DDAY = "";
   renderDiary();
@@ -1434,7 +1580,8 @@ document.addEventListener("click", (e) => {
         if (!b) { toast("导出没成功，换成手机截屏吧"); return; }
         const a = document.createElement("a");
         a.href = URL.createObjectURL(b);
-        a.download = "英迹-手帐-" + today() + ".png";
+        const dm = buildDiary();
+        a.download = "英迹-手帐-" + (dm.d.mode === "week" ? dm.d.ws : dm.d.mm) + ".png";
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 3000);
         toast("手帐长图已保存");
