@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>输配 · 管网复习台</title>
+<meta name="theme-color" content="#FAF7F1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="管网复习台">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#FAF7F1; --grid:rgba(120,110,92,.10); --card:#FFFFFF; --card2:#FDFBF6;
+  --ink:#20302B; --ink2:#40463F; --mut:#8B8375; --line:#E6E0D3; --line2:#EFEADF;
+  --green:#2F5E4E; --green2:#3E7A63; --orange:#C4783B; --blue:#45758F; --red:#B3453A;
+  --shadow:0 1px 2px rgba(40,50,44,.05),0 6px 18px -10px rgba(40,50,44,.18);
+  --r:14px;
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--ink); background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px; background-attachment:fixed;
+  font-size:15px; line-height:1.65; -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(68px + env(safe-area-inset-bottom));
+  overflow-x:hidden;
+}
+h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:.2px}
+h1,h2{font-family:"Songti SC","Noto Serif SC",Georgia,serif}
+p{margin:0}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{color:var(--green2);text-decoration:none}
+
+/* ---------- header ---------- */
+.hd{position:sticky;top:0;z-index:40;background:rgba(250,247,241,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hdin{max-width:1120px;margin:0 auto;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--green);color:#FFF;display:grid;place-items:center;font-size:15px;flex:0 0 auto}
+.brand h1{font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .sub{font-size:11px;color:var(--mut);letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmeta{font-size:11.5px;color:var(--green);background:#EFF4EF;border:1px solid #DCE6DC;border-radius:999px;padding:3px 9px;white-space:nowrap;flex:0 0 auto}
+
+/* ---------- layout ---------- */
+main{max-width:1120px;margin:0 auto;padding:14px 12px 24px}
+.page{display:none}
+.page.on{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.cols{display:grid;gap:13px;grid-template-columns:1fr;align-items:start}
+@media(min-width:900px){.cols{grid-template-columns:1fr 1fr}.cols .full{grid-column:1/-1}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 15px 16px;box-shadow:var(--shadow);margin-bottom:13px}
+.cols .card{margin-bottom:0}
+.card.tint{background:var(--card2)}
+.eyebrow{font-size:10.5px;letter-spacing:1.6px;color:var(--mut);text-transform:uppercase;margin-bottom:7px}
+.lead{font-family:"Songti SC","Noto Serif SC",Georgia,serif;font-size:20px;line-height:1.35;margin-bottom:8px}
+.muted{color:var(--mut);font-size:12.5px;line-height:1.6}
+h3.ct{font-size:14.5px;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+h3.ct::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--green);display:inline-block}
+h3.ct .n{margin-left:auto;font-size:11px;color:var(--mut);font-weight:400}
+
+/* ---------- chips / tags ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:#FBF8F1;color:var(--ink2);white-space:nowrap}
+.chip.g{background:#EFF5F1;border-color:#D8E6DD;color:var(--green)}
+.chip.o{background:#FCF1E6;border-color:#F0DCC5;color:#96602C}
+.chip.b{background:#EDF3F7;border-color:#D6E3EC;color:#2F6480}
+.chip.r{background:#FBEDEA;border-color:#EFD3CD;color:var(--red)}
+.chip.off{background:#F3F1EC;color:#A29A8C;border-color:#E7E2D6}
+
+/* ---------- 首页 ---------- */
+.typerow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line2);font-size:13px}
+.typerow:last-child{border-bottom:none}
+.typerow b{font-weight:600}
+.typerow .star{color:var(--orange);letter-spacing:1px;font-size:12px}
+.typerow .note{grid-column:1/-1;font-size:11.5px;color:var(--mut);margin-top:-2px}
+
+.chap{display:grid;grid-template-columns:58px 1fr;gap:9px;padding:10px 0;border-bottom:1px dashed var(--line2)}
+.chap:last-child{border-bottom:none}
+.chap .no{font-size:10.5px;line-height:1.45;color:var(--mut);line-height:1.4;padding-top:2px}
+.chap .no b{display:block;font-size:15px;color:var(--ink);font-family:"Songti SC",serif}
+.chap .t{font-size:13.5px;font-weight:600;margin-bottom:3px}
+.chap .d{font-size:12px;color:var(--ink2);line-height:1.55}
+.chap .bar{height:5px;border-radius:3px;background:#F0ECE2;margin-top:7px;overflow:hidden}
+.chap .bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#3E7A63,#7FA893)}
+.chap.off{opacity:.55}
+.chap.off .bar i{background:#C9C3B6}
+
+.cklist{display:flex;flex-direction:column;gap:2px}
+.ck{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line2);font-size:13px;cursor:pointer}
+.ck:last-child{border-bottom:none}
+.ck input{appearance:none;width:17px;height:17px;border:1.5px solid #CFC7B6;border-radius:5px;flex:0 0 auto;margin-top:2px;position:relative;background:#FFF}
+.ck input:checked{background:var(--green);border-color:var(--green)}
+.ck input:checked::after{content:"";position:absolute;left:5px;top:1.5px;width:5px;height:9px;border:2px solid #FFF;border-top:0;border-left:0;transform:rotate(42deg)}
+.ck input:checked + span{color:var(--mut);text-decoration:line-through}
+
+.notice{background:#FCF6EC;border:1px solid #EFE0C8;border-radius:12px;padding:11px 13px;font-size:12.5px;color:#7A5A2E;line-height:1.6}
+.notice b{color:#6B4A1F}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{font-size:12.5px;padding:7px 13px;border-radius:9px;border:1px solid var(--line);background:#FFF;color:var(--ink2)}
+.btn:hover{border-color:#CFC7B6}
+.btn.pri{background:var(--green);border-color:var(--green);color:#FFF}
+.btn.gh{background:transparent}
+
+/* ---------- 导图 ---------- */
+details.tree{border:1px solid var(--line);border-radius:12px;background:#FFF;margin-bottom:9px;overflow:hidden}
+details.tree>summary{list-style:none;cursor:pointer;padding:11px 13px;display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600}
+details.tree>summary::-webkit-details-marker{display:none}
+details.tree>summary::before{content:"▸";color:var(--green);font-size:11px;transition:transform .15s;display:inline-block}
+details.tree[open]>summary::before{transform:rotate(90deg)}
+details.tree>summary .badge{margin-left:auto;font-size:10.5px;font-weight:400;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap}
+details.tree>summary .badge.hot{color:#96602C;border-color:#F0DCC5;background:#FCF1E6}
+details.tree>summary .badge.no{color:#A29A8C;background:#F4F2EC;border-color:#E7E2D6}
+.tbody{padding:2px 13px 12px 27px;border-top:1px dashed var(--line2)}
+.tnode{position:relative;padding:6px 0 6px 15px;font-size:12.5px;color:var(--ink2);line-height:1.55}
+.tnode::before{content:"";position:absolute;left:0;top:15px;width:8px;height:1px;background:#D9D2C3}
+.tnode::after{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:#E7E1D3}
+.tnode:last-child::after{bottom:50%}
+.tnode b{color:var(--ink);font-weight:600}
+.tnode .lnk{color:var(--green2);border-bottom:1px dotted #A9C3B4;cursor:pointer;font-size:12px}
+.tnode .tag{font-size:10.5px;color:var(--mut);margin-left:4px}
+.tnode.dim{color:#A8A192}
+.tnode.dim b{color:#A8A192}
+.tleaf{margin-top:5px;padding-left:2px}
+.tleaf span{display:inline-block;font-size:11.5px;color:var(--green);background:#F1F6F2;border:1px solid #DCE8DF;border-radius:6px;padding:1px 7px;margin:3px 4px 0 0;cursor:pointer}
+
+/* ---------- 公式卡 ---------- */
+.fcard{border:1px solid var(--line);border-radius:12px;background:#FFF;margin-bottom:10px;overflow:hidden}
+.fcard>summary{list-style:none;cursor:pointer;padding:11px 13px;display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;background:#FEFDFA}
+.fcard>summary::-webkit-details-marker{display:none}
+.fcard>summary .ix{width:20px;height:20px;border-radius:6px;background:#EFF4EF;color:var(--green);font-size:11px;display:grid;place-items:center;flex:0 0 auto}
+.fcard>summary .cn{margin-left:auto;font-size:10.5px;color:var(--mut);font-weight:400;white-space:nowrap}
+.fcard>summary::after{content:"＋";color:#B9B2A3;font-size:12px;margin-left:6px}
+.fcard[open]>summary::after{content:「−」}
+.fbody{padding:4px 13px 14px;border-top:1px dashed var(--line2)}
+.fml{background:#F7F5EE;border-left:3px solid var(--green2);border-radius:0 8px 8px 0;padding:9px 11px;margin:9px 0;font-family:「Times New Roman」,Georgia,serif;font-size:15.5px;color:#1E3A31;line-height:1.9;overflow-x:auto}
+.fml small{font-family:inherit;font-size:12px;color:#6B7A72}
+.kv{display:grid;grid-template-columns:64px 1fr;gap:2px 8px;font-size:12.5px;margin:7px 0}
+.kv dt{color:var(--mut);font-size:11.5px;padding-top:1px}
+.kv dd{margin:0;color:var(--ink2);line-height:1.6}
+.steps{counter-reset:s;margin:8px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--ink2)}
+.steps li{counter-increment:s;padding:4px 0 4px 24px;position:relative;line-height:1.6}
+.steps li::before{content:counter(s);position:absolute;left:0;top:5px;width:16px;height:16px;border-radius:50%;background:#EFF4EF;color:var(--green);font-size:10px;display:grid;place-items:center}
+.todo{background:#FFF9EC;border:1px dashed #E8D4AE;border-radius:7px;padding:4px 8px;font-size:11.5px;color:#8A6A32;display:inline-block;margin-top:6px}
+
+/* ---------- 实验室 ---------- */
+.segbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:11px}
+.seg{font-size:12px;padding:6px 11px;border-radius:9px;border:1px solid var(--line);background:#FFF;color:var(--ink2)}
+.seg.on{background:var(--green);border-color:var(--green);color:#FFF}
+.cvwrap{position:relative;width:100%;background:#FCFBF6;border:1px solid var(--line2);border-radius:11px;overflow:hidden}
+canvas{display:block;width:100%}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:11px 0 4px}
+.ro{background:#F8F6EF;border:1px solid var(--line2);border-radius:10px;padding:8px 9px;text-align:center}
+.ro .l{font-size:10.5px;color:var(--mut);letter-spacing:.3px}
+.ro .v{font-size:17px;font-weight:600;color:var(--green);font-variant-numeric:tabular-nums;line-height:1.35}
+.ro .u{font-size:10.5px;color:var(--mut);font-weight:400}
+.sld{margin:12px 0 2px}
+.sld .h{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-bottom:2px}
+.sld .h b{color:var(--green);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;width:100%;height:22px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#E4DED0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#FFF;border:2px solid var(--green);margin-top:-7px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.concl{background:#EFF4EF;border:1px solid #DCE6DC;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#2C4A3E;line-height:1.6;margin-top:10px}
+.concl b{color:var(--green)}
+
+/* ---------- 水压图 ---------- */
+.diaglist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.dg{display:flex;gap:8px;font-size:12px;align-items:flex-start;border-radius:8px;padding:6px 9px;background:#FAF8F2;border:1px solid var(--line2)}
+.dg i{width:7px;height:7px;border-radius:50%;margin-top:5px;flex:0 0 auto;background:#C9C3B6}
+.dg.bad i{background:var(--red)} .dg.warn i{background:var(--orange)} .dg.ok i{background:var(--green2)}
+.dg b{font-weight:600}
+.dg .m{color:var(--mut)}
+
+/* ---------- 自测 ---------- */
+.q{border:1px solid var(--line);border-radius:12px;background:#FFF;padding:13px;margin-bottom:10px}
+.q .qh{font-size:11px;color:var(--mut);letter-spacing:.6px;margin-bottom:5px;display:flex;gap:8px;align-items:center}
+.q .qh .tg{font-size:10px;border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--green);background:#F5F9F6}
+.q .qt{font-size:13.5px;line-height:1.65;margin-bottom:9px}
+.opt{display:flex;gap:8px;padding:7px 9px;border:1px solid var(--line2);border-radius:8px;margin-bottom:6px;font-size:12.5px;background:#FEFDFA;line-height:1.55}
+.opt .k{font-weight:600;color:var(--green);flex:0 0 auto}
+.opt{cursor:pointer}
+.opt.sel{border-color:#9DBFAA;background:#F4FAF6}
+.opt.right{border-color:#B9D4C2;background:#F2F8F4}
+.opt.wrong{border-color:#E3BDB5;background:#FCF0ED}
+.tf{display:flex;gap:8px;margin-bottom:8px}
+.tf .btn{flex:1;text-align:center}
+.ans{font-size:12.5px;color:var(--ink2);background:#F7F5EE;border-radius:8px;padding:9px 11px;margin-top:8px;line-height:1.65;display:none}
+.ans.on{display:block}
+.ans b{color:var(--green)}
+.tpl{font-size:12.5px;line-height:1.7;color:var(--ink2)}
+.tpl .k{color:var(--green);font-weight:600}
+.wrongitem{font-size:12px;color:var(--ink2);border-left:2px solid #E3BDB5;padding:2px 0 2px 9px;margin-bottom:8px;line-height:1.55}
+.wrongitem .d{color:var(--mut);font-size:11px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini .m{background:#F8F6EF;border:1px solid var(--line2);border-radius:9px;padding:7px 9px;font-size:11.5px;line-height:1.5;color:var(--ink2)}
+.mini .m b{display:block;color:var(--green);font-size:11px;margin-bottom:2px}
+.sixty{font-size:12.5px;line-height:1.75;color:var(--ink2)}
+.sixty b{color:var(--green)}
+.sixty code{font-family:inherit;background:#F1EEE5;border-radius:4px;padding:0 4px;color:#7A5A2E}
+
+/* ---------- tabbar ---------- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(252,250,245,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:5px 4px calc(4px + env(safe-area-inset-bottom))}
+.tbin{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+.tb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 1px;border-radius:9px;color:var(--mut);font-size:10px;letter-spacing:.2px}
+.tb .ic{font-size:16px;line-height:1.1}
+.tb.on{color:var(--green);background:#EFF3EE}
+.tb.on .ic{transform:translateY(-1px)}
+@media(min-width:520px){.tb{font-size:11px}.tb .ic{font-size:17px}}
+
+.toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,10px);background:#243B33;color:#FFF;font-size:12.5px;padding:8px 15px;border-radius:999px;opacity:0;pointer-events:none;transition:.22s;z-index:99;max-width:86%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:365px){.brand .sub{display:none}.hdin{padding:10px 11px}}
+</style>
+</head>
+<body>
+
+<header class="hd">
+  <div class="hdin">
+    <div class="brand">
+      <span class="logo">⚙</span>
+      <div style="min-width:0">
+        <h1>输配 · 管网复习台</h1>
+        <p class="sub">流体输配管网 · 第 2–7 章 · 期末</p>
+      </div>
+    </div>
+    <div class="hmeta" id="hd-prog">今日 0/4</div>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= 1 考情作战台 ================= -->
+<section class="page on" id="p-home">
+  <div class="cols">
+    <div class="card full" style="border-left:3px solid var(--green)">
+      <div class="eyebrow">EXAM OPS · 考情作战台</div>
+      <h2 class="lead">先把能拿的分圈出来，再攻计算。</h2>
+      <p class="muted">考试结构按你的口径摆在这里；具体分值比例、章节口径以老师最后说法为准，我不替你定。</p>
+      <div class="chips" style="margin-top:10px">
+        <span class="chip g">多选</span><span class="chip g">5 判断</span><span class="chip g">7 简答</span>
+        <span class="chip b">画图</span><span class="chip b">水压图</span>
+        <span class="chip o">2 × 30 分综合计算</span><span class="chip o">后续章节综合/拓展</span>
+        <span class="chip r">第 8 章不考</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="ct">题型 × 抓法</h3>
+      <div class="typerow"><b>5 判断题</b><span class="star">★★☆</span></div>
+      <p class="note">只考概念边界：单/双管作用压力、阀权度、并联分配、汽化倒空。每题都要能说出「为什么反」。</p>
+      <div class="typerow"><b>7 简答题</b><span class="star">★★★</span></div>
+      <p class="note">模板化输出：定义 → 公式/依据 → 差异或后果。第 3、6 章占比高。</p>
+      <div class="typerow"><b>多选</b><span class="star">★★☆</span></div>
+      <p class="note">易混点集中在「并联阻力数相加？」「阀权度越大特性越怎样」「重力作用压力与楼层关系」。</p>
+      <div class="typerow"><b>画图 + 水压图</b><span class="star">★★★</span></div>
+      <p class="note">必拿分：定压点、静水压线、动水压线、最不利环路、四类风险标注。</p>
+      <div class="typerow"><b>2 × 30 分综合计算</b><span class="star">★★★</span></div>
+      <p class="note">串并联 → 流量分配 → 选泵/工作点 → 调节后变化，一条链问到底。</p>
+      <div class="typerow"><b>章节综合/拓展</b><span class="star">★★☆</span></div>
+      <p class="note">重点 7-11、7-12 类综合题，答「判断趋势 + 工程结论」。</p>
+    </div>
+
+    <div class="card">
+      <h3 class="ct">章节权重<span class="n">定性，非分值</span></h3>
+      <div class="chap">
+        <div class="no"><b>02</b>液体/给排水</div>
+        <div><div class="t">连接方式 · 给排水 · 多相流</div>
+          <div class="d">抓「同程/异程、并联环路的连接与水力平衡」，多相流只抓概念与影响。</div>
+          <div class="bar"><i style="width:70%"></i></div></div>
+      </div>
+      <div class="chap">
+        <div class="no"><b>03</b>辅助章</div>
+        <div><div class="t">单/双管调节原因 · 重力循环 · 作用力通用方法</div>
+          <div class="d">燃气只出概念/定性，不考计算。核心是「作用压力通用式」和为什么单双管调节逻辑不同。</div>
+          <div class="bar"><i style="width:55%"></i></div></div>
+      </div>
+      <div class="chap">
+        <div class="no"><b>04</b>计算重点</div>
+        <div><div class="t">重力循环 · 通风 · 均匀送风</div>
+          <div class="d">考试计算主战场，必须能手算到底；思维导图单独展开。</div>
+          <div class="bar"><i style="width:100%"></i></div></div>
+      </div>
+      <div class="chap">
+        <div class="no"><b>05</b>相似率</div>
+        <div><div class="t">相似律 · 相似工况 · 调速/切削</div>
+          <div class="d">Q∝n、H∝n²、P∝n³ 三式必背，配工作点分析一起考。</div>
+          <div class="bar"><i style="width:78%"></i></div></div>
+      </div>
+      <div class="chap">
+        <div class="no"><b>06</b>调节</div>
+        <div><div class="t">重力调节 · 调节阀 · 曲线变化 · 水压图 · 连接</div>
+          <div class="d">概念题 + 水压图题的主产地，阀权度和特性畸变要能画能说。</div>
+          <div class="bar"><i style="width:92%"></i></div></div>
+      </div>
+      <div class="chap">
+        <div class="no"><b>07</b>综合</div>
+        <div><div class="t">重点 7-11、7-12</div>
+          <div class="d">把前六章串成一条链，按「读图 → 找环路 → 算阻力 → 判工况」走。</div>
+          <div class="bar"><i style="width:95%"></i></div></div>
+      </div>
+      <div class="chap off">
+        <div class="no"><b>08</b></div>
+        <div><div class="t">不考</div>
+          <div class="d">明确跳过，别浪费复习时间。</div>
+          <div class="bar"><i style="width:8%"></i></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="ct">今日保命清单<span class="n" id="ck-n">0 / 4</span></h3>
+      <div class="cklist" id="cklist">
+        <label class="ck"><input type="checkbox" data-ck="k1"><span>手画一遍水压图：静水压线 + 动水压线 + 定压点 + 最不利环路</span></label>
+        <label class="ck"><input type="checkbox" data-ck="k2"><span>默写相似率三式 + 相似工况抛物线 H = kQ²</span></label>
+        <label class="ck"><input type="checkbox" data-ck="k3"><span>串并联阻力数手算一遍（并联用 1/√S 相加，别用 1/S）</span></label>
+        <label class="ck"><input type="checkbox" data-ck="k4"><span>7-11、7-12 各读一遍，写出一句「这题在考什么」</span></label>
+      </div>
+      <p class="muted" style="margin-top:9px">勾完就算今天到位了。清单是防止无从下手，不是任务量证明。</p>
+    </div>
+
+    <div class="card full">
+      <div class="notice" id="baknote">
+        <b>数据只存在这台设备的这个网址里。</b>换网址、清缓存、换浏览器都看不到。重要内容写完点一下导出，别像上次那样满世界找。
+        <div class="btnrow">
+          <button class="btn pri" id="btn-export">导出备份</button>
+          <button class="btn" id="btn-import">导入备份</button>
+          <input type="file" id="file-import" accept=".json,application/json" hidden>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 思维导图 ================= -->
+<section class="page" id="p-map">
+  <div class="card">
+    <div class="eyebrow">CHAPTER MAP · 章节骨架</div>
+    <h2 class="lead" style="font-size:18px">第 2–7 章折叠树，第 4 章重点展开</h2>
+    <p class="muted">点是「跳转」的节点可直接进公式卡；带 <span class="chip" style="font-size:10px;padding:0 6px">示例</span> 的是待填占位，等你贴笔记我再补。</p>
+  </div>
+
+  <details class="tree" id="t2">
+    <summary>第 2 章 · 输配管网形式与连接<span class="badge hot">抓 3 块</span></summary>
+    <div class="tbody">
+      <div class="tnode"><b>连接方式</b> · 串联 / 并联 / 混合
+        <div class="tleaf"><span data-go="f1">→ 串并联阻力卡</span></div>
+      </div>
+      <div class="tnode"><b>给排水系统</b> · 同程式 / 异程式、上行下给、下行上给
+        <div class="tleaf"><span data-go="q1">→ 并联水力平衡判断</span></div>
+      </div>
+      <div class="tnode"><b>多相流</b> · 汽液两相、含气/含固介质对阻力与稳定的影响<span class="tag">只抓概念与后果</span></div>
+      <div class="tnode dim"><b>待补</b>：老师给的具体图示/习题编号 <span class="chip" style="font-size:10px;padding:0 6px">示例</span></div>
+    </div>
+  </details>
+
+  <details class="tree" id="t3">
+    <summary>第 3 章 · 气体输配（辅助章）<span class="badge">不考燃气计算</span></summary>
+    <div class="tbody">
+      <div class="tnode"><b>单管 / 双管调节原因</b> · 为什么单管难调、双管易调
+        <div class="tleaf"><span data-go="f2">→ 重力作用压力卡</span></div>
+      </div>
+      <div class="tnode"><b>重力循环</b> · 作用压力来源、与高度的关系</div>
+      <div class="tnode"><b>作用力通用方法</b> · 通用式一通百通（水/气都套）<span class="tag">简答高频</span></div>
+      <div class="tnode dim">燃气：只出定性概念，不算管径/阻力 <span class="chip" style="font-size:10px;padding:0 6px">示例</span></div>
+    </div>
+  </details>
+
+  <details class="tree" id="t4" open>
+    <summary>第 4 章 · 水力计算（重点展开）<span class="badge hot">计算主战场</span></summary>
+    <div class="tbody">
+      <div class="tnode"><b>4.1 重力循环</b>
+        <div class="tleaf"><span data-go="f2">→ 作用压力公式</span><span data-go="q3">→ 简答模板</span></div>
+        <div class="tnode" style="margin-top:4px">加热中心 → 冷却中心 → 高差 h → Δρ → ΔP</div>
+        <div class="tnode">单管：各层共用立管，重力作用叠加方式不同</div>
+        <div class="tnode">双管：各层独立环路，高层作用压力更大</div>
+      </div>
+      <div class="tnode"><b>4.2 通风管网</b>
+        <div class="tleaf"><span data-go="f3">→ 孔口/均匀送风卡</span></div>
+        <div class="tnode" style="margin-top:4px">沿程 + 局部阻力 → 总阻力数 S</div>
+        <div class="tnode">风机风压 = 管网总阻力（含出口动压）</div>
+      </div>
+      <div class="tnode"><b>4.3 均匀送风</b>
+        <div class="tnode">等静压 / 变孔口面积 / 静压箱长度限制</div>
+        <div class="tnode">孔口出流按静压差算，不是全压差<span class="tag">易错</span></div>
+      </div>
+      <div class="tnode dim"><b>待补</b>：第 4 章例题号、老师强调的题型 <span class="chip" style="font-size:10px;padding:0 6px">示例</span></div>
+    </div>
+  </details>
+
+  <details class="tree" id="t5">
+    <summary>第 5 章 · 泵与风机相似率<span class="badge">三式必背</span></summary>
+    <div class="tbody">
+      <div class="tnode"><b>相似律</b> · Q∝n、H∝n²、P∝n³
+        <div class="tleaf"><span data-go="f5">→ 相似率卡</span><span data-go="lab">→ 曲线实验室</span></div>
+      </div>
+      <div class="tnode"><b>相似工况抛物线</b> H = kQ²，变频后工作点沿抛物线移动</div>
+      <div class="tnode"><b>切削叶轮</b> · Q∝D、H∝D²、P∝D³</div>
+      <div class="tnode"><b>比转速</b> · 判断泵型（式以教材为准）</div>
+    </div>
+  </details>
+
+  <details class="tree" id="t6">
+    <summary>第 6 章 · 管网调节<span class="badge hot">概念 + 水压图</span></summary>
+    <div class="tbody">
+      <div class="tnode"><b>重力调节</b> · 靠重力作用压力变化调节（不靠阀）</div>
+      <div class="tnode"><b>调节阀调节</b> · 阀权度 Sv、理想特性 vs 工作特性
+        <div class="tleaf"><span data-go="f6">→ 阀权度卡</span></div>
+      </div>
+      <div class="tnode"><b>曲线变化</b> · 阀关小 → 管网特性变陡 → 工作点沿泵曲线左上移
+        <div class="tleaf"><span data-go="lab">→ 拖滑块看</span></div>
+      </div>
+      <div class="tnode"><b>水压图</b> · 静水压线 / 动水压线 / 定压点
+        <div class="tleaf"><span data-go="press">→ 水压图画图台</span></div>
+      </div>
+      <div class="tnode"><b>连接</b> · 直接连接 / 间接连接、混水连接适用条件</div>
+    </div>
+  </details>
+
+  <details class="tree" id="t7">
+    <summary>第 7 章 · 综合应用<span class="badge hot">7-11 / 7-12</span></summary>
+    <div class="tbody">
+      <div class="tnode"><b>7-11</b> · 综合工况分析<span class="tag">重点</span>
+        <div class="tleaf"><span data-go="qz1">→ 综合题骨架</span></div>
+      </div>
+      <div class="tnode"><b>7-12</b> · 综合计算/调节<span class="tag">重点</span></div>
+      <div class="tnode">答题链：读图 → 定环路 → 算 S → 求工作点 → 判调节后变化</div>
+      <div class="tnode dim"><b>待补</b>：7-11、7-12 原题条件与数字 <span class="chip" style="font-size:10px;padding:0 6px">示例</span></div>
+    </div>
+  </details>
+
+  <details class="tree" id="t8">
+    <summary>第 8 章 · 不考<span class="badge no">跳过</span></summary>
+    <div class="tbody"><div class="tnode dim">明确不考，不用打开。</div></div>
+  </details>
+</section>
+
+<!-- ================= 3 公式与 SOP ================= -->
+<section class="page" id="p-formula">
+  <div class="card">
+    <div class="eyebrow">FORMULA &amp; SOP · 公式卡</div>
+    <h2 class="lead" style="font-size:18px">六张卡，每张带单位 / 条件 / 题眼 / 易错</h2>
+    <p class="muted">示例数值一律写 [ ] 占位，等你贴笔记我按你的数据填。公式本身是通用式，不涉及老师口径。</p>
+  </div>
+
+  <details class="fcard" id="f1" open>
+    <summary><span class="ix">1</span>管网串并联阻力<span class="cn">ΔP = S·Q²</span></summary>
+    <div class="fbody">
+      <div class="fml">
+        ΔP = S·Q²　　<small>（S：阻力数）</small><br>
+        串联：S = S₁ + S₂ + … + Sₙ<br>
+        并联：1/√S = 1/√S₁ + 1/√S₂ + …<br>
+        分配：Q<sub>i</sub> = Q · √(S / S<sub>i</sub>)
+      </div>
+      <dl class="kv">
+        <dt>单位</dt><dd>ΔP — Pa；Q — m³/s 或 m³/h（必须统一！）；S — Pa/(m³·s⁻¹)²</dd>
+        <dt>条件</dt><dd>湍流粗糙区（阻力平方区），S 与流量无关；否则 S 随 Q 变，不能直接代数相加</dd>
+        <dt>题眼</dt><dd>给各支路 S 求总 S、求各支路流量占比、判断关小一支后其他支路流量怎么变</dd>
+        <dt>易错</dt><dd>① 并联是 1/√S 相加，不是 1/S；② Q 用 m³/h 还是 m³/s 差 3600²≈1.3×10⁷，单位没统一必错；③ 并联各支路压降相等，但流量不相等</dd>
+      </dl>
+      <ol class="steps">
+        <li>统一单位，把所有 S 换成同一套（建议 m³/h）</li>
+        <li>串联直接相加；并联先开方取倒数相加，再平方取倒数</li>
+        <li>用总 S 和总 Q 求总压降，或用分压降反推各支路 Q</li>
+        <li>回代校验：ΣQ<sub>i</sub> 是否等于总 Q</li>
+      </ol>
+      <div class="todo">示例数值待填：各管段 L、d、Σζ → 算 S</div>
+    </div>
+  </details>
+
+  <details class="fcard" id="f2">
+    <summary><span class="ix">2</span>重力循环作用压力<span class="cn">ΔP = g·h·Δρ</span></summary>
+    <div class="fbody">
+      <div class="fml">
+        ΔP = g · h · (ρ<sub>回</sub> − ρ<sub>供</sub>) = g · h · Δρ<br>
+        <small>水的近似：ΔP ≈ 9.81 · h · Δρ　（Pa）</small>
+      </div>
+      <dl class="kv">
+        <dt>单位</dt><dd>h — m（加热中心到散热设备中心的垂直高差）；Δρ — kg/m³；ΔP — Pa</dd>
+        <dt>条件</dt><dd>自然循环（重力循环）；机械循环时与泵扬程叠加，方向可能相反</dd>
+        <dt>题眼</dt><dd>求作用压力、判断能否自然循环、单管/双管各层作用压力差异</dd>
+        <dt>易错</dt><dd>① h 是「加热中心↔冷却中心」高差，不是层高、不是楼高；② Δρ 是供回水密度差，水温越低差越大；③ 双管系统越高层作用压力越大，单管各层关系不同——这是简答必考的分歧点</dd>
+      </dl>
+      <ol class="steps">
+        <li>定加热中心标高与最远/最高冷却设备标高 → h</li>
+        <li>查供、回水温度对应密度 → Δρ</li>
+        <li>代入求 ΔP，与环路阻力比较判断能否自然循环</li>
+        <li>若为双管多层，逐层算，看是否出现「上层过热、下层不热」</li>
+      </ol>
+      <div class="todo">示例数值待填：供/回水温度、层高、总层数</div>
+    </div>
+  </details>
+
+  <details class="fcard" id="f3">
+    <summary><span class="ix">3</span>通风与均匀送风<span class="cn">孔口出流 / 静压箱</span></summary>
+    <div class="fbody">
+      <div class="fml">
+        孔口出流：Q = μ · A · √(2ΔP/ρ)<br>
+        <small>μ 流量系数（约 0.6~0.65）；ΔP 为孔口前后<b>静压差</b></small><br>
+        管段阻力：ΔP = S·Q² = (λL/d + Σζ)·ρv²/2
+      </div>
+      <dl class="kv">
+        <dt>单位</dt><dd>A — m²；ΔP — Pa；ρ — kg/m³；v — m/s</dd>
+        <dt>条件</dt><dd>均匀送风三条件：静压沿程基本不变、孔口面积沿程递增、出口方向一致</dd>
+        <dt>题眼</dt><dd>求孔口面积沿程变化、判断静压箱长度是否受限、求风机风压</dd>
+        <dt>易错</dt><dd>① 孔口出流用静压差，不是全压差（动压不参与出流）；② 送风管末端要留静压余量，否则末端没风；③ 均匀送风≠等孔口面积</dd>
+      </dl>
+      <ol class="steps">
+        <li>算沿程 + 局部阻力，得各断面静压分布</li>
+        <li>按「各孔口静压相等」反算孔口面积，沿程递增</li>
+        <li>风机风压 = 管网总阻力 + 出口动压</li>
+        <li>检查首末端静压差是否在允许范围（否则改静压箱长度）</li>
+      </ol>
+      <div class="todo">示例数值待填：风量、管径、孔口数、允许静压差</div>
+    </div>
+  </details>
+
+  <details class="fcard" id="f4">
+    <summary><span class="ix">4</span>泵/风机工作点<span class="cn">H = A − BQ² 与 H = SQ²</span></summary>
+    <div class="fbody">
+      <div class="fml">
+        泵曲线：H = A − B·Q²　（近似抛物线）<br>
+        管网：H = H<sub>st</sub> + S·Q²<br>
+        交点：Q = √((A − H<sub>st</sub>) / (B + S))<br>
+        轴功率：P = ρgQH / (3600·1000·η)　[kW，Q 用 m³/h]
+      </div>
+      <dl class="kv">
+        <dt>单位</dt><dd>Q — m³/h；H — m；P — kW；η — 泵效率</dd>
+        <dt>条件</dt><dd>闭式系统 H<sub>st</sub>=0；开式/高位水箱要考虑静扬程</dd>
+        <dt>题眼</dt><dd>求工作点、求关阀后新工作点、求耗功变化、选泵是否合适</dd>
+        <dt>易错</dt><dd>① 关小阀门 → S 变大 → 工作点沿泵曲线向左上移，流量减、扬程升，但轴功率一般下降（后弯叶片）；② 开式系统漏掉 H<sub>st</sub>；③ 风机用全压，单位 Pa</dd>
+      </dl>
+      <ol class="steps">
+        <li>把管网化成 H = H<sub>st</sub> + SQ² 一条曲线</li>
+        <li>联立泵曲线求交点，就是实际运行工况</li>
+        <li>调节后重算 S 或改泵曲线，再求新交点</li>
+        <li>比较 Q、H、P 三个量，回答「变大变小」</li>
+      </ol>
+      <div class="todo">曲线的 A、B、S 具体值，等你贴例题</div>
+    </div>
+  </details>
+
+  <details class="fcard" id="f5">
+    <summary><span class="ix">5</span>相似率与调速<span class="cn">Q∝n · H∝n² · P∝n³</span></summary>
+    <div class="fbody">
+      <div class="fml">
+        Q₁/Q₂ = n₁/n₂　　H₁/H₂ = (n₁/n₂)²　　P₁/P₂ = (n₁/n₂)³<br>
+        切削叶轮：Q∝D，H∝D²，P∝D³<br>
+        相似工况：H = k·Q²（过原点的抛物线）
+      </div>
+      <dl class="kv">
+        <dt>单位</dt><dd>n — r/min；P — kW（或 W，只要两边一致）</dd>
+        <dt>条件</dt><dd>同一台泵/风机、几何相似、转速变化不大（Re 进入自模区）</dd>
+        <dt>题眼</dt><dd>变频后流量/扬程/功率各变多少、求相似工况点、判断节能比例</dd>
+        <dt>易错</dt><dd>① 只有「相似工况点」才满足三式，工作点若不落在同一抛物线 H=kQ² 上，不能直接套；② 转速降 20%，功率降到 0.8³≈0.51，不是 0.8；③ 别把 H∝n 写成 H∝n</dd>
+      </dl>
+      <ol class="steps">
+        <li>先求原工作点（泵曲线 ∩ 管网曲线）</li>
+        <li>过原点作 H = kQ² 使原工作点落在其上 → 得相似工况线</li>
+        <li>新转速下的点 = 该抛物线与新泵曲线的交点</li>
+        <li>用三式换算 Q、H、P，检查是否超额定</li>
+      </ol>
+      <div class="todo">例题的额定 Q、H、n 待填</div>
+    </div>
+  </details>
+
+  <details class="fcard" id="f6">
+    <summary><span class="ix">6</span>调节阀与阀权度<span class="cn">S<sub>v</sub> = ΔP<sub>v</sub> / ΔP<sub>总</sub></span></summary>
+    <div class="fbody">
+      <div class="fml">
+        阀权度：S<sub>v</sub> = ΔP<sub>v,全开</sub> / ΔP<sub>支路总</sub><br>
+        <small>ΔP<sub>支路总</sub> = 阀全开压降 + 管道 + 末端设备压降</small><br>
+        理想特性：直线 / 等百分比 / 快开
+      </div>
+      <dl class="kv">
+        <dt>单位</dt><dd>无量纲（0~1）</dd>
+        <dt>条件</dt><dd>讨论「工作流量特性」时必须先给阀权度；工程常要求 S<sub>v</sub> ≥ 0.3~0.5</dd>
+        <dt>题眼</dt><dd>给 S<sub>v</sub> 判断工作特性畸变方向、算阀全开压降、解释「为什么大阀小温差不好调」</dd>
+        <dt>易错</dt><dd>① S<sub>v</sub> 越小，工作特性越偏离理想特性（等百分比向直线、甚至向快开畸变）；② 分母是<b>支路总压降</b>，不是全系统压降；③ 阀权度大 = 阀压降占比大 = 调节能力强</dd>
+      </dl>
+      <ol class="steps">
+        <li>算支路总压降（阀 + 管 + 末端）</li>
+        <li>算阀全开压降，求 S<sub>v</sub></li>
+        <li>按 S<sub>v</sub> 判断实际工作特性曲线形状</li>
+        <li>回答「调节能力够不够 / 该怎么改」</li>
+      </ol>
+      <div class="todo">示例：支路压降 [ ] kPa，阀全开 [ ] kPa</div>
+    </div>
+  </details>
+</section>
+
+<!-- ================= 4 曲线实验室 ================= -->
+<section class="page" id="p-lab">
+  <div class="card">
+    <div class="eyebrow">CURVE LAB · 交互曲线</div>
+    <h2 class="lead" style="font-size:18px">动一下滑块，看工作点怎么跑</h2>
+    <p class="muted">模型是教学用的近似抛物线（H = A − BQ²、H = SQ²），不是真实泵样本。看趋势用，别当精确值。</p>
+    <div class="segbar" id="modebar" style="margin-top:11px">
+      <button class="seg on" data-mode="1">单台</button>
+      <button class="seg" data-mode="2p">并联 2</button>
+      <button class="seg" data-mode="3p">并联 3</button>
+      <button class="seg" data-mode="2s">串联 2</button>
+    </div>
+    <div class="cvwrap"><canvas id="cv"></canvas></div>
+    <div class="readout">
+      <div class="ro"><div class="l">流量 Q</div><div class="v" id="ro-q">—<span class="u"> m³/h</span></div></div>
+      <div class="ro"><div class="l">扬程 H</div><div class="v" id="ro-h">—<span class="u"> m</span></div></div>
+      <div class="ro"><div class="l">轴功率</div><div class="v" id="ro-p">—<span class="u"> kW</span></div></div>
+    </div>
+    <div class="sld">
+      <div class="h"><span>转速 n</span><b id="lb-n">100%</b></div>
+      <input type="range" id="s-n" min="55" max="120" value="100">
+    </div>
+    <div class="sld">
+      <div class="h"><span>阀门开度</span><b id="lb-v">100%</b></div>
+      <input type="range" id="s-v" min="20" max="100" value="100">
+    </div>
+    <div class="concl" id="concl">—</div>
+  </div>
+
+  <div class="card">
+    <h3 class="ct">动了什么 → 曲线怎么移</h3>
+    <div class="typerow"><b>转速 ↑</b><span class="star">泵曲线整体上移</span></div>
+    <p class="note">H∝n²、Q∝n、P∝n³：曲线向上抬，工作点右移（Q、H 都变大），功率涨得最快。</p>
+    <div class="typerow"><b>阀门关小</b><span class="star">管网曲线变陡</span></div>
+    <p class="note">S 变大，曲线变陡，工作点沿泵曲线<b>向左上</b>移：Q 减、H 升、功率一般下降。</p>
+    <div class="typerow"><b>并联</b><span class="star">同扬程叠加流量</span></div>
+    <p class="note">同一 H 下 Q 相加，曲线向右展开；总流量 < 单台×台数（管网阻力上升吃掉一部分）。</p>
+    <div class="typerow"><b>串联</b><span class="star">同流量叠加扬程</span></div>
+    <p class="note">同一 Q 下 H 相加，曲线整体上移；流量增加有限，主要用于提高扬程。</p>
+  </div>
+</section>
+
+<!-- ================= 5 水压图 ================= -->
+<section class="page" id="p-press">
+  <div class="card">
+    <div class="eyebrow">PRESSURE DIAGRAM · 水压图</div>
+    <h2 class="lead" style="font-size:18px">静水压线一条水平，动水压线一路下坡</h2>
+    <p class="muted">示意图：横轴沿程、纵轴水头（m）。拖滑块改定压水头，右侧会实时判风险。</p>
+    <div class="cvwrap" style="margin-top:10px"><canvas id="cv2"></canvas></div>
+    <div class="sld">
+      <div class="h"><span>定压点水头（膨胀水箱水位）</span><b id="lb-p0">38 m</b></div>
+      <input type="range" id="s-p0" min="16" max="56" value="38">
+    </div>
+    <div class="sld">
+      <div class="h"><span>末端资用压头</span><b id="lb-pd">4 m</b></div>
+      <input type="range" id="s-pd" min="1" max="12" value="4">
+    </div>
+    <div class="diaglist" id="diag"></div>
+  </div>
+
+  <div class="card">
+    <h3 class="ct">画图简答清单<span class="n">逐条打勾，别漏</span></h3>
+    <div class="cklist" id="ck-draw">
+      <label class="ck"><input type="checkbox" data-ck="d1"><span>纵轴标高 / 水头刻度，横轴沿程（热源→最远用户→回水）</span></label>
+      <label class="ck"><input type="checkbox" data-ck="d2"><span>静水压线：一条水平线，高度由定压点（膨胀水箱水位/补水泵定压）决定</span></label>
+      <label class="ck"><input type="checkbox" data-ck="d3"><span>动水压线：供水沿程下降，泵进出口处抬升，回水再下降</span></label>
+      <label class="ck"><input type="checkbox" data-ck="d4"><span>定压点位置标出，并说明接在泵吸入侧（回水干管）</span></label>
+      <label class="ck"><input type="checkbox" data-ck="d5"><span>膨胀水箱接管：接泵入口，高度满足系统顶部不倒空</span></label>
+      <label class="ck"><input type="checkbox" data-ck="d6"><span>最不利环路：最远 + 最高，末端资用压头要够</span></label>
+      <label class="ck"><input type="checkbox" data-ck="d7"><span>标出四类风险边界：汽化、倒空、超压、吸空</span></label>
+      <label class="ck"><input type="checkbox" data-ck="d8"><span>各层用户接管点压力，逐层标注</span></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="ct">四类风险 · 判据</h3>
+    <div class="typerow"><b>汽化</b><span class="chip r">p &lt; p<sub>sat</sub></span></div>
+    <p class="note">水温对应的饱和压力以下就汽化；常压下高温水最容易在系统最高点、泵吸入口发生。</p>
+    <div class="typerow"><b>倒空</b><span class="chip o">p &lt; 0（表压）</span></div>
+    <p class="note">某点压力低于大气压，系统顶部吸入空气、水柱断开。定压水头不够高是主因。</p>
+    <div class="typerow"><b>超压</b><span class="chip o">p &gt; 承压上限</span></div>
+    <p class="note">超过散热器/管道/设备允许压力，底部楼层最危险；定压过高或泵扬程过大都会触发。</p>
+    <div class="typerow"><b>吸空（汽蚀）</b><span class="chip r">泵入口余压不足</span></div>
+    <p class="note">入口压力低于汽化压力→汽蚀，表现为噪声、振动、流量下降。定压点接泵入口就是为了防这个。</p>
+    <div class="typerow"><b>压差不足</b><span class="chip b">Δp &lt; 需求</span></div>
+    <p class="note">末端资用压头不够 → 最远端不热。通常是水力失调或管网阻力过大。</p>
+  </div>
+</section>
+
+<!-- ================= 6 自测 ================= -->
+<section class="page" id="p-quiz">
+  <div class="card">
+    <div class="eyebrow">SELF-TEST · 题型自测</div>
+    <h2 class="lead" style="font-size:18px">每题都标了「示例」，等你贴真题我替换</h2>
+    <div class="btnrow">
+      <button class="btn pri" id="btn-rand">随机抽一题</button>
+      <button class="btn" id="btn-sixty">考前 60 秒速查</button>
+    </div>
+  </div>
+
+  <div class="card" id="quizbox">
+    <h3 class="ct">随机抽卡<span class="n" id="rand-note">点上面按钮</span></h3>
+    <div id="rand-out" class="muted">还没抽。</div>
+  </div>
+
+  <div class="card">
+    <h3 class="ct">多选易混<span class="n">示例 · 待替换</span></h3>
+    <div id="mcqs"></div>
+  </div>
+
+  <div class="card">
+    <h3 class="ct">5 判断题模拟<span class="n">示例 · 待替换</span></h3>
+    <div id="tfs"></div>
+  </div>
+
+  <div class="card">
+    <h3 class="ct">7 简答模板<span class="n">背结构，不背字</span></h3>
+    <div id="sas"></div>
+  </div>
+
+  <div class="card">
+    <h3 class="ct">30 分综合（多问）<span class="n">示例骨架</span></h3>
+    <div id="qz1"></div>
+  </div>
+
+  <div class="card">
+    <h3 class="ct">拓展题万能框架</h3>
+    <div class="tpl">
+      <p><span class="k">① 认对象</span>：这是什么系统？开式/闭式、单管/双管、串联/并联。</p>
+      <p><span class="k">② 列关系</span>：写守恒（ΣQ）、阻力（ΔP=SQ²）、作用压力（ghΔρ）三条主干。</p>
+      <p><span class="k">③ 定趋势</span>：谁变 → 哪条曲线动 → 交点往哪移 → 各量增减。</p>
+      <p><span class="k">④ 给结论</span>：工程上会怎样（不热/过热/汽蚀/能耗），怎么处理。</p>
+      <p class="muted" style="margin-top:8px">拓展题不要求算准，要求逻辑链完整、术语准确。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="ct">错题本<span class="n" id="wrong-n">0 条</span></h3>
+    <div id="wrong-list" class="muted">答错自动收进来，存在本机。</div>
+    <div class="btnrow"><button class="btn gh" id="btn-clear-wrong">清空错题本</button></div>
+  </div>
+</section>
+
+</main>
+
+<nav class="tabbar">
+  <div class="tbin">
+    <button class="tb on" data-p="home"><span class="ic">◎</span>考情</button>
+    <button class="tb" data-p="map"><span class="ic">⌗</span>导图</button>
+    <button class="tb" data-p="formula"><span class="ic">ƒ</span>公式</button>
+    <button class="tb" data-p="lab"><span class="ic">∿</span>曲线</button>
+    <button class="tb" data-p="press"><span class="ic">⌁</span>水压图</button>
+    <button class="tb" data-p="quiz"><span class="ic">✓</span>自测</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY = "piping_v1";
+var $ = function(s,r){ return (r||document).querySelector(s); };
+var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+
+/* ---------------- 状态 ---------------- */
+var S = { ck:{}, v:1 };
+function load(){
+  try{ var o = JSON.parse(localStorage.getItem(KEY)||"null"); if(o && typeof o==="object"){ S = o; S.ck = S.ck||{}; } }catch(e){}
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("存储满了"); } }
+
+var toastTm;
+function toast(t){
+  var el = $("#toast"); if(!el) return;
+  el.textContent = t; el.classList.add("on");
+  clearTimeout(toastTm); toastTm = setTimeout(function(){ el.classList.remove("on"); }, 1900);
+}
+
+/* ---------------- 切换 ---------------- */
+function go(p){
+  $$(".page").forEach(function(el){ el.classList.toggle("on", el.id === "p-"+p); });
+  $$(".tb").forEach(function(b){ b.classList.toggle("on", b.dataset.p === p); });
+  window.scrollTo({top:0,behavior:"instant"});
+  if(p==="lab") drawLab();
+  if(p==="press") drawPress();
+}
+$$(".tb").forEach(function(b){ b.addEventListener("click", function(){ go(b.dataset.p); }); });
+
+/* ---------------- 清单 ---------------- */
+function renderCk(){
+  var n=0, tot=0;
+  $$("#cklist input[type=checkbox]").forEach(function(i){
+    tot++; i.checked = !!S.ck[i.dataset.ck]; if(i.checked) n++;
+  });
+  $("#ck-n").textContent = n+" / "+tot;
+  $("#hd-prog").textContent = "今日 "+n+"/"+tot;
+}
+$$("#cklist input[type=checkbox]").forEach(function(i){
+  i.addEventListener("change", function(){ S.ck[i.dataset.ck]=i.checked; save(); renderCk(); });
+});
+$$("#ck-draw input[type=checkbox]").forEach(function(i){
+  i.addEventListener("change", function(){ S.ck[i.dataset.ck]=i.checked; save(); });
+});
+
+/* ---------------- 备份 ---------------- */
+$("#btn-export").addEventListener("click", function(){
+  var blob = new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  var a = document.createElement("a");
+  var d = new Date(), p=function(x){return String(x).padStart(2,"0")};
+  a.href = URL.createObjectURL(blob);
+  a.download = "管网复习台-备份-"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  toast("备份已下载");
+});
+$("#btn-import").addEventListener("click", function(){ $("#file-import").click(); });
+$("#file-import").addEventListener("change", function(e){
+  var f = e.target.files && e.target.files[0]; if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try{
+      var o = JSON.parse(r.result);
+      if(!o || typeof o!=="object") throw 0;
+      S = o; S.ck = S.ck||{}; save(); renderCk(); renderWrong(); toast("导入完成");
+    }catch(err){ toast("这不是备份文件"); }
+    e.target.value="";
+  };
+  r.readAsText(f);
+});
+
+/* ---------------- 跳转 ---------------- */
+document.addEventListener("click", function(e){
+  var t = e.target.closest("[data-go]");
+  if(t){ var g = t.dataset.go; e.preventDefault(); jump(g); }
+});
+function jump(g){
+  if(g==="press"){ go("press"); return; }
+  if(g==="lab"){ go("lab"); return; }
+  if(g==="q1"||g==="q3"||g==="qz1"){ go("quiz"); setTimeout(function(){
+      var el = $("#"+g); if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+    },120); return; }
+  go("formula");
+  var el = $("#"+g);
+  if(el){ el.open = true; setTimeout(function(){ el.scrollIntoView({behavior:"smooth",block:"start"}); },120); }
+}
+
+/* ---------------- 曲线实验室 ---------------- */
+var A0 = 32, B0 = 0.0008, S0 = 0.0024, ETA = 0.72;
+var LIM = 1, mode = "1", nPct = 100, vPct = 100;
+function pumpH(Q){
+  var n = nPct/100, A = A0*n*n;
+  if(mode==="2p"||mode==="3p"){ var k = mode==="2p"?2:3; return A - B0*Math.pow(Q/k,2); }
+  if(mode==="2s"){ return 2*A - 2*B0*Q*Q; }
+  return A - B0*Q*Q;
+}
+function sysH(Q){
+  var open = vPct/100;
+  var Sx = S0 / Math.pow(open, 1.6);
+  return Sx*Q*Q;
+}
+function solvePoint(){
+  var n=nPct/100, A=A0*n*n, open=vPct/100, Sx=S0/Math.pow(open,1.6);
+  var Q;
+  if(mode==="2p"||mode==="3p"){ var k=mode==="2p"?2:3; Q=Math.sqrt(A/(B0/(k*k)+Sx)); }
+  else if(mode==="2s"){ Q=Math.sqrt(2*A/(2*B0+Sx)); }
+  else { Q=Math.sqrt(A/(B0+Sx)); }
+  var H = sysH(Q);
+  var P = Q*H/(367*ETA);
+  return {Q:Q,H:H,P:P,A:A,S:Sx};
+}
+function drawLab(){
+  var cv = $("#cv"); if(!cv) return;
+  var wrap = cv.parentNode, W = wrap.clientWidth || 320, H = 300;
+  var dpr = Math.min(window.devicePixelRatio||1, 2);
+  cv.width = W*dpr; cv.height = H*dpr; cv.style.height = H+"px";
+  var g = cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,W,H);
+
+  var padL=38, padR=14, padT=14, padB=30;
+  var qMax = 260, hMax = 46;
+  var X = function(q){ return padL + q/qMax*(W-padL-padR); };
+  var Y = function(h){ return H-padB - h/hMax*(H-padT-padB); };
+
+  // grid
+  g.strokeStyle="#EEE9DC"; g.lineWidth=1;
+  for(var i=0;i<=6;i++){
+    var yy = padT + i*(H-padT-padB)/6;
+    g.beginPath(); g.moveTo(padL,yy); g.lineTo(W-padR,yy); g.stroke();
+  }
+  for(var j=0;j<=6;j++){
+    var xx = padL + j*(W-padL-padR)/6;
+    g.beginPath(); g.moveTo(xx,padT); g.lineTo(xx,H-padB); g.stroke();
+  }
+  // axes
+  g.strokeStyle="#B9B2A3"; g.lineWidth=1.2;
+  g.beginPath(); g.moveTo(padL,padT); g.lineTo(padL,H-padB); g.lineTo(W-padR,H-padB); g.stroke();
+  g.fillStyle="#8B8375"; g.font="10px -apple-system,sans-serif";
+  g.fillText("Q (m³/h) →", padL+18, H-padB+15);
+  g.save(); g.translate(10,padT+40); g.rotate(-Math.PI/2); g.fillText("H (m) ↑",0,0); g.restore();
+  g.fillText("0", padL-8, H-padB+13);
+  g.fillText(qMax+"", W-padR-14, H-padB+13);
+  for(var yi=10; yi<hMax; yi+=10){ g.fillText(yi+"", 12, Y(yi)+3); }
+
+  // 裁剪到绘图区
+  g.save();
+  g.beginPath(); g.rect(padL, padT-4, W-padL-padR, H-padB-padT+8); g.clip();
+
+  // system curve
+  g.strokeStyle="#C4783B"; g.lineWidth=2;
+  g.beginPath(); var st1=false;
+  for(var q=0;q<=qMax;q+=2){
+    var h=sysH(q);
+    if(!st1){ g.moveTo(X(q),Y(h)); st1=true; } else g.lineTo(X(q),Y(h));
+  }
+  g.stroke();
+
+  // pump curve
+  g.strokeStyle="#2F5E4E"; g.lineWidth=2.2;
+  g.beginPath(); var started=false;
+  for(var q2=0;q2<=qMax;q2+=2){
+    var h2=pumpH(q2);
+    if(!started){ g.moveTo(X(q2),Y(h2)); started=true; } else g.lineTo(X(q2),Y(h2));
+  }
+  g.stroke();
+  g.restore();
+
+  // operating point
+  var pt = solvePoint();
+  if(pt.Q>0 && pt.H>0 && pt.Q<=qMax && pt.H<=hMax){
+    var px=X(pt.Q), py=Y(pt.H);
+    g.setLineDash([3,3]); g.strokeStyle="#B9B2A3"; g.lineWidth=1;
+    g.beginPath(); g.moveTo(px,py); g.lineTo(px,H-padB); g.stroke();
+    g.beginPath(); g.moveTo(px,py); g.lineTo(padL,py); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle="#C4783B"; g.beginPath(); g.arc(px,py,4.5,0,Math.PI*2); g.fill();
+    g.fillStyle="#FFF"; g.beginPath(); g.arc(px,py,1.8,0,Math.PI*2); g.fill();
+  }
+  // legend
+  g.font="10px -apple-system,sans-serif";
+  g.fillStyle="#2F5E4E"; g.fillRect(padL+4, padT+2, 12,2.2); g.fillStyle="#4A4A45"; g.fillText("泵/风机", padL+20, padT+8);
+  g.fillStyle="#C4783B"; g.fillRect(padL+72, padT+2, 12,2.2); g.fillStyle="#4A4A45"; g.fillText("管网", padL+88, padT+8);
+
+  // readout
+  $("#ro-q").innerHTML = pt.Q.toFixed(1)+'<span class="u"> m³/h</span>';
+  $("#ro-h").innerHTML = pt.H.toFixed(1)+'<span class="u"> m</span>';
+  $("#ro-p").innerHTML = pt.P.toFixed(2)+'<span class="u"> kW</span>';
+
+  var n=nPct/100, open=vPct/100;
+  var txt = "当前 " + (mode==="1"?"单台":mode==="2p"?"并联 2 台":mode==="3p"?"并联 3 台":"串联 2 台") +
+    " · 转速 "+(n*100).toFixed(0)+"% · 阀门开度 "+(open*100).toFixed(0)+"%。";
+  if(n>1.001) txt += " 转速上调：泵曲线按 H∝n² 上抬，工作点右移，功率按 n³ 涨（"+(n*n*n).toFixed(2)+" 倍）。";
+  else if(n<0.999) txt += " 转速下调：曲线按 H∝n² 下压，Q、H 同步变小，功率按 n³ 骤降（"+(n*n*n).toFixed(2)+" 倍）——这就是变频省电的原因。";
+  if(open<0.999) txt += " 阀门关小：管网曲线变陡（S 增大 "+(S0/Math.pow(open,1.6)/S0).toFixed(1)+" 倍），工作点沿泵曲线左上移，Q 减、H 升。";
+  if(open>0.999 && n>=0.999) txt += " 全开满速：此时是设计工况，Q 最大、H 最低。";
+  if(mode==="2p"||mode==="3p") txt += " 并联：同扬程下流量叠加，但总流量小于单台×台数（管网阻力上升吃掉一部分）。";
+  if(mode==="2s") txt += " 串联：同流量下扬程叠加，流量增幅有限，主要用来提高扬程。";
+  $("#concl").innerHTML = "<b>结论 ·</b> " + txt;
+}
+["#s-n","#s-v"].forEach(function(sel){
+  var el = $(sel); if(!el) return;
+  el.addEventListener("input", function(){
+    nPct = +$("#s-n").value; vPct = +$("#s-v").value;
+    $("#lb-n").textContent = nPct+"%"; $("#lb-v").textContent = vPct+"%";
+    drawLab();
+  });
+});
+$$("#modebar .seg").forEach(function(b){
+  b.addEventListener("click", function(){
+    $$("#modebar .seg").forEach(function(x){ x.classList.remove("on"); });
+    b.classList.add("on"); mode = b.dataset.mode; drawLab();
+  });
+});
+
+/* ---------------- 水压图 ---------------- */
+var p0 = 38, pd = 4;
+var FLOORS = 6, FH = 3; // 每层 3 m
+function drawPress(){
+  var cv = $("#cv2"); if(!cv) return;
+  var wrap = cv.parentNode, W = wrap.clientWidth || 320, H = 340;
+  var dpr = Math.min(window.devicePixelRatio||1,2);
+  cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+"px";
+  var g = cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,W,H);
+
+  var padL=34, padR=10, padT=16, padB=26;
+  var hMax = 62;
+  var X = function(t){ return padL + t*(W-padL-padR); }; // t 0..1 沿程
+  var Y = function(h){ return H-padB - h/hMax*(H-padT-padB); };
+
+  // grid + 楼层线
+  g.strokeStyle="#EEE9DC"; g.lineWidth=1;
+  for(var i=0;i<=hMax;i+=10){
+    g.beginPath(); g.moveTo(padL,Y(i)); g.lineTo(W-padR,Y(i)); g.stroke();
+  }
+  g.fillStyle="#A8A192"; g.font="9px -apple-system,sans-serif";
+  for(var k=0;k<=hMax;k+=10){ g.fillText(k+"", 8, Y(k)+3); }
+
+  // 楼层标线（1..6 层，每层 3m，楼高 18m）
+  var top = FLOORS*FH;
+  g.strokeStyle="#DDE7E0"; g.setLineDash([2,3]);
+  for(var f=1; f<=FLOORS; f++){
+    var hh = f*FH;
+    g.beginPath(); g.moveTo(padL,Y(hh)); g.lineTo(W-padR,Y(hh)); g.stroke();
+    g.fillStyle="#A8A192"; g.fillText(f+"F", W-padR-16, Y(hh)-3);
+  }
+  g.setLineDash([]);
+  // 楼顶线
+  g.strokeStyle="#C9C3B6"; g.beginPath(); g.moveTo(padL,Y(top)); g.lineTo(W-padR,Y(top)); g.stroke();
+
+  // 静水压线
+  g.strokeStyle="#45758F"; g.lineWidth=1.6; g.setLineDash([6,4]);
+  g.beginPath(); g.moveTo(padL,Y(p0)); g.lineTo(W-padR,Y(p0)); g.stroke();
+  g.setLineDash([]);
+  g.fillStyle="#45758F"; g.font="10px -apple-system,sans-serif";
+  g.fillText("静水压线 "+p0+"m", W-padR-78, Y(p0)-6);
+
+  // 动水压线（示意）：泵出口 p0+6 → 沿程下降到末端 p0 - drop + pd
+  var pOut = p0 + 14;                 // 泵出口
+  var pEnd = p0 - 6 + pd;             // 末端用户处
+  var pBack = p0 - 3;                 // 回水汇合
+  var pIn = p0 - 8;                   // 泵入口
+  var pts = [
+    [0.00, pIn], [0.05, pIn], [0.06, pOut],
+    [0.45, (pOut+pEnd)/2 + 1.5], [0.62, pEnd],
+    [0.70, pEnd - 0.6], [0.92, pBack], [0.99, pIn]
+  ];
+  g.strokeStyle="#2F5E4E"; g.lineWidth=2.2;
+  g.beginPath();
+  pts.forEach(function(p,i){ var x=X(p[0]), y=Y(p[1]); i? g.lineTo(x,y) : g.moveTo(x,y); });
+  g.stroke();
+
+  // 泵位置标记
+  g.fillStyle="#C4783B";
+  g.beginPath(); g.arc(X(0.055), Y((pIn+pOut)/2), 4, 0, Math.PI*2); g.fill();
+  g.fillStyle="#8B8375"; g.font="9px -apple-system,sans-serif";
+  g.fillText("泵", X(0.055)+7, Y((pIn+pOut)/2)+3);
+
+  // 定压点
+  g.strokeStyle="#C4783B"; g.lineWidth=1.4; g.setLineDash([3,3]);
+  g.beginPath(); g.moveTo(X(0.03), Y(p0)); g.lineTo(X(0.03), Y(pIn)); g.stroke();
+  g.setLineDash([]);
+  g.fillStyle="#C4783B"; g.beginPath(); g.arc(X(0.03), Y(p0), 3.4, 0, Math.PI*2); g.fill();
+  g.fillStyle="#94612F"; g.fillText("定压点", X(0.03)-10, Y(p0)+15);
+
+  // 汽化线（示意 3m）
+  g.strokeStyle="#B3453A"; g.lineWidth=1; g.setLineDash([2,4]);
+  g.beginPath(); g.moveTo(padL,Y(3)); g.lineTo(W-padR,Y(3)); g.stroke();
+  g.setLineDash([]);
+  g.fillStyle="#B3453A"; g.fillText("汽化/真空边界", padL+4, Y(3)-4);
+
+  // 超压线（示意 56m）
+  g.strokeStyle="#C4783B"; g.lineWidth=1; g.setLineDash([2,4]);
+  g.beginPath(); g.moveTo(padL,Y(56)); g.lineTo(W-padR,Y(56)); g.stroke();
+  g.setLineDash([]);
+  g.fillStyle="#94612F"; g.fillText("承压上限", padL+4, Y(56)-4);
+
+  // 楼梯/立管示意
+  g.strokeStyle="#E3DCCB"; g.lineWidth=1;
+  g.beginPath(); g.moveTo(X(0.66), Y(0)); g.lineTo(X(0.66), Y(top)); g.stroke();
+
+  /* ---- 诊断 ---- */
+  var items = [];
+  var topPress = p0;              // 静压时楼顶压力
+  var dynTop = p0 - 4;            // 运行时楼顶静压（沿程损失后）
+  if(dynTop < top + 1.5){ items.push(["bad","倒空风险","顶层压力 "+(dynTop.toFixed(1))+" m ≈ 或低于楼高 "+top+" m，系统顶部会吸气、水柱断开。定压水头调高或降低楼高需求。"]); }
+  else items.push(["ok","顶层不倒空","顶层压力 "+dynTop.toFixed(1)+" m，高于楼顶 "+top+" m，留有余量。"]);
+
+  if(p0 > 56){ items.push(["bad","超压风险","定压点 "+(p0.toFixed(0))+" m 已超过承压上限，底部散热器/管道可能爆管。"]); }
+  else if(p0 > 50){ items.push(["warn","接近承压上限","定压 "+(p0.toFixed(0))+" m，离上限只剩 "+(56-p0).toFixed(0)+" m，泵扬程波动要小心。"]); }
+  else items.push(["ok","压力在承压范围内","定压 "+(p0.toFixed(0))+" m，低于上限 56 m。"]);
+
+  if(pIn < 3){ items.push(["bad","泵吸空/汽蚀","泵入口压力 "+(pIn.toFixed(1))+" m，已接近汽化边界，容易汽蚀、噪声、流量下降。定压点要接到泵入口并抬高。"]); }
+  else items.push(["ok","泵入口安全","泵入口 "+(pIn.toFixed(1))+" m，高于汽化边界。"]);
+
+  if(pd < 2){ items.push(["warn","末端压差不足","资用压头只有 "+pd+" m，最不利环路可能不热。"]); }
+  else items.push(["ok","末端资用压头够","末端 "+(pd)+" m，最远端能带得动。"]);
+
+  if(p0 < top){ items.push(["bad","静压不够","定压 "+(p0.toFixed(0))+" m 低于楼顶标高 "+top+" m，停机时顶部就会倒空。"]); }
+
+  $("#diag").innerHTML = items.map(function(it){
+    return '<div class="dg '+(it[0]==="ok"?"ok":it[0]==="warn"?"warn":"bad")+'"><i></i><div><b>'+it[1]+'</b> <span class="m">'+it[2]+'</span></div></div>';
+  }).join("");
+}
+$("#s-p0").addEventListener("input", function(){
+  p0 = +this.value; $("#lb-p0").textContent = p0+" m"; drawPress();
+});
+$("#s-pd").addEventListener("input", function(){
+  pd = +this.value; $("#lb-pd").textContent = pd+" m"; drawPress();
+});
+
+/* ---------------- 自测 ---------------- */
+var MCQ = [
+  { id:"m1", q:"关于并联管路，下列说法正确的是（多选）：",
+    opts:[["各并联支路的阻力损失相等",1],["各支路流量按 1/√S 的比例分配",1],["总阻力数等于各支路阻力数之和",0],["并联后总流量大于任一单支路单独运行时的流量",1]],
+    a:"ABD",
+    ex:"并联核心：压降相等、流量按 √(1/S) 分配、总 S 用 1/√S 相加。C 说的是串联。" },
+  { id:"m2", q:"关于调节阀阀权度 Sv，说法正确的是（多选）：",
+    opts:[["Sv = 阀全开压降 / 支路总压降",1],["Sv 越小，工作流量特性越接近理想特性",0],["Sv 过小会导致等百分比特性向直线甚至快开畸变",1],["工程上常要求 Sv ≥ 0.3~0.5",1]],
+    a:"ACD",
+    ex:"B 反了：Sv 越小畸变越严重，调节能力越差。" }
+];
+var TF = [
+  { id:"t1", q:"双管系统中，底层散热器所处的重力循环作用压力最大。",
+    a:false, ex:"错。h 是从加热中心到该层散热器中心的高差，越高层 h 越大，作用压力越大——这正是双管系统「上层过热」的根源。" },
+  { id:"t2", q:"均匀送风要求各送风孔口的面积沿程递增。",
+    a:true, ex:"对。沿程静压下降，要靠增大孔口面积来维持出流量均匀；同时要求管内静压变化在允许范围内。" }
+];
+var SA = [
+  { id:"s1", q:"为什么单管系统比双管系统更难调节？",
+    tpl:"① 定义差异：单管各组串联，同一立管各组流量不能独立改变；双管各层独立环路。<br>② 作用压力：双管各层 h 不同 → 重力作用压力逐层递增，本身就不平衡；单管各组共用流量，靠「进流系数」分配。<br>③ 后果：单管调一组必影响其他组，双管可分层设阀独立调。<br>④ 结论：单管靠「进流系数 + 跨越管」缓解，双管靠「调节阀 + 平衡阀」。" },
+  { id:"s2", q:"试述水压图中静水压线与动水压线的含义与绘制要点。",
+    tpl:"① 静水压线：系统停止运行时各点压力，水平直线，高度由定压点（膨胀水箱水位/补水泵定压）决定。<br>② 动水压线：运行时沿流程的压力变化，供水沿程下降，泵处抬升，回水再下降。<br>③ 要点：纵轴标高、横轴沿程；标定压点、最不利环路、各层接管压力；标汽化/倒空/超压/吸空四条边界。" }
+];
+var QZ = [
+  { id:"qz1", title:"综合题骨架（30 分，多问）", 
+    body:"某闭式热水采暖系统（数据待填）：热源 + 泵 + 上行下给双管，6 层，各层散热器并联。",
+    asks:[
+      "① 求各管段阻力数 S，化简为总阻力数（串并联）。",
+      "② 求各并联支路流量分配，判断是否水力失调。",
+      "③ 选泵：流量与扬程各取多少，工作点落在哪。",
+      "④ 若末端关小阀门，泵工作点、各支路流量如何变化？",
+      "⑤ 画出该工况水压图，标出最不利环路。"
+    ],
+    hint:"答题顺序就是①→⑤，每问都要写公式 + 单位 + 一句结论。数字等你的笔记。"
+  }
+];
+
+function renderQuiz(){
+  // MCQ
+  $("#mcqs").innerHTML = MCQ.map(function(m,mi){
+    var opts = m.opts.map(function(o,i){
+      return '<div class="opt" data-m="'+mi+'" data-i="'+i+'" data-ok="'+o[1]+'"><span class="k">'+String.fromCharCode(65+i)+'</span><span>'+o[0]+'</span></div>';
+    }).join("");
+    return '<div class="q" id="'+m.id+'"><div class="qh"><span class="tg">多选 · 示例</span></div>'+
+      '<div class="qt">'+m.q+'</div>'+opts+
+      '<div class="btnrow"><button class="btn" data-reveal="'+m.id+'">看答案</button></div>'+
+      '<div class="ans" id="ans-'+m.id+'"><b>答案：'+m.a+'</b><br>'+m.ex+'</div></div>';
+  }).join("");
+
+  // TF
+  $("#tfs").innerHTML = TF.map(function(t){
+    return '<div class="q" id="'+t.id+'"><div class="qh"><span class="tg">判断 · 示例</span></div>'+
+      '<div class="qt">'+t.q+'</div>'+
+      '<div class="tf"><button class="btn" data-tf="1" data-q="'+t.id+'">对</button>'+
+      '<button class="btn" data-tf="0" data-q="'+t.id+'">错</button></div>'+
+      '<div class="ans" id="ans-'+t.id+'"><b>答案：'+(t.a?"对":"错")+'</b><br>'+t.ex+'</div></div>';
+  }).join("");
+
+  // SA
+  $("#sas").innerHTML = SA.map(function(s){
+    return '<div class="q" id="'+s.id+'"><div class="qh"><span class="tg">简答模板</span></div>'+
+      '<div class="qt">'+s.q+'</div>'+
+      '<div class="btnrow"><button class="btn" data-reveal="'+s.id+'">展开模板</button></div>'+
+      '<div class="ans" id="ans-'+s.id+'"><div class="tpl">'+s.tpl+'</div></div></div>';
+  }).join("");
+
+  // QZ
+  var z = QZ[0];
+  $("#qz1").innerHTML = '<div class="q"><div class="qh"><span class="tg">综合 · 示例</span></div>'+
+    '<div class="qt"><b>'+z.title+'</b><br>'+z.body+'</div>'+
+    z.asks.map(function(x){ return '<div class="opt" style="border-left:3px solid #DCE6DC"><span>'+x+'</span></div>'; }).join("")+
+    '<div class="muted" style="margin-top:6px">'+z.hint+'</div></div>';
+}
+function reveal(id){
+  var a = $("#ans-"+id); if(a) a.classList.toggle("on");
+}
+document.addEventListener("click", function(e){
+  var op = e.target.closest(".opt[data-m]");
+  if(op){
+    var qbox = op.closest(".q");
+    if(qbox && qbox.dataset.locked) return;
+    op.classList.toggle("sel");
+    return;
+  }
+  var r = e.target.closest("[data-reveal]");
+  if(r){
+    var box = r.closest(".q");
+    if(box && box.querySelector(".opt[data-m]")){
+      box.dataset.locked = "1";
+      var mine = [], ok = [];
+      $$(".opt[data-m]", box).forEach(function(o,i){
+        var isOk = o.dataset.ok === "1";
+        if(isOk){ o.classList.add("right"); ok.push(String.fromCharCode(65+i)); }
+        if(o.classList.contains("sel")){
+          mine.push(String.fromCharCode(65+i));
+          if(!isOk) o.classList.add("wrong");
+        }
+        o.classList.remove("sel");
+      });
+      var right = mine.length===ok.length && mine.every(function(x){ return ok.indexOf(x)>=0; });
+      if(!right){ addWrong(box.querySelector(".qt").textContent, "正确答案 "+ok.join("")+"（你选了 "+(mine.join("")||"空")+"）"); }
+      else { toast("选对了"); }
+    }
+    reveal(r.dataset.reveal);
+    return;
+  }
+  var tf = e.target.closest("[data-tf]");
+  if(tf){
+    var id = tf.dataset.q, val = tf.dataset.tf === "1";
+    var item = TF.filter(function(x){ return x.id===id; })[0];
+    if(!item) return;
+    var ok = (val === item.a);
+    reveal(id);
+    if(!ok){ addWrong(item.q, item.ex); }
+    else { toast("对了"); }
+    return;
+  }
+});
+
+/* 错题本 */
+function addWrong(q, ex){
+  S.wrong = S.wrong || [];
+  if(S.wrong.some(function(w){ return w.q===q; })) { renderWrong(); return; }
+  var d = new Date(), p=function(x){return String(x).padStart(2,"0")};
+  S.wrong.unshift({ q:q, ex:ex, t: (d.getMonth()+1)+"/"+d.getDate()+" "+p(d.getHours())+":"+p(d.getMinutes()) });
+  save(); renderWrong(); toast("已收进错题本");
+}
+function renderWrong(){
+  var w = S.wrong || [];
+  $("#wrong-n").textContent = w.length + " 条";
+  if(!w.length){ $("#wrong-list").className="muted"; $("#wrong-list").textContent="答错自动收进来，存在本机。"; return; }
+  $("#wrong-list").className="";
+  $("#wrong-list").innerHTML = w.map(function(x){
+    return '<div class="wrongitem">'+x.q+'<div class="d">'+x.ex+' <span style="opacity:.6">· '+x.t+'</span></div></div>';
+  }).join("");
+}
+$("#btn-clear-wrong").addEventListener("click", function(){
+  if(!S.wrong || !S.wrong.length){ toast("本来就是空的"); return; }
+  if(!confirm("清空错题本？")) return;
+  S.wrong = []; save(); renderWrong(); toast("已清空");
+});
+
+/* 随机抽卡 */
+var POOL = [];
+function buildPool(){
+  POOL = [];
+  MCQ.forEach(function(m){ POOL.push({type:"多选", q:m.q, a:m.a+"　"+m.ex}); });
+  TF.forEach(function(t){ POOL.push({type:"判断", q:t.q, a:(t.a?"对":"错")+"　"+t.ex}); });
+  SA.forEach(function(s){ POOL.push({type:"简答", q:s.q, a:"模板："+s.tpl.replace(/<br>/g," ")}); });
+  POOL.push({type:"综合", q:QZ[0].title+"（"+QZ[0].body+"）", a:QZ[0].hint});
+}
+$("#btn-rand").addEventListener("click", function(){
+  buildPool();
+  var x = POOL[Math.floor(Math.random()*POOL.length)];
+  $("#rand-note").textContent = x.type + " · 抽到 1 题";
+  $("#rand-out").className = "";
+  $("#rand-out").innerHTML = '<div class="qt" style="margin:0 0 8px">'+x.q+'</div>'+
+    '<div class="btnrow"><button class="btn" id="rand-show">看答案</button></div>'+
+    '<div class="ans" id="rand-ans">'+x.a+'</div>';
+  $("#rand-show").addEventListener("click", function(){ $("#rand-ans").classList.add("on"); });
+});
+$("#btn-sixty").addEventListener("click", function(){
+  $("#rand-note").textContent = "考前 60 秒";
+  $("#rand-out").className = "";
+  $("#rand-out").innerHTML =
+   '<div class="sixty">'+
+   '<b>串并联</b>：串 S 相加；并 1/√S 相加；Q<sub>i</sub>=Q√(S/S<sub>i</sub>)。<br>'+
+   '<b>重力</b>：ΔP=ghΔρ，h 是加热中心↔冷却中心高差。<br>'+
+   '<b>相似</b>：Q∝n、H∝n²、P∝n³，相似工况在 H=kQ² 上。<br>'+
+   '<b>工作点</b>：泵 H=A−BQ² ∩ 管网 H=H<sub>st</sub>+SQ²。<br>'+
+   '<b>阀权度</b>：S<sub>v</sub>=ΔP<sub>阀全开</sub>/ΔP<sub>支路</sub>，越小畸变越重。<br>'+
+   '<b>水压图</b>：静压线水平（定压点定高）、动压线沿程降、泵处抬。<br>'+
+   '<b>四风险</b>：汽化、倒空、超压、吸空；末端还要查压差不足。<br>'+
+   '<code>答题先写公式，再代数，最后一句结论。</code>'+
+   '</div>';
+});
+
+/* ---------------- 启动 ---------------- */
+load();
+renderCk();
+renderQuiz();
+renderWrong();
+$$("#ck-draw input[type=checkbox]").forEach(function(i){ i.checked = !!S.ck[i.dataset.ck]; });
+buildPool();
+
+var rz;
+window.addEventListener("resize", function(){
+  clearTimeout(rz);
+  rz = setTimeout(function(){
+    if($("#p-lab").classList.contains("on")) drawLab();
+    if($("#p-press").classList.contains("on")) drawPress();
+  }, 160);
+});
+// 首次进入时把两个画布准备好（供切页瞬时显示）
+setTimeout(function(){ drawLab(); drawPress(); }, 60);
+
+})();
+</script>
+</body>
+</html>
