@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      2.8.0
+// @version      2.9.0
 // @description  学习通课件页一键导出：自动翻完整节（图片/画布双模式）、诊断、打包 ZIP、生成可打印 HTML（可存 PDF）、导出文字
 // @author       baobao
 // @match        https://*.chaoxing.com/*
@@ -20,6 +20,7 @@
   var IS_TOP = true;
   try { IS_TOP = (window.top === window.self); } catch (e) { IS_TOP = false; }
 
+  var VERSION = '2.9.0';
   var IMG_RE = /(ananas\.chaoxing\.com|p\.chaoxing\.com|\/star3\/|\/star\/)/i;
   var PDF_RE = /\.pdf(\?|$)/i;
 
@@ -143,6 +144,14 @@
   }
 
   /* ---------------- 自动翻页采集（顶层与子框架共用） ---------------- */
+  var busySince = 0;
+  function busyLocked() {
+    if (!busy) return false;
+    if (busySince && Date.now() - busySince > 45000) { busy = false; busySince = 0; return false; }
+    return true;
+  }
+  function markBusy(v) { busy = v; busySince = v ? Date.now() : 0; }
+
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
   /* 顶层 + 同源 iframe 都要看：学习通课件常常塞在同源 iframe 里 */
@@ -797,8 +806,10 @@
       'border-bottom:1px solid #E9E9E4;cursor:pointer;user-select:none;');
     var dot = el('span', 'width:7px;height:7px;border-radius:50%;background:#2E7D5B;flex:0 0 auto;');
     var title = el('span', 'font-weight:700;font-size:12.5px;letter-spacing:.3px;flex:1;', '课件抓取');
+    var verEl = el('span', 'font-size:9.5px;color:#9AA79F;margin-left:5px;font-weight:400;', 'v' + VERSION);
     cntEl = el('span', 'font-size:11.5px;color:#7A8B80;font-variant-numeric:tabular-nums;', '0');
-    head.appendChild(dot); head.appendChild(title); head.appendChild(cntEl);
+    head.appendChild(dot); head.appendChild(title);
+    head.appendChild(verEl); head.appendChild(cntEl);
 
     var body = el('div', 'padding:10px 12px 12px;');
 
@@ -913,7 +924,7 @@
 
   /* ---------------- 下载 ---------------- */
   function gmGet(url) {
-    return new Promise(function (resolve, reject) {
+    var p = new Promise(function (resolve, reject) {
       if (typeof GM_xmlhttpRequest === 'function') {
         GM_xmlhttpRequest({
           method: 'GET', url: url, responseType: 'blob', timeout: 30000,
@@ -931,6 +942,9 @@
         }).then(resolve, reject);
       }
     });
+    return Promise.race([p, new Promise(function (_, rej) {
+      setTimeout(function () { rej(new Error('超时')); }, 12000);
+    })]);
   }
 
   function extOf(blob, url) {
@@ -987,7 +1001,7 @@
   }
 
   async function autoRun() {
-    if (busy) return;
+    if (busyLocked()) return;
 
     // 1) 图片型幻灯片
     var hasImg = !!findSlideImg();
@@ -1004,7 +1018,7 @@
       return;
     }
 
-    busy = true;
+    markBusy(true);
     btnAuto.disabled = true;
     btnAuto.textContent = '正在抓…';
     var setTxt = function (t) { btnAuto.textContent = t; };
@@ -1043,7 +1057,7 @@
           });
           if (!order.length) { say('切块失败，SVG 可能超出了渲染上限。'); return; }
           say('切完了，共 ' + order.length + ' 块，正在打包…');
-          busy = false;
+          markBusy(false);
           btnAuto.disabled = false;
           btnAuto.textContent = '一键抓完整节';
           return await runExport('zip');
@@ -1114,7 +1128,7 @@
     } catch (e) {
       say('自动抓取出错：' + (e && e.message ? e.message : e));
     } finally {
-      busy = false;
+      markBusy(false);
       btnAuto.disabled = false;
       btnAuto.textContent = '一键抓完整节';
       render();
@@ -1126,9 +1140,9 @@
   }
 
   async function runExport(kind) {
-    if (busy) return;
+    if (busyLocked()) return;
     if (!order.length) { say('还没抓到图。先在课件里翻几页，等右上角数字涨起来。'); return; }
-    busy = true;
+    markBusy(true);
     try {
       var fail = await ensureBlobs();
       var name = pageName();
@@ -1180,7 +1194,7 @@
     } catch (e) {
       say('出错了：' + (e && e.message ? e.message : e));
     } finally {
-      busy = false;
+      markBusy(false);
       render();
     }
   }
@@ -1206,10 +1220,10 @@
   }
 
   async function downloadPdf() {
-    if (busy) { say('上一个任务还没结束，等它跑完再点。'); return; }
+    if (busyLocked()) { say('上一个任务还没结束，等它跑完再点（卡住就刷新页面）。'); return; }
     var u = pdfCandidate();
     if (!u) { say('没找到 PDF 地址。'); return; }
-    busy = true;
+    markBusy(true);
     say('PDF 地址：\n' + String(u).slice(0, 120) + '\n正在取…');
     try {
       var full = new URL(u, location.href).href;
@@ -1220,7 +1234,7 @@
     } catch (e) {
       say('PDF 没取下来：' + (e && e.message ? e.message : e));
     } finally {
-      busy = false;
+      markBusy(false);
     }
   }
 
