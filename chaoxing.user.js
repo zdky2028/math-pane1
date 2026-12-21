@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      2.3.0
+// @version      2.4.0
 // @description  学习通课件页一键导出：自动翻完整节（图片/画布双模式）、诊断、打包 ZIP、生成可打印 HTML（可存 PDF）、导出文字
 // @author       baobao
 // @match        https://*.chaoxing.com/*
@@ -378,6 +378,80 @@
     return { ok: true, reason: 'max' };
   }
 
+
+  /* ---------------- 背景图型课件（CSS background-image） ---------------- */
+  function findBgSlide() {
+    var docs = allDocs();
+    var best = null, bestArea = 0, bestUrl = '';
+    for (var d = 0; d < docs.length; d++) {
+      var doc = docs[d], win = doc.defaultView || window;
+      var els = doc.querySelectorAll('div,section,span,li,a,td');
+      var cap = Math.min(els.length, 2500);
+      for (var j = 0; j < cap; j++) {
+        var el = els[j];
+        var r = el.getBoundingClientRect();
+        if (r.width < 200 || r.height < 150) continue;
+        var bg = '';
+        try { bg = win.getComputedStyle(el).backgroundImage || ''; } catch (e) { continue; }
+        if (!bg || bg === 'none') continue;
+        var m = bg.match(/url\(["']?(.*?)["']?\)/);
+        if (!m || !m[1]) continue;
+        var a = r.width * r.height;
+        if (a > bestArea) { bestArea = a; best = el; bestUrl = m[1]; }
+      }
+    }
+    return best ? { el: best, url: bestUrl } : null;
+  }
+
+  function collectAny(src) {
+    if (!src) return false;
+    if (/^data:/i.test(src)) return collectCanvas(src);
+    var k = keyOf(src);
+    if (!k || store.has(k)) return false;
+    store.set(k, { url: src });
+    order.push(k);
+    return true;
+  }
+
+  async function autoCollectBg(onProgress) {
+    var last = '', stagnant = 0, maxPages = 300;
+    for (var p = 0; p < maxPages; p++) {
+      var cur = findBgSlide();
+      if (!cur) return { ok: false, reason: 'nobg' };
+      if (cur.url && cur.url !== last) {
+        collectAny(cur.url);
+        last = cur.url;
+        stagnant = 0;
+        if (onProgress) onProgress(order.length, pageInfo());
+        await sleep(150);
+      } else {
+        stagnant++;
+        if (stagnant > 2) return { ok: true, reason: 'stuck' };
+      }
+      pressRight();
+      var moved = false;
+      for (var t = 0; t < 12; t++) {
+        await sleep(200);
+        var nex = findBgSlide();
+        if (nex && nex.url && nex.url !== last) { moved = true; break; }
+      }
+      if (!moved) {
+        var btn = findNextBtn();
+        if (btn) {
+          try { btn.click(); } catch (e) {}
+          for (var t2 = 0; t2 < 12; t2++) {
+            await sleep(200);
+            var nex2 = findBgSlide();
+            if (nex2 && nex2.url && nex2.url !== last) { moved = true; break; }
+          }
+        }
+      }
+      if (!moved) return { ok: true, reason: 'end' };
+      await sleep(160);
+    }
+    return { ok: true, reason: 'max' };
+  }
+
   async function autoCollect(onProgress) {
     var maxPages = 400;
     var lastSrc = '';
@@ -443,6 +517,7 @@
       var job;
       if (findSlideImg()) job = autoCollect(prog);
       else if (findSlideCanvas() && canvasSig(findSlideCanvas())) job = autoCollectCanvas(prog);
+      else if (findBgSlide()) job = autoCollectBg(prog);
       else job = Promise.resolve({ ok: false, reason: 'nothing' });
 
       job.then(function (res) {
@@ -717,9 +792,11 @@
     var hasImg = !!findSlideImg();
     // 2) canvas 型（学习通很多课件是 PDF 画在画布上）
     var hasCv = !hasImg && !!findSlideCanvas() && !!canvasSig(findSlideCanvas());
+    var bgSlide = (!hasImg && !hasCv) ? findBgSlide() : null;
+    var hasBg = !!bgSlide;
 
     // 3) 这节是 PDF 课件（没有图也没有可读画布，但网络上见过 pdf）→ 整份下下来最省事
-    if (!hasImg && !hasCv && netPdf.size) {
+    if (!hasImg && !hasCv && !hasBg && netPdf.size) {
       say('这节是 PDF 课件，直接下整份…');
       await downloadPdf();
       return;
@@ -748,6 +825,16 @@
           return;
         }
         say(rcv.reason === 'end'
+          ? '翻到最后一页了，共 ' + order.length + ' 页。'
+          : '收了 ' + order.length + ' 页（可能没翻到底）。');
+      } else if (hasBg) {
+        say('这是背景图课件，自动翻页中，鼠标先别动…');
+        var rbg = await autoCollectBg(function (n, info) {
+          say('已收 ' + n + ' 页' + (info ? '（' + info + '）' : ''));
+          setTxt('抓取中 ' + n + ' 页');
+        });
+        if (!order.length) { say('背景图读到了但没截到，先手动翻一页再点。'); return; }
+        say(rbg.reason === 'end'
           ? '翻到最后一页了，共 ' + order.length + ' 页。'
           : '收了 ' + order.length + ' 页（可能没翻到底）。');
       } else if (img) {
@@ -907,6 +994,64 @@
     }
   }
 
+  /* 把页面上所有可能承载课件画面的东西都翻出来（不管域名，blob/data 也算） */
+  function scanSources() {
+    var out = [];
+    var seen = {};
+    var docs = allDocs();
+    for (var d = 0; d < docs.length; d++) {
+      var doc = docs[d];
+      var win = doc.defaultView || window;
+      var tag = d === 0 ? '' : '[框' + d + '] ';
+
+      var imgs = doc.querySelectorAll('img');
+      for (var i = 0; i < imgs.length; i++) {
+        var im = imgs[i];
+        var s = im.currentSrc || im.src || '';
+        if (!s) continue;
+        var r = im.getBoundingClientRect();
+        if (r.width < 120 && r.height < 120) continue;
+        var kk = 'i' + s;
+        if (seen[kk]) continue;
+        seen[kk] = 1;
+        out.push(tag + '图 ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' ' + s.slice(0, 54));
+      }
+
+      var els = doc.querySelectorAll('div,section,span,li,a,td');
+      var cap = Math.min(els.length, 2500);
+      for (var j = 0; j < cap; j++) {
+        var bg = '';
+        try { bg = win.getComputedStyle(els[j]).backgroundImage || ''; } catch (e) {}
+        if (!bg || bg === 'none') continue;
+        var m = bg.match(/url\(["']?(.*?)["']?\)/);
+        if (!m || !m[1]) continue;
+        var u = m[1];
+        if (seen['b' + u]) continue;
+        seen['b' + u] = 1;
+        var rr = els[j].getBoundingClientRect();
+        if (rr.width < 120 && rr.height < 120) continue;
+        out.push(tag + '背景 ' + Math.round(rr.width) + 'x' + Math.round(rr.height) + ' ' + u.slice(0, 54));
+      }
+
+      var sImgs = doc.querySelectorAll('svg image');
+      for (var k = 0; k < sImgs.length; k++) {
+        var h = sImgs[k].getAttribute('xlink:href') || sImgs[k].getAttribute('href') || '';
+        if (!h || seen['s' + h]) continue;
+        seen['s' + h] = 1;
+        out.push(tag + 'SVG图 ' + h.slice(0, 54));
+      }
+
+      var obs = doc.querySelectorAll('object,embed');
+      for (var o = 0; o < obs.length; o++) {
+        var dv = obs[o].getAttribute('data') || obs[o].getAttribute('src') || '';
+        if (!dv || seen['o' + dv]) continue;
+        seen['o' + dv] = 1;
+        out.push(tag + '嵌入 ' + dv.slice(0, 54));
+      }
+    }
+    return out;
+  }
+
   async function diagnose() {
     var out = [];
     out.push('页面：' + String(document.title || '').slice(0, 28));
@@ -948,6 +1093,11 @@
       out.push('  · ' + (acc ? '同源' : '跨域') + ' ' + src.slice(0, 72));
     }
 
+    var srcs = scanSources();
+    out.push('');
+    out.push('图像来源（前 10 条）：');
+    if (!srcs.length) out.push('  （一个都没扫到）');
+    for (var q = 0; q < srcs.length && q < 10; q++) out.push('  · ' + srcs[q]);
     say(out.join('\n') + '\n\n正在问子框架…');
 
     if (!fl.length) return;
