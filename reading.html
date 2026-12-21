@@ -886,6 +886,55 @@ body.night .demobar button{background:rgba(255,255,255,.08);border-color:#453928
 
 .empty .go{display:inline-block;margin-top:14px}
 
+
+/* ===== 阅迹手帐 ===== */
+.d5wrap{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 13px 14px;margin-bottom:16px;box-shadow:var(--shadow)}
+.d5top{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.d5top b{font-size:12px;letter-spacing:.1em;color:var(--ink2);font-weight:600}
+.d5top em{font-style:normal;font-size:11px;color:var(--ink3)}
+.d5seg{margin-left:auto;display:flex;gap:5px}
+.d5seg-b{font-size:11px;padding:3px 10px;border-radius:999px;border:1px solid var(--line2);background:#FFF;color:var(--ink3)}
+.d5seg-b.on{background:var(--green);border-color:var(--green);color:#FFF}
+.d5card{position:relative;background:#FCFBF7;border:1px solid var(--line);border-radius:12px;padding:30px 13px 14px;overflow:hidden;background-image:linear-gradient(rgba(180,172,150,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(180,172,150,.10) 1px,transparent 1px);background-size:18px 18px}
+.d5card::before,.d5card::after{content:"";position:absolute;top:-8px;width:66px;height:16px;background:rgba(247,232,241,.92);border-left:1px dashed rgba(255,255,255,.9);border-right:1px dashed rgba(255,255,255,.9)}
+.d5card::before{left:12px;transform:rotate(-4deg)}
+.d5card::after{right:12px;transform:rotate(3deg);background:rgba(230,246,236,.92)}
+.d5seal{position:absolute;right:11px;top:9px;width:48px;height:48px;border:2px solid rgba(180,86,106,.85);border-radius:5px;display:grid;place-items:center;transform:rotate(-8deg);color:rgba(180,86,106,.9);font-family:"Songti SC","STSong",Georgia,serif;font-size:14px;letter-spacing:1px}
+.d5ph{font-size:10.5px;color:var(--ink3);letter-spacing:.04em}
+.d5pt{font-family:"Songti SC","STSong",Georgia,serif;font-size:17px;color:var(--ink);margin:2px 0}
+.d5pw{font-size:11px;color:var(--ink3);max-width:74%}
+.d5sh{display:flex;align-items:center;gap:7px;margin:14px 0 6px;font-size:10px;color:var(--gold);letter-spacing:.12em}
+.d5sh::after{content:"";flex:1;height:1px;background:var(--line)}
+.d5sb{font-size:12.5px;color:var(--ink2);line-height:1.8}
+.d5row{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.d5row:last-of-type{border-bottom:none}
+.d5row span{color:var(--ink3);flex:0 0 auto}
+.d5row b{color:var(--green);font-weight:600;text-align:right;word-break:break-all}
+.d5quote{font-family:Georgia,"Songti SC",serif;font-size:12.5px;color:#4A423E;line-height:1.75;background:#F7F1F4;border-left:3px solid #C58BA0;border-radius:0 8px 8px 0;padding:7px 10px;margin:6px 0}
+.d5enc{font-family:"Songti SC",Georgia,serif;font-size:13px;color:#2F2B27;line-height:1.8;border-left:2px solid rgba(63,107,83,.3);padding-left:9px;margin:5px 0 2px}
+.d5grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 9px}
+.d5day{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 4px;border-radius:8px;border:1px solid var(--line2);background:#FFF}
+.d5day b{font-size:10.5px;color:#8B8478;font-family:"Songti SC",serif;font-weight:600}
+.d5day span{font-size:8.5px;color:var(--ink3)}
+.d5day i{width:4px;height:4px;border-radius:50%;background:#E3DCCC;display:block;margin-top:1px}
+.d5day i.on:nth-of-type(1){background:#3F6B53}
+.d5day i.on:nth-of-type(2){background:#C58BA0}
+.d5day i.on:nth-of-type(3){background:#6AA0C8}
+.d5day.today{box-shadow:inset 0 0 0 1.5px #CBE7D6}
+.d5prom{margin-top:2px}
+.d5chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
+.d5chip{font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);background:#FFF;color:var(--ink2)}
+.d5chip.on{background:var(--green-soft);border-color:#B9D0BE;color:var(--green)}
+.d5row2{display:flex;gap:6px}
+.d5row2 input{flex:1;min-width:0;border:1px solid var(--line2);border-radius:8px;padding:7px 9px;font-size:12px;background:#FFF;color:var(--ink);font-family:inherit}
+.d5btn{font-size:11.5px;padding:0 12px;border-radius:8px;background:var(--green);color:#FFF}
+.d5cur{font-size:11.5px;color:var(--green);margin-top:6px;font-family:"Songti SC",serif}
+.d5cur.off{color:var(--ink3)}
+.d5foot{font-size:10.5px;color:var(--ink3);margin-top:13px;text-align:right}
+.d5acts{display:flex;gap:7px;margin-top:11px}
+.d5act{flex:1;font-size:11px;padding:8px 6px;border-radius:9px;border:1px solid var(--line2);background:#FFF;color:var(--ink2)}
+.d5act:active{background:#F6F3EC}
+@media(max-width:360px){.d5pw{max-width:100%}.d5seal{width:42px;height:42px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -1167,9 +1216,21 @@ body.night .demobar button{background:rgba(255,255,255,.08);border-color:#453928
       <div class="stat c"><b id="st-vocab">0</b><span>收进生词</span></div>
     </div>
 
-    <div class="wkbar">
-      <div class="wkh"><b>本周节律</b><span id="wk-sum">0 / 7 天</span></div>
-      <div class="wkgrid" id="wk-grid"></div>
+    <div class="d5wrap">
+      <div class="d5top">
+        <b>阅迹手帐</b>
+        <em id="d5-tag">—</em>
+        <div class="d5seg">
+          <button class="d5seg-b on" data-d5seg="week" type="button">本周</button>
+          <button class="d5seg-b" data-d5seg="month" type="button">本月</button>
+        </div>
+      </div>
+      <div id="d5-body"></div>
+      <div class="d5acts">
+        <button class="d5act" id="d5-copy" type="button">复制手帐文字</button>
+        <button class="d5act" id="d5-png" type="button">保存手帐长图</button>
+      </div>
+      <p class="tip" style="margin:9px 0 0">手帐只在本机。长图宽 750，可直接发人。</p>
     </div>
 
     <div class="mine-box" style="margin-bottom:18px">
@@ -1968,12 +2029,482 @@ function switchTab(name){
   window.scrollTo(0,0);
 }
 
+/* ================= 阅迹手帐（周 / 月） ================= */
+var D5SEL = "week";
+var LAB = ["一", "二", "三", "四", "五", "六", "日"];
+var D5ENC = [
+  "读到一句就够，不必篇篇读完。",
+  "精读不是把每个词都查完，是把主干看清。",
+  "慢读一篇，胜过扫十篇。",
+  "断句断了三次才对，也很正常。",
+  "这周的字是写给以后自己的。",
+  "读不进去的那天，翻一页也算翻开过。"
+];
+
+function d5Kind(d) {
+  return {
+    read: DATA.records.some(function (r) { return r.date === d; }),
+    sent: DATA.notes.some(function (n) { return n.date === d; }),
+    vocab: DATA.vocab.some(function (v) { return v.date === d; }),
+    quiz: DATA.quiz.hist.some(function (h) { return h.date === d; })
+  };
+}
+
+function d5Week() {
+  var days = weekDates(), t = today();
+  var list = days.map(function (d, i) {
+    var k = d5Kind(d);
+    return {
+      ds: d, wd: LAB[i], dt: Number(d.slice(8)), today: d === t, future: d > t,
+      read: k.read, sent: k.sent, vocab: k.vocab, quiz: k.quiz,
+      on: k.read || k.sent || k.vocab || k.quiz
+    };
+  });
+  var inW = function (x) { return days.indexOf(x) >= 0; };
+  var recs = DATA.records.filter(function (r) { return inW(r.date); });
+  var vocs = DATA.vocab.filter(function (v) { return inW(v.date); });
+  var notas = DATA.notes.filter(function (n) { return inW(n.date); });
+  var qs = DATA.quiz.hist.filter(function (h) { return inW(h.date); });
+  var qok = qs.filter(function (h) { return h.ok; }).length;
+  var wrong = DATA.quiz.wrong.filter(function (w) { return inW(w.date); });
+  var onDays = list.filter(function (x) { return x.on; }).length;
+  var miss = list.filter(function (x) { return !x.on && !x.future && x.ds !== t; });
+  var best = recs.slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); })[0] || null;
+  var longNote = notas.slice().sort(function (a, b) { return String(b.s).length - String(a.s).length; })[0] || null;
+  var sumLine = recs.filter(function (r) { return r.summary; }).slice(-1)[0] || null;
+  var noSum = recs.filter(function (r) { return !r.summary; }).length;
+  return {
+    mode: "week", ws: days[0], days: days, list: list, onDays: onDays, miss: miss,
+    recs: recs, vocs: vocs, notas: notas, qs: qs, qok: qok, wrong: wrong,
+    best: best, longNote: longNote, sumLine: sumLine, noSum: noSum
+  };
+}
+
+function d5Month() {
+  var mm = today().slice(0, 7), t = today();
+  var inM = function (x) { return String(x).slice(0, 7) === mm; };
+  var recs = DATA.records.filter(function (r) { return inM(r.date); });
+  var vocs = DATA.vocab.filter(function (v) { return inM(v.date); });
+  var notas = DATA.notes.filter(function (n) { return inM(n.date); });
+  var qs = DATA.quiz.hist.filter(function (h) { return inM(h.date); });
+  var qok = qs.filter(function (h) { return h.ok; }).length;
+  var wrong = DATA.quiz.wrong.filter(function (w) { return inM(w.date); });
+  var daySet = {};
+  recs.concat(vocs.map(function (v) { return { date: v.date }; }))
+    .concat(notas).concat(qs).forEach(function (x) { if (x.date) daySet[x.date] = 1; });
+  var onDays = Object.keys(daySet).length;
+  var y = Number(mm.slice(0, 4)), m = Number(mm.slice(5, 7));
+  var lastDay = new Date(y, m, 0).getDate();
+  var daysPast = (mm === t.slice(0, 7)) ? Number(t.slice(8)) : lastDay;
+  var best = recs.slice().sort(function (a, b) { return String(b.summary || "").length - String(a.summary || "").length; })[0] || null;
+  var longNote = notas.slice().sort(function (a, b) { return String(b.s).length - String(a.s).length; })[0] || null;
+  return {
+    mode: "month", mm: mm, onDays: onDays, daysPast: daysPast,
+    recs: recs, vocs: vocs, notas: notas, qs: qs, qok: qok, wrong: wrong,
+    best: best, longNote: longNote
+  };
+}
+
+function d5DidW(d) {
+  if (!d.onDays) return "这周还没翻开过。第一篇不用读完，读一段也算数。";
+  var p = [];
+  if (d.recs.length) p.push("读了 " + d.recs.length + " 篇");
+  if (d.vocs.length) p.push("收了 " + d.vocs.length + " 个生词");
+  if (d.notas.length) p.push("存了 " + d.notas.length + " 句句读");
+  if (d.qs.length) p.push("做了 " + d.qs.length + " 道题");
+  var s = "这周" + (p.length ? p.join("，") : "打开过页面") + "。";
+  s += "有 " + d.onDays + " 天动过笔。";
+  return s;
+}
+function d5DidM(d) {
+  if (!d.onDays) return "这个月一页没翻。想开始的话，今天这篇不用读完。";
+  var p = [];
+  if (d.recs.length) p.push("读 " + d.recs.length + " 篇");
+  if (d.vocs.length) p.push("收 " + d.vocs.length + " 个词");
+  if (d.notas.length) p.push("存 " + d.notas.length + " 句");
+  if (d.qs.length) p.push("做 " + d.qs.length + " 题");
+  return "这个月" + p.join("、") + "，" + d.onDays + " 天有过动作。";
+}
+
+function d5EvalW(d) {
+  if (!d.onDays) return "这周还没翻开。第一篇不用读完，读一段也算。";
+  if (d.recs.length >= 5) return "这周读得挺密，已经不是靠意志撑着，是习惯了。";
+  if (d.recs.length >= 3) return "这周阅读有节奏，读得不多但读进去了。";
+  if (d.recs.length >= 1) return "翻了几篇，薄，但手是热的。";
+  return "这周只收了词、练了句，没整篇读。也算在门里。";
+}
+function d5EvalM(d) {
+  if (!d.onDays) return "这个月还没翻开。";
+  var rate = d.daysPast ? d.onDays / d.daysPast : 0;
+  if (rate >= 0.6) return "这个月大半时间都在读，稳。";
+  if (rate >= 0.3) return "这个月断断续续，但没彻底停。";
+  return "这个月翻得少。少不丢人，只是本子还空着大半。";
+}
+
+function d5RoughW(d) {
+  var out = [];
+  if (d.miss.length) out.push(d.miss.map(function (x) { return "周" + x.wd; }).join("、") + " 没动笔。");
+  if (d.noSum) out.push("有 " + d.noSum + " 篇读了没写主旨，回头想不起讲了什么。");
+  if (d.wrong.length) out.push("错题 " + d.wrong.length + " 道，还没回头看过。");
+  if (!d.onDays) out.push("这周没有记录，我不替你编。");
+  if (!out.length) out.push("这周没什么卡点，节奏是顺的。");
+  return out;
+}
+function d5RoughM(d) {
+  var out = [];
+  var gap = Math.max(0, d.daysPast - d.onDays);
+  if (gap) out.push("有 " + gap + " 天没留下痕迹。");
+  if (d.wrong.length) out.push("错题攒了 " + d.wrong.length + " 道。");
+  if (!d.onDays) out.push("这个月没有记录。");
+  return out;
+}
+
+function d5Key() { return D5SEL === "week" ? weekDates()[0] : today().slice(0, 7); }
+function d5PromiseGet() {
+  var p = DATA.dPromise;
+  return (p && p.k === d5Key() && p.t) ? p.t : "";
+}
+
+function d5Build() {
+  var isW = D5SEL === "week";
+  var d = isW ? d5Week() : d5Month();
+  var blocks = [];
+  var cur = d5PromiseGet();
+
+  blocks.push({ t: "h", s: isW ? "我这一周做了什么" : "我这个月做了什么" });
+  if (isW) blocks.push({ t: "grid", list: d.list });
+  blocks.push({ t: "p", s: isW ? d5DidW(d) : d5DidM(d) });
+
+  blocks.push({ t: "h", s: "高光" });
+  if (!d.onDays) {
+    blocks.push({ t: "p", s: "还没攒出高光。等你读第一篇，这里才有东西。" });
+  } else {
+    if (isW) {
+      blocks.push({ t: "row", k: "动笔天数", v: d.onDays + " / 7 天" });
+      blocks.push({ t: "row", k: "读 / 词 / 句 / 题", v: d.recs.length + " / " + d.vocs.length + " / " + d.notas.length + " / " + d.qs.length });
+      if (d.sumLine) blocks.push({ t: "quote", s: "「" + String(d.sumLine.summary).slice(0, 60) + "」" });
+      else if (d.best) blocks.push({ t: "row", k: "最近读的一篇", v: String(d.best.title || "").slice(0, 18) });
+    } else {
+      blocks.push({ t: "row", k: "动笔天数", v: d.onDays + " / " + d.daysPast + " 天" });
+      blocks.push({ t: "row", k: "读 / 词 / 句 / 题", v: d.recs.length + " / " + d.vocs.length + " / " + d.notas.length + " / " + d.qs.length });
+      if (d.qs.length) blocks.push({ t: "row", k: "做题正确", v: d.qok + " / " + d.qs.length });
+      if (d.best) blocks.push({ t: "quote", s: "「" + String(d.best.summary).slice(0, 60) + "」" });
+    }
+  }
+
+  blocks.push({ t: "h", s: "小卡点" });
+  (isW ? d5RoughW(d) : d5RoughM(d)).forEach(function (x) { blocks.push({ t: "p", s: x }); });
+
+  blocks.push({ t: "h", s: isW ? "这周的评价" : "这个月的评价" });
+  blocks.push({ t: "p", s: isW ? d5EvalW(d) : d5EvalM(d) });
+
+  blocks.push({ t: "h", s: "留一句给你" });
+  var idx = (Number(today().slice(8)) + (isW ? 0 : 3) + d.onDays) % D5ENC.length;
+  blocks.push({ t: "enc", s: D5ENC[idx] });
+
+  if (isW && d.longNote) {
+    blocks.push({ t: "h", s: "这周存下的一句" });
+    blocks.push({ t: "quote", s: "「" + String(d.longNote.s).slice(0, 90) + "」" });
+  }
+
+  blocks.push({ t: "h", s: isW ? "下周微约定" : "下月微约定" });
+  blocks.push({
+    t: "promise", k: d5Key(), cur: cur,
+    opts: isW ? ["读完 2 篇", "收 10 个词", "断句练 3 次"] : ["读 8 篇", "收 40 个词", "把错题过一遍"]
+  });
+
+  blocks.push({ t: "foot", s: "—— 阅迹 · 外刊精读台" });
+
+  return {
+    mode: D5SEL, seal: "阅迹",
+    title: isW ? "阅迹手帐 · 本周" : "阅迹手帐 · 本月",
+    range: isW ? (d.ws + " — " + weekDates()[6]) : (d.mm.replace("-", " 年 ") + " 月"),
+    sub: isW ? ("动笔 " + d.onDays + " 天 · 读 " + d.recs.length + " 篇") : ("动笔 " + d.onDays + " 天 · 读 " + d.recs.length + " 篇"),
+    d: d, blocks: blocks
+  };
+}
+
+function d5Render() {
+  var box = $("#d5-body");
+  if (!box) return;
+  var m = d5Build();
+  var head = '<div class="d5card">' +
+    '<div class="d5seal">' + m.seal + "</div>" +
+    '<div class="d5ph">' + m.range + "</div>" +
+    '<div class="d5pt">' + m.title + "</div>" +
+    '<div class="d5pw">' + esc(m.sub) + "</div>";
+
+  var body = m.blocks.map(function (b) {
+    if (b.t === "h") return '<div class="d5sh">' + esc(b.s) + "</div>";
+    if (b.t === "p") return '<div class="d5sb">' + esc(b.s) + "</div>";
+    if (b.t === "row") return '<div class="d5row"><span>' + esc(b.k) + "</span><b>" + esc(b.v) + "</b></div>";
+    if (b.t === "quote") return '<div class="d5quote">' + esc(b.s) + "</div>";
+    if (b.t === "enc") return '<div class="d5enc">' + esc(b.s) + "</div>";
+    if (b.t === "grid") return '<div class="d5grid">' + b.list.map(function (x) {
+      var cls = "d5day" + (x.today ? " today" : "");
+      return '<div class="' + cls + '"><b>' + x.wd + "</b><span>" + x.dt + "</span>" +
+        '<i class="' + (x.read ? "on" : "") + '"></i><i class="' + (x.sent ? "on" : "") + '"></i><i class="' + (x.vocab ? "on" : "") + '"></i></div>';
+    }).join("") + "</div>";
+    if (b.t === "promise") {
+      return '<div class="d5prom" id="d5-prom">' +
+        '<div class="d5chips">' + b.opts.map(function (o) {
+          return '<span class="d5chip' + (b.cur === o ? " on" : "") + '" data-p="' + o + '">' + o + "</span>";
+        }).join("") + "</div>" +
+        '<div class="d5row2"><input id="d5-in" maxlength="40" placeholder="也可以自己写一句，只留一件小事" value="' + esc(b.cur) + '"><button class="d5btn" id="d5-save">记下</button></div>' +
+        (b.cur ? '<div class="d5cur">就这一件：' + esc(b.cur) + "</div>" : '<div class="d5cur off">还没定，留白也行。</div>') +
+        "</div>";
+    }
+    if (b.t === "foot") return '<div class="d5foot">' + esc(b.s) + "</div>";
+    return "";
+  }).join("");
+
+  box.innerHTML = head + body + "</div>";
+  d5Bind();
+  var tag = $("#d5-tag");
+  if (tag) tag.textContent = m.mode === "week" ? (m.d.onDays + " / 7 天") : (m.d.onDays + " 天");
+}
+
+function d5Bind() {
+  var prom = $("#d5-prom");
+  if (!prom) return;
+  prom.addEventListener("click", function (e) {
+    var c = e.target.closest(".d5chip");
+    if (c) {
+      var cur = d5PromiseGet(), t = c.dataset.p;
+      DATA.dPromise = { k: d5Key(), t: cur === t ? "" : t };
+      save(); d5Render(); return;
+    }
+    if (e.target.closest("#d5-save")) {
+      var v = $("#d5-in").value.trim();
+      DATA.dPromise = { k: d5Key(), t: v };
+      save(); d5Render(); toast(v ? "记下了：就这一件" : "留白了");
+    }
+  });
+}
+
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("[data-d5seg]");
+  if (!b) return;
+  D5SEL = b.dataset.d5seg;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-d5seg]"), function (x) {
+    x.classList.toggle("on", x.dataset.d5seg === D5SEL);
+  });
+  d5Render();
+});
+
+function d5CopyText(t, ok) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(function () { toast(ok); }).catch(function () { d5Fallback(t, ok); });
+  } else d5Fallback(t, ok);
+}
+function d5Fallback(t, ok) {
+  var ta = document.createElement("textarea");
+  ta.value = t;
+  ta.style.cssText = "position:fixed;left:-9999px;top:0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); toast(ok); } catch (e) { toast("复制没成功，长按文字手动选一下"); }
+  ta.remove();
+}
+
+function d5Text() {
+  var m = d5Build(), L = [];
+  L.push("《" + m.title + "》");
+  L.push(m.range + "　·　" + m.sub);
+  m.blocks.forEach(function (b) {
+    if (b.t === "h") { L.push(""); L.push("【" + b.s + "】"); }
+    else if (b.t === "p") L.push(b.s);
+    else if (b.t === "row") L.push(b.k + "：" + b.v);
+    else if (b.t === "quote") L.push(b.s);
+    else if (b.t === "enc") L.push(b.s);
+    else if (b.t === "grid") L.push(b.list.map(function (x) {
+      return x.wd + (x.on || x.read || x.sent || x.vocab ? "·" : "○");
+    }).join(" "));
+    else if (b.t === "promise") L.push(b.cur ? "就这一件：" + b.cur : "还没定，留白也行。");
+  });
+  L.push("");
+  L.push("—— 阅迹 · 外刊精读台");
+  return L.join("\n");
+}
+
+function d5Canvas() {
+  var m = d5Build();
+  var W = 750, PAD = 56, IW = W - PAD * 2;
+  var SANS = '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  var SERIF = '"Songti SC","STSong","SimSun",Georgia,serif';
+  var INK = "#2C2A26", SOFT = "#5C574E", MUT = "#948D80", GREEN = "#3F6B53", GOLD = "#BE8A3E";
+
+  var cv = document.createElement("canvas");
+  var g0 = cv.getContext("2d");
+  function wrap(text, font, maxW) {
+    g0.font = font;
+    var out = [], cur = "";
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (ch === "\n") { out.push(cur); cur = ""; continue; }
+      var t = cur + ch;
+      if (g0.measureText(t).width > maxW && cur) { out.push(cur); cur = ch; }
+      else cur = t;
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+
+  var items = [], y = 0;
+  function push(o) { items.push(o); y += o.h; }
+
+  push({ type: "space", h: 52 });
+  push({ type: "title", h: 46 });
+  push({ type: "range", h: 34 });
+  push({ type: "hr", h: 22 });
+
+  m.blocks.forEach(function (b) {
+    if (b.t === "h") push({ type: "h", text: b.s, h: 34 });
+    else if (b.t === "p") {
+      var ls = wrap(b.s, "14.5px " + SANS, IW - 6);
+      push({ type: "lines", lines: ls, h: ls.length * 26 + 6 });
+    } else if (b.t === "row") push({ type: "row", k: b.k, v: b.v, h: 30 });
+    else if (b.t === "quote") {
+      var qs = wrap(b.s, "14.5px " + SERIF, IW - 30);
+      push({ type: "quote", lines: qs, h: qs.length * 25 + 18 });
+    } else if (b.t === "enc") {
+      var es = wrap(b.s, "15px " + SERIF, IW - 26);
+      push({ type: "enc", lines: es, h: es.length * 26 + 20 });
+    } else if (b.t === "grid") push({ type: "grid", h: 76 });
+    else if (b.t === "promise") {
+      var ps = wrap(b.cur ? "就这一件：" + b.cur : "还没定，留白也行。", "13.5px " + SERIF, IW - 8);
+      push({ type: "promise", lines: ps, h: ps.length * 24 + 12 });
+    } else if (b.t === "foot") push({ type: "foot", text: b.s, h: 46 });
+  });
+  push({ type: "space", h: 34 });
+
+  var H = Math.ceil(y);
+  cv.width = W; cv.height = H;
+  var c = cv.getContext("2d");
+  c.fillStyle = "#FCFBF7"; c.fillRect(0, 0, W, H);
+  /* 方格纸 */
+  c.strokeStyle = "rgba(180,172,150,.13)"; c.lineWidth = 1;
+  for (var yy = 0; yy < H; yy += 26) { c.beginPath(); c.moveTo(0, yy); c.lineTo(W, yy); c.stroke(); }
+  for (var xx = 0; xx < W; xx += 26) { c.beginPath(); c.moveTo(xx, 0); c.lineTo(xx, H); c.stroke(); }
+
+  /* 和纸胶带三条 */
+  function tape(x, y2, rot, col) {
+    c.save(); c.translate(x, y2); c.rotate(rot);
+    c.fillStyle = col; c.fillRect(-44, -9, 88, 18);
+    c.restore();
+  }
+  tape(110, 10, -0.05, "rgba(247,232,241,.92)");
+  tape(W - 110, 10, 0.05, "rgba(230,246,236,.92)");
+  tape(W / 2, 6, 0.01, "rgba(230,240,253,.85)");
+
+  /* 印章 */
+  c.save();
+  c.translate(W - PAD - 8, 76); c.rotate(-0.1);
+  c.strokeStyle = "rgba(180,86,106,.9)"; c.lineWidth = 3;
+  c.strokeRect(-45, -45, 90, 90);
+  c.fillStyle = "rgba(180,86,106,.9)";
+  c.font = "600 30px " + SERIF; c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillText(m.seal, 0, 2);
+  c.restore(); c.textAlign = "left"; c.textBaseline = "alphabetic";
+
+  var cy = 0;
+  items.forEach(function (it) {
+    if (it.type === "title") {
+      c.fillStyle = INK; c.font = "600 27px " + SERIF;
+      c.fillText("《" + m.title + "》", PAD, cy + 34);
+    } else if (it.type === "range") {
+      c.fillStyle = MUT; c.font = "13px " + SANS;
+      c.fillText(m.range, PAD, cy + 14);
+      c.fillStyle = SOFT; c.font = "12.5px " + SANS;
+      c.fillText(m.sub, PAD, cy + 34);
+    } else if (it.type === "hr") {
+      c.strokeStyle = "#DCD8CB"; c.lineWidth = 1.6; c.setLineDash([6, 6]);
+      c.beginPath(); c.moveTo(PAD, cy + it.h / 2); c.lineTo(W - PAD, cy + it.h / 2); c.stroke();
+      c.setLineDash([]);
+    } else if (it.type === "h") {
+      c.fillStyle = GOLD; c.font = "600 12px " + SANS;
+      c.fillText(it.text, PAD, cy + 22);
+      c.strokeStyle = "#EDE6D4"; c.lineWidth = 1;
+      var tw = c.measureText(it.text).width;
+      c.beginPath(); c.moveTo(PAD + tw + 10, cy + 18); c.lineTo(W - PAD, cy + 18); c.stroke();
+    } else if (it.type === "lines") {
+      c.fillStyle = SOFT; c.font = "14.5px " + SANS;
+      it.lines.forEach(function (ln, i) { c.fillText(ln, PAD + 3, cy + 20 + i * 26); });
+    } else if (it.type === "row") {
+      c.fillStyle = MUT; c.font = "13px " + SANS;
+      c.fillText(it.k, PAD + 3, cy + 20);
+      c.fillStyle = GREEN; c.font = "600 13px " + SANS; c.textAlign = "right";
+      c.fillText(it.v, W - PAD, cy + 20); c.textAlign = "left";
+    } else if (it.type === "quote") {
+      c.fillStyle = "#F7F1F4"; c.fillRect(PAD, cy + 4, IW, it.h - 10);
+      c.fillStyle = "#C58BA0"; c.fillRect(PAD, cy + 4, 3, it.h - 10);
+      c.fillStyle = "#4A423E"; c.font = "14.5px " + SERIF;
+      it.lines.forEach(function (ln, i) { c.fillText(ln, PAD + 14, cy + 26 + i * 25); });
+    } else if (it.type === "enc") {
+      c.fillStyle = "#2F2B27"; c.font = "15px " + SERIF;
+      it.lines.forEach(function (ln, i) { c.fillText(ln, PAD + 12, cy + 26 + i * 26); });
+      c.fillStyle = "rgba(63,107,83,.35)"; c.fillRect(PAD, cy + 10, 2.5, it.h - 26);
+    } else if (it.type === "grid") {
+      var cols = 7, cw = IW / cols;
+      m.d.list.forEach(function (x, i) {
+        var bx = PAD + i * cw, by = cy + 10;
+        c.fillStyle = x.read || x.sent || x.vocab || x.quiz ? "#E6F6EC" : "#FFFFFF";
+        c.strokeStyle = "#E3DCCC"; c.lineWidth = 1;
+        c.beginPath();
+        c.roundRect ? c.roundRect(bx + 3, by, cw - 6, 56, 8) : c.rect(bx + 3, by, cw - 6, 56);
+        c.fill(); c.stroke();
+        c.fillStyle = "#8B8478"; c.font = "10.5px " + SANS; c.textAlign = "center";
+        c.fillText(x.wd, bx + cw / 2, by + 17);
+        c.fillText(String(x.dt), bx + cw / 2, by + 31);
+        var dots = [x.read, x.sent, x.vocab];
+        dots.forEach(function (on, k) {
+          c.beginPath();
+          c.arc(bx + cw / 2 - 8 + k * 8, by + 44, 2.6, 0, Math.PI * 2);
+          c.fillStyle = on ? (k === 0 ? "#3F6B53" : k === 1 ? "#C58BA0" : "#6AA0C8") : "#E3DCCC";
+          c.fill();
+        });
+        c.textAlign = "left";
+      });
+    } else if (it.type === "promise") {
+      c.fillStyle = "#FBF6F1"; c.fillRect(PAD, cy + 2, IW, it.h - 6);
+      c.fillStyle = "#3A332E"; c.font = "13.5px " + SERIF;
+      it.lines.forEach(function (ln, i) { c.fillText(ln, PAD + 14, cy + 24 + i * 24); });
+    } else if (it.type === "foot") {
+      c.fillStyle = "#A39B8E"; c.font = "11.5px " + SANS;
+      c.fillText(it.text, PAD, cy + 30);
+    }
+    cy += it.h;
+  });
+
+  c.strokeStyle = "rgba(226,220,204,.85)"; c.lineWidth = 1.6;
+  c.strokeRect(PAD - 20, 40, W - (PAD - 20) * 2, H - 74);
+  return cv;
+}
+
+document.addEventListener("click", function (e) {
+  if (e.target.closest("#d5-copy")) { d5CopyText(d5Text(), "手帐已复制"); return; }
+  if (e.target.closest("#d5-png")) {
+    try {
+      var cv = d5Canvas();
+      cv.toBlob(function (b) {
+        if (!b) { toast("导出没成功，换成手机截屏吧"); return; }
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(b);
+        a.download = "阅迹-手帐-" + today() + ".png";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+        toast("手帐长图已保存");
+      }, "image/png");
+    } catch (err) { toast("导出出错了，先用截屏"); }
+  }
+});
+
 function renderMine(){
   renderQuizStats();
   $("#st-art").textContent = DATA.articles.length;
   $("#st-rec").textContent = DATA.records.length;
   $("#st-vocab").textContent = DATA.vocab.length;
   renderWeek();
+  d5Render();
 
   var recs = DATA.records.slice().sort(function(x,y){ return y.ts - x.ts; }).slice(0, 12);
   var box = $("#reclist");
