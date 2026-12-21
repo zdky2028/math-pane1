@@ -52,8 +52,28 @@ h3.ct::before{content:"";width:4px;height:14px;border-radius:2px;background:var(
 .chs{margin:22px 2px 10px;display:flex;align-items:center;gap:9px}
 .chs .no{width:26px;height:26px;border-radius:8px;background:var(--green);color:#fff;font-size:13px;
   display:grid;place-items:center;flex:0 0 auto;font-weight:600}
-.chs .tx{font-family:"Songti SC","Noto Serif SC",Georgia,serif;font-size:17px;font-weight:600;line-height:1.3}
+.chs .tx{font-family:"Songti SC","Noto Serif SC",Georgia,serif;font-size:17px;font-weight:600;line-height:1.3;flex:1;min-width:0}
 .chs .tx small{display:block;font-family:inherit;font-size:11px;color:var(--mut);font-weight:400;letter-spacing:.3px}
+.chs .src{flex:0 0 auto;font-size:10px;color:var(--green);background:#EFF4EF;border:1px solid #DCE6DC;
+  border-radius:999px;padding:2px 8px;letter-spacing:.2px;white-space:nowrap}
+
+/* 教材地图 */
+.bk{}
+.bk .row{display:flex;gap:9px;padding:8px 0;border-bottom:1px dashed var(--line2);font-size:13px;line-height:1.65}
+.bk .row:last-child{border-bottom:none}
+.bk .cn{flex:0 0 auto;width:22px;height:22px;border-radius:6px;background:#F2EEE4;color:#7A7261;
+  font-size:11px;display:grid;place-items:center;margin-top:2px;font-weight:600}
+.bk .row.hot .cn{background:var(--green);color:#fff}
+.bk .row.hot{color:var(--ink)}
+.bk .row.cut{opacity:.55}
+.bk .row.cut .cn{background:#F3F1EC;color:#A29A8C;text-decoration:line-through}
+.bk .bt{flex:1;min-width:0;color:var(--ink2)}
+.bk .bt b{color:var(--ink);display:block}
+.bk .bt .bd{display:block;font-size:11.5px;color:var(--mut);line-height:1.55;margin-top:1px}
+.bk .tag{flex:0 0 auto;font-size:10px;padding:1px 6px;border-radius:999px;height:17px;line-height:15px;align-self:flex-start;margin-top:3px;white-space:nowrap}
+.tag.core{background:#EFF5F1;border:1px solid #D8E6DD;color:var(--green)}
+.tag.app{background:#FCF1E6;border:1px solid #F0DCC5;color:#96602C}
+.tag.no{background:#F3F1EC;border:1px solid #E7E2D6;color:#A29A8C}
 
 /* 一句话本质 */
 .ess{background:#EFF4EF;border:1px solid #DCE6DC;border-left:3px solid var(--green);
@@ -140,8 +160,28 @@ h3.ct::before{content:"";width:4px;height:14px;border-radius:2px;background:var(
   <p class="tx" style="margin-top:13px">剩下的水压图、调节、阀权度，都是把这三问<b>画出来</b>或者<b>改一改</b>。所以这门课的地基，就三块。</p>
 </div>
 
+<!-- 教材地图 -->
+<div class="chs"><div class="no">书</div><div class="tx">你手上这本是什么<small>付祥钊、肖益民 · 第四版 · 中国建筑工业出版社</small></div></div>
+
+<div class="card bk">
+  <p class="muted" style="margin-bottom:9px">8 章 341 页。别一章章啃——先知道哪几章在讲<b>原理</b>，哪几章是拿原理去<b>算例子</b>。</p>
+
+  <div class="row"><div class="cn">1</div><div class="bt"><b>绪论</b><span class="bd">管网是什么、为什么要研究它</span></div><span class="tag app">翻一遍</span></div>
+  <div class="row"><div class="cn">2</div><div class="bt"><b>功能与构成</b><span class="bd">管网由哪些部件组成、怎么分类</span></div><span class="tag app">概念</span></div>
+  <div class="row hot"><div class="cn">3</div><div class="bt"><b>管流水力特性与枝状管网水力分析</b><span class="bd">阻力、S、串并联 —— <b>全书公式的根</b></span></div><span class="tag core">核心</span></div>
+  <div class="row"><div class="cn">4</div><div class="bt"><b>水力计算案例</b><span class="bd">通风 / 燃气 / 供暖 / 供热 / 蒸汽五个实例</span></div><span class="tag app">应用</span></div>
+  <div class="row hot"><div class="cn">5</div><div class="bt"><b>泵、风机的原理与性能</b><span class="bd">欧拉方程、性能曲线、相似律</span></div><span class="tag core">核心</span></div>
+  <div class="row hot"><div class="cn">6</div><div class="bt"><b>动力和调节装置匹配</b><span class="bd">工作点、泵的选配、调节阀与阀权度</span></div><span class="tag core">核心</span></div>
+  <div class="row hot"><div class="cn">7</div><div class="bt"><b>水力工况分析与调节</b><span class="bd">水压图、水力稳定性、调节</span></div><span class="tag core">核心</span></div>
+  <div class="row cut"><div class="cn">8</div><div class="bt"><b>环状管网</b><span class="bd">矩阵方程、角联稳定性 —— 你老师说这章不考</span></div><span class="tag no">不考</span></div>
+</div>
+
+<div class="card tint">
+  <p class="tx" style="margin:0">第 3 章是地基，第 5–7 章是三种"往上盖"的方式：<b>泵怎么给劲（5）→ 泵怎么配管网和阀（6）→ 配上之后整个系统压力长什么样、怎么调（7）</b>。第 4 章只是第 3 章的应用练习。</p>
+</div>
+
 <!-- 1 -->
-<div class="chs"><div class="no">1</div><div class="tx">水为什么越走越没劲<small>阻力：沿程 / 局部</small></div></div>
+<div class="chs"><div class="no">1</div><div class="tx">水为什么越走越没劲<small>阻力：沿程 / 局部</small></div><span class="src">教材 3.1–3.2</span></div>
 
 <div class="card">
   <div class="ess">水在管里流，<b>贴着管壁那一层几乎不动</b>，中间跑得快，两层互相磨——磨出来的就是阻力，压力变成热散掉了。</div>
@@ -166,7 +206,7 @@ h3.ct::before{content:"";width:4px;height:14px;border-radius:2px;background:var(
 </div>
 
 <!-- 2 -->
-<div class="chs"><div class="no">2</div><div class="tx">把一切打包成一个数<small>阻力数 S 与管网特性</small></div></div>
+<div class="chs"><div class="no">2</div><div class="tx">把一切打包成一个数<small>阻力数 S 与管网特性</small></div><span class="src">教材 3.2、3.4</span></div>
 
 <div class="card">
   <div class="ess">把公式里所有<b>跟管子有关的东西</b>揉成一个系数 S，阻力就只剩一句话：<b>ΔP = S · Q²</b>。</div>
@@ -192,7 +232,7 @@ h3.ct::before{content:"";width:4px;height:14px;border-radius:2px;background:var(
 </div>
 
 <!-- 3 -->
-<div class="chs"><div class="no">3</div><div class="tx">管子接起来会怎样<small>串联与并联 —— 全课的心脏</small></div></div>
+<div class="chs"><div class="no">3</div><div class="tx">管子接起来会怎样<small>串联与并联 —— 全课的心脏</small></div><span class="src">教材 3.4</span></div>
 
 <div class="card">
   <div class="ess">串联看的是<b>流量相同</b>，并联看的是<b>压差相同</b>。所有公式都是从这两句话推出来的，不用背。</div>
@@ -232,7 +272,7 @@ h3.ct::before{content:"";width:4px;height:14px;border-radius:2px;background:var(
 </div>
 
 <!-- 4 -->
-<div class="chs"><div class="no">4</div><div class="tx">泵和管网谁说了算<small>工作点与调节</small></div></div>
+<div class="chs"><div class="no">4</div><div class="tx">泵和管网谁说了算<small>工作点与调节</small></div><span class="src">教材 5.5–5.6、6.1</span></div>
 
 <div class="card">
   <div class="ess">管网说"我要这么多"，泵说"我最多能给这么多"，<b>两条曲线的交点</b>，才是真正跑起来的那个状态。</div>
@@ -259,7 +299,7 @@ h3.ct::before{content:"";width:4px;height:14px;border-radius:2px;background:var(
 </div>
 
 <!-- 5 -->
-<div class="chs"><div class="no">5</div><div class="tx">把压力画出来<small>水压图 —— 画图题的送分点</small></div></div>
+<div class="chs"><div class="no">5</div><div class="tx">把压力画出来<small>水压图 —— 画图题的送分点</small></div><span class="src">教材 7.1</span></div>
 
 <div class="card">
   <div class="ess">横轴是沿管路走的距离，纵轴是<b>水头（m）</b>。整张图就两条线加四个标注。</div>
@@ -285,7 +325,7 @@ h3.ct::before{content:"";width:4px;height:14px;border-radius:2px;background:var(
 </div>
 
 <!-- 6 -->
-<div class="chs"><div class="no">6</div><div class="tx">想调流量，凭什么调得动<small>阀权度</small></div></div>
+<div class="chs"><div class="no">6</div><div class="tx">想调流量，凭什么调得动<small>阀权度</small></div><span class="src">教材 6.4–6.5</span></div>
 
 <div class="card">
   <div class="ess">阀门能不能"说了算"，看它在整条支路的阻力里<b>占多大份</b>。这个比例就是阀权度。</div>
