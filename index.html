@@ -128,7 +128,10 @@ header{position:sticky;top:0;z-index:100;background:rgba(5,8,17,.82);
 .ch{display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:8px;cursor:pointer;
   font-size:13.2px;color:var(--ink2);transition:.15s;user-select:none}
 .ch:hover{background:rgba(255,255,255,.045);color:#fff}
-.ch .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch .nm{flex:1;min-width:0;display:flex;align-items:center;gap:5px;overflow:hidden}
+.ch .nmt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch .kpd{flex:none;font-style:normal;font-size:10px;line-height:1.4;color:var(--ink3);
+  font-variant-numeric:tabular-nums;letter-spacing:.02em;white-space:nowrap}
 .cno{font-size:9.5px;color:#5f6a83;min-width:15px;font-variant-numeric:tabular-nums}
 .ch.on .cno{color:var(--blue)}
 .ch.on{background:rgba(110,168,255,.12);color:#fff}
@@ -510,6 +513,7 @@ header{background:rgba(247,247,245,.94);backdrop-filter:blur(10px);border-bottom
 .khead h3{color:#2C3038;font-weight:650}
 .kmeta{color:#9a968d}
 .ch .hzp{color:#a09b92}
+.ch .kpd{color:#8a9a8c}
 .kmeta .hzp{color:#a09b92}
 .kmeta .stars{color:#C89B5A}
 .abox{border-radius:99px;font-size:10.5px;padding:4px 10px}
@@ -3794,6 +3798,22 @@ function matchKp(k){
   const hay=parts.join(" ").toLowerCase();
   return hay.indexOf(q)>=0;
 }
+/* 讲内进度：本章打过星的知识点数 / 该讲可点的知识点数。
+   默认不计冷宫（❄），展开冷宫时同步算上，保证「分母 = 列表里看到的条数」。
+   一个都没打星时不显示，界面保持干净。 */
+function kpLit(ch){
+  const all=(ch&&ch.kps)||[];
+  if(!all.length)return "";
+  let pool=SHOWCOLD?all:all.filter(function(k){return !k.cold;});
+  if(!pool.length)pool=all;
+  let lit=0;
+  pool.forEach(function(k){
+    const st=S.knowledgeStatus&&S.knowledgeStatus[k.id];
+    if(st&&(Number(st.confidence)||0)>0)lit++;
+  });
+  if(!lit)return "";
+  return '<em class="kpd">'+lit+'/'+pool.length+'</em>';
+}
 function buildTree(){
   const t=$("#treeList");let h="",shown=0;
   curSubs().forEach(sub=>{
@@ -3805,7 +3825,7 @@ function buildTree(){
       const open=(q||ch.id===curCh)?" open":"";
       h+='<div class="ch'+open+'" data-ch="'+ch.id+'"><span class="caret">▶</span>'+
          '<span class="cno">'+String(ch.no).padStart(2,"0")+'</span>'+
-         '<span class="nm">'+esc(ch.name)+'</span>'+
+         '<span class="nm"><span class="nmt">'+esc(ch.name)+'</span>'+kpLit(ch)+'</span>'+
          ((ch.hz&&ch.hz.p)?'<em class="hzp">'+ch.hz.p+'分</em>':'')+
          (n?'<span class="n hot">'+n+'</span>':'<span class="n">'+ch.kps.length+'</span>')+'</div>';
       h+='<div class="kplist">';
