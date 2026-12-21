@@ -228,6 +228,22 @@
   .rec .body span.note{display:block;font-size:13px;color:var(--ink-2);margin-top:8px;}
   .rec .del{border:1px solid var(--line);background:#fff;color:var(--muted);font-size:11.5px;padding:3px 10px;border-radius:8px;cursor:pointer;transition:.15s;}
   .rec .del:hover{color:#B4523A;border-color:#F0D9D2;background:#FCF4F1;}
+  .coachbtn{display:block;margin-top:9px;background:#F7FBF8;border:1px solid #DCEFE2;border-radius:8px;
+    color:var(--green-deep);font-size:11.5px;padding:4px 10px;font-family:inherit;cursor:pointer;}
+  .coachbox{margin-top:9px;padding:11px 12px;background:#FAFAF9;border-radius:10px;border:1px solid var(--line-soft);}
+  .coachbox .crow{padding:7px 0;border-bottom:1px dashed var(--line-soft);}
+  .coachbox .crow:last-child{border-bottom:0;}
+  .coachbox .cn{font-size:12.5px;font-weight:700;color:var(--ink);}
+  .coachbox .cs{color:var(--green-deep);font-weight:700;}
+  .coachbox .ct{font-size:12.5px;line-height:1.75;color:var(--ink-2);margin-top:3px;white-space:pre-wrap;}
+  .coachbox .ctl{font-size:11.5px;line-height:1.8;color:var(--muted);margin-top:8px;}
+  .coachbox .ctl b{color:var(--warn-ink, #96602C);}
+  @media (max-width:520px){
+    .rec{display:block;position:relative;padding:15px 54px 15px 0;}
+    .rec .date{display:flex;align-items:baseline;gap:6px;padding-top:0;margin-bottom:3px;}
+    .rec .date small{display:inline;}
+    .rec > div:last-child{position:absolute;right:0;top:14px;}
+  }
   .empty{color:var(--muted);font-size:12.5px;padding:20px 0;text-align:center;}
 
   /* ===== 清单 ===== */
@@ -529,6 +545,10 @@
   .spark .bar.has{background:var(--green-mid);}
   .sparkwrap{padding-bottom:2px;}
   .sparkfoot{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin:6px 0 5px;}
+  .spark.mon{gap:10px;justify-content:space-between;}
+  .mcol{flex:1;min-width:0;max-width:52px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;}
+  .mcol .mn{font-size:9.5px;color:var(--muted);line-height:1;font-variant-numeric:tabular-nums;}
+  .mcol .bar{flex:0 0 auto;width:100%;}
 
   .sumline{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line-soft);}
   .sumline:last-of-type{border-bottom:none;}
@@ -543,6 +563,21 @@
     background:#FCFCFB;border:1px dashed var(--line);border-radius:11px;}
   .emptybox b{color:var(--ink-2);}
   .copybtn{width:100%;margin-top:12px;}
+
+  /* ===== 粘贴评分预览 ===== */
+  .pv-wrap{margin-top:2px;}
+  .pv-dim{background:#FAFAF9;border-radius:11px;padding:11px 12px;margin-bottom:8px;}
+  .pv-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .pv-name{flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--ink);}
+  .pv-score{flex:0 0 58px;width:58px;text-align:center;font-size:15px;font-weight:700;
+    color:var(--green-deep);border:1px solid var(--line);border-radius:8px;padding:4px 0;
+    background:#fff;font-family:inherit;outline:none;}
+  .pv-score:focus{border-color:var(--green-mid);}
+  .pv-area{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;
+    font-family:inherit;font-size:12.5px;line-height:1.7;color:var(--ink-2);background:#fff;
+    outline:none;resize:vertical;}
+  .pv-area:focus{border-color:var(--green-mid);}
+  .pv-sub{font-size:12px;color:var(--muted);margin:2px 0 5px;letter-spacing:.3px;}
 
   @media print{
     .nav,.btn,.del,.tile .arrow{display:none !important;}
@@ -748,8 +783,17 @@
     <div class="page">
       <div class="page-head">
         <h2>最近一次评分</h2>
-        <p>六项，每项 1–5 分，取自最近一条记录</p>
+        <p>六项，每项 1–10 分，取自最近一条记录</p>
       </div>
+
+      <div class="card" id="pasteCard">
+        <div class="card-h"><span class="ct">粘贴豆包的评分</span><span class="cn">自动识别，不用手敲</span></div>
+        <p class="note" style="margin-bottom:8px;">去豆包那边发完录音、它评完，把整段回复原样粘进来，点「识别」。分数、判断、改法、口头禅次数都会自动填好，确认一下就存成本次记录。</p>
+        <textarea id="pasteIn" class="sinput" rows="6" placeholder="把豆包那段回复整段粘进来，格式乱一点也能认&#10;&#10;例：&#10;吐字清晰 8 分&#10;判断：……&#10;改法：……&#10;口头禅 7 次&#10;下次只改：……"></textarea>
+        <button class="btn" id="btnParse" type="button" style="width:100%;margin-top:10px;">识别并预览</button>
+        <div id="parseBox" style="margin-top:12px;"></div>
+      </div>
+
       <div class="card">
         <div class="score-grid" id="scoreGrid"></div>
         <p class="score-foot"><b>吐字清晰</b>、<b>字音准确</b>、<b>节奏停连</b>是当前三项考察重点。没有记录时全部为空，这是正常的。</p>
@@ -932,6 +976,7 @@
       <div class="sumtabs">
         <button type="button" data-sumtab="day" class="on">今日小结</button>
         <button type="button" data-sumtab="week">本周复盘</button>
+        <button type="button" data-sumtab="month">本月总览</button>
       </div>
 
       <!-- 今日小结 -->
@@ -986,6 +1031,41 @@
         <div class="card">
           <button class="btn ghost copybtn" id="swCopy">复制这周的复盘，存到备忘录</button>
           <p class="note" id="swCopyMsg" style="margin-top:8px;min-height:16px;"></p>
+        </div>
+      </div>
+
+      <!-- 本月总览 -->
+      <div id="sumMonth" hidden>
+        <div class="card">
+          <div class="card-h"><span class="ct" id="smMonth">本月</span><span class="cn" id="smRange"></span></div>
+          <div class="kpis" id="smKpis"></div>
+          <div id="smEmpty"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><span class="ct">六维月均</span><span class="cn" id="smDimHint"></span></div>
+          <div id="smDims"></div>
+          <p class="note" style="margin-top:9px;">箭头是和上个月比。只跟自己的上个月比，不跟标准线比。</p>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><span class="ct">这个月的练习分布</span><span class="cn">按周看</span></div>
+          <div class="sparkwrap"><div class="spark mon" id="smWeeks"></div>
+            <div class="sparkfoot"><span id="smWkA"></span><span id="smWkB"></span></div></div>
+          <p class="note">哪一周断了、哪一周最狠，一眼能看出来。断一周不代表退步，接上就行。</p>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><span class="ct">月度四行</span><span class="cn">写完就收工</span></div>
+          <div class="sumline"><span class="sn">1</span><span class="st"><b>这个月最稳的一项</b><div id="smStable"></div></span></div>
+          <div class="sumline"><span class="sn">2</span><span class="st"><b>这个月最该改的一项</b><div id="smFix"></div></span></div>
+          <div class="sumline"><span class="sn">3</span><span class="st"><b>下个月只动这一件事</b><div id="smNext"></div></span></div>
+          <button class="btn" id="smSave" style="margin-top:12px;">记下这个月</button>
+        </div>
+
+        <div class="card">
+          <button class="btn ghost copybtn" id="smCopy">复制这个月的总结</button>
+          <p class="note" id="smCopyMsg" style="margin-top:8px;min-height:16px;"></p>
         </div>
       </div>
     </div>
@@ -1187,7 +1267,7 @@ const SCORES = [
   { k: 'rhythm',  name: '节奏停连', focus: true  },
   { k: 'pace',    name: '语速控制', focus: false },
   { k: 'breath',  name: '气息音量', focus: false },
-  { k: 'natural', name: '自然度',   focus: false }
+  { k: 'appeal',  name: '感染力',   focus: false }
 ];
 const LIST_A = [
   { id: 'a1', text: '平翘舌不混：zh/z、ch/c、sh/s（“是”不读成“四”）', tag: '重点', hot: true },
@@ -1228,8 +1308,8 @@ function buildSliders() {
   const box = document.getElementById('sliders');
   box.innerHTML = SCORES.map(item =>
     '<div class="slider-item"><label for="s_' + item.k + '">' + item.name +
-    '<em id="sv_' + item.k + '">3</em></label><input type="range" id="s_' + item.k +
-    '" min="1" max="5" step="1" value="3"></div>'
+    '<em id="sv_' + item.k + '">6</em></label><input type="range" id="s_' + item.k +
+    '" min="1" max="10" step="1" value="6"></div>'
   ).join('');
   SCORES.forEach(item => {
     const input = document.getElementById('s_' + item.k);
@@ -1270,6 +1350,25 @@ document.getElementById('btnReset').addEventListener('click', () => {
 });
 
 /* ===== 记录 ===== */
+function coachHTML(r){
+  const c = r.coach || {};
+  const dims = c.dims || {};
+  let h = '';
+  SCORES.forEach(function(s){
+    const d = dims[s.k];
+    if (!d) return;
+    const sc = (d.score === null || d.score === undefined) ? '' : '<span class="cs">' + d.score + ' 分</span>';
+    h += '<div class="crow"><span class="cn">' + s.name + (sc ? '　' + sc : '') + '</span>';
+    if (d.text) h += '<div class="ct">' + pvEsc(d.text) + '</div>';
+    h += '</div>';
+  });
+  if (c.next) h += '<div class="ctl">下次只改　<b>' + pvEsc(c.next) + '</b></div>';
+  if (c.timeline && c.timeline.length){
+    h += '<div class="ctl">时间轴　' + c.timeline.map(pvEsc).join('　·　') + '</div>';
+  }
+  return h || '<div class="ctl">这条没存评语。</div>';
+}
+
 function renderRecords() {
   const box = document.getElementById('recList');
   if (!S.records.length) {
@@ -1290,16 +1389,32 @@ function renderRecords() {
       .filter(s => (r.scores[s.k] || 0) > 0)
       .map(s => s.name + ' ' + r.scores[s.k]).join('　');
     const ts = recordTime(r.id);
+    const hasCoach = !!(r.coach && r.coach.dims);
+    const cbtn = hasCoach
+      ? '<button class="coachbtn" data-cid="' + r.id + '">看教练评语</button>' +
+        '<div class="coachbox" id="cb_' + r.id + '" hidden>' + coachHTML(r) + '</div>'
+      : '';
     return '<div class="rec">' +
       '<div class="date">' + r.date.slice(5) + '<small>' + r.date.slice(0, 4) + (ts ? ' ' + ts : '') + '</small></div>' +
       '<div class="body"><span class="big">' + avg + '</span>' +
         '<span class="meta">' + durTxt + fTxt + '</span>' +
         '<span class="meta">' + (detail || '未填分') + '</span>' +
         (r.note ? '<span class="note">' + r.note.replace(/</g, '&lt;') + '</span>' : '') +
+        cbtn +
       '</div>' +
       '<div><button class="del" data-id="' + r.id + '">删除</button></div>' +
     '</div>';
   }).join('');
+
+  box.querySelectorAll('.coachbtn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const box2 = document.getElementById('cb_' + btn.dataset.cid);
+      if (!box2) return;
+      const open = !box2.hasAttribute('hidden');
+      if (open){ box2.setAttribute('hidden', ''); btn.textContent = '看教练评语'; }
+      else { box2.removeAttribute('hidden'); btn.textContent = '收起评语'; }
+    });
+  });
   box.querySelectorAll('.del').forEach(btn => {
     btn.addEventListener('click', () => {
       S.records = S.records.filter(r => r.id !== parseInt(btn.dataset.id, 10));
@@ -1318,6 +1433,185 @@ function renderScore() {
       '</span><span class="v' + cls + '">' + v + '</span></div>';
   }).join('');
 }
+
+/* ===== 粘贴豆包评分：解析 → 预览 → 入库 ===== */
+const PV_ALIAS = [
+  ['clear',  ['吐字清晰', '吐字', '口齿', '咬字']],
+  ['sound',  ['字音准确', '字音', '读音', '发音']],
+  ['rhythm', ['节奏停连', '节奏', '停连', '断句']],
+  ['pace',   ['语速控制', '语速', '讲话速度']],
+  ['breath', ['气息音量', '气息', '音量', '底气']],
+  ['appeal', ['感染力', '语气起伏', '感情']]
+];
+const PV_CN = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10 };
+const PV_STOP = ['口头禅', '时间轴', '下次只改', '下一次只改', '下周只改', '唯一要改', '只改一件事', '只改一个', '不用夸'];
+
+function normText(t){
+  let s = String(t || '');
+  s = s.replace(/\*\*/g, '').replace(/[#>`~]/g, '').replace(/[【】]/g, ' ');
+  s = s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+  // 中文数字：先十位，再个位
+  s = s.replace(/十([一二三四五六七八九])/g, (m, d) => '1' + (PV_CN[d] || ''));
+  s = s.replace(/十(?=\s*(分|次))/, '10');
+  s = s.replace(/([一二三四五六七八九])\s*(分|次)/g, (m, d, u) => (PV_CN[d] || d) + u);
+  return s;
+}
+
+function pickScore(seg){
+  let m = seg.match(/(\d{1,2})\s*(?:\/\s*10|分)/);
+  if (m){ const v = parseInt(m[1], 10); if (v >= 1 && v <= 10) return v; }
+  m = seg.match(/(?:^|[^\d])(\d{1,2})(?![\d])/);
+  if (m){ const v = parseInt(m[1], 10); if (v >= 1 && v <= 10) return v; }
+  return null;
+}
+
+function parseReview(raw){
+  const text = normText(raw);
+  const lines = text.split(/\n/).map(x => x.trim()).filter(Boolean);
+  const blocks = [];
+
+  PV_ALIAS.forEach(function(pair){
+    const k = pair[0], names = pair[1];
+    for (let i = 0; i < lines.length; i++){
+      const nm = names.find(function(n){ return lines[i].indexOf(n) >= 0; });
+      if (nm){ blocks.push({ k: k, i: i, nm: nm }); break; }
+    }
+  });
+  blocks.sort(function(a, b){ return a.i - b.i; });
+
+  const out = { dims: {}, filler: null, next: '', timeline: [], raw: String(raw || '').trim() };
+
+  blocks.forEach(function(b, idx){
+    const end = (idx + 1 < blocks.length) ? blocks[idx + 1].i : lines.length;
+    const segLines = [];
+    for (let i = b.i; i < end; i++){
+      const l = lines[i];
+      if (i > b.i && PV_STOP.some(function(s){ return l.indexOf(s) >= 0; })) break;
+      if (i > b.i && /^(换气|收尾)[:：]/.test(l)) break;
+      segLines.push(l);
+    }
+
+    let head = (segLines[0] || '').replace(b.nm, ' ');
+    head = head.replace(/\d{1,2}\s*\/\s*10/g, ' ')
+               .replace(/\d{1,2}\s*分/g, ' ')
+               .replace(/^\s*\d{1,3}[.、)]\s*/, '')
+               .replace(/^[\s:：\-–—·]+/, '');
+
+    let sc = pickScore(head);
+    if (sc === null) sc = pickScore(segLines.join('\n'));
+
+    const txt = [head].concat(segLines.slice(1)).map(function(l){
+      return l.replace(/^\s*\d{1,3}[.、)]\s*/, '')
+              .replace(/^[\s:：\-–—·]+/, '')
+              .trim();
+    }).filter(function(l){
+      return l && l !== '分' && !/^\d{1,2}$/.test(l);
+    }).join('\n');
+
+    out.dims[b.k] = { score: sc, text: txt };
+  });
+
+  const m = text.match(/口头禅[^\d\n]{0,14}(\d{1,2})\s*次/);
+  if (m) out.filler = parseInt(m[1], 10);
+
+  const nextKeys = ['下次只改', '下一次只改', '下周只改', '唯一要改', '只改一件事', '只改一个'];
+  for (let i = 0; i < lines.length; i++){
+    const hit = nextKeys.find(function(kk){ return lines[i].indexOf(kk) >= 0; });
+    if (hit){
+      let rest = lines[i].slice(lines[i].indexOf(hit) + hit.length);
+      rest = rest.replace(/^(的是|是|为|就|只|要)[\s:：]*/, '')
+                 .replace(/^[\s:：\-–—]+/, '')
+                 .trim();
+      if (!rest && i + 1 < lines.length) rest = lines[i + 1].trim();
+      if (rest) out.next = rest;
+      break;
+    }
+  }
+
+  const ti = lines.findIndex(function(l){ return l.indexOf('时间轴') >= 0; });
+  if (ti >= 0){
+    for (let i = ti + 1; i < Math.min(ti + 8, lines.length); i++){
+      const l = lines[i];
+      if (/^[-–—·•*\d]/.test(l) || /\d{1,2}\s*[:：分]\s*\d{0,2}/.test(l)){
+        const clean = l.replace(/^[-–—·•*]+\s*/, '').trim();
+        if (clean && clean.length > 2) out.timeline.push(clean);
+      } else if (out.timeline.length) break;
+    }
+  }
+  return out;
+}
+
+function pvEsc(s){
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function renderParse(res){
+  const box = document.getElementById('parseBox');
+  const got = SCORES.filter(function(s){ return res.dims[s.k]; });
+  if (!got.length){
+    box.innerHTML = '<div class="emptybox">没认出六个维度。豆包那段回复里可能没出现「吐字清晰」「语速控制」这样的词。<br>把它的原话整段粘进来就行，格式不用整理。</div>';
+    return;
+  }
+  let h = '<div class="pv-wrap">';
+  SCORES.forEach(function(s){
+    const d = res.dims[s.k] || {};
+    const sc = (d.score === null || d.score === undefined) ? '' : d.score;
+    h += '<div class="pv-dim" data-k="' + s.k + '">' +
+      '<div class="pv-top"><span class="pv-name">' + s.name + '</span>' +
+      '<input class="pv-score" type="number" inputmode="numeric" min="1" max="10" placeholder="—" value="' + sc + '"></div>' +
+      '<textarea class="pv-area" rows="2" placeholder="判断 / 改法（可以自己改）">' + pvEsc(d.text) + '</textarea>' +
+      '</div>';
+  });
+  h += '<div class="pv-dim" style="background:#F6FBF7;">' +
+    '<div class="pv-top"><span class="pv-name">口头禅次数</span>' +
+    '<input class="pv-score" id="pvFiller" type="number" inputmode="numeric" min="0" style="color:#96602C;" placeholder="—" value="' + (res.filler === null ? '' : res.filler) + '"></div>' +
+    '<div class="pv-sub">下次只改这一件</div>' +
+    '<textarea class="sinput" id="pvNext" rows="2" placeholder="下次只改一件事">' + pvEsc(res.next) + '</textarea>' +
+    '</div>';
+  if (res.timeline.length){
+    h += '<div style="margin:8px 2px 2px;font-size:12px;line-height:1.8;color:var(--muted);"><b style="color:var(--ink-2);">时间轴</b>　' +
+      res.timeline.map(pvEsc).join('　·　') + '</div>';
+  }
+  h += '<button class="btn" id="btnPvSave" type="button" style="width:100%;margin-top:10px;">确认，存进练习记录</button>';
+  h += '<div class="tips" id="pvMsg" style="margin-top:6px;min-height:16px;"></div></div>';
+  box.innerHTML = h;
+
+  document.getElementById('btnPvSave').addEventListener('click', function(){
+    const scores = {}, dims = {};
+    document.querySelectorAll('.pv-dim[data-k]').forEach(function(el){
+      const k = el.dataset.k;
+      const v = parseInt(el.querySelector('.pv-score').value, 10);
+      if (!isNaN(v) && v >= 1 && v <= 10) scores[k] = v;
+      dims[k] = { score: isNaN(v) ? null : v, text: el.querySelector('.pv-area').value.trim() };
+    });
+    const fv = parseInt(document.getElementById('pvFiller').value, 10);
+    const next = document.getElementById('pvNext').value.trim();
+    S.records.push({
+      id: Date.now(),
+      date: todayISO(),
+      dur: null,
+      filler: isNaN(fv) ? null : fv,
+      note: next,
+      scores: scores,
+      coach: { dims: dims, next: next, timeline: res.timeline.slice(), raw: res.raw.slice(0, 4000) }
+    });
+    save();
+    renderAll();
+    const msg = document.getElementById('pvMsg');
+    if (msg){ msg.textContent = '已存进练习记录。'; msg.style.color = 'var(--green-deep)'; }
+    document.getElementById('pasteIn').value = '';
+    setTimeout(function(){ document.getElementById('parseBox').innerHTML = ''; }, 1800);
+  });
+}
+
+document.getElementById('btnParse').addEventListener('click', function(){
+  const raw = document.getElementById('pasteIn').value.trim();
+  if (!raw){ alert('先把豆包那段回复粘进来。'); return; }
+  let res;
+  try { res = parseReview(raw); }
+  catch (e) { res = { dims: {}, filler: null, next: '', timeline: [], raw: raw }; }
+  renderParse(res);
+});
 
 /* ===== 清单 ===== */
 function renderList(boxId, items, dim) {
@@ -1397,7 +1691,7 @@ function parseBlocks(text) {
   const out = [];
   chunks.forEach((chunk, ci) => {
     const rec = { scores: {} };
-    SCORES.forEach(s => { rec.scores[s.k] = 3; });
+    SCORES.forEach(s => { rec.scores[s.k] = 6; });
     if (compact && chunk.indexOf('|') > -1) {
       const f = chunk.split('|').map(s => s.trim());
       rec.date = f[0] || todayISO();
@@ -1406,7 +1700,7 @@ function parseBlocks(text) {
       const nums = (f[3] || '').match(/\d+/g) || [];
       SCORES.forEach((s, i) => {
         const val = parseInt(nums[i], 10);
-        rec.scores[s.k] = (val >= 1 && val <= 5) ? val : 3;
+        rec.scores[s.k] = (val >= 1 && val <= 10) ? val : 6;
       });
       rec.note = (f[4] && f[4] !== '-' && f[4] !== '—') ? f[4] : '';
       const seg = rec.date.split('-');
@@ -1438,7 +1732,7 @@ function parseBlocks(text) {
         const nums = v.match(/\d+/g) || [];
         SCORES.forEach((s, i) => {
           const val = parseInt(nums[i], 10);
-          rec.scores[s.k] = (val >= 1 && val <= 5) ? val : 3;
+          rec.scores[s.k] = (val >= 1 && val <= 10) ? val : 6;
         });
       } else if (k === '备注') {
         rec.note = (v === '-' || v === '—') ? '' : v;
@@ -1900,8 +2194,8 @@ const COACH_DIMS = [
 ];
 /* 档案里可能出现的全部维度（含旧记录的气息/自然度） */
 const ALL_DIMS = SCORES.concat([
-  { k: 'fillerScore', name: '口头禅' },
-  { k: 'appeal',      name: '感染力' }
+  { k: 'natural',     name: '自然度' },
+  { k: 'fillerScore', name: '口头禅' }
 ]);
 
 function buildCoachGrid() {
@@ -2224,19 +2518,15 @@ function buildScorePrompt(withDur){
   let t = '【听这段演讲录音，只评声音】\n\n';
   t += '日期 ' + todayISO() + (durText ? '　时长 ' + durText : '') + (topic ? '　题目「' + topic + '」' : '') + '\n';
   t += '这是我第 ' + nth + ' 次练习' + lastLine + '\n\n';
-  t += '不要猜我稿子写了什么，只根据你听到的声音评。\n\n';
-  t += '按这六项各打 1–10 分，每项一句判断 + 一句具体改法：\n';
-  t += '1 吐字清晰（吞字、尾音吃掉、含糊带过）\n';
-  t += '2 字音准确（读错、方言音、声调偏）\n';
-  t += '3 节奏停连（断句位置、有没有一口气冲到底）\n';
-  t += '4 语速控制（整体快慢、有没有越讲越快）\n';
-  t += '5 口头禅（"就是/然后/那个/嗯"各出现几次，集中在第几分钟）\n';
-  t += '6 感染力（语气有没有起伏，是不是一直平着念）\n\n';
-  t += '另外单独给我：\n';
-  t += '· 时间轴：第几秒卡壳、重复、吞字，最多 5 条\n';
-  t += '· 换气：哪里气不够、哪里抢气、哪里该停没停\n';
-  t += '· 收尾：最后一句有没有抢收、掉音量\n\n';
-  t += '最后只给一条「下次唯一要改的事」。不用夸我，直接说问题。';
+  t += '不要猜我稿子写了什么，只根据你听到的声音评。\n';
+  t += '请严格照下面这个格式回我，六项都要给分数（1–10，10 最好），判断和改法各一句：\n\n';
+  ['吐字清晰', '字音准确', '节奏停连', '语速控制', '气息音量', '感染力'].forEach(function(n){
+    t += n + '：X 分\n判断：……\n改法：……\n\n';
+  });
+  t += '口头禅：共 X 次（"就是/然后/那个/嗯"），集中在第 X 分钟左右\n\n';
+  t += '时间轴：\n- 0:12 ……\n- 1:05 ……\n\n';
+  t += '下次只改：一句话\n\n';
+  t += '不用夸我，直接说问题。';
   return t;
 }
 
@@ -2509,6 +2799,7 @@ document.addEventListener('keydown', e => {
 if (!S.dayNotes) S.dayNotes = {};
 if (!S.sumDone) S.sumDone = {};
 if (!S.weekPlan) S.weekPlan = {};
+if (!S.monthPlan) S.monthPlan = {};
 
 const DIM_ORDER = ['clear','sound','rhythm','pace','fillerScore','appeal','breath','natural'];
 const DIM_NAME = { clear:'吐字清晰', sound:'字音准确', rhythm:'节奏停连', pace:'语速控制',
@@ -2710,9 +3001,114 @@ function setVal(id, v, ph){
   if (document.activeElement !== ta && ta.value !== v) ta.value = v;
 }
 
+/* ---------- 本月总览 ---------- */
+function monthRange(d){
+  const y = d.getFullYear(), m = d.getMonth();
+  return { a: new Date(y, m, 1), b: new Date(y, m + 1, 0), key: y + '-' + pad2(m + 1) };
+}
+
+const MONTH_TIP = {
+  clear: '把字尾咬住，别吞',
+  sound: '容易错的字先单独读三遍',
+  rhythm: '长句前停半拍，别一口气冲完',
+  pace: '开头三十秒刻意放慢',
+  fillerScore: '想不起词就停一秒，别用「就是」填',
+  appeal: '抬头看前方三秒再开口',
+  breath: '每段结尾补一口气',
+  natural: '别背稿，用讲给同学听的语气'
+};
+
+function renderSumMonth(){
+  const now = dateOf(todayISO());
+  const cur = monthRange(now);
+  const pvm = monthRange(new Date(cur.a.getFullYear(), cur.a.getMonth() - 1, 1));
+  const list = recsIn(cur.a, cur.b);
+  const prev = recsIn(pvm.a, pvm.b);
+
+  document.getElementById('smMonth').textContent = (cur.a.getMonth() + 1) + ' 月';
+  document.getElementById('smRange').textContent =
+    isoOf(cur.a).slice(5).replace('-', '/') + ' – ' + isoOf(cur.b).slice(5).replace('-', '/');
+
+  const days = new Set(list.map(r => r.date)).size;
+  const dur = totalDur(list), fil = totalFiller(list);
+  const avg = dimAvg(list), w = weakOf(avg), s = strongOf(avg);
+  const perTime = list.length ? Math.round(dur / list.length / 60) : 0;
+  const isCur = now.getFullYear() === cur.a.getFullYear() && now.getMonth() === cur.a.getMonth();
+  const passed = isCur ? now.getDate() : cur.b.getDate();
+
+  let dayHint;
+  if (!days) dayHint = '这个月还没开口';
+  else if (passed <= 3) dayHint = '才开头';
+  else {
+    const ratio = days / passed;
+    dayHint = ratio >= 0.7 ? '几乎每天都在' : ratio >= 0.4 ? '一半左右，够了' : '断得偏多';
+  }
+
+  document.getElementById('smKpis').innerHTML =
+    '<div class="kpi"><div class="kl">练习天数</div><div class="kv">' + days + '<small>/ ' + passed + ' 天</small></div><div class="kn">' + dayHint + '</div></div>' +
+    '<div class="kpi"><div class="kl">总时长</div><div class="kv">' + fmtMin(dur) + '<small>分钟</small></div><div class="kn">共 ' + list.length + ' 次</div></div>' +
+    '<div class="kpi"><div class="kl">每次平均</div><div class="kv">' + perTime + '<small>分钟</small></div><div class="kn">' + (list.length ? '单次时长' : '还没记录') + '</div></div>' +
+    '<div class="kpi ' + (w ? 'warn' : '') + '"><div class="kl">最弱一项</div><div class="kv" style="font-size:17px;">' +
+      (w ? DIM_NAME[w.k] : '—') + (w ? '<small>' + w.v.toFixed(1) + '</small>' : '') +
+      '</div><div class="kn">' + (w ? '下月只改它' : '还没有评分') + '</div></div>';
+
+  document.getElementById('smEmpty').innerHTML = list.length ? '' :
+    '<div class="emptybox" style="margin-top:12px;">这个月还没有记录。<br><b>先记 2–3 天再来</b>，一次都没开口时这些数字说明不了什么。</div>';
+
+  const hasAny = DIM_ORDER.some(k => avg['n_' + k] > 0);
+  document.getElementById('smDimHint').textContent = hasAny ? '' : '还没有评分';
+  if (!hasAny){
+    document.getElementById('smDims').innerHTML = '<div class="emptybox">这个月还没打过六维分。<br>练完把豆包那段评分粘到「评分」页，这里就有东西看了。</div>';
+  } else {
+    const pvAvg = dimAvg(prev);
+    document.getElementById('smDims').innerHTML = DIM_ORDER.filter(k => avg['n_' + k] > 0).map(k => {
+      const v = avg[k];
+      const isWeak = w && w.k === k;
+      let dd = '<span class="dd"></span>';
+      if (pvAvg['n_' + k] > 0){
+        const d = v - pvAvg[k];
+        if (Math.abs(d) < 0.05) dd = '<span class="dd">持平</span>';
+        else if (d > 0) dd = '<span class="dd up">↑' + d.toFixed(1) + '</span>';
+        else dd = '<span class="dd down">↓' + Math.abs(d).toFixed(1) + '</span>';
+      }
+      return '<div class="dimrow' + (isWeak ? ' weak' : '') + '">' +
+        '<span class="dn">' + DIM_NAME[k] + '</span>' +
+        '<span class="dbar"><i style="width:' + Math.max(4, v * 10) + '%"></i></span>' +
+        '<span class="dv">' + v.toFixed(1) + '</span>' + dd + '</div>';
+    }).join('');
+  }
+
+  // 按周（本月，只画到本周为止）
+  const weeks = [];
+  let c = wkStart(cur.a);
+  while (c <= cur.b && c <= now){
+    const we = shiftDay(c, 6);
+    const s1 = c < cur.a ? cur.a : c;
+    const e1 = we > cur.b ? cur.b : we;
+    weeks.push({ a: s1, b: e1, m: Math.round(totalDur(recsIn(s1, e1)) / 60) });
+    c = shiftDay(c, 7);
+  }
+  const maxM = Math.max.apply(null, [1].concat(weeks.map(x => x.m)));
+  document.getElementById('smWeeks').innerHTML = weeks.map(x => {
+    const h = x.m > 0 ? Math.max(10, Math.round(x.m / maxM * 58)) : 3;
+    const tip = (x.a.getMonth() + 1) + '/' + x.a.getDate() + ' 起 · ' + (x.m ? x.m + ' 分钟' : '没练');
+    return '<div class="mcol" title="' + tip + '">' +
+      '<span class="mn">' + (x.m > 0 ? x.m : '0') + '</span>' +
+      '<div class="bar' + (x.m > 0 ? ' has' : '') + '" style="height:' + h + 'px;"></div></div>';
+  }).join('');
+  document.getElementById('smWkA').textContent = (cur.a.getMonth() + 1) + '月' + cur.a.getDate() + '日';
+  document.getElementById('smWkB').textContent = (cur.b.getMonth() + 1) + '月' + cur.b.getDate() + '日';
+
+  const plan = S.monthPlan[cur.key] || {};
+  setVal('smStable', plan.stable || '', s ? '例：' + DIM_NAME[s.k] + '一直比较稳' : '写一句就够');
+  setVal('smFix', plan.fix || '', w ? '例：' + DIM_NAME[w.k] + '，分数最低' : '写一句就够');
+  setVal('smNext', plan.next || '', w ? '例：' + MONTH_TIP[w.k] : '写一句就够');
+}
+
 function renderSummary(){
   renderSumDay();
   renderSumWeek();
+  renderSumMonth();
 }
 
 /* ---------- 事件 ---------- */
@@ -2722,7 +3118,9 @@ document.querySelectorAll('[data-sumtab]').forEach(btn => {
     document.querySelectorAll('[data-sumtab]').forEach(x => x.classList.toggle('on', x === btn));
     document.getElementById('sumDay').hidden = which !== 'day';
     document.getElementById('sumWeek').hidden = which !== 'week';
+    document.getElementById('sumMonth').hidden = which !== 'month';
     if (which === 'week') renderSumWeek();
+    if (which === 'month') renderSumMonth();
   });
 });
 
@@ -2785,6 +3183,47 @@ document.getElementById('swCopy').addEventListener('click', () => {
     navigator.clipboard.writeText(txt).then(done).catch(() => { fallbackCopy(txt, done); });
   } else fallbackCopy(txt, done);
 });
+document.getElementById('smSave').addEventListener('click', () => {
+  const cur = monthRange(dateOf(todayISO()));
+  S.monthPlan[cur.key] = {
+    stable: (document.querySelector('#smStable textarea') || {}).value || '',
+    fix: (document.querySelector('#smFix textarea') || {}).value || '',
+    next: (document.querySelector('#smNext textarea') || {}).value || ''
+  };
+  save();
+  const b = document.getElementById('smSave');
+  b.textContent = '已记下 ✓';
+  setTimeout(() => { b.textContent = '记下这个月'; }, 1400);
+});
+
+document.getElementById('smCopy').addEventListener('click', () => {
+  const cur = monthRange(dateOf(todayISO()));
+  const list = recsIn(cur.a, cur.b);
+  const avg = dimAvg(list);
+  const w = weakOf(avg), s = strongOf(avg);
+  const plain = k => avg['n_' + k] > 0 ? DIM_NAME[k] + ' ' + avg[k].toFixed(1) : '';
+  const dims = DIM_ORDER.map(plain).filter(Boolean).join(' / ');
+  const plan = S.monthPlan[cur.key] || {};
+  const dur = totalDur(list);
+  const txt =
+    '口才练习 · 本月总结\n' +
+    cur.key + '（' + isoOf(cur.a) + ' ~ ' + isoOf(cur.b) + '）\n\n' +
+    '练习天数：' + new Set(list.map(r => r.date)).size + ' 天\n' +
+    '总时长：' + fmtMin(dur) + ' 分钟（' + list.length + ' 次）\n' +
+    '口头禅：' + totalFiller(list) + ' 次\n' +
+    (dims ? '六维月均：' + dims + '\n' : '') +
+    (w ? '最弱一项：' + DIM_NAME[w.k] + '（' + w.v.toFixed(1) + '）\n' : '') +
+    (s ? '最稳一项：' + DIM_NAME[s.k] + '（' + s.v.toFixed(1) + '）\n' : '') +
+    '\n最稳：' + (plan.stable || '—') + '\n' +
+    '最该改：' + (plan.fix || '—') + '\n' +
+    '下月只动：' + (plan.next || '—');
+  const out = document.getElementById('smCopyMsg');
+  const done = () => { out.textContent = '已复制，去备忘录粘贴吧。'; setTimeout(() => { out.textContent = ''; }, 2600); };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(() => { fallbackCopy(txt, done); });
+  } else fallbackCopy(txt, done);
+});
+
 function fallbackCopy(txt, cb){
   const ta = document.createElement('textarea');
   ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
