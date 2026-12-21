@@ -1,9 +1,11 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.1.1
+// @version      5.1.2
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
+// @updateURL    https://cdn.jsdelivr.net/gh/zdky2028/math-pane1@main/chaoxing.user.js
+// @downloadURL  https://cdn.jsdelivr.net/gh/zdky2028/math-pane1@main/chaoxing.user.js
 // @match        https://*.chaoxing.com/*
 // @match        https://*.chaoxing.cn/*
 // @match        https://*.edu.cn/*
