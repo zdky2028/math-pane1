@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>输配 · 从零入门</title>
+<meta name="theme-color" content="#FAF7F1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="输配入门">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#FAF7F1; --grid:rgba(120,110,92,.10); --card:#FFFFFF; --card2:#FDFBF6;
+  --ink:#20302B; --ink2:#40463F; --mut:#8B8375; --line:#E6E0D3; --line2:#EFEADF;
+  --green:#2F5E4E; --green2:#3E7A63; --orange:#C4783B; --blue:#45758F; --red:#B3453A;
+  --shadow:0 1px 2px rgba(40,50,44,.05),0 6px 18px -10px rgba(40,50,44,.18);
+  --r:14px;
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--ink); background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px; background-attachment:fixed;
+  font-size:15px; line-height:1.75; -webkit-font-smoothing:antialiased;
+  padding-bottom:40px; overflow-x:hidden;
+}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:.2px}
+h1,h2{font-family:"Songti SC","Noto Serif SC",Georgia,serif}
+p{margin:0}
+a{color:var(--green2);text-decoration:none}
+
+.hd{position:sticky;top:0;z-index:40;background:rgba(250,247,241,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hdin{max-width:760px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--green);color:#FFF;display:grid;place-items:center;font-size:14px;flex:0 0 auto}
+.brand{min-width:0;flex:1}
+.brand h1{font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .sub{font-size:10.5px;color:var(--mut);letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{font-size:12px;color:var(--green);background:#EFF4EF;border:1px solid #DCE6DC;border-radius:999px;padding:4px 10px;white-space:nowrap;flex:0 0 auto}
+
+main{max-width:760px;margin:0 auto;padding:14px 12px 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 15px 16px;box-shadow:var(--shadow);margin-bottom:13px}
+.card.tint{background:var(--card2)}
+.eyebrow{font-size:10.5px;letter-spacing:1.6px;color:var(--mut);margin-bottom:7px}
+.lead{font-family:"Songti SC","Noto Serif SC",Georgia,serif;font-size:20px;line-height:1.4;margin-bottom:8px}
+.muted{color:var(--mut);font-size:12.5px;line-height:1.65}
+h3.ct{font-size:14.5px;margin:0 0 10px;display:flex;align-items:center;gap:7px}
+h3.ct::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--green);display:inline-block;flex:0 0 auto}
+
+/* 章节头 */
+.chs{margin:22px 2px 10px;display:flex;align-items:center;gap:9px}
+.chs .no{width:26px;height:26px;border-radius:8px;background:var(--green);color:#fff;font-size:13px;
+  display:grid;place-items:center;flex:0 0 auto;font-weight:600}
+.chs .tx{font-family:"Songti SC","Noto Serif SC",Georgia,serif;font-size:17px;font-weight:600;line-height:1.3}
+.chs .tx small{display:block;font-family:inherit;font-size:11px;color:var(--mut);font-weight:400;letter-spacing:.3px}
+
+/* 一句话本质 */
+.ess{background:#EFF4EF;border:1px solid #DCE6DC;border-left:3px solid var(--green);
+  border-radius:0 10px 10px 0;padding:11px 13px;margin:0 0 12px;font-size:14px;line-height:1.7;color:#1F3C33}
+.ess b{color:var(--green)}
+
+/* 正文段 */
+.tx{font-size:14px;line-height:1.9;color:var(--ink2);margin:0 0 10px}
+.tx b{color:var(--ink);font-weight:600}
+
+/* 公式 */
+.fx{display:block;margin:11px 0;padding:11px 13px;background:#FBF8F1;border:1px solid var(--line2);
+  border-radius:10px;font-size:14px;line-height:2;color:#2B3A33;text-align:center;
+  font-family:"Times New Roman",Georgia,serif;letter-spacing:.2px;
+  white-space:normal;word-break:break-word}
+.fx em{font-style:italic}
+.fx .lb{font-size:11.5px;color:var(--mut);font-family:-apple-system,sans-serif;letter-spacing:0;display:block;margin-top:5px;white-space:normal}
+
+/* 坑 */
+.pit{border:1px solid #EFD3CD;background:#FBEDEA;border-radius:10px;padding:10px 12px;margin:11px 0 0}
+.pit .pt{font-size:11px;color:var(--red);letter-spacing:1px;margin-bottom:5px}
+.pit ul{margin:0;padding-left:16px;font-size:13px;line-height:1.8;color:#5A3330}
+.pit li{margin:2px 0}
+
+/* 直觉框 */
+.intu{border:1px dashed #D8CDB6;background:#FDFBF6;border-radius:10px;padding:10px 12px;margin:11px 0;font-size:13px;line-height:1.85;color:#4A463C}
+.intu .it{font-size:11px;color:var(--orange);letter-spacing:1px;margin-bottom:4px}
+
+/* 推一遍 */
+.der{background:#F5F7FA;border:1px solid #DDE5EE;border-radius:10px;padding:11px 13px;margin:11px 0}
+.der .dt{font-size:11px;color:var(--blue);letter-spacing:1px;margin-bottom:6px}
+.der ol{margin:0;padding-left:18px;font-size:13px;line-height:1.95;color:#33404D}
+.der ol li{margin:3px 0}
+.der .hl{color:var(--red);font-weight:600}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.chip{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:#FBF8F1;color:var(--ink2);white-space:nowrap}
+.chip.g{background:#EFF5F1;border-color:#D8E6DD;color:var(--green)}
+.chip.o{background:#FCF1E6;border-color:#F0DCC5;color:#96602C}
+.chip.b{background:#EDF3F7;border-color:#D6E3EC;color:#2F6480}
+
+/* 三问 */
+.q3{display:grid;gap:9px}
+.q3 .q{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#FBF8F1;border:1px solid var(--line2);border-radius:10px}
+.q3 .qn{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;font-size:11px;display:grid;place-items:center;margin-top:3px}
+.q3 .qt{font-size:13.5px;line-height:1.7;color:var(--ink2)}
+.q3 .qt b{color:var(--ink)}
+
+/* 自检 */
+.ckl{margin:0;padding:0;list-style:none}
+.ckl li{display:flex;gap:9px;padding:9px 0;border-bottom:1px dashed var(--line2);font-size:13.5px;line-height:1.75;color:var(--ink2)}
+.ckl li:last-child{border-bottom:none}
+.ckl .bx{flex:0 0 auto;width:15px;height:15px;border:1.5px solid #C9C0AE;border-radius:4px;margin-top:5px}
+.ckl li b{color:var(--ink)}
+
+.foot{text-align:center;font-size:11.5px;color:var(--mut);line-height:1.9;padding:8px 6px 0}
+</style>
+</head>
+<body>
+
+<div class="hd"><div class="hdin">
+  <div class="logo">管</div>
+  <div class="brand">
+    <h1>输配 · 从零入门</h1>
+    <div class="sub">不刷题，先把这门课在讲什么说清楚</div>
+  </div>
+  <a class="back" href="./piping.html">回复习台 ›</a>
+</div></div>
+
+<main>
+
+<!-- 开场 -->
+<div class="card">
+  <div class="eyebrow">START HERE</div>
+  <h2 class="lead">这门课从头到尾，只在回答三个问题。</h2>
+  <p class="muted">如果你一章都没学过，别急着翻书。先把这三个问题记住，后面所有公式都是给它们打工的。</p>
+
+  <div class="q3" style="margin-top:13px">
+    <div class="q"><div class="qn">1</div><div class="qt">水走这一趟，路上<b>损失多少压力</b>？<br><span class="muted">→ 阻力、阻力数 S</span></div></div>
+    <div class="q"><div class="qn">2</div><div class="qt">好几条支路一起走，<b>流量怎么分</b>？<br><span class="muted">→ 串联、并联</span></div></div>
+    <div class="q"><div class="qn">3</div><div class="qt">泵要出多大劲，才刚好推得动？<br><span class="muted">→ 管网特性、泵特性、工作点</span></div></div>
+  </div>
+
+  <p class="tx" style="margin-top:13px">剩下的水压图、调节、阀权度，都是把这三问<b>画出来</b>或者<b>改一改</b>。所以这门课的地基，就三块。</p>
+</div>
+
+<!-- 1 -->
+<div class="chs"><div class="no">1</div><div class="tx">水为什么越走越没劲<small>阻力：沿程 / 局部</small></div></div>
+
+<div class="card">
+  <div class="ess">水在管里流，<b>贴着管壁那一层几乎不动</b>，中间跑得快，两层互相磨——磨出来的就是阻力，压力变成热散掉了。</div>
+
+  <p class="tx">阻力分两种，你要能一眼分开：</p>
+
+  <p class="tx"><b>沿程阻力</b>：直管段一路磨出来的。管子越长、越细、越粗糙，损失越大。</p>
+  <p class="tx"><b>局部阻力</b>：弯头、三通、阀门、变径处，流道突然拐弯或缩扩，产生涡流，撞掉一块压力。</p>
+
+  <div class="fx">ΔP<sub>沿</sub> = λ · (L / d) · (ρv² / 2)
+    <span class="lb">λ 沿程阻力系数 · L 管长 · d 管径 · ρ 密度 · v 流速</span></div>
+  <div class="fx">ΔP<sub>局</sub> = ζ · (ρv² / 2)
+    <span class="lb">ζ 局部阻力系数，每个管件一个值，查表</span></div>
+
+  <div class="intu"><div class="it">记住这一条就够了</div>
+    两个公式都挂在 <b>ρv²/2（动压）</b> 上，所以 <b>流速翻倍，阻力变成 4 倍</b>。这门课后面所有"为什么不能把流速调太大"的结论，都是从这来的。</div>
+
+  <div class="pit"><div class="pt">坑</div><ul>
+    <li>λ 不是常数，随雷诺数变：层流 λ = 64/Re，湍流查莫迪图。考试一般直接给。</li>
+    <li>单位别混：ΔP 是 Pa，水头是 m，1 m 水柱 ≈ 9.8 kPa。</li>
+  </ul></div>
+</div>
+
+<!-- 2 -->
+<div class="chs"><div class="no">2</div><div class="tx">把一切打包成一个数<small>阻力数 S 与管网特性</small></div></div>
+
+<div class="card">
+  <div class="ess">把公式里所有<b>跟管子有关的东西</b>揉成一个系数 S，阻力就只剩一句话：<b>ΔP = S · Q²</b>。</div>
+
+  <div class="fx">ΔP = S · Q²
+    <span class="lb">S 叫阻力数（阻抗），只跟管子、管件、流体性质有关，跟流量无关</span></div>
+
+  <p class="tx">把上面两个公式代进去，能推出 S 长什么样：</p>
+  <div class="fx">S = 8( λL/d + Σζ ) ρ / ( π² d⁴ )</div>
+
+  <div class="intu"><div class="it">怎么理解 S</div>
+    <b>S 是管子的"脾气"</b>：同样的流量下它有多难推。<br>
+    <b>Q 是你让它干的活</b>：要送多少。<br>
+    两个一乘，就是你要付的压力代价。</div>
+
+  <p class="tx">为什么这个式子这么重要？因为它告诉你 <b>d 在分母的四次方</b>——管径是全场最敏感的参数。管径缩小 10%，S 涨到 <b>1.52 倍</b>。</p>
+
+  <div class="pit"><div class="pt">坑</div><ul>
+    <li>S 的单位不是 Pa，是 Pa/(m³/s)²，也可以写成 kg/m⁷。</li>
+    <li>S 不是绝对常数：λ 随雷诺数轻微变化，工程上忽略，但要知道这是近似。</li>
+    <li>管网特性曲线 H = S·Q² 是一条<b>过原点的抛物线</b>，这一点画图时经常考。</li>
+  </ul></div>
+</div>
+
+<!-- 3 -->
+<div class="chs"><div class="no">3</div><div class="tx">管子接起来会怎样<small>串联与并联 —— 全课的心脏</small></div></div>
+
+<div class="card">
+  <div class="ess">串联看的是<b>流量相同</b>，并联看的是<b>压差相同</b>。所有公式都是从这两句话推出来的，不用背。</div>
+
+  <h3 class="ct">串联：一根接一根</h3>
+  <p class="tx">水只能一条道走，所以<b>每段的流量必须一样</b>，压力一段一段往下掉，总损失是各段相加。</p>
+  <div class="fx">Q = Q₁ = Q₂ = …　　ΔP = ΔP₁ + ΔP₂ + …
+    <span class="lb">推出：S = S₁ + S₂ + … + S<sub>n</sub>（直接相加）</span></div>
+
+  <h3 class="ct" style="margin-top:16px">并联：一个点分开，再汇到一个点</h3>
+  <p class="tx">两条支路起点终点是同一对点，所以<b>两端压差必须一样</b>；流量则是各支路加起来。</p>
+
+  <div class="der"><div class="dt">推一遍（这个推导考试常直接问）</div>
+  <ol>
+    <li>压差相同：S₁Q₁² = S₂Q₂² = ΔP</li>
+    <li>所以 Q₁ = √(ΔP/S₁)，Q₂ = √(ΔP/S₂)</li>
+    <li>总流量 Q = Q₁ + Q₂ = √ΔP · ( 1/√S₁ + 1/√S₂ )</li>
+    <li>又因为 Q = √(ΔP/S) → √(1/S) = 1/√S₁ + 1/√S₂</li>
+  </ol></div>
+
+  <div class="fx">1/√S = 1/√S₁ + 1/√S₂ + …
+    <span class="lb">并联用 √S 的倒数相加，<b>绝不是 1/S 相加</b></span></div>
+
+  <div class="intu"><div class="it">为什么是 1/√S，不是 1/S</div>
+    因为并联分的是<b>流量</b>，而流量和阻力的<b>平方根</b>成反比（Q ∝ 1/√S），不是和阻力本身成反比。<br>
+    写成 1/S 相加，是这门课最经典的一个错。</div>
+
+  <p class="tx">顺手再记一个分配公式：两条支路的流量比</p>
+  <div class="fx">Q₁ : Q₂ = √S₂ : √S₁
+    <span class="lb">阻力大的支路，分到的流量少</span></div>
+
+  <div class="pit"><div class="pt">坑</div><ul>
+    <li>并联后的总阻力数 <b>一定小于任何一条支路</b>——相当于把管子加粗了。</li>
+    <li>并联后总流量变大，但每条支路分到的流量<b>比它单独供水时更小</b>，因为总压差被"抢"下来了。</li>
+    <li>串联里流量处处相等；并联里压差处处相等。做题先判断是哪种，别一上来套公式。</li>
+  </ul></div>
+</div>
+
+<!-- 4 -->
+<div class="chs"><div class="no">4</div><div class="tx">泵和管网谁说了算<small>工作点与调节</small></div></div>
+
+<div class="card">
+  <div class="ess">管网说"我要这么多"，泵说"我最多能给这么多"，<b>两条曲线的交点</b>，才是真正跑起来的那个状态。</div>
+
+  <div class="fx">管网要的：H = S · Q²　（越送越费劲，向上弯）
+    <br>泵能给的：H = A − BQ²　（流量越大扬程越低，向下走）
+    <span class="lb">两条线的交点 = 工作点（流量、扬程同时成立的那一点）</span></div>
+
+  <div class="intu"><div class="it">为什么泵的曲线往下走</div>
+    离心泵流量变大时，叶轮出口流体的绝对速度方向偏了，能转化成压力的部分变少，所以扬程下降。你只要知道"<b>泵越大流量扬程越低</b>"就够用。</div>
+
+  <h3 class="ct" style="margin-top:16px">两种调节，曲线的走法不一样</h3>
+  <p class="tx"><b>关小阀门</b>：管网变难推 → S 变大 → 管网曲线<b>变陡</b> → 工作点<b>左移</b>，流量减小，扬程略升。<span class="muted">（多余的压力被阀门吃掉了，费电）</span></p>
+  <p class="tx"><b>变频降速</b>：管网没变 → 泵曲线<b>整体下移</b> → 工作点沿管网曲线<b>左移</b>，流量减小，扬程也降。<span class="muted">（不白扔压力，省电）</span></p>
+
+  <h3 class="ct" style="margin-top:16px">相似律：改转速之后会怎样</h3>
+  <div class="fx">Q ∝ n　　H ∝ n²　　P ∝ n³
+    <span class="lb">转速降一半：流量减半、扬程降到 1/4、功率降到 1/8</span></div>
+
+  <div class="pit"><div class="pt">坑</div><ul>
+    <li>相似律只在<b>相似工况点</b>之间成立，这些点都在一条过原点的抛物线 H = kQ² 上。</li>
+    <li>所以变频后<b>不能</b>直接拿新转速套 H∝n² 算出工作点，要先画相似工况抛物线找对应点，再和管网曲线求交。这是大题最常见的失分点。</li>
+  </ul></div>
+</div>
+
+<!-- 5 -->
+<div class="chs"><div class="no">5</div><div class="tx">把压力画出来<small>水压图 —— 画图题的送分点</small></div></div>
+
+<div class="card">
+  <div class="ess">横轴是沿管路走的距离，纵轴是<b>水头（m）</b>。整张图就两条线加四个标注。</div>
+
+  <p class="tx"><b>静水压线</b>：泵停着的时候，整个系统连通的静水头，是一条<b>水平线</b>。它的高度由<b>定压点</b>决定。</p>
+  <p class="tx"><b>动水压线</b>：运行中各点的测压管水头，从泵出口<b>一路下坡</b>（沿程一直在掉）。</p>
+  <p class="tx"><b>定压点</b>：维持系统压力恒定的那个点（膨胀水箱接管处 / 补水泵定压点）。它一动，整张图跟着上下平移。</p>
+
+  <div class="intu"><div class="it">画图必标的四样东西</div>
+    ① 定压点　② 静水压线　③ 动水压线　④ <b>最不利环路</b>（阻力最大、最容易不够的那一条）<br>
+    这四样标齐了，画图题的分基本就拿住了。</div>
+
+  <h3 class="ct" style="margin-top:16px">四类风险，看到就要能标出来</h3>
+  <p class="tx"><b>汽化</b>：某点压力低于该温度下的汽化压力，水会汽化。<span class="muted">高温水系统最怕这个。</span></p>
+  <p class="tx"><b>倒空</b>：顶层压力低于大气压，空气被吸进来，上面几层不热。</p>
+  <p class="tx"><b>超压</b>：底层静压太大，散热器承压超限，容易爆。</p>
+  <p class="tx"><b>资用压头不足</b>：末端推不动，流量不够。</p>
+
+  <div class="pit"><div class="pt">坑</div><ul>
+    <li>静水压线是水平的，动水压线是下坡的，别画反。</li>
+    <li>定压点位置一改，静水压线整体上下平移，动水压线也跟着变——这是"改定压点会怎样"这类题的答法。</li>
+  </ul></div>
+</div>
+
+<!-- 6 -->
+<div class="chs"><div class="no">6</div><div class="tx">想调流量，凭什么调得动<small>阀权度</small></div></div>
+
+<div class="card">
+  <div class="ess">阀门能不能"说了算"，看它在整条支路的阻力里<b>占多大份</b>。这个比例就是阀权度。</div>
+
+  <div class="fx">S<sub>v</sub> = ΔP<sub>阀全开</sub> / ΔP<sub>支路总</sub>
+    <span class="lb">阀门全开时自身的压降，占该支路总压降的比例</span></div>
+
+  <p class="tx"><b>阀权度大</b>：阀门占的份多，开度一变流量就跟着变，控制灵敏。</p>
+  <p class="tx"><b>阀权度小</b>：管网自己吃掉了大部分压降，你把阀门关一半，流量没怎么变——<b>调节失灵</b>。</p>
+
+  <div class="pit"><div class="pt">坑</div><ul>
+    <li>工程上一般要求阀权度不低于 0.3～0.5，具体口径<b>按你们老师的说法</b>。</li>
+    <li>阀权度会影响阀门实际特性曲线长什么样，具体结论（偏线性还是偏等百分比）各教材写法不完全一样，<b>这条我不替你定</b>，考试按老师的讲义答。</li>
+  </ul></div>
+</div>
+
+<!-- 自检 -->
+<div class="chs"><div class="no">✓</div><div class="tx">看完自检<small>六句话能说清，这一轮就算入门了</small></div></div>
+
+<div class="card tint">
+  <p class="muted" style="margin-bottom:10px">不用翻书，试着用嘴说一遍。说不出来的那一条，就是你下一步要回去看的地方。</p>
+  <ul class="ckl">
+    <li><span class="bx"></span><span>为什么并联是 <b>1/√S</b> 相加，而不是 1/S？</span></li>
+    <li><span class="bx"></span><span>管径缩小 10%，S 大约变成几倍？为什么这么敏感？</span></li>
+    <li><span class="bx"></span><span>工作点是哪两条曲线的交点？两条各是什么形状？</span></li>
+    <li><span class="bx"></span><span>变频调节为什么不能直接用 H∝n² 算新工作点？</span></li>
+    <li><span class="bx"></span><span>静水压线的高度由什么决定？改定压点会怎样？</span></li>
+    <li><span class="bx"></span><span>阀权度太小会出现什么现象？</span></li>
+  </ul>
+</div>
+
+<div class="card" style="background:#EFF4EF;border-color:#DCE6DC">
+  <h3 class="ct">接下来怎么走</h3>
+  <p class="tx" style="margin-bottom:6px">这页只给骨架。真正做题之前，建议按这个顺序：</p>
+  <p class="tx" style="margin-bottom:0">① 回复习台的<b>公式页</b>，把六张卡对着这条主线过一遍；<br>
+  ② 去<b>图谱页</b>看第 2–7 章骨架，知道骨架挂在哪些章；<br>
+  ③ 再回<b>刷题页</b>做几道，错的地方记进错题。</p>
+  <div class="chips"><span class="chip g">先懂再刷</span><span class="chip o">别一上来就背公式</span><span class="chip b">骨架比细节重要</span></div>
+</div>
+
+<p class="foot">公式均为通用式，不涉及老师口径差异。<br>有拿不准的地方，直接问包包。</p>
+
+</main>
+</body>
+</html>
