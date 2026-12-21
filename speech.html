@@ -2501,7 +2501,9 @@ function lastRecord(){
 }
 
 function buildScorePrompt(withDur){
-  const dur = withDur === false ? 0 : Math.round(cabin.elapsed || 0);
+  let dur = 0;
+  if (typeof withDur === 'number') dur = Math.round(withDur);
+  else if (withDur !== false) dur = Math.round(cabin.elapsed || 0);
   const m = Math.floor(dur / 60), s = dur % 60;
   const durText = dur > 0 ? (m ? (m + '分' + (s ? s + '秒' : '')) : (s + '秒')) : '';
   const topicEl = document.getElementById('homeTopicName');
@@ -2545,7 +2547,7 @@ function copyPrompt(msgId, withDur){
 }
 
 document.getElementById('btnScorePrompt').addEventListener('click', () => copyPrompt('promptMsg', true));
-document.getElementById('btnPromptPre').addEventListener('click', () => copyPrompt('promptMsgPre', false));
+document.getElementById('btnPromptPre').addEventListener('click', () => copyPrompt('promptMsgPre', (cabinMinutes() || 0) * 60));
 
 /* ===== 分享录音（绕过下载目录） ===== */
 document.getElementById('rShare').addEventListener('click', async () => {
