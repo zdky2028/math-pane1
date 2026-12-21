@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.1.2
+// @version      5.1.3
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // @updateURL    https://cdn.jsdelivr.net/gh/zdky2028/math-pane1@main/chaoxing.user.js
@@ -1206,6 +1206,12 @@
           for (var ni = 0; ni < group[gk].length && ni < 6; ni++) names.push(group[gk][ni].name || ('#' + group[gk][ni].kid));
           msg += '\n· ' + label[gk] + ' ' + group[gk].length + ' 节：' + names.join('、') + (group[gk].length > 6 ? ' 等' : '');
         }
+      }
+      /* 收尾对账：快照可能本身就少扫，多出来才是危险信号 */
+      var finalCount = catSections().length;
+      msg += '\n收尾对账：快照 ' + st.total + ' 节，当前目录 ' + finalCount + ' 节';
+      if (finalCount > st.total) {
+        msg += '\n⚠️ 当前目录比快照多 ' + (finalCount - st.total) + ' 节，可能有中途才渲染出来的内容，建议重跑';
       }
       say(msg + '\n去下载文件夹看。');
       return;
