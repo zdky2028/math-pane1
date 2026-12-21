@@ -865,12 +865,21 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
   font-size:12.8px;line-height:1.85;color:#4a4740;animation:vmIn .32s ease both}
 .vm-diag em{font-style:normal;color:#B85C5C;font-weight:600}
 .vm-diag b{color:#4E6E8E;font-weight:600}
-.vm-ans{margin-top:10px;padding:10px 12px;border-radius:10px;background:#fff;
+.vm-ans{margin-top:10px;border-radius:10px;background:#fff;overflow:hidden;
   border:1px solid rgba(0,0,0,.055);border-left:3px solid #C46A6A;text-align:left}
-.vm-ans-h{display:flex;align-items:baseline;gap:6px;font-size:12.5px;font-weight:600;color:#4a4740}
+.vm-ans-h{width:100%;display:flex;align-items:center;gap:6px;padding:10px 12px;margin:0;
+  background:none;border:0;font:inherit;font-size:12.5px;font-weight:600;color:#4a4740;
+  text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vm-ans-h:active{background:rgba(0,0,0,.018)}
 .vm-ans-h .vr{flex:none;font-size:10px;font-weight:500;color:#a85858;background:rgba(196,106,106,.1);
   border-radius:4px;padding:1px 5px;letter-spacing:.5px}
-.vm-ans-t{font-size:11.5px;color:#a8a29a;line-height:1.7;margin:4px 0 6px}
+.vm-ans-h .vm-ans-x{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:3px;
+  font-size:11px;font-weight:400;color:#b0aaa0;letter-spacing:.02em}
+.vm-ans-h .vm-ans-x i{font-style:normal;display:inline-block;transition:transform .24s ease}
+.vm-ans.open .vm-ans-x i{transform:rotate(90deg)}
+.vm-ans-b{padding:0 12px 11px}
+.vm-ans:not(.open) .vm-ans-b{display:none}
+.vm-ans-t{font-size:11.5px;color:#a8a29a;line-height:1.7;margin:0 0 6px}
 .vm-ans ol{margin:0;padding-left:17px;font-size:12.5px;line-height:1.8;color:#4a4740}
 .vm-ans ol li{margin:3px 0}
 .vm-ans ol li::marker{color:#b8b2a8;font-size:11px}
@@ -6203,16 +6212,28 @@ function vmAnswer(kp,key){
 }
 function vmAnsHTML(kp,misses){
   if(!kp||!misses||!misses.length)return "";
-  return misses.map(function(m){
+  return misses.map(function(m,i){
     const items=vmAnswer(kp,m.key);
     if(!items.length)return "";
     const meta=VM_ITEMS.filter(function(x){return x.k===m.key;})[0]||{t:m.key};
-    return '<div class="vm-ans">'+
-      '<div class="vm-ans-h"><span class="vr">缺</span>'+esc(meta.t)+' · 这个考点该这么讲</div>'+
-      '<div class="vm-ans-t">'+esc(VM_TIP[m.key]||"")+'</div>'+
-      '<ol>'+items.map(function(s){return '<li>'+mdInline(s)+'</li>';}).join("")+'</ol>'+
+    const open=i===0;
+    return '<div class="vm-ans'+(open?" open":"")+'" data-n="'+items.length+'">'+
+      '<button class="vm-ans-h" type="button"><span class="vr">缺</span>'+esc(meta.t)+' · 这个考点该这么讲'+
+        '<span class="vm-ans-x">'+(open?"收起":items.length+" 条")+'<i>›</i></span></button>'+
+      '<div class="vm-ans-b"><div class="vm-ans-t">'+esc(VM_TIP[m.key]||"")+'</div>'+
+      '<ol>'+items.map(function(s){return '<li>'+mdInline(s)+'</li>';}).join("")+'</ol></div>'+
       '</div>';
   }).join("");
+}
+function vmBindAns(d){
+  d.querySelectorAll(".vm-ans").forEach(function(box){
+    const btn=box.querySelector(".vm-ans-h");if(!btn)return;
+    btn.addEventListener("click",function(){
+      const open=box.classList.toggle("open");
+      const x=btn.querySelector(".vm-ans-x");
+      if(x)x.innerHTML=(open?"收起":(box.dataset.n||"")+" 条")+"<i>›</i>";
+    });
+  });
 }
 
 function vmCards(mode,res){
@@ -6295,6 +6316,7 @@ function vmResult(text){
     }
     d.innerHTML=head+vmAnsHTML(VM_KP,misses);
     d.hidden=false;
+    try{vmBindAns(d);}catch(e){}
     try{renderMath(d);}catch(e){}
   }
   const xp=$("#vm-xp");
