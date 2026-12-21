@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.2.8
+// @version      5.2.9
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // 试跑期关闭自动更新，避免被静默升级到未审版本；稳定后再解开
@@ -1156,7 +1156,7 @@
         for (var i = 0; i < ims.length; i++) if ((ims[i].naturalWidth || 0) >= 400) cnt++;
         if (cnt > bestN) { bestN = cnt; best = ims; }
       }
-      if (!best || bestN < 3) return '';   /* 图太少说明是图标/正在重载，一律视为未就绪 */
+      if (!best || bestN < 2) return '';   /* 图太少说明是图标/正在重载，视为未就绪 */
       var list = [];
       for (var j = 0; j < best.length; j++) {
         var im = best[j];
@@ -1166,6 +1166,8 @@
         list.push(src);
       }
       list.sort(function (a, bb) { return urlNum(a) - urlNum(bb); });
+      /* 课件页图一律走 /thumb/，平台挂件（aihelper 等）不走这条规则 —— 比数数靠谱 */
+      if (!list.length || list[0].indexOf('/thumb/') < 0) return '';
       var s = '';
       for (var m = 0; m < list.length && m < 6; m++) s += list[m] + '|';
       return s;
@@ -1187,11 +1189,12 @@
 
   /* 两段式：先等图换掉，再等换完稳定，避免半截就被判成功 */
   async function waitImgChange(oldSig, ms) {
-    var t0 = Date.now(), changed = false, lastS = '', stable = 0;
+    var t0 = Date.now(), changed = false, lastS = '', stable = 0, emptyRun = 0;
     while (Date.now() - t0 < ms) {
       await sleep(500);
       var s = imgSig();
-      if (!s) continue;
+      if (!s) { if (++emptyRun >= 24) return false; continue; }   /* 12 秒都没有课件图 = 没渲染出来 */
+      emptyRun = 0;
       if (!changed) {
         if (s !== oldSig) { changed = true; lastS = s; stable = 0; }
         continue;
