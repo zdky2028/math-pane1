@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      3.0.2
+// @version      3.1.0
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // @match        https://*.chaoxing.com/*
@@ -20,7 +20,7 @@
   var IS_TOP = true;
   try { IS_TOP = (window.top === window.self); } catch (e) { IS_TOP = false; }
 
-  var VERSION = '3.0.2';
+  var VERSION = '3.1.0';
   var IMG_RE = /(ananas\.chaoxing\.com|p\.chaoxing\.com|\/star3\/|\/star\/)/i;
   var PDF_RE = /\.pdf(\?|$)/i;
 
@@ -973,34 +973,45 @@
 
       await sleep(60);
 
-      /* 太大就不打包，改成逐张下载，避免把浏览器内存撑爆 */
-      if (totalBytes > 60 * 1024 * 1024) {
-        say('共 ' + (totalBytes / 1048576).toFixed(1) + 'MB，太大不适合打一个包，改为逐张下载…\n浏览器若问是否允许多个文件，点允许');
-        var base = pageName();
-        for (var f = 0; f < files.length; f++) {
-          say('逐张下载 ' + (f + 1) + '/' + files.length);
-          saveBlob(files[f].blob, base + '_' + files[f].path.replace(/[\/]/g, '_'));
-          await sleep(350);
+      /* 按体积分包，每包不超过 25MB：单包小，内存不会爆，打包瞬间完成 */
+      var LIMIT = 25 * 1024 * 1024;
+      var packs = [], cur = [], curB = 0;
+      for (var f2 = 0; f2 < files.length; f2++) {
+        var fb = files[f2];
+        if (cur.length && curB + fb.blob.size > LIMIT) { packs.push(cur); cur = []; curB = 0; }
+        cur.push(fb); curB += fb.blob.size;
+      }
+      if (cur.length) packs.push(cur);
+
+      var base = pageName();
+      for (var pi = 0; pi < packs.length; pi++) {
+        var pk = packs[pi];
+        say('打包 ' + (pi + 1) + '/' + packs.length + '（' + pk.length + ' 张）…');
+        await sleep(50);
+        var zip = new JSZip();
+        for (var fj = 0; fj < pk.length; fj++) zip.file(pk[fj].path, pk[fj].blob);
+        var blobOut = null;
+        try {
+          blobOut = await Promise.race([
+            zip.generateAsync({ type: 'blob', compression: 'STORE' }, function (m) {
+              say('打包 ' + (pi + 1) + '/' + packs.length + ' · ' + Math.round(m.percent) + '%');
+            }),
+            new Promise(function (_, rej) { setTimeout(function () { rej(new Error('打包超时')); }, 25000); })
+          ]);
+        } catch (e) {
+          say('第 ' + (pi + 1) + ' 包超时，这包改成逐张下载…');
+          for (var fk = 0; fk < pk.length; fk++) {
+            saveBlob(pk[fk].blob, base + '_' + pk[fk].path.replace(/[\\/]/g, '_'));
+            await sleep(320);
+          }
+          continue;
         }
-        cntEl.textContent = String(okN);
-        say('完成：' + okN + ' 张已逐张下载' + (failN ? '（' + failN + ' 张失败）' : ''));
-        markBusy(false);
-        return;
+        saveBlob(blobOut, base + (packs.length > 1 ? ('_part' + (pi + 1)) : '') + '.zip');
+        await sleep(600);
       }
 
-      say('打包中… 已下 ' + okN + ' 张' + (failN ? '，失败 ' + failN : ''));
-      await sleep(60);
-      var zip = new JSZip();
-      for (var fi = 0; fi < files.length; fi++) zip.file(files[fi].path, files[fi].blob);
-      var out = await zip.generateAsync({
-        type: 'blob',
-        compression: 'STORE'
-      }, function (meta) {
-        say('打包中 ' + Math.round(meta.percent) + '%' + '\n已下 ' + okN + ' 张' + (failN ? '，失败 ' + failN : ''));
-      });
-      saveBlob(out, pageName() + '.zip');
       cntEl.textContent = String(okN);
-      say('完成：' + okN + ' 张已打包' + (failN ? '（' + failN + ' 张失败）' : '') + '\n文件已开始下载。');
+      say('完成：' + okN + ' 张，分 ' + packs.length + ' 个包已开始下载' + (failN ? '（失败 ' + failN + ' 张）' : '') + '\n去浏览器的下载文件夹取。');
     } catch (e) {
       say('出错：' + ((e && e.message) || e));
     }
