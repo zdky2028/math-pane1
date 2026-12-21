@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.2.7
+// @version      5.2.8
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // 试跑期关闭自动更新，避免被静默升级到未审版本；稳定后再解开
@@ -1156,7 +1156,7 @@
         for (var i = 0; i < ims.length; i++) if ((ims[i].naturalWidth || 0) >= 400) cnt++;
         if (cnt > bestN) { bestN = cnt; best = ims; }
       }
-      if (!best) return '';
+      if (!best || bestN < 3) return '';   /* 图太少说明是图标/正在重载，一律视为未就绪 */
       var list = [];
       for (var j = 0; j < best.length; j++) {
         var im = best[j];
