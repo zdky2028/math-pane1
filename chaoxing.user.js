@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.4.1
+// @version      5.4.2
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // 试跑期关闭自动更新，避免被静默升级到未审版本；稳定后再解开
@@ -1172,7 +1172,7 @@
         say('合成 PDF ' + (i + 1) + '/' + files.length + '…');
         doc.addPage([pg.w, pg.h], (pg.w >= pg.h ? 'landscape' : 'portrait'));
         doc.addImage(pg.url, 'JPEG', 0, 0, pg.w, pg.h);
-        await sleep(8);
+        await sleep(8);   /* 让出主线程，防止 toDataURL 连续调用累积成长任务，别删 */
       }
       pages++;
     }
@@ -1296,6 +1296,29 @@
       for (var m = 0; m < list.length && m < 6; m++) s += list[m] + '|';
       return s;
     } catch (e) { return ''; }
+  }
+
+  /* 失败时把现场记下来：「图太少没渲染」和「图够了但签名没变」是两种病，改法完全不同。
+     没有这份现场，报告只能说"失败了"，说不清为什么。 */
+  function sigDiag() {
+    try {
+      var docs = deepDocs();
+      var best = null, bestN = 0;
+      for (var k = 0; k < docs.length; k++) {
+        var ims;
+        try { ims = docs[k].querySelectorAll('img'); } catch (e) { continue; }
+        var cnt = 0;
+        for (var i = 0; i < ims.length; i++) if ((ims[i].naturalWidth || 0) >= 400) cnt++;
+        if (cnt > bestN) { bestN = cnt; best = ims; }
+      }
+      if (!bestN) return '页面无大图（多半还没加载出来）';
+      var im0 = null;
+      for (var j = 0; j < best.length; j++) {
+        if ((best[j].naturalWidth || 0) >= 400) { im0 = best[j]; break; }
+      }
+      var u = im0 ? String(im0.currentSrc || im0.src || '').split('?')[0].slice(-36) : '';
+      return '大图 ' + bestN + ' 张' + (im0 ? '，首图 ' + im0.naturalWidth + '×' + im0.naturalHeight + ' …' + u : '');
+    } catch (e) { return '诊断失败：' + ((e && e.message) || e); }
   }
 
   /* 基线也要稳：连读两次一致才认，不能只靠固定延时 */
@@ -1442,7 +1465,13 @@
         for (var gk in group) {
           if (!group[gk].length) continue;
           var names = [];
-          for (var ni = 0; ni < group[gk].length && ni < 6; ni++) names.push(group[gk][ni].name || ('#' + group[gk][ni].kid));
+          for (var ni = 0; ni < group[gk].length && ni < 6; ni++) {
+            var one = group[gk][ni];
+            var nm1 = one.name || ('#' + one.kid);
+            /* 图未更新要带现场，否则改的人不知道是"没渲染"还是"签名逻辑错" */
+            if (one.type === 'img_stale' && one.err) nm1 += '〔' + one.err + '〕';
+            names.push(nm1);
+          }
           msg += '\n· ' + label[gk] + ' ' + group[gk].length + ' 节：' + names.join('、') + (group[gk].length > 6 ? ' 等' : '');
         }
       }
@@ -1455,7 +1484,7 @@
       var bk = st.broken || [];
       if (bk.length) {
         var bn = [];
-        for (var bi = 0; bi < bk.length && bi < 6; bi++) bn.push((bk[bi].name || '') + '(少' + bk[bi].miss + '/' + bk[bi].total + '页)');
+        for (var bi = 0; bi < bk.length && bi < 6; bi++) bn.push((bk[bi].name || '') + '(应' + bk[bi].total + '页，实' + (bk[bi].total - bk[bi].miss) + '页)');
         msg += '\n· ⚠️ 图片解码失败 ' + bk.length + ' 节：' + bn.join('、') + (bk.length > 6 ? ' 等' : '') + '，这些 PDF 页数不足，需重跑该节';
       }
 
@@ -1504,7 +1533,7 @@
       /* 再验一道：图必须真的换掉，否则就是拿到了上一节的图 */
       if (moved && sigBefore) {
         moved = await waitImgChange(sigBefore, 30000);
-        if (!moved) how = (how || '无') + '/图未更新';
+        if (!moved) how = (how || '无') + '/图未更新[' + sigDiag() + ']';
       }
     }
 
