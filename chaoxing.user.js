@@ -1,11 +1,12 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.2.5
+// @version      5.2.7
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
-// @updateURL    https://cdn.jsdelivr.net/gh/zdky2028/math-pane1@main/chaoxing.user.js
-// @downloadURL  https://cdn.jsdelivr.net/gh/zdky2028/math-pane1@main/chaoxing.user.js
+// 试跑期关闭自动更新，避免被静默升级到未审版本；稳定后再解开
+// // @updateURL    https://cdn.jsdelivr.net/gh/zdky2028/math-pane1@main/chaoxing.user.js
+// // @downloadURL  https://cdn.jsdelivr.net/gh/zdky2028/math-pane1@main/chaoxing.user.js
 // @match        https://*.chaoxing.com/*
 // @match        https://*.chaoxing.cn/*
 // @match        https://*.edu.cn/*
@@ -1106,7 +1107,22 @@
   }
 
   /* 用学习通自己的函数切节，失败则直接改 iframe 地址 */
-  function switchTo(kid) {
+  /* 第三顺位：直接点目录节点（v4 时代用过，未被证实也未被证伪，现在有 imgSig 兜着不怕误成功） */
+  function clickCatalog(kid) {
+    try {
+      var nodes = document.querySelectorAll('div.posCatalog_select');
+      for (var i = 0; i < nodes.length; i++) {
+        if ((nodes[i].getAttribute('id') || '') === 'cur' + String(kid)) {
+          var sp = nodes[i].querySelector('span.posCatalog_name');
+          if (sp) { sp.click(); return true; }
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function switchTo(kid, preferClick) {
+    if (preferClick && clickCatalog(kid)) return 'click';
     var cid = urlParam('courseId'), clz = urlParam('clazzid');
     if (typeof window.getTeacherAjax === 'function' && cid && clz) {
       try { window.getTeacherAjax(cid, clz, String(kid)); return 'fn'; } catch (e) {}
@@ -1126,13 +1142,47 @@
   /* 图片指纹：knowledgeid 换了不代表内容换了。切节瞬间 DOM 里还挂着上一节的图，
      只看 kid 会在图还没替换时就开始采集，把上一节的图当成这一节存下来（不报错、算成功）。
      真实内容的唯一可靠判据是图片 URL 变了。 */
+  /* 签名只取「图最多的那个文档」，也就是课件本身。
+     deepImages 会跨所有可读 document 扫，目录封面、头像、上一节残留图
+     都可能挤进前几张——任意一张变了就判成"图换了"，属假通过。 */
   function imgSig() {
     try {
-      var list = deepImages(400);
+      var docs = deepDocs();
+      var best = null, bestN = 0;
+      for (var k = 0; k < docs.length; k++) {
+        var ims;
+        try { ims = docs[k].querySelectorAll('img'); } catch (e) { continue; }
+        var cnt = 0;
+        for (var i = 0; i < ims.length; i++) if ((ims[i].naturalWidth || 0) >= 400) cnt++;
+        if (cnt > bestN) { bestN = cnt; best = ims; }
+      }
+      if (!best) return '';
+      var list = [];
+      for (var j = 0; j < best.length; j++) {
+        var im = best[j];
+        if ((im.naturalWidth || 0) < 400) continue;
+        var src = im.currentSrc || im.src || '';
+        if (!src) continue;
+        list.push(src);
+      }
+      list.sort(function (a, bb) { return urlNum(a) - urlNum(bb); });
       var s = '';
-      for (var i = 0; i < list.length && i < 6; i++) s += list[i].url + '|';
+      for (var m = 0; m < list.length && m < 6; m++) s += list[m] + '|';
       return s;
     } catch (e) { return ''; }
+  }
+
+  /* 基线也要稳：连读两次一致才认，不能只靠固定延时 */
+  async function stableSig(maxMs) {
+    var t0 = Date.now(), prev = null;
+    while (Date.now() - t0 < (maxMs || 3000)) {
+      await sleep(400);
+      var s = imgSig();
+      if (!s) { prev = null; continue; }
+      if (prev !== null && s === prev) return s;
+      prev = s;
+    }
+    return prev || '';
   }
 
   /* 两段式：先等图换掉，再等换完稳定，避免半截就被判成功 */
@@ -1278,9 +1328,8 @@
     var alreadyHere = st.tries === 1 && kidsNow.length && kidsNow.indexOf(String(cur.kid)) >= 0;
     var moved = true, how = alreadyHere ? '已在当前节' : '无';
     if (!alreadyHere) {
-      await sleep(400);            /* 先让页面安静，基线别取到半张 */
-      var sigBefore = imgSig();
-      how = switchTo(cur.kid);
+      var sigBefore = await stableSig(3000);   /* 基线稳住再切，别取到半张 */
+      how = switchTo(cur.kid, st.tries >= 2);   /* 重试时换点击这条路试试 */
       moved = await waitKid(cur.kid, 25000);
       /* 再验一道：图必须真的换掉，否则就是拿到了上一节的图 */
       if (moved && sigBefore) {
@@ -1474,7 +1523,7 @@
       'border-bottom:1px solid #E9E9E4;cursor:pointer;user-select:none;');
     var dot = el('span', 'width:7px;height:7px;border-radius:50%;background:#2E7D5B;flex:0 0 auto;');
     var title = el('span', 'font-weight:700;font-size:12.5px;letter-spacing:.3px;flex:1;', '课件抓取');
-    var verEl = el('span', 'font-size:9.5px;color:#9AA79F;margin-left:5px;font-weight:400;', 'v' + VERSION);
+    var verEl = el('span', 'font-size:9.5px;color:#9AA79F;margin-left:5px;font-weight:400;', 'v' + VERSION + ' · sig');
     cntEl = el('span', 'font-size:11.5px;color:#7A8B80;font-variant-numeric:tabular-nums;', '0');
     head.appendChild(dot); head.appendChild(title);
     head.appendChild(verEl); head.appendChild(cntEl);
