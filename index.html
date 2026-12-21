@@ -3801,18 +3801,25 @@ function matchKp(k){
 /* 讲内进度：本章打过星的知识点数 / 该讲可点的知识点数。
    默认不计冷宫（❄），展开冷宫时同步算上，保证「分母 = 列表里看到的条数」。
    一个都没打星时不显示，界面保持干净。 */
+/* 讲内进度：本章「已搞定」的知识点数 / 该讲可点的知识点数。
+   搞定 = 点亮了星级（打过星）＋ 留下了私人心法，两条都要满足；只打星或只写心法都不算。
+   冷宫（❄）默认不计，展开冷宫时同步算上，保证「分母 = 列表里看到的条数」。
+   一个是都没有时不显示，界面保持干净。 */
+function kpDone(k){
+  const st=S.knowledgeStatus&&S.knowledgeStatus[k.id];
+  if(!st)return false;
+  if(!((Number(st.confidence)||0)>0))return false;
+  return !!String(st.myTip||"").trim();
+}
 function kpLit(ch){
   const all=(ch&&ch.kps)||[];
   if(!all.length)return "";
   let pool=SHOWCOLD?all:all.filter(function(k){return !k.cold;});
   if(!pool.length)pool=all;
-  let lit=0;
-  pool.forEach(function(k){
-    const st=S.knowledgeStatus&&S.knowledgeStatus[k.id];
-    if(st&&(Number(st.confidence)||0)>0)lit++;
-  });
-  if(!lit)return "";
-  return '<em class="kpd">'+lit+'/'+pool.length+'</em>';
+  let done=0;
+  pool.forEach(function(k){if(kpDone(k))done++;});
+  if(!done)return "";
+  return '<em class="kpd" title="已搞定 '+done+'/'+pool.length+' · 点亮星级 + 写了私人心法才算">'+done+'/'+pool.length+'</em>';
 }
 function buildTree(){
   const t=$("#treeList");let h="",shown=0;
@@ -4212,6 +4219,8 @@ function renderKnowledge(){
       if(v===saved)return;
       const s3=statusOf(k.id);s3.myTip=v;s3.myTipAt=v?new Date().toISOString():"";S.knowledgeStatus[k.id]=s3;save();
       saved=v;
+      /* 心法也是「搞定」的判定条件之一，存完要重算左树的讲内进度 */
+      try{buildTree();}catch(e){}
       if(hint)hint.textContent=v?("已保存 · "+new Date().toTimeString().slice(0,5)):"已清空";
       const sp=$("#mytip-stamp");
       if(sp){sp.textContent=v?stampText(new Date().toISOString()):stampText(st.myTipAt||"");
