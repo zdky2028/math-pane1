@@ -1216,6 +1216,34 @@ body[data-daypart="midnight"] #dawn{opacity:1;background-image:
   border:1px dashed #e2d9c6;border-radius:8px;padding:10px 12px;max-height:190px;overflow:auto}
 .ink-orig b{color:#a9762f}
 .ink-row{margin-top:9px}
+/* 重做 · 拍照对照（hidden 必须能盖住 display:flex） */
+.rk-drop[hidden],.rk-shot[hidden],.rk-prev[hidden],.rk-origimg[hidden],#ink-pad[hidden]{display:none!important}
+.rk-sec{margin:14px 0 0;padding:12px 12px 13px;border:1px solid #EAE3D4;border-radius:13px;background:#FDFCF8}
+.rk-h{font-size:12.5px;font-weight:700;color:#6E6656;margin:0 0 8px;letter-spacing:.02em}
+.rk-h em{font-style:normal;font-weight:400;color:#A79E8C;margin-left:6px;font-size:11px}
+.rk-orig{font-size:12.5px;line-height:1.95;color:#6D6558}
+.rk-orig b{color:#A9762F;font-weight:600}
+.rk-origimg{margin-top:9px;border-radius:10px;overflow:hidden;border:1px solid #E7E1D2;background:#fff}
+.rk-origimg img{display:block;width:100%;height:auto}
+.rk-drop{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.rk-pick{border:1px dashed #CBBE9E;background:#FFFDF6;color:#8A6E2F;font-size:13px;font-family:inherit;
+  padding:11px 16px;border-radius:11px;cursor:pointer;width:100%;text-align:center;font-weight:600}
+.rk-pick:active{background:#FBF6E9}
+.rk-tip{font-size:11px;color:#ADA594}
+.rk-shot img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #E7E1D2;background:#fff}
+.rk-sbar{display:flex;gap:8px;margin-top:9px}
+.rk-ink{margin:12px 0 0}
+.rk-inkbtn{border:0;background:none;color:#9A917F;font-size:12px;font-family:inherit;padding:6px 0;cursor:pointer;text-decoration:underline dotted}
+#ink-pad{margin-top:8px}
+.cmp-wrap{display:flex;flex-direction:column;gap:14px;margin-top:10px}
+.cmp-item{border:1px solid #EAE3D4;border-radius:12px;overflow:hidden;background:#fff}
+.cmp-lab{font-size:11.5px;color:#8A8272;padding:7px 11px;background:#FBF9F3;border-bottom:1px solid #EFEADC}
+.cmp-item img{display:block;width:100%;height:auto}
+.cmp-item .cmp-empty{padding:22px 12px;font-size:12px;color:#B4AC9B;text-align:center}
+.rk-pick-sm{border:1px dashed #CBBE9E;background:#FFFDF6;color:#8A6E2F;font-size:12.5px;font-family:inherit;
+  padding:9px 14px;border-radius:10px;cursor:pointer;font-weight:600}
+.rk-prev{margin-top:9px;display:flex;gap:10px;align-items:flex-start}
+.rk-prev img{width:110px;height:auto;border-radius:8px;border:1px solid #E7E1D2}
 .inkbtn{font-family:inherit;font-size:11.5px;color:#8d7a58;background:#fff;border:1px dashed #ddd2bb;
   border-radius:999px;padding:4px 11px;cursor:pointer}
 .inkbtn:hover{border-color:#cdbb9a;color:#6f5a38}
@@ -2215,6 +2243,13 @@ font-size:10.8px;line-height:1.75;color:#6E5636}
     </div>
     <div class="ef"><label>错题来源（选填）</label>
       <input id="e-src" type="text" placeholder="例如 张宇30讲 P45 T3" autocomplete="off"></div>
+    <div class="ef"><label>原题照片<span class="vsub">（选填，重做时拿来对照）</span></label>
+      <input type="file" accept="image/*" capture="environment" id="e-qimg-file" hidden>
+      <div id="e-qimg-empty"><button type="button" class="rk-pick-sm" id="e-qimg-pick">📷 拍一张原题</button></div>
+      <div class="rk-prev" id="e-qimg-prev" hidden>
+        <img id="e-qimg-i" alt="原题">
+        <button type="button" class="btn" id="e-qimg-del">删掉</button>
+      </div></div>
     <div class="ef" id="e-kp-wrap"><label>关联知识点</label>
       <button type="button" class="kp-open" id="e-kp-open"><span id="e-kp-show">选择知识点</span><i>›</i></button></div>
     <div class="ef" id="e-kp-fixed-wrap" hidden><label>关联知识点</label>
@@ -2256,17 +2291,54 @@ font-size:10.8px;line-height:1.75;color:#6E5636}
 
 <div class="modal" id="ink">
   <div class="mbox">
-    <div class="dr-top"><span>无字天书 · 手写重做</span><button class="btn" id="ink-close" type="button">退出</button></div>
+    <div class="dr-top"><span>重做这一道</span><button class="btn" id="ink-close" type="button">退出</button></div>
     <div class="dr-title" id="ink-title" style="font-size:16px;margin:12px 0 4px"></div>
     <div class="ink-meta" id="ink-meta"></div>
-    <canvas id="ink-cv"></canvas>
-    <div class="ink-orig" id="ink-orig" hidden></div>
+
+    <div class="rk-sec">
+      <div class="rk-h">原题 / 当时记下的</div>
+      <div class="rk-orig" id="ink-orig"></div>
+      <div class="rk-origimg" id="ink-origimg" hidden><img id="ink-origimg-i" alt="原题"></div>
+    </div>
+
+    <div class="rk-sec">
+      <div class="rk-h">这次重做<em>拍纸上写的，比手指画清楚</em></div>
+      <div class="rk-drop" id="ink-drop">
+        <input type="file" accept="image/*" capture="environment" id="ink-file" hidden>
+        <button class="rk-pick" id="ink-pick" type="button">📷 拍照 / 从相册选</button>
+        <div class="rk-tip">拍你纸上重做的步骤，一页就够</div>
+      </div>
+      <div class="rk-shot" id="ink-shot" hidden>
+        <img id="ink-shotimg" alt="这次重做的照片">
+        <div class="rk-sbar">
+          <button class="btn" id="ink-retake" type="button">重拍</button>
+          <button class="btn" id="ink-del" type="button">删掉</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="rk-ink">
+      <button class="rk-inkbtn" id="ink-toggle" type="button">🖋 没条件拍？用手写板</button>
+      <div id="ink-pad" hidden>
+        <canvas id="ink-cv"></canvas>
+        <div class="dr-btns">
+          <button class="btn" id="ink-undo" type="button">撤销</button>
+          <button class="btn" id="ink-clear" type="button">清空</button>
+        </div>
+      </div>
+    </div>
+
     <div class="dr-btns">
-      <button class="btn" id="ink-undo" type="button">撤销</button>
-      <button class="btn" id="ink-clear" type="button">清空</button>
-      <button class="btn" id="ink-cmp" type="button">对比原笔迹</button>
+      <button class="btn" id="ink-cmp" type="button">对照看</button>
       <button class="btn primary" id="ink-done" type="button">收工</button>
     </div>
+  </div>
+</div>
+
+<div class="modal" id="cmp">
+  <div class="mbox">
+    <div class="dr-top"><span>对照看</span><button class="btn" id="cmp-close" type="button">关闭</button></div>
+    <div class="cmp-wrap" id="cmp-wrap"></div>
   </div>
 </div>
 
@@ -5564,6 +5636,30 @@ function debtNext(){
 }
 /* ---------- 🖋 无字天书 ---------- */
 let INK={ctx:null,strokes:[],cur:null,err:null};
+let INK_IMG="";       /* 本次重做照片 dataURL */
+let INK_PUSHED=false;
+function picShrink(file,maxW,q){
+  return new Promise(function(res,rej){
+    var fr=new FileReader();
+    fr.onerror=function(){rej(new Error("read"));};
+    fr.onload=function(){
+      var img=new Image();
+      img.onerror=function(){rej(new Error("img"));};
+      img.onload=function(){
+        var sc=Math.min(1,maxW/(img.width||1));
+        var cv=document.createElement("canvas");
+        cv.width=Math.max(1,Math.round(img.width*sc));
+        cv.height=Math.max(1,Math.round(img.height*sc));
+        var c=cv.getContext("2d");
+        c.fillStyle="#fff";c.fillRect(0,0,cv.width,cv.height);
+        c.drawImage(img,0,0,cv.width,cv.height);
+        try{res(cv.toDataURL("image/jpeg",q||0.72));}catch(e){rej(e);}
+      };
+      img.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
 function inkSetup(){
   const cv=$("#ink-cv");if(!cv)return;
   const dpr=Math.min(2,window.devicePixelRatio||1);
@@ -5596,32 +5692,65 @@ function inkRedraw(){
 }
 function openInk(id){
   const e=S.errors.find(function(x){return x.id===id;});if(!e)return;
-  INK.err=e;
+  INK.err=e;INK.strokes=[];INK.ctx=null;
+  INK_IMG=(e.redo&&e.redo.img)||"";
   const k=KP[e.kpId];
-  $("#ink-title").textContent=k?k.title:"未关联考点的错题";
-  $("#ink-meta").textContent="来源："+(e.source||"手动记录")+" · "+e.date+" · 先别翻笔记，把关键步骤画出来";
-  const orig=$("#ink-orig");
-  orig.hidden=true;
-  orig.innerHTML="<b>你当时的记录</b><br>"+esc(e.note||"（没写错因）")+
+  document.getElementById("ink-title").textContent=k?k.title:"未关联考点的错题";
+  document.getElementById("ink-meta").textContent="来源："+(e.source||"手动记录")+" · "+e.date;
+  const o=document.getElementById("ink-orig");
+  o.innerHTML="<b>你当时的错因</b><br>"+esc(e.note||"（没写错因）")+
     (e.disguise?"<br><b>马甲</b>："+esc(e.disguise):"")+
     (k&&S.knowledgeStatus[k.id]&&S.knowledgeStatus[k.id].myTip?"<br><b>私人心法</b>："+esc(S.knowledgeStatus[k.id].myTip):"");
-  const m=$("#ink");m.classList.add("on");
-  INK.pushed=false;
-  if(!rtTopModal()){INK.pushed=true;rtPush({kind:"modal",close:function(){m.classList.remove("on");}});}
-  setTimeout(inkSetup,60);
+  const ob=document.getElementById("ink-origimg");
+  if(e.qimg){ob.hidden=false;document.getElementById("ink-origimg-i").src=e.qimg;}
+  else{ob.hidden=true;}
+  inkShotRender();
+  const pad=document.getElementById("ink-pad");if(pad)pad.hidden=true;
+  const m=document.getElementById("ink");m.classList.add("on");
+  INK_PUSHED=false;
+  if(!rtTopModal()){INK_PUSHED=true;rtPush({kind:"modal",close:function(){m.classList.remove("on");}});}
+}
+function inkShotRender(){
+  const has=!!INK_IMG;
+  const d=document.getElementById("ink-drop"),sh=document.getElementById("ink-shot");
+  if(d)d.hidden=has;
+  if(sh)sh.hidden=!has;
+  if(has)document.getElementById("ink-shotimg").src=INK_IMG;
+}
+function openCmp(){
+  const e=INK.err;if(!e)return;
+  const a=e.qimg?'<div class="cmp-item"><div class="cmp-lab">原题</div><img src="'+e.qimg+'" alt="原题"></div>'
+              :'<div class="cmp-item"><div class="cmp-lab">原题</div><div class="cmp-empty">录入时没拍原题，只能对着上面的错因看</div></div>';
+  const b=INK_IMG?'<div class="cmp-item"><div class="cmp-lab">这次重做</div><img src="'+INK_IMG+'" alt="重做"></div>'
+              :'<div class="cmp-item"><div class="cmp-lab">这次重做</div><div class="cmp-empty">还没拍重做照片</div></div>';
+  document.getElementById("cmp-wrap").innerHTML=a+b;
+  const m=document.getElementById("cmp");m.classList.add("on");
+  rtPush({kind:"modal",close:function(){m.classList.remove("on");}});
 }
 function inkDone(){
   const e=INK.err;
+  if(!INK_IMG && INK.ctx && INK.strokes.length){
+    try{INK_IMG=document.getElementById("ink-cv").toDataURL("image/jpeg",0.72);}catch(err){}
+  }
+  if(!INK_IMG){toast("先拍一张，或者展开手写板画两笔");return;}
   if(e){
     if((e.status||"未攻克")==="未攻克"){e.status="已重做";}
+    let ok=false;
+    if(INK_IMG){
+      try{e.redo={img:INK_IMG,date:today()};save();ok=true;}
+      catch(err){delete e.redo;}
+    }
+    if(!ok){try{save();}catch(err2){}}
     const key="ink-"+e.id+"-"+today();
     S.xpAwarded=S.xpAwarded||{};
-    if(!S.xpAwarded[key]){S.xpAwarded[key]=1;addXP(15,"无字天书 · 重做一遍");}
-    save();autoBackup();
+    if(!S.xpAwarded[key]){S.xpAwarded[key]=1;addXP(15,"重做一遍");}
+    save();
+    autoBackup();
   }
-  $("#ink").classList.remove("on");if(INK.pushed)rtPop();
+  document.getElementById("ink").classList.remove("on");
+  if(INK_PUSHED)rtPop();
   paintList();renderStats();
-  toast("已重做一遍，状态推进到「已重做」",true);
+  toast("已重做，照片和原题放在一起了",true);
 }
 /* ---------- 🖨 考前暗杀手册 ---------- */
 function buildPrintBook(){
@@ -5665,11 +5794,33 @@ function printBook(){buildPrintBook();setTimeout(function(){window.print();},80)
   const bm=document.getElementById("btn-mail");if(bm)bm.addEventListener("click",openMail);
   const dn=document.getElementById("dr-next");if(dn)dn.addEventListener("click",debtNext);
   const dc=document.getElementById("dr-close");if(dc)dc.addEventListener("click",function(){$("#debt-run").classList.remove("on");if(DEBT.pushed)rtPop();});
-  const ic=document.getElementById("ink-close");if(ic)ic.addEventListener("click",function(){$("#ink").classList.remove("on");if(INK.pushed)rtPop();});
+  const ic=document.getElementById("ink-close");
+  if(ic)ic.addEventListener("click",function(){document.getElementById("ink").classList.remove("on");if(INK_PUSHED)rtPop();});
   const iu=document.getElementById("ink-undo");if(iu)iu.addEventListener("click",function(){INK.strokes.pop();inkRedraw();});
   const il=document.getElementById("ink-clear");if(il)il.addEventListener("click",function(){INK.strokes=[];inkRedraw();});
-  const icm=document.getElementById("ink-cmp");if(icm)icm.addEventListener("click",function(){
-    const o=document.getElementById("ink-orig");o.hidden=!o.hidden;});
+  const itg=document.getElementById("ink-toggle");
+  if(itg)itg.addEventListener("click",function(){
+    const pad=document.getElementById("ink-pad");
+    pad.hidden=!pad.hidden;
+    if(!pad.hidden)setTimeout(inkSetup,60);
+  });
+  const ipk=document.getElementById("ink-pick"),ifl=document.getElementById("ink-file");
+  if(ipk&&ifl)ipk.addEventListener("click",function(){ifl.click();});
+  if(ifl)ifl.addEventListener("change",function(){
+    const f=ifl.files&&ifl.files[0];if(!f)return;
+    ifl.value="";
+    toast("正在压缩…");
+    picShrink(f,1200,0.72).then(function(u){INK_IMG=u;inkShotRender();toast("照片已就位",true);})
+      .catch(function(){toast("这张读不出来，换一张试试");});
+  });
+  const irt=document.getElementById("ink-retake");
+  if(irt)irt.addEventListener("click",function(){document.getElementById("ink-file").click();});
+  const idl=document.getElementById("ink-del");
+  if(idl)idl.addEventListener("click",function(){INK_IMG="";inkShotRender();});
+  const icm=document.getElementById("ink-cmp");
+  if(icm)icm.addEventListener("click",openCmp);
+  const icc=document.getElementById("cmp-close");
+  if(icc)icc.addEventListener("click",function(){document.getElementById("cmp").classList.remove("on");rtPop();});
   const idn=document.getElementById("ink-done");if(idn)idn.addEventListener("click",inkDone);
 })();
 /* ---------- 暗礁 ---------- */
@@ -5684,6 +5835,7 @@ function kpOptions(){
   return opts;
 }
 let entryKp=null,kpDraft=null,kpTarget="main",entryExtra=[];
+let entryQImg="";
 let entryMood="";
 function moodTags(sel){
   const box=$("#e-mood");if(!box)return;
@@ -5771,6 +5923,9 @@ function openEntry(kpId,pre){
     $("#e-title").textContent="记一道错题";
   }
   $("#e-src").value="";$("#e-note").value="";
+  entryQImg="";
+  (function(){var pv=$("#e-qimg-prev"),em=$("#e-qimg-empty");
+    if(pv)pv.hidden=true;if(em)em.hidden=false;})();
   const dg=$("#e-disg");if(dg)dg.value=(pre&&pre.disguise)||"";
   entryExtra=(pre&&Array.isArray(pre.kpIds))?pre.kpIds.filter(function(id){return id!==kpId&&KP[id];}).slice(0,2):[];
   extraRender();
@@ -5810,7 +5965,7 @@ function submitEntry(){
   const _now=Date.now();
   /* 重复守门：90 秒内同考点 + 同来源 + 同错因，视为同一道题，不再入库 */
   const _dup=(S.errors||[]).some(function(e){
-    return e&&e.ts&&(_now-e.ts)<90000&&e.kpId===kpId&&(e.source||"")===_src&&(e.note||"")===note;
+    return e&&e.ts&&(_now-e.ts)<90000&&e.kpId===kpId&&(e.note||"")===note;
   });
   if(_dup){
     _entryAt=_now;
@@ -5820,10 +5975,16 @@ function submitEntry(){
   }
   _entryAt=_now;
   const kpIds=[kpId].concat(entryExtra.filter(function(id){return id!==kpId&&KP[id];}));
-  S.errors.unshift({id:"e"+_now,kpId:kpId,chapter:KP[kpId].chapter,stage:stageKeyOfKp(kpId),
+  const _rec={id:"e"+_now,kpId:kpId,chapter:KP[kpId].chapter,stage:stageKeyOfKp(kpId),
     type:errType,note:note,source:_src,aha:ahaOk,explain:explainTxt,mood:entryMood||"",ts:_now,
+    qimg:entryQImg||undefined,
     disguise:disg,kpIds:kpIds.length>1?kpIds:undefined,
-    status:"未攻克",date:today(),step:null});
+    status:"未攻克",date:today(),step:null};
+  S.errors.unshift(_rec);
+  /* 存储保护：图片太大就只存文字 */
+  try{
+    if(JSON.stringify(S).length>4.2*1024*1024&&_rec.qimg){delete _rec.qimg;setTimeout(function(){toast("照片太大没存下，文字已保存");},1200);}
+  }catch(e){}
   dlogPush("err",kpId,errType);
   save();autoBackup();closeEntry();buildTree();renderStats();
   /* 星历：基础 +10；底层思维断裂类（方法误选/推导跳步/思维惯性）写了纠正 +20；勾选想通 +30 */
@@ -6383,6 +6544,26 @@ $("#vm-close").addEventListener("click",closeAI);
     b2.classList.add("on");
     const hid=$("#e-type");if(hid)hid.value=t;
   });
+  const qf=$("#e-qimg-file"),qp=$("#e-qimg-pick");
+  if(qp&&qf)qp.addEventListener("click",function(){qf.click();});
+  if(qf)qf.addEventListener("change",function(){
+    const f=qf.files&&qf.files[0];if(!f)return;
+    qf.value="";
+    toast("正在压缩…");
+    picShrink(f,1200,0.7).then(function(u){
+      entryQImg=u;
+      $("#e-qimg-i").src=u;
+      $("#e-qimg-prev").hidden=false;
+      $("#e-qimg-empty").hidden=true;
+      toast("原题已附上",true);
+    }).catch(function(){toast("这张读不出来，换一张");});
+  });
+  const qd=$("#e-qimg-del");
+  if(qd)qd.addEventListener("click",function(){
+    entryQImg="";
+    $("#e-qimg-prev").hidden=true;
+    $("#e-qimg-empty").hidden=false;
+  });
   const ok=$("#kp-ok");if(ok)ok.addEventListener("click",kpConfirm);
   const list=$("#kp-list");
   if(list)list.addEventListener("click",function(e){
@@ -6598,6 +6779,25 @@ function maybeDayMoment(){
   }catch(e){console.warn("mem",e);}
 }
 
+
+/* ================= 📷 接住拍照切割机带回的题 ================= */
+function takeOcrPending(){
+  var raw=null;
+  try{ raw=localStorage.getItem("ocr_pending_v1"); }catch(e){ return; }
+  if(!raw)return;
+  var p=null;
+  try{ p=JSON.parse(raw); }catch(e){ localStorage.removeItem("ocr_pending_v1"); return; }
+  try{ localStorage.removeItem("ocr_pending_v1"); }catch(e){}
+  if(!p||!p.note)return;
+  if(p.t&&(Date.now()-p.t>6*3600*1000))return;   /* 超过 6 小时算过期 */
+  setTimeout(function(){
+    try{
+      openEntry(p.kpId||null,{type:p.type,note:p.note,source:p.src||"拍照识别"});
+      toast("拍照识别的题已带回，核对后点存入错题台",true);
+    }catch(err){ console.warn("ocr-pending",err); }
+  },700);
+}
+window.addEventListener("load",function(){ setTimeout(takeOcrPending,500); });
 
 /* ================= 🗣 判卷人设 · 本地规则 ================= */
 const PERSONA=window.__PERSONA__;

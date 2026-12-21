@@ -834,18 +834,32 @@ function doSave(force){
     date: todayStr(),
     step: null
   };
-  var r = writePanel(rec);
-  if(!r.ok){ showErr("没存进去", r.msg); return; }
+  /* 只带回拾星，由你确认后再存：避免拍照一次 + 手动一次 = 两道重复题 */
+  try{
+    localStorage.setItem("ocr_pending_v1", JSON.stringify({
+      t: Date.now(),
+      kpId: kpSel ? kpSel.id : "",
+      kpTitle: kpSel ? kpSel.title : "",
+      type: typeSel || "",
+      note: note,
+      src: "拍照识别"
+    }));
+  }catch(e){
+    showErr("没能带回拾星", "浏览器拒绝写入本地存储，可能是隐私模式。");
+    return;
+  }
 
   $("res").hidden = true;
   $("done").hidden = false;
-  $("done-big").textContent = "已存进暗礁 · 第 " + r.count + " 条";
+  $("done-big").textContent = "已拆好，带回拾星确认";
   $("done-sub").innerHTML =
-    (kpSel ? esc(kpSel.title) : "未关联考点") + " · " + esc(typeSel) + " · +10 XP" +
-    "<br>如果拾星正开着，回去刷新一下就能看到它。" +
-    "<br><span style='color:#A8A29A'>根因那句已经写进错题记录里了。</span>";
+    (kpSel ? esc(kpSel.title) : "未关联考点") + " · " + esc(typeSel) +
+    "<br>回到拾星后表单会自动填好，你确认无误再点「存入错题台」。" +
+    "<br><span style='color:#A8A29A'>这样不会又被记成第二道。</span>";
+  var dl = $("done-link");
+  if(dl){ dl.textContent = "回拾星确认并保存 →"; dl.href = "index.html#ocrret"; }
   $("done").scrollIntoView({behavior:"smooth", block:"center"});
-  toast("已入库");
+  toast("已带回拾星");
 }
 $("save-btn").addEventListener("click", function(){ doSave(false); });
 $("skip-btn").addEventListener("click", function(){ doSave(true); });
