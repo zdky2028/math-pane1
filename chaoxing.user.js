@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      2.5.0
+// @version      2.6.0
 // @description  学习通课件页一键导出：自动翻完整节（图片/画布双模式）、诊断、打包 ZIP、生成可打印 HTML（可存 PDF）、导出文字
 // @author       baobao
 // @match        https://*.chaoxing.com/*
@@ -1093,19 +1093,19 @@
   }
 
   async function downloadPdf() {
-    if (busy) return;
+    if (busy) { say('上一个任务还没结束，等它跑完再点。'); return; }
     var u = pdfCandidate();
     if (!u) { say('没找到 PDF 地址。'); return; }
     busy = true;
-    say('正在取 PDF…');
+    say('PDF 地址：\n' + String(u).slice(0, 120) + '\n正在取…');
     try {
       var full = new URL(u, location.href).href;
       var b = await gmGet(full);
-      if (!b || !b.size) throw new Error('拿到空文件');
+      if (!b || !b.size) throw new Error('拿到空文件（可能是登录态失效或需要 referer）');
       saveBlob(b, pageName() + '.pdf');
       say('PDF 已保存（' + Math.max(1, Math.round(b.size / 1024)) + ' KB）。');
     } catch (e) {
-      say('PDF 没取下来：' + (e && e.message ? e.message : e) + '\n页面上如果有下载按钮，直接点它更稳。');
+      say('PDF 没取下来：' + (e && e.message ? e.message : e));
     } finally {
       busy = false;
     }
@@ -1198,6 +1198,10 @@
       : '没有'));
 
     var bigSvg = findSlideSvg();
+    var pdl = Array.from(netPdf);
+    out.push('PDF 线索：' + pdl.length + ' 条');
+    for (var pi = 0; pi < pdl.length && pi < 3; pi++) out.push('  · ' + String(pdl[pi]).slice(0, 80));
+
     out.push('本层SVG：' + (bigSvg
       ? Math.round(bigSvg.getBoundingClientRect().width) + 'px 宽，内容 ' + (bigSvg.innerHTML || '').length + ' 字符'
       : '没有'));
