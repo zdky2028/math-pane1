@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      4.0.0
+// @version      4.0.1
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // @match        https://*.chaoxing.com/*
@@ -21,7 +21,7 @@
   var IS_TOP = true;
   try { IS_TOP = (window.top === window.self); } catch (e) { IS_TOP = false; }
 
-  var VERSION = '4.0.0';
+  var VERSION = '4.0.1';
   var IMG_RE = /(ananas\.chaoxing\.com|p\.chaoxing\.com|\/star3\/|\/star\/)/i;
   var PDF_RE = /\.pdf(\?|$)/i;
 
@@ -927,8 +927,31 @@
     return { url: url, w: w, h: h };
   }
 
+  /* 等图片数量稳定下来，避免切换页面后抓早了漏页 */
+  async function waitImagesStable(maxMs) {
+    var t0 = Date.now(), lastN = -1, stable = 0;
+    while (Date.now() - t0 < maxMs) {
+      var n = 0;
+      try {
+        var docs = deepDocs();
+        for (var k = 0; k < docs.length; k++) {
+          var imgs = docs[k].querySelectorAll('img');
+          for (var i = 0; i < imgs.length; i++) {
+            if ((imgs[i].naturalWidth || 0) >= 400) n++;
+          }
+        }
+      } catch (e) {}
+      if (n === lastN && n > 0) { stable++; if (stable >= 3) return n; }
+      else stable = 0;
+      lastN = n;
+      await sleep(450);
+    }
+    return lastN;
+  }
+
   /* 扫描 + 下载全部页图，返回 [{path, blob}] */
   async function collectFiles() {
+    await waitImagesStable(9000);
     var pre = deepImages(400);
     if (pre.length < 3) {
       say('只看到 ' + pre.length + ' 张，先滚动触发加载…');
@@ -1092,6 +1115,18 @@
       return batchStep();
     }
 
+    st.tries = (st.tries || 0) + 1;
+    if (st.tries > 2) {
+      /* 这节反复失败，跳过，避免卡死 */
+      st.fail = (st.fail || 0) + 1;
+      st.tries = 0;
+      st.idx++;
+      setBatchState(st);
+      say('[' + st.idx + '/' + st.total + '] 这节反复打不开，已跳过');
+      return batchStep();
+    }
+    setBatchState(st);
+
     say('[' + (st.idx + 1) + '/' + st.total + '] ' + cur.name.slice(0, 26) + '\n正在打开…');
     var oldSig = catSig();
     try { cur.el.scrollIntoView({ block: 'center' }); } catch (e) {}
@@ -1114,6 +1149,7 @@
     markBusy(false);
 
     st.idx++;
+    st.tries = 0;
     setBatchState(st);
     await sleep(1200);
     return batchStep();
