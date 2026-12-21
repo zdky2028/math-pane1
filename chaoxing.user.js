@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      2.0.0
-// @description  学习通课件页一键导出：自动翻完整节、打包 ZIP、生成可打印 HTML（可存 PDF）、导出文字
+// @version      2.1.0
+// @description  学习通课件页一键导出：自动翻完整节（图片/画布双模式）、诊断、打包 ZIP、生成可打印 HTML（可存 PDF）、导出文字
 // @author       baobao
 // @match        https://*.chaoxing.com/*
 // @match        https://*.chaoxing.cn/*
@@ -84,6 +84,32 @@
     var k = keyOf(url);
     if (!k || store.has(k)) return false;
     store.set(k, { url: url });
+    order.push(k);
+    return true;
+  }
+
+  function dataURLToBlob(d) {
+    var m = String(d).match(/^data:([^;,]+)?(;base64)?,(.*)$/);
+    if (!m) return null;
+    var type = m[1] || 'image/jpeg';
+    var body = m[3] || '';
+    try {
+      if (m[2]) {
+        var bin = atob(body);
+        var len = bin.length;
+        var arr = new Uint8Array(len);
+        for (var i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+        return new Blob([arr], { type: type });
+      }
+      return new Blob([decodeURIComponent(body)], { type: type });
+    } catch (e) { return null; }
+  }
+
+  function collectCanvas(data) {
+    if (!data) return false;
+    var k = 'cv:' + data.length + ':' + data.slice(-64);
+    if (store.has(k)) return false;
+    store.set(k, { url: data });
     order.push(k);
     return true;
   }
@@ -216,6 +242,107 @@
     return false;
   }
 
+  /* ---------------- canvas 型课件（PDF 渲染成画布） ---------------- */
+  function findSlideCanvas() {
+    var list = document.querySelectorAll('canvas');
+    var best = null, bestArea = 0;
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      var r = c.getBoundingClientRect();
+      if (r.width < 200 || r.height < 150) continue;
+      if (r.right < 0 || r.bottom < 0 || r.top > (window.innerHeight || 900)) continue;
+      var a = r.width * r.height;
+      if (a > bestArea) { bestArea = a; best = c; }
+    }
+    return best;
+  }
+
+  var sigCanvas = null;
+  function canvasSig(cv) {
+    try {
+      if (!sigCanvas) { sigCanvas = document.createElement('canvas'); sigCanvas.width = 32; sigCanvas.height = 32; }
+      var g = sigCanvas.getContext('2d');
+      g.clearRect(0, 0, 32, 32);
+      g.drawImage(cv, 0, 0, 32, 32);
+      return sigCanvas.toDataURL('image/jpeg', 0.5);
+    } catch (e) { return ''; }
+  }
+
+  function canvasShot(cv) {
+    try {
+      var t = cv.toDataURL('image/jpeg', 0.92);
+      return t && t.length > 800 ? t : '';
+    } catch (e) { return ''; }
+  }
+
+  function waitSigChange(oldSig, timeout) {
+    return new Promise(function (res) {
+      var t0 = Date.now();
+      var iv = setInterval(function () {
+        var cv = findSlideCanvas();
+        var s = cv ? canvasSig(cv) : '';
+        if (s && s !== oldSig) { clearInterval(iv); res(true); }
+        else if (Date.now() - t0 > timeout) { clearInterval(iv); res(false); }
+      }, 150);
+    });
+  }
+
+  async function turnPageCanvas(oldSig) {
+    pressRight();
+    if (await waitSigChange(oldSig, 1400)) return true;
+    var btn = findNextBtn();
+    if (btn) {
+      try { btn.click(); } catch (e) {}
+      if (await waitSigChange(oldSig, 2200)) return true;
+    }
+    var cv = findSlideCanvas();
+    if (cv) {
+      var r = cv.getBoundingClientRect();
+      var el = document.elementFromPoint(
+        Math.min(window.innerWidth - 8, r.right - 30),
+        Math.max(1, Math.min(window.innerHeight - 8, r.top + r.height / 2))
+      );
+      if (el) { try { el.click(); } catch (e) {} }
+      if (await waitSigChange(oldSig, 2200)) return true;
+    }
+    return false;
+  }
+
+  async function autoCollectCanvas(onProgress) {
+    // 先等画面画完（连续两次一致）
+    var prev = '', stable = 0;
+    for (var w = 0; w < 24; w++) {
+      var c0 = findSlideCanvas();
+      if (!c0) break;
+      var s0 = canvasSig(c0);
+      if (s0 && s0 === prev) { if (++stable >= 2) break; } else { stable = 0; }
+      prev = s0;
+      await sleep(300);
+    }
+
+    var maxPages = 300, lastSig = '', stagnant = 0;
+    for (var p = 0; p < maxPages; p++) {
+      var cv = findSlideCanvas();
+      if (!cv) return { ok: false, reason: 'nocanvas' };
+      var sig = canvasSig(cv);
+      if (!sig) return { ok: false, reason: 'tainted' };
+      if (sig !== lastSig) {
+        var data = canvasShot(cv);
+        if (data) collectCanvas(data);
+        lastSig = sig;
+        stagnant = 0;
+        if (onProgress) onProgress(order.length, pageInfo());
+        await sleep(150);
+      } else {
+        stagnant++;
+        if (stagnant > 2) return { ok: true, reason: 'stuck' };
+      }
+      if (!(await turnPageCanvas(lastSig))) return { ok: true, reason: 'end' };
+      await sleep(200);
+    }
+    return { ok: true, reason: 'max' };
+  }
+
   async function autoCollect(onProgress) {
     var maxPages = 400;
     var lastSrc = '';
@@ -275,9 +402,15 @@
     };
 
     var runAutoSub = function () {
-      autoCollect(function (n, info) {
+      var prog = function (n, info) {
         try { parent.postMessage({ __cxgrab_cmd: 'progress', n: n, info: info }, '*'); } catch (e) {}
-      }).then(function (res) {
+      };
+      var job;
+      if (findSlideImg()) job = autoCollect(prog);
+      else if (findSlideCanvas() && canvasSig(findSlideCanvas())) job = autoCollectCanvas(prog);
+      else job = Promise.resolve({ ok: false, reason: 'nothing' });
+
+      job.then(function (res) {
         pushUp();
         try {
           parent.postMessage({ __cxgrab_cmd: 'done', ok: res.ok, n: order.length, reason: res.reason }, '*');
@@ -304,7 +437,7 @@
     return;
   }
 
-  var UI = null, cntEl, infoEl, msgEl, btnAuto, btnZip, btnHtml, btnTxt, btnClear, btnPdf;
+  var UI = null, cntEl, infoEl, msgEl, btnAuto, btnZip, btnHtml, btnTxt, btnClear, btnPdf, btnDiag;
 
   function el(tag, css, text) {
     var d = document.createElement(tag);
@@ -355,7 +488,12 @@
     btnPdf.style.marginTop = '6px';
     btnPdf.style.display = 'none';
 
-    msgEl = el('div', 'font-size:11px;color:#8A8A82;margin-top:9px;line-height:1.6;white-space:pre-wrap;',
+    btnDiag = el('button', btnCss(false), '这页是什么？（诊断）');
+    btnDiag.style.width = '100%';
+    btnDiag.style.marginTop = '6px';
+    btnDiag.style.fontSize = '11.5px';
+
+    msgEl = el('div', 'font-size:11px;color:#8A8A82;margin-top:9px;line-height:1.6;white-space:pre-wrap;user-select:text;',
       '点「一键抓完整节」会自动翻页收完；也可以自己翻，图会边翻边攒。');
 
     body.appendChild(infoEl);
@@ -363,6 +501,7 @@
     body.appendChild(row1);
     body.appendChild(row2);
     body.appendChild(btnPdf);
+    body.appendChild(btnDiag);
     body.appendChild(msgEl);
     UI.appendChild(head);
     UI.appendChild(body);
@@ -379,6 +518,7 @@
     btnHtml.addEventListener('click', function () { runExport('html'); });
     btnTxt.addEventListener('click', function () { exportText(); });
     btnPdf.addEventListener('click', function () { downloadPdf(); });
+    btnDiag.addEventListener('click', function () { diagnose(); });
     btnClear.addEventListener('click', function () {
       store.clear(); order.length = 0; blobs.clear(); netPdf.clear(); scanDom(); render();
       say('已清空，重新攒。');
@@ -407,9 +547,12 @@
     infoEl.textContent = parts.join(' · ');
     if (btnPdf) btnPdf.style.display = pdfs ? 'block' : 'none';
     if (!order.length && canvasN) {
-      infoEl.textContent = parts.join(' · ') + (pdfs
-        ? '\n这页是 canvas 画的，直接点下面「下载 PDF 原件」。'
-        : '\n这页像是 canvas 画的，图片抓不到 —— 对着课件按 Ctrl+P 存 PDF 更稳。');
+      var cvOk = !!canvasSig(findSlideCanvas() || document.querySelector('canvas'));
+      infoEl.textContent = parts.join(' · ') + (cvOk
+        ? '\n这页是画布画的，点「一键抓完整节」可以直接截，不用 Ctrl+P。'
+        : (pdfs
+          ? '\n画布读不了，直接点下面「下载 PDF 原件」。'
+          : '\n画布读不了，只能 Ctrl+P 存 PDF。'));
     }
   }
 
@@ -488,6 +631,10 @@
       var k = list[i];
       if (blobs.has(k)) continue;
       var url = store.get(k).url;
+      if (/^data:/i.test(url)) {
+        var b0 = dataURLToBlob(url);
+        if (b0 && b0.size > 0) { blobs.set(k, b0); continue; }
+      }
       say('下载中 ' + (i + 1) + ' / ' + list.length + ' …');
       try {
         var b = await gmGet(url);
@@ -504,8 +651,13 @@
   async function autoRun() {
     if (busy) return;
 
-    // 这节是 PDF 课件（页面里没有图片幻灯片，但网络上见过 pdf）→ 整份下下来最省事
-    if (!findSlideImg() && netPdf.size) {
+    // 1) 图片型幻灯片
+    var hasImg = !!findSlideImg();
+    // 2) canvas 型（学习通很多课件是 PDF 画在画布上）
+    var hasCv = !hasImg && !!findSlideCanvas() && !!canvasSig(findSlideCanvas());
+
+    // 3) 这节是 PDF 课件（没有图也没有可读画布，但网络上见过 pdf）→ 整份下下来最省事
+    if (!hasImg && !hasCv && netPdf.size) {
       say('这节是 PDF 课件，直接下整份…');
       await downloadPdf();
       return;
@@ -518,7 +670,25 @@
 
     try {
       var img = findSlideImg();
-      if (img) {
+      if (!img && hasCv) {
+        // ---- canvas 模式 ----
+        say('这是画布型课件，自动翻页中，鼠标先别动…');
+        var rcv = await autoCollectCanvas(function (n, info) {
+          say('已收 ' + n + ' 页' + (info ? '（' + info + '）' : ''));
+          setTxt('抓取中 ' + n + ' 页');
+        });
+        if (rcv.reason === 'tainted') {
+          say('画布被浏览器禁止读取（跨域保护），抓不了。\n改用 Ctrl+P 打印成 PDF，或用「下载 PDF 原件」。');
+          return;
+        }
+        if (!order.length) {
+          say('画布读到了但没截到内容，试试先用滚轮翻一页再点。');
+          return;
+        }
+        say(rcv.reason === 'end'
+          ? '翻到最后一页了，共 ' + order.length + ' 页。'
+          : '收了 ' + order.length + ' 页（可能没翻到底）。');
+      } else if (img) {
         say('自动翻页中，鼠标先别动…');
         var res = await autoCollect(function (n, info) {
           say('已收 ' + n + ' 张' + (info ? '（' + info + '）' : ''));
@@ -673,6 +843,46 @@
     } finally {
       busy = false;
     }
+  }
+
+  function diagnose() {
+    var out = [];
+    out.push('页面：' + String(document.title || '').slice(0, 28));
+    out.push('地址：' + location.host + location.pathname.slice(0, 36));
+
+    var cvs = document.querySelectorAll('canvas');
+    out.push('画布 canvas：' + cvs.length + ' 个');
+    var shown = 0;
+    for (var i = 0; i < cvs.length && shown < 3; i++) {
+      var r = cvs[i].getBoundingClientRect();
+      if (r.width < 60) continue;
+      shown++;
+      out.push('  · ' + Math.round(r.width) + '×' + Math.round(r.height) +
+        '（内部 ' + cvs[i].width + '×' + cvs[i].height + '）' +
+        (canvasSig(cvs[i]) ? ' 能读' : ' 读不了'));
+    }
+
+    out.push('图片 img：' + document.querySelectorAll('img').length + ' 个，大图' + (findSlideImg() ? '有' : '没找到'));
+
+    var nb = findNextBtn();
+    out.push('翻页按钮：' + (nb ? '有「' + String(nb.textContent || nb.id || '').trim().slice(0, 12) + '」' : '没找到'));
+    out.push('页码文字：' + (pageInfo() || '没认出来'));
+
+    var sc = null;
+    var ds = document.querySelectorAll('div,section,main');
+    var cap = Math.min(ds.length, 1500);
+    for (var j = 0; j < cap; j++) {
+      var st = getComputedStyle(ds[j]);
+      if ((st.overflowY === 'auto' || st.overflowY === 'scroll') &&
+          ds[j].scrollHeight > ds[j].clientHeight + 300) {
+        if (!sc || ds[j].scrollHeight > sc.scrollHeight) sc = ds[j];
+      }
+    }
+    out.push('可滚动区：' + (sc ? '有，内容高 ' + sc.scrollHeight + 'px' : '无'));
+
+    out.push('子框架 iframe：' + document.querySelectorAll('iframe').length + ' 个');
+
+    say(out.join('\n'));
   }
 
   /* ---------------- 启动 ---------------- */
