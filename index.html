@@ -2360,7 +2360,13 @@ font-size:10.8px;line-height:1.75;color:#6E5636}
     <div class="dr-top"><span>补充这道题</span><button class="btn" id="ed-close" type="button">退出</button></div>
     <div class="dr-title" id="ed-title" style="font-size:15px;margin:12px 0 4px"></div>
     <div class="ef"><label>错因<span class="vsub">（可以直接改，改掉的是当时那句）</span></label>
-      <textarea id="ed-note"></textarea></div>
+      <textarea id="ed-note"></textarea>
+      <input type="file" accept="image/*" capture="environment" id="ed-nimg-file" hidden>
+      <div id="ed-nimg-empty" style="margin-top:8px"><button type="button" class="rk-pick-sm" id="ed-nimg-pick">📷 拍一张纸上的推导</button></div>
+      <div class="rk-prev" id="ed-nimg-prev" hidden>
+        <img id="ed-nimg-i" alt="错因推导">
+        <button type="button" class="btn" id="ed-nimg-del">删掉</button>
+      </div></div>
     <div class="ef"><label>后来想明白的<span class="vsub">（追加，不动上面的原文）</span></label>
       <textarea id="ed-ins" placeholder="例：其实这里得先看定义域，极限存不存在跟那一点没关系"></textarea></div>
     <div class="dr-btns">
@@ -5763,6 +5769,7 @@ function openCmp(){
   rtPush({kind:"modal",close:function(){m.classList.remove("on");}});
 }
 let ED_ID=null;
+let EDIT_NOTE_IMG="";
 function openEdit(id){
   const e=S.errors.find(function(x){return x.id===id;});if(!e)return;
   ED_ID=id;
@@ -5770,6 +5777,8 @@ function openEdit(id){
   document.getElementById("ed-title").textContent=k?k.title:"未关联考点";
   document.getElementById("ed-note").value=e.note||"";
   document.getElementById("ed-ins").value="";
+  EDIT_NOTE_IMG=e.noteImg||"";
+  paintEdImg();
   const m=document.getElementById("edit");m.classList.add("on");
   rtPush({kind:"modal",close:function(){m.classList.remove("on");}});
 }
@@ -5777,8 +5786,9 @@ function saveEdit(){
   const e=S.errors.find(function(x){return x.id===ED_ID;});if(!e)return;
   const note=document.getElementById("ed-note").value.trim();
   const ins=document.getElementById("ed-ins").value.trim();
-  if(!note&&!e.noteImg){toast("错因不能空着");return;}
+  if(!note&&!EDIT_NOTE_IMG){toast("错因不能空着，或拍一张纸上的推导");return;}
   e.note=note;
+  if(EDIT_NOTE_IMG){e.noteImg=EDIT_NOTE_IMG;}else{delete e.noteImg;}
   if(ins){
     e.insights=Array.isArray(e.insights)?e.insights:[];
     e.insights.push({d:today(),t:ins});
@@ -5892,7 +5902,30 @@ function printBook(){buildPrintBook();setTimeout(function(){window.print();},80)
   if(edx)edx.addEventListener("click",function(){document.getElementById("edit").classList.remove("on");rtPop();});
   const eds=document.getElementById("ed-save");
   if(eds)eds.addEventListener("click",saveEdit);
+  /* 补充感悟里的错因也能拍照 */
+  const enf=document.getElementById("ed-nimg-file"),enp=document.getElementById("ed-nimg-pick");
+  if(enp&&enf)enp.addEventListener("click",function(){enf.click();});
+  if(enf)enf.addEventListener("change",function(){
+    const f=enf.files&&enf.files[0];if(!f)return;
+    enf.value="";
+    toast("正在压缩…");
+    picShrink(f,1400,0.8).then(function(u){
+      EDIT_NOTE_IMG=u;paintEdImg();toast("推导已附上",true);
+    }).catch(function(){toast("这张读不出来，换一张");});
+  });
+  const end=document.getElementById("ed-nimg-del");
+  if(end)end.addEventListener("click",function(){EDIT_NOTE_IMG="";paintEdImg();});
+  const eni=document.getElementById("ed-nimg-i");
+  if(eni)eni.addEventListener("click",function(){if(EDIT_NOTE_IMG)zoomImg(EDIT_NOTE_IMG);});
 })();
+function paintEdImg(){
+  const pv=document.getElementById("ed-nimg-prev"),
+        em=document.getElementById("ed-nimg-empty"),
+        im=document.getElementById("ed-nimg-i");
+  if(!pv||!em)return;
+  if(EDIT_NOTE_IMG){if(im)im.src=EDIT_NOTE_IMG;pv.hidden=false;em.hidden=true;}
+  else{pv.hidden=true;em.hidden=false;if(im)im.removeAttribute("src");}
+}
 /* ---------- 暗礁 ---------- */
 let filterType="全部";
 function kpOptions(){
