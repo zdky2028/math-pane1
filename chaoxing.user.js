@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.3.6
+// @version      5.3.7
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // 试跑期关闭自动更新，避免被静默升级到未审版本；稳定后再解开
@@ -1134,21 +1134,33 @@
   /* 把一批图合成 PDF 并保存 */
   async function buildPdfFromFiles(files, outName) {
     if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('PDF 库没加载上');
-    var first = await imgToJpeg(files[0].blob, 1400);
-    var W = first.w, H = first.h;
     var jsPDF = window.jspdf.jsPDF;
-    var doc = new jsPDF({ unit: 'px', format: [W, H], orientation: (W >= H ? 'landscape' : 'portrait'), compress: true });
-    doc.addImage(first.url, 'JPEG', 0, 0, W, H);
-    for (var i = 1; i < files.length; i++) {
-      say('合成 PDF ' + (i + 1) + '/' + files.length + '…');
-      var pg = await imgToJpeg(files[i].blob, 1400);
-      var pw = pg.w, ph = pg.h;
-      doc.addPage([pw, ph], (pw >= ph ? 'landscape' : 'portrait'));
-      doc.addImage(pg.url, 'JPEG', 0, 0, pw, ph);
-      await sleep(8);
+    var doc = null, pages = 0, skipped = 0;
+    for (var i = 0; i < files.length; i++) {
+      var pg;
+      try {
+        pg = await imgToJpeg(files[i].blob, 1400);
+      } catch (e) {
+        /* 单张坏掉不该连累整节：跳过它，继续拼后面的 */
+        skipped++;
+        say('第 ' + (i + 1) + ' 张解码失败，跳过（' + ((e && e.message) || '坏图') + '）');
+        continue;
+      }
+      if (!doc) {
+        doc = new jsPDF({ unit: 'px', format: [pg.w, pg.h], orientation: (pg.w >= pg.h ? 'landscape' : 'portrait'), compress: true });
+        doc.addImage(pg.url, 'JPEG', 0, 0, pg.w, pg.h);
+      } else {
+        say('合成 PDF ' + (i + 1) + '/' + files.length + '…');
+        doc.addPage([pg.w, pg.h], (pg.w >= pg.h ? 'landscape' : 'portrait'));
+        doc.addImage(pg.url, 'JPEG', 0, 0, pg.w, pg.h);
+        await sleep(8);
+      }
+      pages++;
     }
+    if (!doc) throw new Error('所有图片都解码失败');
     doc.save(outName + '.pdf');
-    return files.length;
+    if (skipped) say('⚠️ 本节 ' + skipped + ' 张解码失败已跳过');
+    return pages;
   }
 
   async function grabDeepPdf() {
