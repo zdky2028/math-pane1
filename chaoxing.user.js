@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.2.9
+// @version      5.3.1
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // 试跑期关闭自动更新，避免被静默升级到未审版本；稳定后再解开
@@ -852,6 +852,49 @@
     return list;
   }
 
+  /* 课件主图：只在 knowledge/cards 这个 iframe 子树里找第一张 /thumb/ 大图。
+     推荐位、章节封面都在这个子树外面，天然排除。 */
+  function findSlideImg() {
+    function pick(doc, depth) {
+      if (depth > 5) return null;
+      var imgs;
+      try { imgs = doc.querySelectorAll('img'); } catch (e) { return null; }
+      for (var i = 0; i < imgs.length; i++) {
+        var u = imgs[i].currentSrc || imgs[i].src || '';
+        if (!u || u.indexOf('/thumb/') < 0) continue;
+        if ((imgs[i].naturalWidth || 0) < 400) continue;
+        return u;
+      }
+      var fs;
+      try { fs = doc.querySelectorAll('iframe,frame'); } catch (e) { return null; }
+      for (var j = 0; j < fs.length; j++) {
+        var cd = null;
+        try { cd = fs[j].contentDocument; } catch (e) {}
+        if (cd && cd.documentElement) {
+          var r = pick(cd, depth + 1);
+          if (r) return r;
+        }
+      }
+      return null;
+    }
+    var frames = document.querySelectorAll('iframe');
+    for (var k = 0; k < frames.length; k++) {
+      var src = frames[k].getAttribute('src') || '';
+      if (src.indexOf('knowledge') < 0) continue;
+      var d = null;
+      try { d = frames[k].contentDocument; } catch (e) {}
+      if (d && d.documentElement) { var hit = pick(d, 0); if (hit) return hit; }
+    }
+    return null;
+  }
+
+  /* 目录末尾的哈希段，报告里用来标识是哪一组 */
+  function hashOf(dir) {
+    var parts = String(dir).split('?')[0].split('/').filter(Boolean);
+    var seg = parts.length >= 2 ? parts[parts.length - 2] : (parts[0] || '');
+    return seg.slice(0, 8);
+  }
+
   function dirOf(u) { return String(u).split('?')[0].replace(/[^/]+$/, ''); }
 
   function extOfUrl(u) {
@@ -977,12 +1020,32 @@
     }
     dirs.sort(function (a, b) { return g[b].length - g[a].length; });
 
-    var files = [], okN = 0, failN = 0, total = list.length;
+    /* 只取一组：先按张数初筛，再用课件主图归属校验。
+       最大组不一定是课件——短课件配上推荐位时，推荐图反而更多。 */
+    var pickDir = dirs[0], why = '最大组';
+    var mainUrl = null;
+    try { mainUrl = findSlideImg(); } catch (e1) {}
+    if (mainUrl) {
+      var mdir = dirOf(mainUrl);
+      if (g[mdir] && mdir !== pickDir) { pickDir = mdir; why = '含课件主图'; }
+    }
+    if (dirs.length > 1) {
+      var others = [];
+      for (var dk = 0; dk < dirs.length; dk++) {
+        if (dirs[dk] === pickDir) continue;
+        others.push(hashOf(dirs[dk]) + '(' + g[dirs[dk]].length + '张)');
+      }
+      say('检测到 ' + dirs.length + ' 组图，按' + why + '取 ' + g[pickDir].length + ' 张 → ' + hashOf(pickDir) +
+          ' | 已忽略：' + others.join('、'));
+    }
 
-    for (var di = 0; di < dirs.length; di++) {
-      var arr = g[dirs[di]].slice();
+    var files = [], okN = 0, failN = 0;
+
+    {
+      var arr = g[pickDir].slice();
       arr.sort(function (a, b) { return urlNum(a.url) - urlNum(b.url); });
-      var fname = dirs.length > 1 ? ('组' + (di + 1) + '_' + arr.length + '张') : null;
+      var fname = null;
+      var total = arr.length;
 
       var elevated = false;
       if (arr.length) {
@@ -1107,22 +1170,7 @@
   }
 
   /* 用学习通自己的函数切节，失败则直接改 iframe 地址 */
-  /* 第三顺位：直接点目录节点（v4 时代用过，未被证实也未被证伪，现在有 imgSig 兜着不怕误成功） */
-  function clickCatalog(kid) {
-    try {
-      var nodes = document.querySelectorAll('div.posCatalog_select');
-      for (var i = 0; i < nodes.length; i++) {
-        if ((nodes[i].getAttribute('id') || '') === 'cur' + String(kid)) {
-          var sp = nodes[i].querySelector('span.posCatalog_name');
-          if (sp) { sp.click(); return true; }
-        }
-      }
-    } catch (e) {}
-    return false;
-  }
-
-  function switchTo(kid, preferClick) {
-    if (preferClick && clickCatalog(kid)) return 'click';
+  function switchTo(kid) {
     var cid = urlParam('courseId'), clz = urlParam('clazzid');
     if (typeof window.getTeacherAjax === 'function' && cid && clz) {
       try { window.getTeacherAjax(cid, clz, String(kid)); return 'fn'; } catch (e) {}
@@ -1227,9 +1275,20 @@
   function batchState() {
     try { return JSON.parse(localStorage.getItem(BATCH_KEY) || 'null'); } catch (e) { return null; }
   }
+  function tabId() {
+    var k = 'cxgrab_tab_id';
+    var v = null;
+    try { v = sessionStorage.getItem(k); } catch (e) {}
+    if (!v) {
+      v = 't' + Math.random().toString(36).slice(2, 10);
+      try { sessionStorage.setItem(k, v); } catch (e) {}
+    }
+    return v;
+  }
+
   function setBatchState(v) {
     try {
-      if (v) localStorage.setItem(BATCH_KEY, JSON.stringify(v));
+      if (v) { v.owner = tabId(); v.ts = Date.now(); localStorage.setItem(BATCH_KEY, JSON.stringify(v)); }
       else localStorage.removeItem(BATCH_KEY);
     } catch (e) {}
   }
@@ -1249,7 +1308,13 @@
 
   async function runBatch(limit) {
     var st = batchState();
-    if (st && st.running) { setBatchState(null); say('已停止批量。'); return; }
+    if (st && st.running) {
+      if (st.owner && st.owner !== tabId() && Date.now() - (st.ts || 0) < 180000) {
+        say('另一个标签页正在跑批量（' + Math.round((Date.now() - st.ts) / 1000) + ' 秒前还在动），先关掉那个页面再点。');
+        return;
+      }
+      setBatchState(null); say('已停止批量。'); return;
+    }
     var secs = catSections();
     if (!secs.length) { say('页面上没找到目录里的「节」，先打开左侧目录试试。'); return; }
     var lim = limit || 0;
@@ -1271,6 +1336,12 @@
   async function batchStep() {
     var st = batchState();
     if (!st || !st.running) return;
+    if (st.owner && st.owner !== tabId()) {
+      var age = Date.now() - (st.ts || 0);
+      if (age < 180000) { say('另一个标签页正在跑，这里先停。'); return; }
+      say('检测到残留锁（' + Math.round(age / 1000) + ' 秒无更新），由本页接管。');
+      st.owner = tabId(); st.ts = Date.now();
+    }
     if (busyLocked()) { setTimeout(batchStep, 3000); return; }
     if (st.idx >= st.total) {
       setBatchState(null);
@@ -1332,7 +1403,7 @@
     var moved = true, how = alreadyHere ? '已在当前节' : '无';
     if (!alreadyHere) {
       var sigBefore = await stableSig(3000);   /* 基线稳住再切，别取到半张 */
-      how = switchTo(cur.kid, st.tries >= 2);   /* 重试时换点击这条路试试 */
+      how = switchTo(cur.kid);
       moved = await waitKid(cur.kid, 25000);
       /* 再验一道：图必须真的换掉，否则就是拿到了上一节的图 */
       if (moved && sigBefore) {
