@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      2.6.0
+// @version      2.8.0
 // @description  学习通课件页一键导出：自动翻完整节（图片/画布双模式）、诊断、打包 ZIP、生成可打印 HTML（可存 PDF）、导出文字
 // @author       baobao
 // @match        https://*.chaoxing.com/*
@@ -453,6 +453,39 @@
   }
 
 
+
+  function findScrollBox() {
+    var docs = allDocs();
+    var best = null, bestOver = 0;
+    for (var d = 0; d < docs.length; d++) {
+      var doc = docs[d];
+      var win = doc.defaultView || window;
+      var els = doc.querySelectorAll('div,section,main');
+      var cap = Math.min(els.length, 2000);
+      for (var i = 0; i < cap; i++) {
+        var el = els[i];
+        var st = '';
+        try { st = win.getComputedStyle(el).overflowY; } catch (e) { continue; }
+        if (st !== 'auto' && st !== 'scroll') continue;
+        var over = el.scrollHeight - el.clientHeight;
+        if (over > bestOver && el.clientHeight > 150) { bestOver = over; best = el; }
+      }
+    }
+    return best;
+  }
+
+  function svgSize(svg) {
+    try {
+      var vb = svg.viewBox && svg.viewBox.baseVal;
+      if (vb && vb.width && vb.height) return { w: Math.round(vb.width), h: Math.round(vb.height) };
+    } catch (e) {}
+    var w = parseFloat(svg.getAttribute('width') || 0);
+    var h = parseFloat(svg.getAttribute('height') || 0);
+    if (w > 10 && h > 10) return { w: Math.round(w), h: Math.round(h) };
+    var r = svg.getBoundingClientRect();
+    return { w: Math.round(r.width), h: Math.round(r.height) };
+  }
+
   /* ---------------- SVG 型课件（矢量渲染，学习通常见） ---------------- */
   function findSlideSvg() {
     var docs = allDocs();
@@ -555,6 +588,68 @@
       await sleep(180);
     }
     return { ok: true, reason: 'max' };
+  }
+
+
+  /* 把超高 SVG 按屏切块导出 */
+  function svgChunkShot(svg, yOff, hh, vw) {
+    return new Promise(function (res) {
+      try {
+        var clone = svg.cloneNode(true);
+        clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+        clone.setAttribute('viewBox', '0 ' + yOff + ' ' + vw + ' ' + hh);
+        var outW = Math.min(Math.round(vw), 1400);
+        var outH = Math.max(1, Math.round(hh * (outW / vw)));
+        clone.setAttribute('width', outW);
+        clone.setAttribute('height', outH);
+        clone.setAttribute('preserveAspectRatio', 'none');
+        var str = new XMLSerializer().serializeToString(clone);
+        var url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(str);
+        var im = new Image();
+        im.onload = function () {
+          try {
+            var cvs = document.createElement('canvas');
+            cvs.width = outW; cvs.height = outH;
+            var g = cvs.getContext('2d');
+            g.fillStyle = '#fff';
+            g.fillRect(0, 0, outW, outH);
+            g.drawImage(im, 0, 0, outW, outH);
+            res(cvs.toDataURL('image/jpeg', 0.92));
+          } catch (e) { res(''); }
+        };
+        im.onerror = function () { res(''); };
+        im.src = url;
+      } catch (e) { res(''); }
+    });
+  }
+
+  async function autoCollectSvgLong(onProgress) {
+    var svg = findSlideSvg();
+    if (!svg) return { ok: false, reason: 'nosvg' };
+    var sz = svgSize(svg);
+    var rect = svg.getBoundingClientRect();
+    if (!sz.h || !sz.w) return { ok: false, reason: 'nosize' };
+
+    var sb = findScrollBox();
+    var viewH = sb ? sb.clientHeight : Math.min(rect.height || 400, window.innerHeight * 0.8);
+    if (!viewH || viewH < 100) viewH = Math.min(rect.height || 400, 600);
+    var scale = sz.h / (rect.height || sz.h);
+    var visUnits = Math.min(viewH, rect.height || viewH) * scale;
+    var chunks = Math.ceil(sz.h / visUnits);
+    if (chunks > 120) chunks = 120;
+    if (chunks < 1) chunks = 1;
+
+    for (var i = 0; i < chunks; i++) {
+      var yOff = i * visUnits;
+      var hh = Math.min(visUnits, sz.h - yOff);
+      if (hh < 4) break;
+      var data = await svgChunkShot(svg, yOff, hh, sz.w);
+      if (data) collectCanvas(data);
+      if (onProgress) onProgress(order.length, i + 1 + '/' + chunks);
+      await sleep(120);
+    }
+    return { ok: true, reason: 'end' };
   }
 
   async function autoCollect(onProgress) {
@@ -935,6 +1030,24 @@
           ? '翻到最后一页了，共 ' + order.length + ' 页。'
           : '收了 ' + order.length + ' 页（可能没翻到底）。');
       } else if (hasSvg) {
+        var sv0 = findSlideSvg();
+        var sz0 = svgSize(sv0);
+        var sb0 = findScrollBox();
+        var rect0 = sv0 ? sv0.getBoundingClientRect() : { height: 400 };
+        var vis0 = sb0 ? Math.min(sb0.clientHeight, rect0.height) : Math.min(rect0.height, window.innerHeight * 0.8);
+        if (sz0.h > vis0 * 1.6) {
+          say('这是一整张超长矢量图，正在按屏切块…');
+          var rlg = await autoCollectSvgLong(function (n, info) {
+            say('已切 ' + n + ' 块' + (info ? '（' + info + '）' : ''));
+            setTxt('切块中 ' + n + ' 块');
+          });
+          if (!order.length) { say('切块失败，SVG 可能超出了渲染上限。'); return; }
+          say('切完了，共 ' + order.length + ' 块，正在打包…');
+          busy = false;
+          btnAuto.disabled = false;
+          btnAuto.textContent = '一键抓完整节';
+          return await runExport('zip');
+        }
         say('这是矢量(SVG)课件，自动翻页中，鼠标先别动…');
         var rsv = await autoCollectSvg(function (n, info) {
           say('已收 ' + n + ' 页' + (info ? '（' + info + '）' : ''));
@@ -1171,6 +1284,22 @@
 
   async function diagnose() {
     var out = [];
+    out.push('【这页到底是什么】');
+    var dImg = findSlideImg(), dCv = findSlideCanvas(), dSvg = findSlideSvg(), dBg = findBgSlide();
+    if (dImg) out.push('· 图片型，' + Math.round(dImg.getBoundingClientRect().width) + 'px 宽');
+    if (dCv) out.push('· 画布型，' + Math.round(dCv.getBoundingClientRect().width) + 'px 宽');
+    if (dSvg) {
+      var sz = svgSize(dSvg);
+      var rr = dSvg.getBoundingClientRect();
+      out.push('· SVG矢量型，画布 ' + sz.w + ' × ' + sz.h + '，可视 ' + Math.round(rr.width) + ' × ' + Math.round(rr.height));
+    }
+    if (dBg) out.push('· 背景图型，' + String(dBg.url).slice(0, 40));
+    if (!dImg && !dCv && !dSvg && !dBg) out.push('· 四种都没认出来');
+
+    var sb = findScrollBox();
+    out.push('· 可滚动区：' + (sb ? '能滚 ' + (sb.scrollHeight - sb.clientHeight) + 'px（内容高 ' + sb.scrollHeight + '）' : '没有'));
+    out.push('· 页码：' + (pageInfo() || '没认出来') + ' · 翻页按钮：' + (findNextBtn() ? '有' : '没有'));
+    out.push('———— 细节 ————');
     out.push('页面：' + String(document.title || '').slice(0, 28));
     out.push('地址：' + location.host + location.pathname.slice(0, 34));
 
