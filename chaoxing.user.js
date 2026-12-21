@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.2.4
+// @version      5.2.5
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // @updateURL    https://cdn.jsdelivr.net/gh/zdky2028/math-pane1@main/chaoxing.user.js
@@ -27,7 +27,8 @@
   var IS_TOP = true;
   try { IS_TOP = (window.top === window.self); } catch (e) { IS_TOP = false; }
 
-  var VERSION = '5.1.0';
+  /* 面板版本直接读篡改猴登记的真实版本，避免和 @version 脱节 */
+  var VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) ? GM_info.script.version : '5.2.5';
   var IMG_RE = /(ananas\.chaoxing\.com|p\.chaoxing\.com|\/star3\/|\/star\/)/i;
   var PDF_RE = /\.pdf(\?|$)/i;
 
@@ -1129,17 +1130,24 @@
     try {
       var list = deepImages(400);
       var s = '';
-      for (var i = 0; i < list.length && i < 4; i++) s += list[i].url + '|';
+      for (var i = 0; i < list.length && i < 6; i++) s += list[i].url + '|';
       return s;
     } catch (e) { return ''; }
   }
 
+  /* 两段式：先等图换掉，再等换完稳定，避免半截就被判成功 */
   async function waitImgChange(oldSig, ms) {
-    var t0 = Date.now();
+    var t0 = Date.now(), changed = false, lastS = '', stable = 0;
     while (Date.now() - t0 < ms) {
       await sleep(500);
       var s = imgSig();
-      if (s && s !== oldSig) { await sleep(900); return true; }
+      if (!s) continue;
+      if (!changed) {
+        if (s !== oldSig) { changed = true; lastS = s; stable = 0; }
+        continue;
+      }
+      if (s === lastS) { stable++; if (stable >= 2) { await sleep(400); return true; } }
+      else { stable = 0; lastS = s; }
     }
     return false;
   }
@@ -1270,12 +1278,13 @@
     var alreadyHere = st.tries === 1 && kidsNow.length && kidsNow.indexOf(String(cur.kid)) >= 0;
     var moved = true, how = alreadyHere ? '已在当前节' : '无';
     if (!alreadyHere) {
+      await sleep(400);            /* 先让页面安静，基线别取到半张 */
       var sigBefore = imgSig();
       how = switchTo(cur.kid);
       moved = await waitKid(cur.kid, 25000);
       /* 再验一道：图必须真的换掉，否则就是拿到了上一节的图 */
       if (moved && sigBefore) {
-        moved = await waitImgChange(sigBefore, 20000);
+        moved = await waitImgChange(sigBefore, 30000);
         if (!moved) how = (how || '无') + '/图未更新';
       }
     }
