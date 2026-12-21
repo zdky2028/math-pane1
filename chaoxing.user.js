@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.3.2
+// @version      5.3.3
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // 试跑期关闭自动更新，避免被静默升级到未审版本；稳定后再解开
@@ -1067,7 +1067,10 @@
             var zi = sch[zz];
             if (seenZ[zi]) continue;
             seenZ[zi] = 1;
-            say('  抽查 ' + (zi + 1) + '/' + arr.length + ' → ' + String(arr[zi].url).replace(/^https?:\/\/[^/]+/, '').slice(-42));
+            var u0 = String(arr[zi].orig || ''), u1 = String(arr[zi].url);
+            var q0 = u0.indexOf('?') >= 0 ? u0.slice(u0.indexOf('?')) : '(无query)';
+            var q1 = u1.indexOf('?') >= 0 ? u1.slice(u1.indexOf('?')) : '(无query)';
+            say('  抽查 ' + (zi + 1) + '/' + arr.length + '  thumb' + q0 + '\n          → origin' + q1);
           }
         }
       }
