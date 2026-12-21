@@ -1215,7 +1215,11 @@ body[data-daypart="midnight"] #dawn{opacity:1;background-image:
 .ink-orig{margin-top:10px;font-size:12.5px;line-height:1.95;color:#6d6558;background:#faf8f2;
   border:1px dashed #e2d9c6;border-radius:8px;padding:10px 12px;max-height:190px;overflow:auto}
 .ink-orig b{color:#a9762f}
-.ink-row{margin-top:9px}
+.ink-row{margin-top:9px;display:flex;gap:8px;flex-wrap:wrap}
+.ins{margin-top:8px;padding:8px 11px;border-left:3px solid #CBBE9E;background:#FBF8F0;border-radius:0 9px 9px 0}
+.ins>b{font-size:11px;color:#A9762F;display:block;margin-bottom:5px;font-weight:700}
+.ins-i{font-size:12.5px;color:#5C5648;line-height:1.85;margin-top:3px}
+.ins-i span{color:#A79E8C;margin-right:7px;font-size:11px}
 /* 重做 · 拍照对照（hidden 必须能盖住 display:flex） */
 .rk-drop[hidden],.rk-shot[hidden],.rk-prev[hidden],.rk-origimg[hidden],#ink-pad[hidden]{display:none!important}
 .rk-sec{margin:14px 0 0;padding:12px 12px 13px;border:1px solid #EAE3D4;border-radius:13px;background:#FDFCF8}
@@ -2331,6 +2335,21 @@ font-size:10.8px;line-height:1.75;color:#6E5636}
     <div class="dr-btns">
       <button class="btn" id="ink-cmp" type="button">对照看</button>
       <button class="btn primary" id="ink-done" type="button">收工</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="edit">
+  <div class="mbox">
+    <div class="dr-top"><span>补充这道题</span><button class="btn" id="ed-close" type="button">退出</button></div>
+    <div class="dr-title" id="ed-title" style="font-size:15px;margin:12px 0 4px"></div>
+    <div class="ef"><label>错因<span class="vsub">（可以直接改，改掉的是当时那句）</span></label>
+      <textarea id="ed-note"></textarea></div>
+    <div class="ef"><label>后来想明白的<span class="vsub">（追加，不动上面的原文）</span></label>
+      <textarea id="ed-ins" placeholder="例：其实这里得先看定义域，极限存不存在跟那一点没关系"></textarea></div>
+    <div class="dr-btns">
+      <button class="btn" id="ed-cancel" type="button">取消</button>
+      <button class="btn primary" id="ed-save" type="button">存下</button>
     </div>
   </div>
 </div>
@@ -5727,6 +5746,35 @@ function openCmp(){
   const m=document.getElementById("cmp");m.classList.add("on");
   rtPush({kind:"modal",close:function(){m.classList.remove("on");}});
 }
+let ED_ID=null;
+function openEdit(id){
+  const e=S.errors.find(function(x){return x.id===id;});if(!e)return;
+  ED_ID=id;
+  const k=KP[e.kpId];
+  document.getElementById("ed-title").textContent=k?k.title:"未关联考点";
+  document.getElementById("ed-note").value=e.note||"";
+  document.getElementById("ed-ins").value="";
+  const m=document.getElementById("edit");m.classList.add("on");
+  rtPush({kind:"modal",close:function(){m.classList.remove("on");}});
+}
+function saveEdit(){
+  const e=S.errors.find(function(x){return x.id===ED_ID;});if(!e)return;
+  const note=document.getElementById("ed-note").value.trim();
+  const ins=document.getElementById("ed-ins").value.trim();
+  if(!note){toast("错因不能空着");return;}
+  e.note=note;
+  if(ins){
+    e.insights=Array.isArray(e.insights)?e.insights:[];
+    e.insights.push({d:today(),t:ins});
+    S.xpAwarded=S.xpAwarded||{};
+    const key="ins-"+e.id+"-"+today();
+    if(!S.xpAwarded[key]){S.xpAwarded[key]=1;addXP(5,"追加感悟");}
+  }
+  save();autoBackup();renderErrors();
+  document.getElementById("edit").classList.remove("on");
+  rtPop();
+  toast(ins?"存下了，又多想明白一层":"错因已更新",true);
+}
 function inkDone(){
   const e=INK.err;
   if(!INK_IMG && INK.ctx && INK.strokes.length){
@@ -5822,6 +5870,12 @@ function printBook(){buildPrintBook();setTimeout(function(){window.print();},80)
   const icc=document.getElementById("cmp-close");
   if(icc)icc.addEventListener("click",function(){document.getElementById("cmp").classList.remove("on");rtPop();});
   const idn=document.getElementById("ink-done");if(idn)idn.addEventListener("click",inkDone);
+  const edc=document.getElementById("ed-close");
+  if(edc)edc.addEventListener("click",function(){document.getElementById("edit").classList.remove("on");rtPop();});
+  const edx=document.getElementById("ed-cancel");
+  if(edx)edx.addEventListener("click",function(){document.getElementById("edit").classList.remove("on");rtPop();});
+  const eds=document.getElementById("ed-save");
+  if(eds)eds.addEventListener("click",saveEdit);
 })();
 /* ---------- 暗礁 ---------- */
 let filterType="全部";
@@ -6391,7 +6445,11 @@ function paintList(){
         (k?(esc(CH[k.chapter].name)+' / '+esc(k.title)):'未关联')+
         ((e.kpIds&&e.kpIds.length>1)?'<span class="xnum">串 '+e.kpIds.length+' 考点</span>':'')+'</div>'+
       '<div class="e-stamp">'+errStamp(e)+'</div>'+
-      '<div class="ink-row"><button class="inkbtn" data-ink="'+e.id+'" type="button">🖋 无字天书 · 重做这道题</button></div>'+
+      ((e.insights&&e.insights.length)?'<div class="ins"><b>💭 后来想明白 '+e.insights.length+' 条</b>'+
+        e.insights.map(function(x){return '<div class="ins-i"><span>'+esc(String(x.d||"").slice(5).replace("-","/"))+'</span>'+esc(x.t)+'</div>';}).join("")+
+        '</div>':'')+
+      '<div class="ink-row"><button class="inkbtn" data-ink="'+e.id+'" type="button">🖋 无字天书 · 重做这道题</button>'+
+        '<button class="inkbtn" data-edit="'+e.id+'" type="button">✎ 补充感悟</button></div>'+
       (gh?'<div class="revbtns"><button class="ok" data-rev="ok" data-id="'+e.id+'">✓ 又做对了</button>'+
            '<button class="bad" data-rev="bad" data-id="'+e.id+'">✗ 还是错了</button></div>':'')+
       '</div>'+
@@ -6428,6 +6486,7 @@ function paintList(){
     save();autoBackup();paintList();renderStats();renderKnowledge();
   }));
   box.querySelectorAll("[data-ink]").forEach(b=>b.addEventListener("click",()=>openInk(b.dataset.ink)));
+  box.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>openEdit(b.dataset.edit)));
   box.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
     ERR_DELETED.add(b.dataset.del);
     S.errors=S.errors.filter(e=>e.id!==b.dataset.del);save();autoBackup();renderErrors();buildTree();renderStats();
