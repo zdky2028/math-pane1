@@ -5794,7 +5794,10 @@ function openEntry(kpId,pre){
   if(!rtTopModal())rtPush({kind:"modal",close:function(){$("#entry").classList.remove("on");}});
 }
 function closeEntry(){rtBack(function(){$("#entry").classList.remove("on");});}
+var _entryAt=0;
 function submitEntry(){
+  /* 防连点：900ms 内重复触发只算一次 */
+  if(Date.now()-_entryAt<900)return;
   const kpId=entryKp;
   const note=$("#e-note").value.trim();
   const errType=$("#e-type")?.value||"";
@@ -5803,9 +5806,22 @@ function submitEntry(){
   if(!KP[kpId]){toast("先选一个关联知识点");openKpPick();return;}
   if(!note){toast("写一句错因再存");$("#e-note").focus();return;}
   const disg=$("#e-disg")?$("#e-disg").value.trim():"";
+  const _src=$("#e-src").value.trim();
+  const _now=Date.now();
+  /* 重复守门：90 秒内同考点 + 同来源 + 同错因，视为同一道题，不再入库 */
+  const _dup=(S.errors||[]).some(function(e){
+    return e&&e.ts&&(_now-e.ts)<90000&&e.kpId===kpId&&(e.source||"")===_src&&(e.note||"")===note;
+  });
+  if(_dup){
+    _entryAt=_now;
+    toast("这条刚记过，没重复入库",true);
+    closeEntry();
+    return;
+  }
+  _entryAt=_now;
   const kpIds=[kpId].concat(entryExtra.filter(function(id){return id!==kpId&&KP[id];}));
-  S.errors.unshift({id:"e"+Date.now(),kpId:kpId,chapter:KP[kpId].chapter,stage:stageKeyOfKp(kpId),
-    type:errType,note:note,source:$("#e-src").value.trim(),aha:ahaOk,explain:explainTxt,mood:entryMood||"",
+  S.errors.unshift({id:"e"+_now,kpId:kpId,chapter:KP[kpId].chapter,stage:stageKeyOfKp(kpId),
+    type:errType,note:note,source:_src,aha:ahaOk,explain:explainTxt,mood:entryMood||"",ts:_now,
     disguise:disg,kpIds:kpIds.length>1?kpIds:undefined,
     status:"未攻克",date:today(),step:null});
   dlogPush("err",kpId,errType);
