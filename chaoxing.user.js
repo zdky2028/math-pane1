@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.1.0
+// @version      5.1.1
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // @match        https://*.chaoxing.com/*
@@ -1169,9 +1169,15 @@
     if (!secs.length) { say('页面上没找到目录里的「节」，先打开左侧目录试试。'); return; }
     var snap = [];
     for (var si = 0; si < secs.length; si++) snap.push({ kid: secs[si].kid, name: secs[si].name });
-    setBatchState({ running: true, idx: 0, total: snap.length, ok: 0, fail: 0, list: snap });
+    setBatchState({ running: true, idx: 0, total: snap.length, ok: 0, fail: 0, list: snap, failed: [] });
     say('开始批量：共 ' + secs.length + ' 节，中途别关页面。');
-    await sleep(600);
+    /* 二次扫描：目录若正被重渲染，此时节点数会掉，先报警再跑 */
+    await sleep(900);
+    var recheck = catSections().length;
+    if (recheck !== snap.length) {
+      say('⚠️ 目录二次扫描数=' + recheck + '，与快照 ' + snap.length + ' 不一致，可能中途重渲染，建议手动展开所有章后重跑');
+    }
+    await sleep(300);
     batchStep();
   }
 
@@ -1181,7 +1187,25 @@
     if (busyLocked()) { setTimeout(batchStep, 3000); return; }
     if (st.idx >= st.total) {
       setBatchState(null);
-      say('整章跑完了 🎉 共 ' + st.total + ' 节，成功 ' + st.ok + ' 节' + (st.fail ? '，失败 ' + st.fail + ' 节' : '') + '\n去下载文件夹看。');
+      var msg = '整章跑完了 🎉 共 ' + st.total + ' 节，成功 ' + st.ok + ' 节' + (st.fail ? '，失败 ' + st.fail + ' 节' : '');
+      var fd = st.failed || [];
+      if (fd.length) {
+        var group = { switch_timeout: [], collect_error: [], missing_snapshot: [] };
+        for (var fi = 0; fi < fd.length; fi++) {
+          var it = fd[fi] || {};
+          var tk = it.type || 'collect_error';
+          if (!group[tk]) group[tk] = [];
+          group[tk].push(it);
+        }
+        var label = { switch_timeout: '切页超时（kid 迟迟没切过去）', collect_error: '采集异常（页面结构变了 / 图片加载失败）', missing_snapshot: '快照缺节' };
+        for (var gk in group) {
+          if (!group[gk].length) continue;
+          var names = [];
+          for (var ni = 0; ni < group[gk].length && ni < 6; ni++) names.push(group[gk][ni].name || ('#' + group[gk][ni].kid));
+          msg += '\n· ' + label[gk] + ' ' + group[gk].length + ' 节：' + names.join('、') + (group[gk].length > 6 ? ' 等' : '');
+        }
+      }
+      say(msg + '\n去下载文件夹看。');
       return;
     }
     /* 列表定死：只用开跑时的快照，不再重扫 DOM */
@@ -1191,6 +1215,8 @@
     if (!cur) {
       /* 快照里没有就算失败，绝不静默吞掉 */
       st.fail = (st.fail || 0) + 1;
+      st.failed = st.failed || [];
+      st.failed.push({ kid: '', name: '第 ' + (st.idx + 1) + ' 项', type: 'missing_snapshot', err: '' });
       st.tries = 0;
       st.idx++;
       setBatchState(st);
@@ -1214,6 +1240,8 @@
         return batchStep();
       }
       st.fail = (st.fail || 0) + 1;
+      st.failed = st.failed || [];
+      st.failed.push({ kid: cur.kid, name: cur.name, type: 'switch_timeout', err: String(how || '') });
       st.tries = 0;
       st.idx++;
       setBatchState(st);
@@ -1244,6 +1272,8 @@
         return batchStep();
       }
       st.fail = (st.fail || 0) + 1;
+      st.failed = st.failed || [];
+      st.failed.push({ kid: cur.kid, name: cur.name, type: 'collect_error', err: String((e && e.message) || e) });
       st.tries = 0;
       st.idx++;
       setBatchState(st);
