@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.4.4
+// @version      5.4.5
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // 试跑期关闭自动更新，避免被静默升级到未审版本；稳定后再解开
@@ -51,8 +51,10 @@
        iframe 未就绪    中 × 中    findSlideImg 返回 null 时提示"退回最大组"，报告可见。
        单页课件         未知 × 中  若某节只有 1 张图，imgSig 恒为 ''，会走超时被判失败。
                                   但「1 张」分不清是单页课件还是没加载完（aihelper 那次教训），
-                                  所以不猜、不把 1 张当合法终态。真遇到时日志会同时出现
-                                  「大图 1 张」和「已拒绝保存」——这个组合就是单页课件的指纹。
+                                  所以不猜、不把 1 张当合法终态。
+                                  【以下为纸面推断，真机未验】超时后 how 会带「图未更新」，
+                                  日志应同时出现「大图 1 张」和「已拒绝保存」——若真遇到单页却
+                                  没出现这个组合，说明判断路径和推演的不一样，这行要改。
                                   确认后改法：findSlideImg() 在 knowledge 子树内命中 /thumb/，
                                   且子树 N 毫秒无新增，才认定为单页；判据顺序要先于 img_stale。
        CAS 竞争         低 × 大    需两标签页同点，已加二次读校验。
@@ -1502,7 +1504,7 @@
         for (var pi = 0; pi < pt.length && pi < 6; pi++) {
           var pp = pt[pi];
           var pReal = Math.max(0, pp.total - pp.miss);
-          pn.push((pp.name || '') + '(应' + pp.total + '页，实' + pReal + '页' + (pp.miss * 2 >= pp.total ? '，过半缺失' : '') + ')');
+          pn.push((pp.name || '') + '(应' + pp.total + '页，实' + pReal + '页' + ((pp.miss * 2 > pp.total) ? '，过半缺失' : (pp.miss * 2 === pp.total ? '，缺一半' : '')) + ')');
         }
         msg += '\n· 图片下载失败 ' + pt.length + ' 节：' + pn.join('、') + (pt.length > 6 ? ' 等' : '') + '，这些 PDF 页数不足';
       }
@@ -1512,7 +1514,7 @@
         for (var bi = 0; bi < bk.length && bi < 6; bi++) {
           var bb = bk[bi];
           var bReal = Math.max(0, bb.total - bb.miss);
-          bn.push((bb.name || '') + '(应' + bb.total + '页，实' + bReal + '页' + (bb.miss * 2 >= bb.total ? '，过半缺失' : '') + ')');
+          bn.push((bb.name || '') + '(应' + bb.total + '页，实' + bReal + '页' + ((bb.miss * 2 > bb.total) ? '，过半缺失' : (bb.miss * 2 === bb.total ? '，缺一半' : '')) + ')');
         }
         msg += '\n· 图片解码失败 ' + bk.length + ' 节：' + bn.join('、') + (bk.length > 6 ? ' 等' : '') + '，需重跑该节';
       }
