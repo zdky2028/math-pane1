@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.1.3
+// @version      5.2.4
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // @updateURL    https://cdn.jsdelivr.net/gh/zdky2028/math-pane1@main/chaoxing.user.js
@@ -791,7 +791,7 @@
     return;
   }
 
-  var UI = null, cntEl, infoEl, msgEl, btnDeep, btnBatch, btnAuto, btnZip, btnHtml, btnTxt, btnClear, btnPdf, btnDiag;
+  var UI = null, cntEl, infoEl, msgEl, btnDeep, btnBatch, btnTrial, btnAuto, btnZip, btnHtml, btnTxt, btnClear, btnPdf, btnDiag;
 
   function el(tag, css, text) {
     var d = document.createElement(tag);
@@ -1122,6 +1122,28 @@
     return '';
   }
 
+  /* 图片指纹：knowledgeid 换了不代表内容换了。切节瞬间 DOM 里还挂着上一节的图，
+     只看 kid 会在图还没替换时就开始采集，把上一节的图当成这一节存下来（不报错、算成功）。
+     真实内容的唯一可靠判据是图片 URL 变了。 */
+  function imgSig() {
+    try {
+      var list = deepImages(400);
+      var s = '';
+      for (var i = 0; i < list.length && i < 4; i++) s += list[i].url + '|';
+      return s;
+    } catch (e) { return ''; }
+  }
+
+  async function waitImgChange(oldSig, ms) {
+    var t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      await sleep(500);
+      var s = imgSig();
+      if (s && s !== oldSig) { await sleep(900); return true; }
+    }
+    return false;
+  }
+
   async function waitKid(kid, ms) {
     var t0 = Date.now();
     while (Date.now() - t0 < ms) {
@@ -1164,14 +1186,16 @@
     return false;
   }
 
-  async function runBatch() {
+  async function runBatch(limit) {
     var st = batchState();
     if (st && st.running) { setBatchState(null); say('已停止批量。'); return; }
     var secs = catSections();
     if (!secs.length) { say('页面上没找到目录里的「节」，先打开左侧目录试试。'); return; }
+    var lim = limit || 0;
+    if (lim && secs.length > lim) { secs = secs.slice(0, lim); say('试跑模式：只跑前 ' + lim + ' 节。'); }
     var snap = [];
     for (var si = 0; si < secs.length; si++) snap.push({ kid: secs[si].kid, name: secs[si].name });
-    setBatchState({ running: true, idx: 0, total: snap.length, ok: 0, fail: 0, list: snap, failed: [] });
+    setBatchState({ running: true, idx: 0, total: snap.length, ok: 0, fail: 0, list: snap, failed: [], limit: lim });
     say('开始批量：共 ' + secs.length + ' 节，中途别关页面。');
     /* 二次扫描：目录若正被重渲染，此时节点数会掉，先报警再跑 */
     await sleep(900);
@@ -1192,14 +1216,14 @@
       var msg = '整章跑完了 🎉 共 ' + st.total + ' 节，成功 ' + st.ok + ' 节' + (st.fail ? '，失败 ' + st.fail + ' 节' : '');
       var fd = st.failed || [];
       if (fd.length) {
-        var group = { switch_timeout: [], collect_error: [], missing_snapshot: [] };
+        var group = { switch_timeout: [], img_stale: [], collect_error: [], missing_snapshot: [] };
         for (var fi = 0; fi < fd.length; fi++) {
           var it = fd[fi] || {};
           var tk = it.type || 'collect_error';
           if (!group[tk]) group[tk] = [];
           group[tk].push(it);
         }
-        var label = { switch_timeout: '切页超时（kid 迟迟没切过去）', collect_error: '采集异常（页面结构变了 / 图片加载失败）', missing_snapshot: '快照缺节' };
+        var label = { switch_timeout: '切页超时（kid 迟迟没切过去）', img_stale: '切换成功但图片没换（疑似重复内容，已拒绝保存）', collect_error: '采集异常（页面结构变了 / 图片加载失败）', missing_snapshot: '快照缺节' };
         for (var gk in group) {
           if (!group[gk].length) continue;
           var names = [];
@@ -1210,8 +1234,10 @@
       /* 收尾对账：快照可能本身就少扫，多出来才是危险信号 */
       var finalCount = catSections().length;
       msg += '\n收尾对账：快照 ' + st.total + ' 节，当前目录 ' + finalCount + ' 节';
-      if (finalCount > st.total) {
+      if (finalCount > st.total && !st.limit) {
         msg += '\n⚠️ 当前目录比快照多 ' + (finalCount - st.total) + ' 节，可能有中途才渲染出来的内容，建议重跑';
+      } else if (st.limit && finalCount > st.total) {
+        msg += '\n试跑模式：还有 ' + (finalCount - st.total) + ' 节没跑，验收没问题再点「整章自动跑」。';
       }
       say(msg + '\n去下载文件夹看。');
       return;
@@ -1236,8 +1262,23 @@
     setBatchState(st);
 
     say('[' + (st.idx + 1) + '/' + st.total + '] ' + cur.name.slice(0, 26) + '\n正在切换（第 ' + st.tries + ' 次）…');
-    var how = switchTo(cur.kid);
-    var moved = await waitKid(cur.kid, 25000);
+    /* 已经停在这一节就别切了：切同一节图不会变，会被误判成失败 */
+    var kidsNow = [];
+    try { kidsNow = currentKids(); } catch (e0) {}
+    /* 只在本节第一次尝试时允许「已在这节」豁免；重试时必须走图校验，
+       否则上一轮切过去但图没变的情况会被重试路径放过 */
+    var alreadyHere = st.tries === 1 && kidsNow.length && kidsNow.indexOf(String(cur.kid)) >= 0;
+    var moved = true, how = alreadyHere ? '已在当前节' : '无';
+    if (!alreadyHere) {
+      var sigBefore = imgSig();
+      how = switchTo(cur.kid);
+      moved = await waitKid(cur.kid, 25000);
+      /* 再验一道：图必须真的换掉，否则就是拿到了上一节的图 */
+      if (moved && sigBefore) {
+        moved = await waitImgChange(sigBefore, 20000);
+        if (!moved) how = (how || '无') + '/图未更新';
+      }
+    }
 
     /* 切不过去就重试，绝不拿上一节的内容冒充这一节 */
     if (!moved) {
@@ -1249,7 +1290,8 @@
       }
       st.fail = (st.fail || 0) + 1;
       st.failed = st.failed || [];
-      st.failed.push({ kid: cur.kid, name: cur.name, type: 'switch_timeout', err: String(how || '') });
+      var ftype = String(how || '').indexOf('图未更新') >= 0 ? 'img_stale' : 'switch_timeout';
+      st.failed.push({ kid: cur.kid, name: cur.name, type: ftype, err: String(how || '') });
       st.tries = 0;
       st.idx++;
       setBatchState(st);
@@ -1446,6 +1488,13 @@
       '整章自动跑（会挨个点目录）');
     rowB.appendChild(btnBatch);
 
+    var rowB2 = el('div', 'margin-bottom:7px;');
+    btnTrial = el('button',
+      'width:100%;padding:6px 0;border-radius:10px;border:1px solid #EADFC8;background:#FFFCF3;color:#8A6D3B;' +
+      'font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;',
+      '试跑前 3 节（先验通不通）');
+    rowB2.appendChild(btnTrial);
+
     var row0 = el('div', 'margin-bottom:7px;');
     btnAuto = el('button', btnCss(false), '翻页采集（旧）');
     row0.appendChild(btnAuto);
@@ -1476,6 +1525,7 @@
     body.appendChild(infoEl);
     body.appendChild(rowD);
     body.appendChild(rowB);
+    body.appendChild(rowB2);
     body.appendChild(row0);
     body.appendChild(row1);
     body.appendChild(row2);
@@ -1494,6 +1544,7 @@
 
     btnDeep.addEventListener('click', function () { grabDeepPdf(); });
     btnBatch.addEventListener('click', function () { runBatch(); });
+    btnTrial.addEventListener('click', function () { runBatch(3); });
     btnAuto.addEventListener('click', function () { autoRun(); });
     btnZip.addEventListener('click', function () { runExport('zip'); });
     btnHtml.addEventListener('click', function () { runExport('html'); });
