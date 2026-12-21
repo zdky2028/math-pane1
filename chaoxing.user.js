@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.3.3
+// @version      5.3.6
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // 试跑期关闭自动更新，避免被静默升级到未审版本；稳定后再解开
@@ -1015,9 +1015,11 @@
     var g = {}, dirs = [];
     for (var i = 0; i < list.length; i++) {
       var k2 = dirOf(list[i].url);
+      if (!k2) continue;          /* 无路径的 URL 会全挤进空串桶，污染分组，直接丢 */
       if (!g[k2]) { g[k2] = []; dirs.push(k2); }
       g[k2].push(list[i]);
     }
+    if (!dirs.length) throw new Error('图片地址没有目录结构，无法分组');
     dirs.sort(function (a, b) { return g[b].length - g[a].length; });
 
     /* 只取一组：先按张数初筛，再用课件主图归属校验。
@@ -1028,6 +1030,8 @@
     if (mainUrl) {
       var mdir = dirOf(mainUrl);
       if (g[mdir] && mdir !== pickDir) { pickDir = mdir; why = '含课件主图'; }
+    } else if (dirs.length > 1) {
+      say('⚠️ 没找到课件主图（knowledge iframe 里没有 /thumb/ 大图），退回最大组');
     }
     if (dirs.length > 1) {
       var others = [];
@@ -1038,6 +1042,28 @@
       say('检测到 ' + dirs.length + ' 组图，按' + why + '取 ' + g[pickDir].length + ' 张 → ' + hashOf(pickDir) +
           ' | 已忽略：' + others.join('、'));
     }
+
+    /* 漏页检测：目录里挂着 src 但图没加载出来（404/超时）时，
+       naturalWidth=0 会被 deepImages 静默排除，连 failN 都不计。 */
+    try {
+      var seenU = {}, domN = 0;
+      var dcs = deepDocs();
+      for (var mi = 0; mi < dcs.length; mi++) {
+        var mimgs;
+        try { mimgs = dcs[mi].querySelectorAll('img'); } catch (e) { continue; }
+        for (var mj = 0; mj < mimgs.length; mj++) {
+          var mu = mimgs[mj].currentSrc || mimgs[mj].src || '';
+          if (!mu || mu.indexOf('/thumb/') < 0) continue;
+          if (dirOf(mu) !== pickDir) continue;
+          if (seenU[mu]) continue;
+          seenU[mu] = 1; domN++;
+        }
+      }
+      if (domN > g[pickDir].length) {
+        say('⚠️ 该节页面挂了 ' + domN + ' 张，实际取到 ' + g[pickDir].length + ' 张，' +
+            (domN - g[pickDir].length) + ' 张没加载出来（会缺页）');
+      }
+    } catch (e3) {}
 
     var files = [], okN = 0, failN = 0;
 
@@ -1059,7 +1085,7 @@
             arr[q].url = nu;
           }
           elevated = true;
-          say('已切到原图清晰度（' + arr.length + ' 张）' + (unchanged ? '，其中 ' + unchanged + ' 张 URL 不含 /thumb/ 未能升级' : ''));
+          say('已切到原图清晰度（' + arr.length + ' 张）' + (unchanged ? '，其中 ' + unchanged + ' 张原始 URL 本就不含 /thumb/，跳过升级' : ''));
           /* 抽样核对替换规则：看首、中、尾三张的路径是否都合理 */
           var sch = [0, Math.floor(arr.length / 2), arr.length - 1];
           var seenZ = {};
@@ -1356,6 +1382,12 @@
     if (st.owner && st.owner !== tabId()) {
       var age = Date.now() - (st.ts || 0);
       if (age < 180000) { say('另一个标签页正在跑，这里先停。'); return; }
+      /* CAS：落盘前再读一次，确认没人抢先改过，否则两个页面会同时以为接管成功 */
+      var fresh = batchState();
+      if (!fresh || fresh.owner !== st.owner || fresh.ts !== st.ts) {
+        say('接管时发现状态已被其他页面改过，本页让出。');
+        return;
+      }
       say('检测到残留锁（' + Math.round(age / 1000) + ' 秒无更新），由本页接管。');
       st.owner = tabId(); st.ts = Date.now();
       setBatchState(st);          /* 接管必须立刻落盘，否则只是内存里宣布了一下 */
@@ -1381,6 +1413,13 @@
           msg += '\n· ' + label[gk] + ' ' + group[gk].length + ' 节：' + names.join('、') + (group[gk].length > 6 ? ' 等' : '');
         }
       }
+      var pt = st.partial || [];
+      if (pt.length) {
+        var pn = [];
+        for (var pi = 0; pi < pt.length && pi < 6; pi++) pn.push((pt[pi].name || '') + '(缺' + pt[pi].miss + '/' + pt[pi].total + ')');
+        msg += '\n· 有缺页 ' + pt.length + ' 节：' + pn.join('、') + (pt.length > 6 ? ' 等' : '');
+      }
+
       /* 收尾对账：快照可能本身就少扫，多出来才是危险信号 */
       var finalCount = catSections().length;
       msg += '\n收尾对账：快照 ' + st.total + ' 节，当前目录 ' + finalCount + ' 节';
@@ -1455,12 +1494,17 @@
       var r = await collectFiles();
       var nm = String(st.idx + 1) + '_' + safeName(cur.name);
       var n = await buildPdfFromFiles(r.files, nm);
+      if (r.failN) {
+        st.partial = st.partial || [];
+        st.partial.push({ name: cur.name, miss: r.failN, total: (r.okN || 0) + r.failN });
+      }
       st.ok = (st.ok || 0) + 1;
       st.tries = 0;
       st.idx++;
       setBatchState(st);
       markBusy(false);
-      say('[' + st.idx + '/' + st.total + '] 完成 ' + n + ' 页 → ' + nm + '.pdf');
+      var pnote = r.failN ? ('  ⚠️ ' + r.failN + ' 张没下到（该节共 ' + ((r.okN || 0) + r.failN) + ' 张）') : '';
+      say('[' + st.idx + '/' + st.total + '] 完成 ' + n + ' 页 → ' + nm + '.pdf' + pnote);
       await sleep(1200);
       return batchStep();
     } catch (e) {
