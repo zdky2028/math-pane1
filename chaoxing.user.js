@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      4.0.1
+// @version      5.0.0
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // @match        https://*.chaoxing.com/*
@@ -17,11 +17,15 @@
 (function () {
   'use strict';
 
+  /* 同一页面只允许一个实例：防止重复安装导致每节下载两份 */
+  if (window.__cxgrab_installed__) return;
+  window.__cxgrab_installed__ = true;
+
   /* ---------------- 基础判断 ---------------- */
   var IS_TOP = true;
   try { IS_TOP = (window.top === window.self); } catch (e) { IS_TOP = false; }
 
-  var VERSION = '4.0.1';
+  var VERSION = '5.0.0';
   var IMG_RE = /(ananas\.chaoxing\.com|p\.chaoxing\.com|\/star3\/|\/star\/)/i;
   var PDF_RE = /\.pdf(\?|$)/i;
 
@@ -1047,13 +1051,69 @@
     var nodes = document.querySelectorAll('div.posCatalog_select');
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
-      if (!el.querySelector('span.posCatalog_name')) continue;   /* 章标题跳过 */
       var sp = el.querySelector('span.posCatalog_name');
-      var nm = (sp.textContent || '').replace(/\s+/g, ' ').trim();
-      if (!nm) continue;
-      out.push({ el: el, name: nm });
+      if (!sp) continue;                                    /* 章标题跳过 */
+      var m = (el.getAttribute('id') || '').match(/^cur(\d+)$/);
+      var nm = (sp.getAttribute('title') || sp.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!m || !nm) continue;
+      out.push({ el: el, kid: m[1], name: nm });
     }
     return out;
+  }
+
+  /* 从地址栏取 courseId / clazzid */
+  function urlParam(k) {
+    var m = location.href.match(new RegExp('[?&]' + k + '=([^&]+)'));
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+
+  /* 当前所有课件框架的 knowledgeid */
+  function currentKids() {
+    var out = [];
+    var fs = document.querySelectorAll('iframe');
+    for (var i = 0; i < fs.length; i++) {
+      var src = fs[i].getAttribute('src') || '';
+      var m = src.match(/[?&]knowledgeid=(\d+)/);
+      if (m) out.push(m[1]);
+    }
+    return out;
+  }
+
+  function findCardsFrame() {
+    var fs = document.querySelectorAll('iframe');
+    for (var i = 0; i < fs.length; i++) {
+      var src = fs[i].getAttribute('src') || '';
+      if (/knowledge\/cards/i.test(src)) return fs[i];
+    }
+    return null;
+  }
+
+  /* 用学习通自己的函数切节，失败则直接改 iframe 地址 */
+  function switchTo(kid) {
+    var cid = urlParam('courseId'), clz = urlParam('clazzid');
+    if (typeof window.getTeacherAjax === 'function' && cid && clz) {
+      try { window.getTeacherAjax(cid, clz, String(kid)); return 'fn'; } catch (e) {}
+    }
+    var f = findCardsFrame();
+    if (f && f.src) {
+      try {
+        var u = new URL(f.src, location.href);
+        u.searchParams.set('knowledgeid', String(kid));
+        f.src = u.href;
+        return 'src';
+      } catch (e2) {}
+    }
+    return '';
+  }
+
+  async function waitKid(kid, ms) {
+    var t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      await sleep(400);
+      var ks = currentKids();
+      if (ks.length && ks[0] === String(kid)) { await sleep(1200); return true; }
+    }
+    return false;
   }
 
   function catSig() {
@@ -1127,13 +1187,10 @@
     }
     setBatchState(st);
 
-    say('[' + (st.idx + 1) + '/' + st.total + '] ' + cur.name.slice(0, 26) + '\n正在打开…');
-    var oldSig = catSig();
-    try { cur.el.scrollIntoView({ block: 'center' }); } catch (e) {}
-    try { cur.el.click(); } catch (e) {}
-
-    var moved = await waitPageChange(oldSig, 20000);
-    if (!moved) say('[' + (st.idx + 1) + '/' + st.total + '] 没等到内容变化，也试着抓一下…');
+    say('[' + (st.idx + 1) + '/' + st.total + '] ' + cur.name.slice(0, 26) + '\n正在切换…');
+    var how = switchTo(cur.kid);
+    var moved = await waitKid(cur.kid, 25000);
+    if (!moved) say('[' + (st.idx + 1) + '/' + st.total + '] 切换信号没等到（' + (how || '无') + '），仍试抓…');
 
     markBusy(true);
     try {
