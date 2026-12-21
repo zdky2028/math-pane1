@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      2.9.0
-// @description  学习通课件页一键导出：自动翻完整节（图片/画布双模式）、诊断、打包 ZIP、生成可打印 HTML（可存 PDF）、导出文字
+// @version      3.0.0
+// @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // @match        https://*.chaoxing.com/*
 // @match        https://*.chaoxing.cn/*
@@ -20,7 +20,7 @@
   var IS_TOP = true;
   try { IS_TOP = (window.top === window.self); } catch (e) { IS_TOP = false; }
 
-  var VERSION = '2.9.0';
+  var VERSION = '3.0.0';
   var IMG_RE = /(ananas\.chaoxing\.com|p\.chaoxing\.com|\/star3\/|\/star\/)/i;
   var PDF_RE = /\.pdf(\?|$)/i;
 
@@ -784,13 +784,201 @@
     return;
   }
 
-  var UI = null, cntEl, infoEl, msgEl, btnAuto, btnZip, btnHtml, btnTxt, btnClear, btnPdf, btnDiag;
+  var UI = null, cntEl, infoEl, msgEl, btnDeep, btnAuto, btnZip, btnHtml, btnTxt, btnClear, btnPdf, btnDiag;
 
   function el(tag, css, text) {
     var d = document.createElement(tag);
     if (css) d.style.cssText = css;
     if (text != null) d.textContent = text;
     return d;
+  }
+
+  /* ================= v3.0 深度抓图：递归 iframe + 直取原图 ================= */
+
+  /* 递归收集所有可读 document（学习通是 顶层 > cards > pdf/video 三层嵌套） */
+  function deepDocs() {
+    var out = [document];
+    function walk(doc, depth) {
+      if (depth > 5) return;
+      var fs;
+      try { fs = doc.querySelectorAll('iframe,frame'); } catch (e) { return; }
+      for (var i = 0; i < fs.length; i++) {
+        var d = null;
+        try { d = fs[i].contentDocument; } catch (e) { d = null; }
+        if (d && d.documentElement) { out.push(d); walk(d, depth + 1); }
+      }
+    }
+    try { walk(document, 0); } catch (e) {}
+    return out;
+  }
+
+  function urlNum(u) {
+    var m = String(u).match(/(?:^|\/)(\d+)\.(png|jpe?g|webp|gif)(?:\?|$)/i);
+    if (m) return parseInt(m[1], 10);
+    var all = String(u).match(/\d+/g);
+    return all ? parseInt(all[all.length - 1], 10) : 0;
+  }
+
+  /* 从所有层级里捞出真正的大图，按页序排好 */
+  function deepImages(minW) {
+    minW = minW || 400;
+    var docs = deepDocs();
+    var seen = {}, list = [];
+    for (var k = 0; k < docs.length; k++) {
+      var imgs;
+      try { imgs = docs[k].querySelectorAll('img'); } catch (e) { continue; }
+      for (var i = 0; i < imgs.length; i++) {
+        var im = imgs[i];
+        var src = im.currentSrc || im.src || '';
+        if (!src) continue;
+        if (src.indexOf('data:') === 0 && src.length < 4000) continue;
+        var w = im.naturalWidth || 0, h = im.naturalHeight || 0;
+        if (w < minW || h < minW * 0.4) continue;
+        if (seen[src]) continue;
+        seen[src] = 1;
+        list.push({ url: src, w: w, h: h });
+      }
+    }
+    list.sort(function (a, b) { return urlNum(a.url) - urlNum(b.url); });
+    return list;
+  }
+
+  function dirOf(u) { return String(u).split('?')[0].replace(/[^/]+$/, ''); }
+
+  function extOfUrl(u) {
+    var m = String(u).split('?')[0].match(/\.(png|jpe?g|webp|gif)$/i);
+    return m ? '.' + m[1].toLowerCase().replace('jpeg', 'jpg') : '.png';
+  }
+
+  /* 不带 12 秒超时的裸下载，批量用；带 Referer 过 CDN 防盗链 */
+  function gmGetRaw(url) {
+    return new Promise(function (resolve, reject) {
+      if (typeof GM_xmlhttpRequest === 'function') {
+        GM_xmlhttpRequest({
+          method: 'GET', url: url, responseType: 'blob', timeout: 45000,
+          headers: { Referer: location.origin + '/' },
+          onload: function (r) {
+            if ((r.status >= 200 && r.status < 300) || r.status === 0) resolve(r.response);
+            else reject(new Error('HTTP ' + r.status));
+          },
+          onerror: function () { reject(new Error('网络错误')); },
+          ontimeout: function () { reject(new Error('超时')); }
+        });
+      } else {
+        fetch(url).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.blob();
+        }).then(resolve, reject);
+      }
+    });
+  }
+
+  /* 缩略图目录换原图目录，拿不到就退回缩略图 */
+  async function upgradeUrl(u) {
+    if (u.indexOf('/thumb/') < 0) return u;
+    var cand = u.replace(/\/thumb\//, '/');
+    try {
+      var b = await gmGetRaw(cand);
+      if (b && b.size > 3000) return cand;
+    } catch (e) {}
+    return u;
+  }
+
+  /* 把所有可滚动容器滚一遍，逼懒加载的图出来 */
+  async function primeScroll() {
+    var docs = deepDocs();
+    var boxes = [];
+    for (var k = 0; k < docs.length; k++) {
+      try {
+        var els = docs[k].querySelectorAll('div,section,main,article');
+        for (var i = 0; i < els.length; i++) {
+          if (els[i].scrollHeight > els[i].clientHeight + 100) boxes.push(els[i]);
+        }
+      } catch (e) {}
+    }
+    if (!boxes.length) return;
+    for (var s = 1; s <= 5; s++) {
+      for (var b = 0; b < boxes.length; b++) {
+        try { boxes[b].scrollTop = boxes[b].scrollHeight * s / 5; } catch (e) {}
+      }
+      await sleep(260);
+    }
+    for (var b2 = 0; b2 < boxes.length; b2++) {
+      try { boxes[b2].scrollTop = 0; } catch (e) {}
+    }
+    await sleep(500);
+  }
+
+  async function grabDeep() {
+    if (busyLocked()) { say('上一个任务还没结束，稍等一下～'); return; }
+    markBusy(true);
+    try {
+      say('正在穿透扫描全部层级…');
+      await sleep(60);
+      var pre = deepImages(400);
+      if (pre.length < 3) {
+        say('只看到 ' + pre.length + ' 张，先滚动触发加载…');
+        await primeScroll();
+      }
+      var list = deepImages(400);
+      if (!list.length) {
+        say('没找到可用大图。可能这页还没加载完，等几秒再点一次。');
+        markBusy(false); return;
+      }
+
+      var g = {}, dirs = [];
+      for (var i = 0; i < list.length; i++) {
+        var k2 = dirOf(list[i].url);
+        if (!g[k2]) { g[k2] = []; dirs.push(k2); }
+        g[k2].push(list[i]);
+      }
+      dirs.sort(function (a, b) { return g[b].length - g[a].length; });
+
+      var zip = new JSZip();
+      var okN = 0, failN = 0, total = list.length;
+      say('找到 ' + total + ' 张图（' + dirs.length + ' 组），开始下载…');
+
+      for (var di = 0; di < dirs.length; di++) {
+        var arr = g[dirs[di]].slice();
+        arr.sort(function (a, b) { return urlNum(a.url) - urlNum(b.url); });
+        var fname = dirs.length > 1 ? ('组' + (di + 1) + '_' + arr.length + '张') : null;
+        if (arr.length) {
+          var probe = await upgradeUrl(arr[0].url);
+          if (probe !== arr[0].url) {
+            for (var q = 0; q < arr.length; q++) {
+              arr[q].url = arr[q].url.replace(/\/thumb\//, '/');
+            }
+            say('已切到原图清晰度（' + arr.length + ' 张）');
+          }
+        }
+        for (var j = 0; j < arr.length; j++) {
+          var it = arr[j];
+          var nm = pad3(j + 1) + extOfUrl(it.url);
+          try {
+            var blob = await gmGetRaw(it.url);
+            if (!blob || blob.size < 1500) throw new Error('空文件');
+            if (fname) zip.folder(fname).file(nm, blob);
+            else zip.file(nm, blob);
+            okN++;
+            say('下载中 ' + okN + '/' + total + '…');
+          } catch (e) {
+            failN++;
+            say('第 ' + (j + 1) + ' 张失败：' + ((e && e.message) || '未知') + '\n继续下一张…');
+          }
+        }
+      }
+
+      if (!okN) { say('全部下载失败，可能是图片需要登录态或地址已失效。'); markBusy(false); return; }
+
+      say('打包中… 已下 ' + okN + ' 张' + (failN ? '，失败 ' + failN : ''));
+      var out = await zip.generateAsync({ type: 'blob' });
+      saveBlob(out, pageName() + '.zip');
+      cntEl.textContent = String(okN);
+      say('完成：' + okN + ' 张已打包' + (failN ? '（' + failN + ' 张失败）' : '') + '\n文件已开始下载。');
+    } catch (e) {
+      say('出错：' + ((e && e.message) || e));
+    }
+    markBusy(false);
   }
 
   function buildUI() {
@@ -815,11 +1003,15 @@
 
     infoEl = el('div', 'font-size:11.5px;color:#7A7A72;margin-bottom:9px;line-height:1.6;', '正在扫描…');
 
+    var rowD = el('div', 'margin-bottom:7px;');
+    btnDeep = el('button',
+      'width:100%;padding:11px 0;border-radius:10px;border:none;background:#2E7D5B;color:#fff;' +
+      'font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.3px;',
+      '抓本节全部页图');
+    rowD.appendChild(btnDeep);
+
     var row0 = el('div', 'margin-bottom:7px;');
-    btnAuto = el('button',
-      'width:100%;padding:10px 0;border-radius:10px;border:none;background:#2E7D5B;color:#fff;' +
-      'font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;letter-spacing:.3px;',
-      '一键抓完整节');
+    btnAuto = el('button', btnCss(false), '翻页采集（旧）');
     row0.appendChild(btnAuto);
 
     var row1 = el('div', 'display:flex;gap:6px;margin-bottom:6px;');
@@ -843,9 +1035,10 @@
     btnDiag.style.fontSize = '11.5px';
 
     msgEl = el('div', 'font-size:11px;color:#8A8A82;margin-top:9px;line-height:1.6;white-space:pre-wrap;user-select:text;',
-      '点「一键抓完整节」会自动翻页收完；也可以自己翻，图会边翻边攒。');
+      '点「抓本节全部页图」会穿透所有层，把整节的页图一次性下下来打包。');
 
     body.appendChild(infoEl);
+    body.appendChild(rowD);
     body.appendChild(row0);
     body.appendChild(row1);
     body.appendChild(row2);
@@ -862,6 +1055,7 @@
       body.style.display = collapsed ? 'none' : 'block';
     });
 
+    btnDeep.addEventListener('click', function () { grabDeep(); });
     btnAuto.addEventListener('click', function () { autoRun(); });
     btnZip.addEventListener('click', function () { runExport('zip'); });
     btnHtml.addEventListener('click', function () { runExport('html'); });
