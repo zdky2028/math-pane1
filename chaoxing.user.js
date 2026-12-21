@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      2.2.0
+// @version      2.3.0
 // @description  学习通课件页一键导出：自动翻完整节（图片/画布双模式）、诊断、打包 ZIP、生成可打印 HTML（可存 PDF）、导出文字
 // @author       baobao
 // @match        https://*.chaoxing.com/*
@@ -461,7 +461,34 @@
       pushUp();
       window.addEventListener('message', function (ev) {
         var d = ev.data;
-        if (d && d.__cxgrab_cmd === 'auto') runAutoSub();
+        if (!d) return;
+        if (d.__cxgrab_cmd === 'auto') {
+          runAutoSub();
+        } else if (d.__cxgrab_cmd === 'diag') {
+          var cvs = document.querySelectorAll('canvas');
+          var okN = 0, maxW = 0;
+          for (var ci = 0; ci < cvs.length; ci++) {
+            var cr = cvs[ci].getBoundingClientRect();
+            if (cr.width < 60) continue;
+            if (canvasSig(cvs[ci])) { okN++; if (cr.width > maxW) maxW = cr.width; }
+          }
+          var bigI = findSlideImg();
+          try {
+            parent.postMessage({
+              __cxgrab_cmd: 'diagres',
+              info: {
+                url: location.href.slice(0, 100),
+                canvas: cvs.length,
+                canvasOk: okN,
+                canvasW: Math.round(maxW),
+                img: document.querySelectorAll('img').length,
+                bigImg: bigI ? Math.round(bigI.getBoundingClientRect().width) : 0,
+                page: pageInfo(),
+                next: !!findNextBtn()
+              }
+            }, '*');
+          } catch (e) {}
+        }
       });
     };
     if (document.readyState === 'loading') {
@@ -880,13 +907,13 @@
     }
   }
 
-  function diagnose() {
+  async function diagnose() {
     var out = [];
     out.push('页面：' + String(document.title || '').slice(0, 28));
     out.push('地址：' + location.host + location.pathname.slice(0, 34));
 
     var docs = allDocs();
-    out.push('文档：' + docs.length + ' 个（含同源 iframe ' + (docs.length - 1) + ' 个）');
+    out.push('可读文档：' + docs.length + ' 个（同源 iframe ' + (docs.length - 1) + ' 个）');
     for (var di = 0; di < docs.length; di++) {
       var d = docs[di];
       var cvs = d.querySelectorAll('canvas');
@@ -895,23 +922,61 @@
         if (cvs[i].getBoundingClientRect().width < 60) continue;
         if (canvasSig(cvs[i])) okN++;
       }
-      out.push('  [' + (di === 0 ? '顶层' : '框架' + di) + '] 画布 ' + cvs.length +
+      out.push('  [' + (di === 0 ? '顶层' : '同源框架' + di) + '] 画布 ' + cvs.length +
         '（能读 ' + okN + '）· 图片 ' + d.querySelectorAll('img').length);
     }
 
     var bigImg = findSlideImg();
-    out.push('课件图：' + (bigImg
+    out.push('本层课件图：' + (bigImg
       ? '有，' + Math.round(bigImg.getBoundingClientRect().width) + 'px 宽'
-      : '没找到'));
+      : '没有'));
     var bigCv = findSlideCanvas();
-    out.push('课件画布：' + (bigCv
+    out.push('本层课件画布：' + (bigCv
       ? Math.round(bigCv.getBoundingClientRect().width) + 'px 宽，' + (canvasSig(bigCv) ? '能读' : '读不了')
-      : '没找到'));
+      : '没有'));
 
     var nb = findNextBtn();
     out.push('翻页按钮：' + (nb ? '有「' + String(nb.textContent || nb.id || '').trim().slice(0, 12) + '」' : '没找到'));
     out.push('页码文字：' + (pageInfo() || '没认出来'));
 
+    var fl = document.querySelectorAll('iframe');
+    out.push('子框架：' + fl.length + ' 个');
+    for (var f = 0; f < fl.length; f++) {
+      var src = fl[f].getAttribute('src') || '(动态生成，无 src)';
+      var acc = false;
+      try { acc = !!(fl[f].contentDocument && fl[f].contentDocument.body); } catch (e) {}
+      out.push('  · ' + (acc ? '同源' : '跨域') + ' ' + src.slice(0, 72));
+    }
+
+    say(out.join('\n') + '\n\n正在问子框架…');
+
+    if (!fl.length) return;
+
+    var got = [];
+    var onMsg = function (ev) {
+      var dd = ev.data;
+      if (dd && dd.__cxgrab_cmd === 'diagres' && dd.info) got.push(dd.info);
+    };
+    window.addEventListener('message', onMsg);
+    for (var g = 0; g < fl.length; g++) {
+      try { fl[g].contentWindow.postMessage({ __cxgrab_cmd: 'diag' }, '*'); } catch (e) {}
+    }
+    await sleep(1500);
+    window.removeEventListener('message', onMsg);
+
+    if (!got.length) {
+      out.push('');
+      out.push('框架没回报（框架里可能没跑到脚本，或被跨域挡住）');
+    } else {
+      got.forEach(function (g, idx) {
+        out.push('');
+        out.push('── 框架' + (idx + 1) + ' 内部 ──');
+        out.push(g.url);
+        out.push('画布 ' + g.canvas + ' 个（能读 ' + g.canvasOk + '，最宽 ' + g.canvasW + 'px）');
+        out.push('图片 ' + g.img + ' 个' + (g.bigImg ? '，大图 ' + g.bigImg + 'px' : '，没有大图'));
+        out.push('页码 ' + (g.page || '无') + ' · 下一页按钮 ' + (g.next ? '有' : '无'));
+      });
+    }
     say(out.join('\n'));
   }
 
