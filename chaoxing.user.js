@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.3.9
+// @version      5.4.0
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // 试跑期关闭自动更新，避免被静默升级到未审版本；稳定后再解开
@@ -14,6 +14,8 @@
 // @require      https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js
 // @grant        GM_xmlhttpRequest
 // @connect      *
+// 说明：本脚本会向任意域发请求（课件图 CDN 域名可能变化，无法预先写死），
+// 仅用于抓取当前登录的学习通课程图，不向任何其他地址上传内容。自用脚本，分享前请注意这一点。
 // @run-at       document-start
 // ==/UserScript==
 
@@ -1113,7 +1115,9 @@
 
   /* 主功能：把整节图片合成一个 PDF */
   /* 把一批图合成 PDF 并保存 */
+  var lastSkipN = 0;   /* 上一次合成里解码失败被跳过的张数，供上层汇总 */
   async function buildPdfFromFiles(files, outName) {
+    lastSkipN = 0;
     if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('PDF 库没加载上');
     var jsPDF = window.jspdf.jsPDF;
     var doc = null, pages = 0, skipped = 0;
@@ -1140,6 +1144,7 @@
     }
     if (!doc) throw new Error('所有图片都解码失败');
     doc.save(outName + '.pdf');
+    lastSkipN = skipped;
     if (skipped) say('⚠️ 本节 ' + skipped + ' 张解码失败已跳过');
     return pages;
   }
@@ -1152,7 +1157,8 @@
       await sleep(60);
       var r = await collectFiles();
       var n = await buildPdfFromFiles(r.files, pageName());
-      say('完成：' + n + ' 页已合成 PDF' + (r.failN ? '（' + r.failN + ' 张失败）' : '') + '\n去下载文件夹取。');
+      say('完成：' + n + ' 页已合成 PDF' + (r.failN ? '（' + r.failN + ' 张失败）' : '') +
+          (lastSkipN ? '（⚠️ ' + lastSkipN + ' 张解码失败已跳过，PDF 缺页）' : '') + '\n去下载文件夹取。');
     } catch (e) {
       say('出错：' + ((e && e.message) || e));
     }
@@ -1412,6 +1418,12 @@
         for (var pi = 0; pi < pt.length && pi < 6; pi++) pn.push((pt[pi].name || '') + '(缺' + pt[pi].miss + '/' + pt[pi].total + ')');
         msg += '\n· 有缺页 ' + pt.length + ' 节：' + pn.join('、') + (pt.length > 6 ? ' 等' : '');
       }
+      var bk = st.broken || [];
+      if (bk.length) {
+        var bn = [];
+        for (var bi = 0; bi < bk.length && bi < 6; bi++) bn.push((bk[bi].name || '') + '(少' + bk[bi].miss + '/' + bk[bi].total + '页)');
+        msg += '\n· ⚠️ 图片解码失败 ' + bk.length + ' 节：' + bn.join('、') + (bk.length > 6 ? ' 等' : '') + '，这些 PDF 页数不足，需重跑该节';
+      }
 
       /* 收尾对账：快照可能本身就少扫，多出来才是危险信号 */
       var finalCount = catSections().length;
@@ -1491,12 +1503,19 @@
         st.partial = st.partial || [];
         st.partial.push({ name: cur.name, miss: r.failN, total: (r.okN || 0) + r.failN });
       }
+      if (lastSkipN) {
+        /* 解码失败被跳过的张数：PDF 能出但会缺页，必须记账，否则用户拿到短页 PDF 毫不知情 */
+        st.skipN = (st.skipN || 0) + lastSkipN;
+        st.broken = st.broken || [];
+        st.broken.push({ name: cur.name, miss: lastSkipN, total: n + lastSkipN });
+      }
       st.ok = (st.ok || 0) + 1;
       st.tries = 0;
       st.idx++;
       setBatchState(st);
       markBusy(false);
       var pnote = r.failN ? ('  ⚠️ ' + r.failN + ' 张没下到（该节共 ' + ((r.okN || 0) + r.failN) + ' 张）') : '';
+      if (lastSkipN) pnote += '  ⚠️ ' + lastSkipN + ' 张解码失败已跳过（该节应 ' + (n + lastSkipN) + ' 页）';
       say('[' + st.idx + '/' + st.total + '] 完成 ' + n + ' 页 → ' + nm + '.pdf' + pnote);
       await sleep(1200);
       return batchStep();
