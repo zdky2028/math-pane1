@@ -76,6 +76,22 @@ input[type=file]{display:none}
 .rc.heart{background:linear-gradient(180deg,#FFFCF2,#FFFEFB);border-color:rgba(169,128,60,.3)}
 .rc.heart .h{background:#FFF9EC}
 .rc.heart .c{color:#5a4520}
+/* 可编辑 */
+.rc .c{cursor:text;position:relative;transition:background .15s}
+.rc .c:not(.editing):hover{background:rgba(169,128,60,.055)}
+.rc .c::before{content:"改";position:absolute;top:8px;right:10px;font-size:9.5px;
+  font-family:var(--sans);letter-spacing:.08em;color:#C9BFA9;opacity:0;transition:opacity .15s}
+.rc .c:not(.editing):hover::before{opacity:1}
+.rc .c.editing::before{display:none}
+.rc .c textarea.ed{display:block;width:100%;box-sizing:border-box;border:1px solid rgba(169,128,60,.42);
+  border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13.5px;line-height:1.95;
+  color:#2E2C27;background:#FFFEFB;resize:vertical;outline:none;min-height:64px}
+.rc.heart .c textarea.ed{color:#5a4520}
+mark.unsure{background:#FDEBC8;color:#8A5A12;padding:1px 5px;border-radius:4px;
+  font-weight:600;font-family:var(--sans);font-size:.92em}
+.tip-edit{margin:0 0 12px;padding:9px 12px;border-radius:9px;background:#FFF9EC;
+  border:1px solid rgba(169,128,60,.22);font-size:11.5px;line-height:1.75;color:#8A7550}
+.tip-edit b{color:#7A5C2A;font-weight:600}
 
 /* 填表 */
 .form{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
@@ -196,21 +212,24 @@ input[type=file]{display:none}
 <button class="go" id="go" hidden>开始拆（约 10 秒）</button>
 
 <div class="res" id="res" hidden>
+  <p class="tip-edit">机器看错公式很正常。哪块读错了，<b>点它一下直接改</b>；<b>黄底「看不清」</b>是模型自己说没看懂的地方，一定要你亲手补上。</p>
   <div class="rc">
     <div class="h"><em>01</em><b>原题</b></div>
-    <div class="c" id="c-q"></div>
+    <div class="c" id="c-q" data-f="question"></div>
   </div>
   <div class="rc">
     <div class="h"><em>02</em><b>我的过程 · 照抄</b></div>
-    <div class="c" id="c-s"></div>
+    <div class="c" id="c-s" data-f="my_step"></div>
   </div>
   <div class="rc">
     <div class="h"><em>03</em><b>错在哪</b></div>
-    <div class="c" id="c-r"></div>
+    <div class="c" id="c-r" data-f="error_reason"></div>
   </div>
   <div class="rc heart">
-    <div class="h"><em>04</em><b>根因 · 下次这么想</b></div>
-    <div class="c" id="c-h"></div>
+    <div class="h"><em>04</em><b>根因</b></div>
+    <div class="c" id="c-root" data-f="root_cause"></div>
+    <div class="h" style="border-top:1px solid var(--line)"><em>05</em><b>下次这么想</b></div>
+    <div class="c" id="c-next" data-f="next_move"></div>
   </div>
 
   <div class="form">
@@ -685,19 +704,7 @@ function renderMath(el){
 }
 function paintResult(){
   var o = state.out; if(!o) return;
-  $("c-q").textContent = o.question;
-  $("c-s").textContent = o.my_step;
-  $("c-r").textContent = o.error_reason;
-  var heart = "";
-  if(o.root_cause) heart += "根因：" + o.root_cause;
-  if(o.next_move) heart += (heart ? "\n\n" : "") + "下次这么想：" + o.next_move;
-  $("c-h").textContent = heart;
-
-  if(String(o.question + o.my_step + (o.error_reason||"") + (o.root_cause||"") + (o.next_move||"")).indexOf("$") >= 0){
-    loadMath(function(){
-      ["c-q","c-s","c-r","c-h"].forEach(function(id){ renderMath($(id)); });
-    });
-  }
+  CFIELDS.forEach(function(c){ paintOne($(c.id), c.f); });
 
   typeSel = (TYPES.indexOf(o.err_type) >= 0) ? o.err_type : "计算失误";
   paintTypes();
@@ -712,6 +719,97 @@ function paintResult(){
   $("res").hidden = false;
   $("pv").classList.add("done");
   $("res").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+/* ---------- 结果就地可改 ---------- */
+var CFIELDS = [
+  {id:"c-q",    f:"question"},
+  {id:"c-s",    f:"my_step"},
+  {id:"c-r",    f:"error_reason"},
+  {id:"c-root", f:"root_cause"},
+  {id:"c-next", f:"next_move"}
+];
+
+/* 把「[看不清]」标成黄底，提醒必须人工补 */
+function markUnsure(el){
+  if(!el) return;
+  var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+  var nodes = [], n;
+  while((n = walker.nextNode())) nodes.push(n);
+  nodes.forEach(function(node){
+    var s = node.nodeValue || "";
+    if(s.indexOf("[看不清]") < 0) return;
+    var parts = s.split("[看不清]");
+    var frag = document.createDocumentFragment();
+    parts.forEach(function(p, i){
+      if(p) frag.appendChild(document.createTextNode(p));
+      if(i < parts.length - 1){
+        var mk = document.createElement("mark");
+        mk.className = "unsure";
+        mk.textContent = "看不清";
+        frag.appendChild(mk);
+      }
+    });
+    if(node.parentNode) node.parentNode.replaceChild(frag, node);
+  });
+}
+
+function paintOne(el, field){
+  if(!el) return;
+  el.classList.remove("editing");
+  var raw = (state.out && state.out[field]) || "";
+  el.textContent = raw;
+  if(raw.indexOf("$") >= 0){
+    loadMath(function(){
+      if(el.classList.contains("editing")) return;
+      renderMath(el);
+      markUnsure(el);
+    });
+  }else{
+    markUnsure(el);
+  }
+}
+
+function startEdit(el, field){
+  if(!state.out) return;
+  var raw = state.out[field] || "";
+  el.classList.add("editing");
+  el.innerHTML = "";
+  var ta = document.createElement("textarea");
+  ta.className = "ed";
+  ta.value = raw;
+  el.appendChild(ta);
+  var fit = function(){
+    ta.style.height = "auto";
+    ta.style.height = Math.max(64, ta.scrollHeight + 2) + "px";
+  };
+  fit();
+  ta.addEventListener("input", fit);
+  try{ ta.focus(); ta.setSelectionRange(raw.length, raw.length); }catch(e){}
+  var done = false;
+  var finish = function(save){
+    if(done) return; done = true;
+    if(save !== false) state.out[field] = ta.value.replace(/\s+$/, "");
+    paintOne(el, field);
+    paintSugs();
+  };
+  ta.addEventListener("blur", function(){ finish(true); });
+  ta.addEventListener("keydown", function(ev){
+    if(ev.key === "Escape"){ ev.preventDefault(); finish(false); }
+    else if(ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)){ ev.preventDefault(); ta.blur(); }
+  });
+}
+
+function bindEdits(){
+  CFIELDS.forEach(function(c){
+    var el = $(c.id);
+    if(!el) return;
+    el.addEventListener("click", function(e){
+      if(el.classList.contains("editing")) return;
+      if(e.target && e.target.closest && e.target.closest("a")) return;
+      startEdit(el, c.f);
+    });
+  });
 }
 function paintTypes(){
   $("types").innerHTML = TYPES.map(function(t){
@@ -867,6 +965,7 @@ $("skip-btn").addEventListener("click", function(){ doSave(true); });
 /* ---------------- 启动 ---------------- */
 paintCfg();
 paintTypes();
+bindEdits();
 loadKPS().then(function(n){
   paintSugs();
   if(pendingKp){
