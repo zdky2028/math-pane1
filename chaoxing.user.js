@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      3.2.0
+// @version      4.0.0
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // @match        https://*.chaoxing.com/*
@@ -21,7 +21,7 @@
   var IS_TOP = true;
   try { IS_TOP = (window.top === window.self); } catch (e) { IS_TOP = false; }
 
-  var VERSION = '3.2.0';
+  var VERSION = '4.0.0';
   var IMG_RE = /(ananas\.chaoxing\.com|p\.chaoxing\.com|\/star3\/|\/star\/)/i;
   var PDF_RE = /\.pdf(\?|$)/i;
 
@@ -785,7 +785,7 @@
     return;
   }
 
-  var UI = null, cntEl, infoEl, msgEl, btnDeep, btnAuto, btnZip, btnHtml, btnTxt, btnClear, btnPdf, btnDiag;
+  var UI = null, cntEl, infoEl, msgEl, btnDeep, btnBatch, btnAuto, btnZip, btnHtml, btnTxt, btnClear, btnPdf, btnDiag;
 
   function el(tag, css, text) {
     var d = document.createElement(tag);
@@ -981,6 +981,25 @@
   }
 
   /* 主功能：把整节图片合成一个 PDF */
+  /* 把一批图合成 PDF 并保存 */
+  async function buildPdfFromFiles(files, outName) {
+    if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('PDF 库没加载上');
+    var first = await imgToJpeg(files[0].blob, 1400);
+    var W = first.w, H = first.h;
+    var jsPDF = window.jspdf.jsPDF;
+    var doc = new jsPDF({ unit: 'px', format: [W, H], orientation: (W >= H ? 'landscape' : 'portrait'), compress: true });
+    doc.addImage(first.url, 'JPEG', 0, 0, W, H);
+    for (var i = 1; i < files.length; i++) {
+      say('合成 PDF ' + (i + 1) + '/' + files.length + '…');
+      var pg = await imgToJpeg(files[i].blob, 1400);
+      doc.addPage([W, H], (W >= H ? 'landscape' : 'portrait'));
+      doc.addImage(pg.url, 'JPEG', 0, 0, W, H);
+      await sleep(8);
+    }
+    doc.save(outName + '.pdf');
+    return files.length;
+  }
+
   async function grabDeepPdf() {
     if (busyLocked()) { say('上一件事还没结束，稍等～'); return; }
     markBusy(true);
@@ -988,29 +1007,126 @@
       say('开始扫描全部层级…');
       await sleep(60);
       var r = await collectFiles();
-      var files = r.files;
-      if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('PDF 库没加载上，稍后重试或改用打包');
-
-      say('合成 PDF… 0/' + files.length);
-      var first = await imgToJpeg(files[0].blob, 1400);
-      var W = first.w, H = first.h;
-      var jsPDF = window.jspdf.jsPDF;
-      var doc = new jsPDF({ unit: 'px', format: [W, H], orientation: (W >= H ? 'landscape' : 'portrait'), compress: true });
-      doc.addImage(first.url, 'JPEG', 0, 0, W, H);
-
-      for (var i = 1; i < files.length; i++) {
-        say('合成 PDF ' + (i + 1) + '/' + files.length + '…');
-        var pg = await imgToJpeg(files[i].blob, 1400);
-        doc.addPage([W, H], (W >= H ? 'landscape' : 'portrait'));
-        doc.addImage(pg.url, 'JPEG', 0, 0, W, H);
-        await sleep(8);
-      }
-      doc.save(pageName() + '.pdf');
-      say('完成：' + files.length + ' 页已合成 PDF' + (r.failN ? '（' + r.failN + ' 张失败）' : '') + '\n去下载文件夹取。');
+      var n = await buildPdfFromFiles(r.files, pageName());
+      say('完成：' + n + ' 页已合成 PDF' + (r.failN ? '（' + r.failN + ' 张失败）' : '') + '\n去下载文件夹取。');
     } catch (e) {
       say('出错：' + ((e && e.message) || e));
     }
     markBusy(false);
+  }
+
+  /* ================= v4.0 整章批量 ================= */
+
+  var BATCH_KEY = 'cxgrab_batch_v1';
+
+  function catSections() {
+    var out = [];
+    var nodes = document.querySelectorAll('div.posCatalog_select');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (!el.querySelector('span.posCatalog_name')) continue;   /* 章标题跳过 */
+      var sp = el.querySelector('span.posCatalog_name');
+      var nm = (sp.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!nm) continue;
+      out.push({ el: el, name: nm });
+    }
+    return out;
+  }
+
+  function catSig() {
+    var s = location.href + '|';
+    try {
+      var im = deepImages(400)[0];
+      if (im) s += String(im.url).slice(0, 140);
+    } catch (e) {}
+    return s;
+  }
+
+  function batchState() {
+    try { return JSON.parse(localStorage.getItem(BATCH_KEY) || 'null'); } catch (e) { return null; }
+  }
+  function setBatchState(v) {
+    try {
+      if (v) localStorage.setItem(BATCH_KEY, JSON.stringify(v));
+      else localStorage.removeItem(BATCH_KEY);
+    } catch (e) {}
+  }
+
+  function safeName(t) {
+    return String(t).replace(/[\\/:*?"<>|\r\n]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40) || '未命名';
+  }
+
+  async function waitPageChange(oldSig, ms) {
+    var t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      await sleep(500);
+      if (catSig() !== oldSig) { await sleep(1600); return true; }
+    }
+    return false;
+  }
+
+  async function runBatch() {
+    var st = batchState();
+    if (st && st.running) { setBatchState(null); say('已停止批量。'); return; }
+    var secs = catSections();
+    if (!secs.length) { say('页面上没找到目录里的「节」，先打开左侧目录试试。'); return; }
+    setBatchState({ running: true, idx: 0, total: secs.length, ok: 0, fail: 0 });
+    say('开始批量：共 ' + secs.length + ' 节，中途别关页面。');
+    await sleep(600);
+    batchStep();
+  }
+
+  async function batchStep() {
+    var st = batchState();
+    if (!st || !st.running) return;
+    if (busyLocked()) { setTimeout(batchStep, 3000); return; }
+    if (st.idx >= st.total) {
+      setBatchState(null);
+      say('整章跑完了 🎉 共 ' + st.total + ' 节，成功 ' + st.ok + ' 节' + (st.fail ? '，失败 ' + st.fail + ' 节' : '') + '\n去下载文件夹看。');
+      return;
+    }
+    var secs = catSections();
+    var cur = secs[st.idx];
+    if (!cur) {
+      st.idx++; setBatchState(st);
+      return batchStep();
+    }
+
+    say('[' + (st.idx + 1) + '/' + st.total + '] ' + cur.name.slice(0, 26) + '\n正在打开…');
+    var oldSig = catSig();
+    try { cur.el.scrollIntoView({ block: 'center' }); } catch (e) {}
+    try { cur.el.click(); } catch (e) {}
+
+    var moved = await waitPageChange(oldSig, 20000);
+    if (!moved) say('[' + (st.idx + 1) + '/' + st.total + '] 没等到内容变化，也试着抓一下…');
+
+    markBusy(true);
+    try {
+      var r = await collectFiles();
+      var nm = String(st.idx + 1) + '_' + safeName(cur.name);
+      var n = await buildPdfFromFiles(r.files, nm);
+      st.ok = (st.ok || 0) + 1;
+      say('[' + (st.idx + 1) + '/' + st.total + '] 完成 ' + n + ' 页 → ' + nm + '.pdf');
+    } catch (e) {
+      st.fail = (st.fail || 0) + 1;
+      say('[' + (st.idx + 1) + '/' + st.total + '] 失败：' + ((e && e.message) || e) + '\n跳过，继续下一节');
+    }
+    markBusy(false);
+
+    st.idx++;
+    setBatchState(st);
+    await sleep(1200);
+    return batchStep();
+  }
+
+  /* 页面重载后续跑 */
+  function resumeBatchIfNeeded() {
+    var st = batchState();
+    if (!st || !st.running) return;
+    setTimeout(function () {
+      say('继续上次的批量：第 ' + (st.idx + 1) + '/' + st.total + ' 节…');
+      batchStep();
+    }, 4000);
   }
 
   async function grabDeep() {
@@ -1151,6 +1267,13 @@
       '下载本节 PDF（推荐）');
     rowD.appendChild(btnDeep);
 
+    var rowB = el('div', 'margin-bottom:7px;');
+    btnBatch = el('button',
+      'width:100%;padding:9px 0;border-radius:10px;border:1px solid #CFE0D6;background:#EDF5F0;color:#2E7D5B;' +
+      'font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;',
+      '整章自动跑（会挨个点目录）');
+    rowB.appendChild(btnBatch);
+
     var row0 = el('div', 'margin-bottom:7px;');
     btnAuto = el('button', btnCss(false), '翻页采集（旧）');
     row0.appendChild(btnAuto);
@@ -1180,6 +1303,7 @@
 
     body.appendChild(infoEl);
     body.appendChild(rowD);
+    body.appendChild(rowB);
     body.appendChild(row0);
     body.appendChild(row1);
     body.appendChild(row2);
@@ -1197,6 +1321,7 @@
     });
 
     btnDeep.addEventListener('click', function () { grabDeepPdf(); });
+    btnBatch.addEventListener('click', function () { runBatch(); });
     btnAuto.addEventListener('click', function () { autoRun(); });
     btnZip.addEventListener('click', function () { runExport('zip'); });
     btnHtml.addEventListener('click', function () { runExport('html'); });
@@ -1739,6 +1864,7 @@
     buildUI();
     startCollecting();
     render();
+    resumeBatchIfNeeded();
   }
 
   if (document.readyState === 'loading') {
