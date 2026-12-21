@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.3.8
+// @version      5.3.9
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // 试跑期关闭自动更新，避免被静默升级到未审版本；稳定后再解开
@@ -174,27 +174,6 @@
       } catch (e) {}
     }
     return res;
-  }
-
-  function findSlideImg() {
-    var docs = allDocs();
-    var best = null, bestArea = 0;
-    for (var d = 0; d < docs.length; d++) {
-      var imgs = docs[d].querySelectorAll('img');
-      for (var i = 0; i < imgs.length; i++) {
-        var im = imgs[i];
-        var s = im.currentSrc || im.src || '';
-        if (!IMG_RE.test(s)) continue;
-        var w = im.naturalWidth || im.width || 0;
-        var h = im.naturalHeight || im.height || 0;
-        var area = w * h;
-        if (area < 40000) continue;                 // 太小，不是课件页
-        var r = im.getBoundingClientRect();
-        if (r.width < 150 || r.height < 80) continue;
-        if (area > bestArea) { bestArea = area; best = im; }
-      }
-    }
-    return best;
   }
 
   function pageInfo() {
@@ -1025,22 +1004,22 @@
 
     /* 只取一组：先按张数初筛，再用课件主图归属校验。
        最大组不一定是课件——短课件配上推荐位时，推荐图反而更多。 */
-    var pickDir = dirs[0], why = '最大组';
+    var pickedHash = dirs[0], why = '最大组';
     var mainUrl = null;
     try { mainUrl = findSlideImg(); } catch (e1) {}
     if (mainUrl) {
       var mdir = dirOf(mainUrl);
-      if (g[mdir] && mdir !== pickDir) { pickDir = mdir; why = '含课件主图'; }
+      if (g[mdir] && mdir !== pickedHash) { pickedHash = mdir; why = '含课件主图'; }
     } else if (dirs.length > 1) {
       say('⚠️ 没找到课件主图（knowledge iframe 里没有 /thumb/ 大图），退回最大组');
     }
     if (dirs.length > 1) {
       var others = [];
       for (var dk = 0; dk < dirs.length; dk++) {
-        if (dirs[dk] === pickDir) continue;
+        if (dirs[dk] === pickedHash) continue;
         others.push(hashOf(dirs[dk]) + '(' + g[dirs[dk]].length + '张)');
       }
-      say('检测到 ' + dirs.length + ' 组图，按' + why + '取 ' + g[pickDir].length + ' 张 → ' + hashOf(pickDir) +
+      say('检测到 ' + dirs.length + ' 组图，按' + why + '取 ' + g[pickedHash].length + ' 张 → ' + hashOf(pickedHash) +
           ' | 已忽略：' + others.join('、'));
     }
 
@@ -1055,21 +1034,21 @@
         for (var mj = 0; mj < mimgs.length; mj++) {
           var mu = mimgs[mj].currentSrc || mimgs[mj].src || '';
           if (!mu || mu.indexOf('/thumb/') < 0) continue;
-          if (dirOf(mu) !== pickDir) continue;
+          if (dirOf(mu) !== pickedHash) continue;
           if (seenU[mu]) continue;
           seenU[mu] = 1; domN++;
         }
       }
-      if (domN > g[pickDir].length) {
-        say('⚠️ 该节页面挂了 ' + domN + ' 张，实际取到 ' + g[pickDir].length + ' 张，' +
-            (domN - g[pickDir].length) + ' 张没加载出来（会缺页）');
+      if (domN > g[pickedHash].length) {
+        say('⚠️ 该节页面挂了 ' + domN + ' 张，实际取到 ' + g[pickedHash].length + ' 张，' +
+            (domN - g[pickedHash].length) + ' 张没加载出来（会缺页）');
       }
     } catch (e3) {}
 
     var files = [], okN = 0, failN = 0;
 
     {
-      var arr = g[pickDir].slice();
+      var arr = g[pickedHash].slice();
       arr.sort(function (a, b) { return urlNum(a.url) - urlNum(b.url); });
       var fname = null;
       var total = arr.length;
