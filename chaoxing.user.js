@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.3.7
+// @version      5.3.8
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // 试跑期关闭自动更新，避免被静默升级到未审版本；稳定后再解开
@@ -927,13 +927,14 @@
 
   /* 缩略图目录换原图目录，拿不到就退回缩略图 */
   async function upgradeUrl(u) {
-    if (u.indexOf('/thumb/') < 0) return u;
+    /* 返回 { url, blob }：blob 是探测时已经下到手的原图，调用方直接复用，省掉一次重复下载 */
+    if (u.indexOf('/thumb/') < 0) return { url: u, blob: null };
     var cand = u.replace(/\/thumb\//, '/');
     try {
       var b = await gmGetRaw(cand);
-      if (b && b.size > 3000) return cand;
+      if (b && b.size > 3000) return { url: cand, blob: b };
     } catch (e) {}
-    return u;
+    return { url: u, blob: null };
   }
 
   /* 把所有可滚动容器滚一遍，逼懒加载的图出来 */
@@ -1077,7 +1078,7 @@
       if (arr.length) {
         for (var q0 = 0; q0 < arr.length; q0++) arr[q0].orig = arr[q0].url;
         var probe = await upgradeUrl(arr[0].url);
-        if (probe !== arr[0].url) {
+        if (probe.url !== arr[0].url) {
           var unchanged = 0;
           for (var q = 0; q < arr.length; q++) {
             var nu = arr[q].url.replace(/\/thumb\//, '/');
@@ -1085,6 +1086,7 @@
             arr[q].url = nu;
           }
           elevated = true;
+          if (probe.blob) arr[0].blob = probe.blob;  /* 探测时已下到手，省掉这次重复下载 */
           say('已切到原图清晰度（' + arr.length + ' 张）' + (unchanged ? '，其中 ' + unchanged + ' 张原始 URL 本就不含 /thumb/，跳过升级' : ''));
           /* 抽样核对替换规则：看首、中、尾三张的路径是否都合理 */
           var sch = [0, Math.floor(arr.length / 2), arr.length - 1];
@@ -1585,10 +1587,11 @@
         var fname = dirs.length > 1 ? ('组' + (di + 1) + '_' + arr.length + '张') : null;
         if (arr.length) {
           var probe = await upgradeUrl(arr[0].url);
-          if (probe !== arr[0].url) {
+          if (probe.url !== arr[0].url) {
             for (var q = 0; q < arr.length; q++) {
               arr[q].url = arr[q].url.replace(/\/thumb\//, '/');
             }
+            if (probe.blob) arr[0].blob = probe.blob;
             say('已切到原图清晰度（' + arr.length + ' 张）');
           }
         }
@@ -1596,7 +1599,7 @@
           var it = arr[j];
           var nm = pad3(j + 1) + extOfUrl(it.url);
           try {
-            var blob = await gmGetRaw(it.url);
+            var blob = it.blob || await gmGetRaw(it.url);
             if (!blob || blob.size < 1500) throw new Error('空文件');
             totalBytes += blob.size;
             files.push({ path: fname ? (fname + '/' + nm) : nm, blob: blob });
