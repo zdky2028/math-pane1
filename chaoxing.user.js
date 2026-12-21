@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.0.0
+// @version      5.1.0
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // @match        https://*.chaoxing.com/*
@@ -25,7 +25,7 @@
   var IS_TOP = true;
   try { IS_TOP = (window.top === window.self); } catch (e) { IS_TOP = false; }
 
-  var VERSION = '5.0.0';
+  var VERSION = '5.1.0';
   var IMG_RE = /(ananas\.chaoxing\.com|p\.chaoxing\.com|\/star3\/|\/star\/)/i;
   var PDF_RE = /\.pdf(\?|$)/i;
 
@@ -955,12 +955,13 @@
 
   /* 扫描 + 下载全部页图，返回 [{path, blob}] */
   async function collectFiles() {
-    await waitImagesStable(9000);
+    /* 先滚动把懒加载逼出来，再等数量稳定，最后才采集 */
     var pre = deepImages(400);
-    if (pre.length < 3) {
+    if (pre.length < 8) {
       say('只看到 ' + pre.length + ' 张，先滚动触发加载…');
       await primeScroll();
     }
+    await waitImagesStable(9000);
     var list = deepImages(400);
     if (!list.length) throw new Error('没找到可用大图，等几秒再点一次');
 
@@ -979,10 +980,13 @@
       arr.sort(function (a, b) { return urlNum(a.url) - urlNum(b.url); });
       var fname = dirs.length > 1 ? ('组' + (di + 1) + '_' + arr.length + '张') : null;
 
+      var elevated = false;
       if (arr.length) {
+        for (var q0 = 0; q0 < arr.length; q0++) arr[q0].orig = arr[q0].url;
         var probe = await upgradeUrl(arr[0].url);
         if (probe !== arr[0].url) {
           for (var q = 0; q < arr.length; q++) arr[q].url = arr[q].url.replace(/\/thumb\//, '/');
+          elevated = true;
           say('已切到原图清晰度（' + arr.length + ' 张）');
         }
       }
@@ -997,8 +1001,17 @@
           okN++;
           say('下载中 ' + okN + '/' + total + '…');
         } catch (e) {
-          failN++;
-          say('第 ' + (j + 1) + ' 张失败：' + ((e && e.message) || '未知') + '\n继续下一张…');
+          var fixed = false;
+          if (elevated && it.orig) {
+            try {
+              var b2 = await gmGetRaw(it.orig);
+              if (b2 && b2.size > 1500) { files.push({ path: fname ? (fname + '/' + nm) : nm, blob: b2 }); okN++; fixed = true; }
+            } catch (e2) {}
+          }
+          if (!fixed) {
+            failN++;
+            say('第 ' + (j + 1) + ' 张失败：' + ((e && e.message) || '未知') + '\n继续下一张…');
+          }
         }
       }
     }
@@ -1019,8 +1032,9 @@
     for (var i = 1; i < files.length; i++) {
       say('合成 PDF ' + (i + 1) + '/' + files.length + '…');
       var pg = await imgToJpeg(files[i].blob, 1400);
-      doc.addPage([W, H], (W >= H ? 'landscape' : 'portrait'));
-      doc.addImage(pg.url, 'JPEG', 0, 0, W, H);
+      var pw = pg.w, ph = pg.h;
+      doc.addPage([pw, ph], (pw >= ph ? 'landscape' : 'portrait'));
+      doc.addImage(pg.url, 'JPEG', 0, 0, pw, ph);
       await sleep(8);
     }
     doc.save(outName + '.pdf');
@@ -1111,7 +1125,7 @@
     while (Date.now() - t0 < ms) {
       await sleep(400);
       var ks = currentKids();
-      if (ks.length && ks[0] === String(kid)) { await sleep(1200); return true; }
+      if (ks.length && ks.indexOf(String(kid)) >= 0) { await sleep(1200); return true; }
     }
     return false;
   }
@@ -1153,7 +1167,9 @@
     if (st && st.running) { setBatchState(null); say('已停止批量。'); return; }
     var secs = catSections();
     if (!secs.length) { say('页面上没找到目录里的「节」，先打开左侧目录试试。'); return; }
-    setBatchState({ running: true, idx: 0, total: secs.length, ok: 0, fail: 0 });
+    var snap = [];
+    for (var si = 0; si < secs.length; si++) snap.push({ kid: secs[si].kid, name: secs[si].name });
+    setBatchState({ running: true, idx: 0, total: snap.length, ok: 0, fail: 0, list: snap });
     say('开始批量：共 ' + secs.length + ' 节，中途别关页面。');
     await sleep(600);
     batchStep();
@@ -1168,29 +1184,43 @@
       say('整章跑完了 🎉 共 ' + st.total + ' 节，成功 ' + st.ok + ' 节' + (st.fail ? '，失败 ' + st.fail + ' 节' : '') + '\n去下载文件夹看。');
       return;
     }
-    var secs = catSections();
-    var cur = secs[st.idx];
-    if (!cur) {
-      st.idx++; setBatchState(st);
-      return batchStep();
-    }
+    /* 列表定死：只用开跑时的快照，不再重扫 DOM */
+    var list = st.list || [];
+    var cur = list[st.idx];
 
-    st.tries = (st.tries || 0) + 1;
-    if (st.tries > 2) {
-      /* 这节反复失败，跳过，避免卡死 */
+    if (!cur) {
+      /* 快照里没有就算失败，绝不静默吞掉 */
       st.fail = (st.fail || 0) + 1;
       st.tries = 0;
       st.idx++;
       setBatchState(st);
-      say('[' + st.idx + '/' + st.total + '] 这节反复打不开，已跳过');
+      say('[' + st.idx + '/' + st.total + '] 这一节在快照里缺失，记为失败');
       return batchStep();
     }
+
+    st.tries = (st.tries || 0) + 1;
     setBatchState(st);
 
-    say('[' + (st.idx + 1) + '/' + st.total + '] ' + cur.name.slice(0, 26) + '\n正在切换…');
+    say('[' + (st.idx + 1) + '/' + st.total + '] ' + cur.name.slice(0, 26) + '\n正在切换（第 ' + st.tries + ' 次）…');
     var how = switchTo(cur.kid);
     var moved = await waitKid(cur.kid, 25000);
-    if (!moved) say('[' + (st.idx + 1) + '/' + st.total + '] 切换信号没等到（' + (how || '无') + '），仍试抓…');
+
+    /* 切不过去就重试，绝不拿上一节的内容冒充这一节 */
+    if (!moved) {
+      if (st.tries < 2) {
+        say('[' + (st.idx + 1) + '/' + st.total + '] 切换没成功（' + (how || '无') + '），重试一次…');
+        setBatchState(st);
+        await sleep(2500);
+        return batchStep();
+      }
+      st.fail = (st.fail || 0) + 1;
+      st.tries = 0;
+      st.idx++;
+      setBatchState(st);
+      say('[' + st.idx + '/' + st.total + '] 连续两次切不过去，记为失败并跳过');
+      await sleep(1200);
+      return batchStep();
+    }
 
     markBusy(true);
     try {
@@ -1198,18 +1228,29 @@
       var nm = String(st.idx + 1) + '_' + safeName(cur.name);
       var n = await buildPdfFromFiles(r.files, nm);
       st.ok = (st.ok || 0) + 1;
-      say('[' + (st.idx + 1) + '/' + st.total + '] 完成 ' + n + ' 页 → ' + nm + '.pdf');
+      st.tries = 0;
+      st.idx++;
+      setBatchState(st);
+      markBusy(false);
+      say('[' + st.idx + '/' + st.total + '] 完成 ' + n + ' 页 → ' + nm + '.pdf');
+      await sleep(1200);
+      return batchStep();
     } catch (e) {
+      markBusy(false);
+      if (st.tries < 2) {
+        say('[' + (st.idx + 1) + '/' + st.total + '] 抓取失败：' + ((e && e.message) || e) + '\n重试一次…');
+        setBatchState(st);
+        await sleep(2500);
+        return batchStep();
+      }
       st.fail = (st.fail || 0) + 1;
-      say('[' + (st.idx + 1) + '/' + st.total + '] 失败：' + ((e && e.message) || e) + '\n跳过，继续下一节');
+      st.tries = 0;
+      st.idx++;
+      setBatchState(st);
+      say('[' + st.idx + '/' + st.total + '] 两次都失败，记失败并跳过');
+      await sleep(1200);
+      return batchStep();
     }
-    markBusy(false);
-
-    st.idx++;
-    st.tries = 0;
-    setBatchState(st);
-    await sleep(1200);
-    return batchStep();
   }
 
   /* 页面重载后续跑 */
