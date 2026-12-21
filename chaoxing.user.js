@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.3.1
+// @version      5.3.2
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // 试跑期关闭自动更新，避免被静默升级到未审版本；稳定后再解开
@@ -1052,9 +1052,23 @@
         for (var q0 = 0; q0 < arr.length; q0++) arr[q0].orig = arr[q0].url;
         var probe = await upgradeUrl(arr[0].url);
         if (probe !== arr[0].url) {
-          for (var q = 0; q < arr.length; q++) arr[q].url = arr[q].url.replace(/\/thumb\//, '/');
+          var unchanged = 0;
+          for (var q = 0; q < arr.length; q++) {
+            var nu = arr[q].url.replace(/\/thumb\//, '/');
+            if (nu === arr[q].url) unchanged++;
+            arr[q].url = nu;
+          }
           elevated = true;
-          say('已切到原图清晰度（' + arr.length + ' 张）');
+          say('已切到原图清晰度（' + arr.length + ' 张）' + (unchanged ? '，其中 ' + unchanged + ' 张 URL 不含 /thumb/ 未能升级' : ''));
+          /* 抽样核对替换规则：看首、中、尾三张的路径是否都合理 */
+          var sch = [0, Math.floor(arr.length / 2), arr.length - 1];
+          var seenZ = {};
+          for (var zz = 0; zz < sch.length; zz++) {
+            var zi = sch[zz];
+            if (seenZ[zi]) continue;
+            seenZ[zi] = 1;
+            say('  抽查 ' + (zi + 1) + '/' + arr.length + ' → ' + String(arr[zi].url).replace(/^https?:\/\/[^/]+/, '').slice(-42));
+          }
         }
       }
 
@@ -1341,6 +1355,7 @@
       if (age < 180000) { say('另一个标签页正在跑，这里先停。'); return; }
       say('检测到残留锁（' + Math.round(age / 1000) + ' 秒无更新），由本页接管。');
       st.owner = tabId(); st.ts = Date.now();
+      setBatchState(st);          /* 接管必须立刻落盘，否则只是内存里宣布了一下 */
     }
     if (busyLocked()) { setTimeout(batchStep, 3000); return; }
     if (st.idx >= st.total) {
