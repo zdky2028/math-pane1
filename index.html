@@ -572,6 +572,16 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
 .f.on{color:#3f5a75;border-color:#7C96B1;background:#EEF3F7}
 .eitem{background:#fff;border:1px solid rgba(0,0,0,.05)}
 .eitem .note{color:#37352F}
+.nimg{margin-top:9px}
+.nimg img{max-width:100%;width:auto;max-height:280px;border-radius:9px;border:1px solid #E7E1D2;
+  display:block;background:#FBFAF6;cursor:zoom-in}
+.nimg-t{display:block;margin-top:5px;font-size:11px;color:#a8a29a;letter-spacing:.02em}
+#zoom{position:fixed;inset:0;z-index:9999;background:rgba(24,22,18,.92);display:none;
+  align-items:center;justify-content:center;padding:14px}
+#zoom.on{display:flex}
+#zoom img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+#zoom .zx{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;
+  border:none;background:rgba(255,255,255,.16);color:#fff;font-size:19px;line-height:1;cursor:pointer}
 .eitem .sub2{color:#a09b92}
 .eitem .del{color:#b4afa6}
 .eitem .del:hover{color:#B4695F}
@@ -2268,8 +2278,14 @@ font-size:10.8px;line-height:1.75;color:#6E5636}
       <input type="hidden" id="e-type"></div>
     <div class="ef"><label>此刻心绪<span class="vsub">（选填，只给自己看）</span></label>
       <div class="mood-row" id="e-mood"></div></div>
-    <div class="ef"><label>错因与正确思路</label>
-      <textarea id="e-note" placeholder="一句话：下次第一反应应该是什么"></textarea></div>
+    <div class="ef"><label>错因与正确思路<span class="vsub">（手机上打不动极限符号，就拍纸上的推导）</span></label>
+      <textarea id="e-note" placeholder="一句话：下次第一反应应该是什么"></textarea>
+      <input type="file" accept="image/*" capture="environment" id="e-nimg-file" hidden>
+      <div id="e-nimg-empty" style="margin-top:8px"><button type="button" class="rk-pick-sm" id="e-nimg-pick">📷 拍一张纸上的推导</button></div>
+      <div class="rk-prev" id="e-nimg-prev" hidden>
+        <img id="e-nimg-i" alt="错因推导">
+        <button type="button" class="btn" id="e-nimg-del">删掉</button>
+      </div></div>
     <label class="ekcheck" for="e-aha">
       <input type="checkbox" id="e-aha">
       <span>我已彻底想通，能给别人讲明白
@@ -5761,7 +5777,7 @@ function saveEdit(){
   const e=S.errors.find(function(x){return x.id===ED_ID;});if(!e)return;
   const note=document.getElementById("ed-note").value.trim();
   const ins=document.getElementById("ed-ins").value.trim();
-  if(!note){toast("错因不能空着");return;}
+  if(!note&&!e.noteImg){toast("错因不能空着");return;}
   e.note=note;
   if(ins){
     e.insights=Array.isArray(e.insights)?e.insights:[];
@@ -5890,6 +5906,7 @@ function kpOptions(){
 }
 let entryKp=null,kpDraft=null,kpTarget="main",entryExtra=[];
 let entryQImg="";
+let entryNoteImg="";
 let entryMood="";
 function moodTags(sel){
   const box=$("#e-mood");if(!box)return;
@@ -5978,8 +5995,11 @@ function openEntry(kpId,pre){
   }
   $("#e-src").value="";$("#e-note").value="";
   entryQImg="";
+  entryNoteImg="";
   (function(){var pv=$("#e-qimg-prev"),em=$("#e-qimg-empty");
     if(pv)pv.hidden=true;if(em)em.hidden=false;})();
+  (function(){var pv=$("#e-nimg-prev"),em=$("#e-nimg-empty"),im=$("#e-nimg-i");
+    if(pv)pv.hidden=true;if(em)em.hidden=false;if(im)im.removeAttribute("src");})();
   const dg=$("#e-disg");if(dg)dg.value=(pre&&pre.disguise)||"";
   entryExtra=(pre&&Array.isArray(pre.kpIds))?pre.kpIds.filter(function(id){return id!==kpId&&KP[id];}).slice(0,2):[];
   extraRender();
@@ -6013,12 +6033,12 @@ function submitEntry(){
   const ahaOk=!!$("#e-aha")?.checked;
   const explainTxt=(($("#e-explain")?.value)||"").trim();
   if(!KP[kpId]){toast("先选一个关联知识点");openKpPick();return;}
-  if(!note){toast("写一句错因再存");$("#e-note").focus();return;}
+  if(!note&&!entryNoteImg){toast("写一句错因，或拍一张纸上的推导");$("#e-note").focus();return;}
   const disg=$("#e-disg")?$("#e-disg").value.trim():"";
   const _src=$("#e-src").value.trim();
   const _now=Date.now();
   /* 重复守门：90 秒内同考点 + 同来源 + 同错因，视为同一道题，不再入库 */
-  const _dup=(S.errors||[]).some(function(e){
+  const _dup=!!note&&(S.errors||[]).some(function(e){
     return e&&e.ts&&(_now-e.ts)<90000&&e.kpId===kpId&&(e.note||"")===note;
   });
   if(_dup){
@@ -6032,12 +6052,14 @@ function submitEntry(){
   const _rec={id:"e"+_now,kpId:kpId,chapter:KP[kpId].chapter,stage:stageKeyOfKp(kpId),
     type:errType,note:note,source:_src,aha:ahaOk,explain:explainTxt,mood:entryMood||"",ts:_now,
     qimg:entryQImg||undefined,
+    noteImg:entryNoteImg||undefined,
     disguise:disg,kpIds:kpIds.length>1?kpIds:undefined,
     status:"未攻克",date:today(),step:null};
   S.errors.unshift(_rec);
   /* 存储保护：图片太大就只存文字 */
   try{
     if(JSON.stringify(S).length>4.2*1024*1024&&_rec.qimg){delete _rec.qimg;setTimeout(function(){toast("照片太大没存下，文字已保存");},1200);}
+    if(JSON.stringify(S).length>4.2*1024*1024&&_rec.noteImg){delete _rec.noteImg;setTimeout(function(){toast("推导照片太大没存下，文字已保存");},1200);}
   }catch(e){}
   dlogPush("err",kpId,errType);
   save();autoBackup();closeEntry();buildTree();renderStats();
@@ -6439,7 +6461,8 @@ function paintList(){
       (e.mood?'<span class="mood-dot" title="那时的心绪">'+e.mood+'</span>':'')+
       '<div class="body">'+
       (gh?'<div class="revtag">🔁 已掌握 '+daysSince(e.masteredAt)+' 天 · 今天它回来了</div>':'')+
-      '<div class="note">'+esc(e.note)+'</div>'+
+      (e.note?'<div class="note">'+esc(e.note)+'</div>':'')+
+      (e.noteImg?'<div class="nimg"><img src="'+e.noteImg+'" alt="错因推导" data-zimg="'+e.id+'"><span class="nimg-t">纸上的推导 · 点开放大</span></div>':'')+
       (e.disguise?'<div class="disg"><b>🎭 本题伪装成</b>'+esc(String(e.disguise).replace(/^伪装成[，,：:]?/,""))+'</div>':'')+
       '<div class="sub2"><span class="src">'+esc(e.source||"手动记录")+'</span> · '+e.date+' · '+
         (k?(esc(CH[k.chapter].name)+' / '+esc(k.title)):'未关联')+
@@ -6487,12 +6510,30 @@ function paintList(){
   }));
   box.querySelectorAll("[data-ink]").forEach(b=>b.addEventListener("click",()=>openInk(b.dataset.ink)));
   box.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>openEdit(b.dataset.edit)));
+  box.querySelectorAll("[data-zimg]").forEach(im=>im.addEventListener("click",function(){
+    zoomImg(im.getAttribute("src"));
+  }));
   box.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
     ERR_DELETED.add(b.dataset.del);
     S.errors=S.errors.filter(e=>e.id!==b.dataset.del);save();autoBackup();renderErrors();buildTree();renderStats();
   }));
   try{box.querySelectorAll(".note,.disg").forEach(function(el){renderMath(el);});}catch(err){}
 }
+/* 点开看大图 */
+function zoomImg(src){
+  const z=document.getElementById("zoom"),im=document.getElementById("zoom-i");
+  if(!z||!im||!src)return;
+  im.src=src;z.classList.add("on");
+}
+function zoomClose(){
+  const z=document.getElementById("zoom"),im=document.getElementById("zoom-i");
+  if(!z)return;z.classList.remove("on");if(im)im.removeAttribute("src");
+}
+document.addEventListener("click",function(e){
+  const t=e.target;
+  if(!t)return;
+  if(t.id==="zoom-x"||t.id==="zoom"){zoomClose();}
+});
 
 /* ---------- 热力图 ---------- */
 let heatOnly=false;
@@ -6623,6 +6664,29 @@ $("#vm-close").addEventListener("click",closeAI);
     $("#e-qimg-prev").hidden=true;
     $("#e-qimg-empty").hidden=false;
   });
+  /* 错因：拍纸上的推导，代替打公式 */
+  const nf=$("#e-nimg-file"),np=$("#e-nimg-pick");
+  if(np&&nf)np.addEventListener("click",function(){nf.click();});
+  if(nf)nf.addEventListener("change",function(){
+    const f=nf.files&&nf.files[0];if(!f)return;
+    nf.value="";
+    toast("正在压缩…");
+    picShrink(f,1400,0.8).then(function(u){
+      entryNoteImg=u;
+      $("#e-nimg-i").src=u;
+      $("#e-nimg-prev").hidden=false;
+      $("#e-nimg-empty").hidden=true;
+      toast("推导已附上",true);
+    }).catch(function(){toast("这张读不出来，换一张");});
+  });
+  const nd=$("#e-nimg-del");
+  if(nd)nd.addEventListener("click",function(){
+    entryNoteImg="";
+    $("#e-nimg-prev").hidden=true;
+    $("#e-nimg-empty").hidden=false;
+  });
+  const ni=$("#e-nimg-i");
+  if(ni)ni.addEventListener("click",function(){if(entryNoteImg)zoomImg(entryNoteImg);});
   const ok=$("#kp-ok");if(ok)ok.addEventListener("click",kpConfirm);
   const list=$("#kp-list");
   if(list)list.addEventListener("click",function(e){
@@ -7897,5 +7961,6 @@ setTimeout(paint,2500);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(paint,300);});
 })();
 </script>
+<div id="zoom"><img id="zoom-i" alt="放大"><button class="zx" id="zoom-x" type="button">×</button></div>
 </body>
 </html>
