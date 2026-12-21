@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      2.1.0
+// @version      2.2.0
 // @description  学习通课件页一键导出：自动翻完整节（图片/画布双模式）、诊断、打包 ZIP、生成可打印 HTML（可存 PDF）、导出文字
 // @author       baobao
 // @match        https://*.chaoxing.com/*
@@ -145,20 +145,36 @@
   /* ---------------- 自动翻页采集（顶层与子框架共用） ---------------- */
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
+  /* 顶层 + 同源 iframe 都要看：学习通课件常常塞在同源 iframe 里 */
+  function allDocs() {
+    var res = [document];
+    var fl = document.querySelectorAll('iframe');
+    for (var i = 0; i < fl.length; i++) {
+      try {
+        var d = fl[i].contentDocument;
+        if (d && d.body && d.querySelectorAll) res.push(d);
+      } catch (e) {}
+    }
+    return res;
+  }
+
   function findSlideImg() {
-    var imgs = document.querySelectorAll('img');
+    var docs = allDocs();
     var best = null, bestArea = 0;
-    for (var i = 0; i < imgs.length; i++) {
-      var im = imgs[i];
-      var s = im.currentSrc || im.src || '';
-      if (!IMG_RE.test(s)) continue;
-      var w = im.naturalWidth || im.width || 0;
-      var h = im.naturalHeight || im.height || 0;
-      var area = w * h;
-      if (area < 40000) continue;                 // 太小，不是课件页
-      var r = im.getBoundingClientRect();
-      if (r.width < 150 || r.height < 80) continue;
-      if (area > bestArea) { bestArea = area; best = im; }
+    for (var d = 0; d < docs.length; d++) {
+      var imgs = docs[d].querySelectorAll('img');
+      for (var i = 0; i < imgs.length; i++) {
+        var im = imgs[i];
+        var s = im.currentSrc || im.src || '';
+        if (!IMG_RE.test(s)) continue;
+        var w = im.naturalWidth || im.width || 0;
+        var h = im.naturalHeight || im.height || 0;
+        var area = w * h;
+        if (area < 40000) continue;                 // 太小，不是课件页
+        var r = im.getBoundingClientRect();
+        if (r.width < 150 || r.height < 80) continue;
+        if (area > bestArea) { bestArea = area; best = im; }
+      }
     }
     return best;
   }
@@ -172,35 +188,51 @@
   }
 
   function findNextBtn() {
+    var docs = allDocs();
     var sels = ['#next', '.next', '.pageNext', '.nextBtn', '#pageNext',
                 '[title*="下一页"]', '[aria-label*="下一页"]', '[class*="next"]'];
-    for (var i = 0; i < sels.length; i++) {
-      var list = document.querySelectorAll(sels[i]);
-      for (var j = 0; j < list.length; j++) {
-        var r = list[j].getBoundingClientRect();
-        if (r.width > 0 && r.height > 0 && r.width < 220 && r.height < 220) return list[j];
+    for (var d = 0; d < docs.length; d++) {
+      for (var i = 0; i < sels.length; i++) {
+        var list = docs[d].querySelectorAll(sels[i]);
+        for (var j = 0; j < list.length; j++) {
+          var r = list[j].getBoundingClientRect();
+          if (r.width > 0 && r.height > 0 && r.width < 220 && r.height < 220) return list[j];
+        }
       }
-    }
-    var all = document.querySelectorAll('a,button,span,div');
-    var cap = Math.min(all.length, 2500);
-    for (var k = 0; k < cap; k++) {
-      var el = all[k];
-      var txt = (el.textContent || '').trim();
-      if (txt === '下一页' || txt === '>' || txt === '›' || txt === '»') {
-        var rr = el.getBoundingClientRect();
-        if (rr.width > 0 && rr.height > 0 && rr.width < 160 && rr.height < 160) return el;
+      var all = docs[d].querySelectorAll('a,button,span,div');
+      var cap = Math.min(all.length, 2500);
+      for (var k = 0; k < cap; k++) {
+        var el = all[k];
+        var txt = (el.textContent || '').trim();
+        if (txt === '下一页' || txt === '>' || txt === '›' || txt === '»') {
+          var rr = el.getBoundingClientRect();
+          if (rr.width > 0 && rr.height > 0 && rr.width < 160 && rr.height < 160) return el;
+        }
       }
     }
     return null;
   }
 
   function pressRight() {
+    // 只往「有课件的那一个文档」发，避免顶层和 iframe 都监听导致一次翻两页
+    var host = document;
+    var im = findSlideImg();
+    if (im && im.ownerDocument) {
+      host = im.ownerDocument;
+    } else {
+      var cv = findSlideCanvas();
+      if (cv && cv.ownerDocument) host = cv.ownerDocument;
+    }
+    var win = host.defaultView || window;
     var opt = { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39, which: 39, bubbles: true, cancelable: true };
-    var el = document.activeElement;
+    var el = host.activeElement;
     var tag = el && el.tagName ? el.tagName.toUpperCase() : '';
-    if (!el || el === document.documentElement || tag === 'INPUT' || tag === 'TEXTAREA') el = document.body;
-    // 只发一次：事件冒泡到 document / window，多发会一次翻好几页
-    try { el.dispatchEvent(new KeyboardEvent('keydown', opt)); } catch (e) {}
+    if (!el || el === host.documentElement || tag === 'INPUT' || tag === 'TEXTAREA') el = host.body;
+    if (!el) el = host.documentElement;
+    if (!el) return;
+    try { el.dispatchEvent(new win.KeyboardEvent('keydown', opt)); } catch (e) {
+      try { el.dispatchEvent(new KeyboardEvent('keydown', opt)); } catch (e2) {}
+    }
   }
 
   function clickRightZone() {
@@ -244,15 +276,18 @@
 
   /* ---------------- canvas 型课件（PDF 渲染成画布） ---------------- */
   function findSlideCanvas() {
-    var list = document.querySelectorAll('canvas');
+    var docs = allDocs();
     var best = null, bestArea = 0;
-    for (var i = 0; i < list.length; i++) {
-      var c = list[i];
-      var r = c.getBoundingClientRect();
-      if (r.width < 200 || r.height < 150) continue;
-      if (r.right < 0 || r.bottom < 0 || r.top > (window.innerHeight || 900)) continue;
-      var a = r.width * r.height;
-      if (a > bestArea) { bestArea = a; best = c; }
+    for (var d = 0; d < docs.length; d++) {
+      var list = docs[d].querySelectorAll('canvas');
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        var r = c.getBoundingClientRect();
+        if (r.width < 200 || r.height < 150) continue;
+        if (r.right < 0 || r.bottom < 0 || r.top > (window.innerHeight || 900)) continue;
+        var a = r.width * r.height;
+        if (a > bestArea) { bestArea = a; best = c; }
+      }
     }
     return best;
   }
@@ -848,39 +883,34 @@
   function diagnose() {
     var out = [];
     out.push('页面：' + String(document.title || '').slice(0, 28));
-    out.push('地址：' + location.host + location.pathname.slice(0, 36));
+    out.push('地址：' + location.host + location.pathname.slice(0, 34));
 
-    var cvs = document.querySelectorAll('canvas');
-    out.push('画布 canvas：' + cvs.length + ' 个');
-    var shown = 0;
-    for (var i = 0; i < cvs.length && shown < 3; i++) {
-      var r = cvs[i].getBoundingClientRect();
-      if (r.width < 60) continue;
-      shown++;
-      out.push('  · ' + Math.round(r.width) + '×' + Math.round(r.height) +
-        '（内部 ' + cvs[i].width + '×' + cvs[i].height + '）' +
-        (canvasSig(cvs[i]) ? ' 能读' : ' 读不了'));
+    var docs = allDocs();
+    out.push('文档：' + docs.length + ' 个（含同源 iframe ' + (docs.length - 1) + ' 个）');
+    for (var di = 0; di < docs.length; di++) {
+      var d = docs[di];
+      var cvs = d.querySelectorAll('canvas');
+      var okN = 0;
+      for (var i = 0; i < cvs.length; i++) {
+        if (cvs[i].getBoundingClientRect().width < 60) continue;
+        if (canvasSig(cvs[i])) okN++;
+      }
+      out.push('  [' + (di === 0 ? '顶层' : '框架' + di) + '] 画布 ' + cvs.length +
+        '（能读 ' + okN + '）· 图片 ' + d.querySelectorAll('img').length);
     }
 
-    out.push('图片 img：' + document.querySelectorAll('img').length + ' 个，大图' + (findSlideImg() ? '有' : '没找到'));
+    var bigImg = findSlideImg();
+    out.push('课件图：' + (bigImg
+      ? '有，' + Math.round(bigImg.getBoundingClientRect().width) + 'px 宽'
+      : '没找到'));
+    var bigCv = findSlideCanvas();
+    out.push('课件画布：' + (bigCv
+      ? Math.round(bigCv.getBoundingClientRect().width) + 'px 宽，' + (canvasSig(bigCv) ? '能读' : '读不了')
+      : '没找到'));
 
     var nb = findNextBtn();
     out.push('翻页按钮：' + (nb ? '有「' + String(nb.textContent || nb.id || '').trim().slice(0, 12) + '」' : '没找到'));
     out.push('页码文字：' + (pageInfo() || '没认出来'));
-
-    var sc = null;
-    var ds = document.querySelectorAll('div,section,main');
-    var cap = Math.min(ds.length, 1500);
-    for (var j = 0; j < cap; j++) {
-      var st = getComputedStyle(ds[j]);
-      if ((st.overflowY === 'auto' || st.overflowY === 'scroll') &&
-          ds[j].scrollHeight > ds[j].clientHeight + 300) {
-        if (!sc || ds[j].scrollHeight > sc.scrollHeight) sc = ds[j];
-      }
-    }
-    out.push('可滚动区：' + (sc ? '有，内容高 ' + sc.scrollHeight + 'px' : '无'));
-
-    out.push('子框架 iframe：' + document.querySelectorAll('iframe').length + ' 个');
 
     say(out.join('\n'));
   }
