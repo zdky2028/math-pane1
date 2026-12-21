@@ -303,6 +303,14 @@ textarea:focus{border-color:#C3D6C8}
 .dlist-i{font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid #E4E0D4;background:#FFF;color:#5C6B62;cursor:pointer;font-family:inherit}
 .dlist-i.on{background:#2E6B4F;border-color:#2E6B4F;color:#FFF}
 .dlist-i em{font-style:normal;opacity:.55;margin-left:3px}
+.dbars{margin:2px 0 4px}
+.dbar{display:flex;align-items:center;gap:8px;margin:6px 0}
+.dbl{font-size:11px;color:#8C8676;width:52px;flex:0 0 52px}
+.dbt{flex:1;height:8px;border-radius:6px;background:#EFEBDD;overflow:hidden}
+.dbt i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#2E6B4F,#4C8A6A)}
+.dbt i.mk{background:linear-gradient(90deg,#C9A25F,#E3C382)}
+.dbt i.low{background:#C9C4B2}
+.dbv{font-size:11px;color:#2E6B4F;font-weight:600;min-width:34px;text-align:right}
 </style>
 </head>
 <body>
@@ -1045,10 +1053,33 @@ function diaryMonth(mm) {
   const miles = Object.keys(META.milestones).filter((k) => META.milestones[k].slice(0, 7) === mm).sort((a, b) => a - b);
   const badges = BADGE_DEF.filter((b) => META.badges[b.id]).map((b) => b.name);
   const redeems = META.redeems.filter((r) => String(r.date).slice(0, 7) === mm);
+  /* 这个月分成几周：按自然周切，只数落在本月的天 */
+  const weeks = [];
+  let ws = weekStartOf(mm + "-01");
+  const lastDs = ymd(new Date(y, m - 1, lastDay));
+  for (let guard = 0; guard < 7; guard++) {
+    const ds7 = dWeekDates(ws).filter((d) => d.slice(0, 7) === mm);
+    const hit = ds7.filter((d) => META.days[d]).length;
+    const corner = ds7.length <= 1 && !hit;   /* 跨月边角、且那天本就空着，不占一行 */
+    if (ds7.length && ds7[0] <= today() && !corner) {
+      weeks.push({ ws: ws, from: ds7[0], to: ds7[ds7.length - 1], n: hit, total: ds7.length });
+    }
+    if (ds7.length && ds7[ds7.length - 1] >= lastDs) break;
+    const nx = new Date(ws + "T00:00:00"); nx.setDate(nx.getDate() + 7);
+    if (ymd(nx) > lastDs) break;
+    ws = ymd(nx);
+  }
+  /* 上月对比 */
+  const pm = dMM(DOFF - 1);
+  const prevN = Object.keys(META.days).filter((d) => d.slice(0, 7) === pm).length;
+  const diff = doneN - prevN;
+  const rate = daysPast ? Math.round((doneN / daysPast) * 100) : 0;
+
   return {
     mode: "month", mm: mm, doneN: doneN, mkN: mkN, noteN: noteN, missN: missN,
     daysPast: daysPast, pts: pts, best: best, pick: pick, miles: miles,
-    badges: badges, redeems: redeems, total: pts
+    badges: badges, redeems: redeems, total: pts,
+    weeks: weeks, prevN: prevN, prevMM: pm, diff: diff, rate: rate
   };
 }
 
@@ -1147,6 +1178,15 @@ function buildDiary() {
     blocks.push({ t: "p", s: dDidWeek(d, DOFF !== 0) });
   } else {
     blocks.push({ t: "p", s: dDidMonth(d) });
+    if (d.doneN) {
+      blocks.push({ t: "bars", items: d.weeks.map((w, i) => ({
+        lab: "第" + (i + 1) + "周", n: w.n, total: w.total,
+        tip: w.from.slice(5).replace("-", "/") + "–" + w.to.slice(5).replace("-", "/")
+      })) });
+      blocks.push({ t: "row", k: "打卡率", v: d.doneN + " / " + d.daysPast + " 天 · " + d.rate + "%" });
+      const dtxt = d.diff > 0 ? "+" + d.diff + " 天" : (d.diff < 0 ? d.diff + " 天" : "持平");
+      blocks.push({ t: "row", k: "和上月比", v: dtxt + "（上月 " + d.prevN + " 天）" });
+    }
   }
 
   blocks.push({ t: "h", s: "高光" });
@@ -1219,6 +1259,13 @@ function renderDiary() {
     if (b.t === "p") return '<div class="dsb">' + esc(b.s) + "</div>";
     if (b.t === "row") return '<div class="drow"><span>' + esc(b.k) + "</span><b>" + esc(b.v) + "</b></div>";
     if (b.t === "quote") return '<div class="dquote">' + esc(b.s) + "</div>";
+    if (b.t === "bars") return '<div class="dbars">' + b.items.map((x) => {
+      const pc = Math.max(6, Math.round((x.n / 7) * 100));
+      const cls = x.n >= 5 ? "" : (x.n >= 3 ? "mk" : "low");
+      return '<div class="dbar"><span class="dbl">' + esc(x.lab) + '</span>' +
+        '<span class="dbt"><i class="' + cls + '" style="width:' + pc + '%"></i></span>' +
+        '<b class="dbv">' + x.n + " 天</b></div>";
+    }).join("") + "</div>";
     if (b.t === "enc") return '<div class="denc">' + esc(b.s) + "</div>";
     if (b.t === "dots") return '<div class="ddots" id="d-dots">' + b.list.map((x) => {
       const c = ["ddot"];
@@ -1389,6 +1436,7 @@ function diaryText() {
     else if (b.t === "p") { if (!b.head) L.push(b.s); }
     else if (b.t === "row") L.push(b.k + "：" + b.v);
     else if (b.t === "quote") L.push(b.s);
+    else if (b.t === "bars") L.push(b.items.map((x) => x.lab + " " + x.n + " 天（" + x.tip + "）").join("　"));
     else if (b.t === "enc") L.push(b.s);
     else if (b.t === "dots") L.push(b.list.map((x) => x.wd + (x.done ? (x.makeup ? "补" : "✓") : "·")).join(" "));
     else if (b.t === "promise") L.push((b.cur ? "就这一件：" + b.cur : "还没定，留白也行。"));
@@ -1441,6 +1489,8 @@ function diaryCanvas() {
       push({ type: "lines", lines: lines, h: lines.length * 26 + 6 });
     } else if (b.t === "row") {
       push({ type: "row", k: b.k, v: b.v, h: 30 });
+    } else if (b.t === "bars") {
+      push({ type: "bars", items: b.items, h: b.items.length * 26 + 8 });
     } else if (b.t === "quote") {
       const lines = wrap(b.s, "14.5px " + SERIF, IW - 26);
       push({ type: "quote", lines: lines, h: lines.length * 25 + 18 });
@@ -1525,6 +1575,22 @@ function diaryCanvas() {
       c.fillStyle = GREEN; c.font = "600 13px " + SANS; c.textAlign = "right";
       c.fillText(it.v, W - PAD, cy + 20);
       c.textAlign = "left";
+    } else if (it.type === "bars") {
+      const LABW = 52, VALW = 52, BARW = IW - LABW - VALW - 16;
+      it.items.forEach((x, i) => {
+        const yy = cy + 12 + i * 26;
+        c.fillStyle = "#8C8676"; c.font = "11px " + SANS;
+        c.fillText(x.lab, PAD + 2, yy + 9);
+        c.fillStyle = "#EFEBDD";
+        const bx = PAD + LABW + 8;
+        c.fillRect(bx, yy, BARW, 9);
+        const w2 = Math.max(10, BARW * Math.min(1, x.n / 7));
+        c.fillStyle = x.n >= 5 ? "#2E6B4F" : (x.n >= 3 ? "#C9A25F" : "#C9C4B2");
+        c.fillRect(bx, yy, w2, 10);
+        c.fillStyle = "#2E6B4F"; c.font = "600 11.5px " + SANS; c.textAlign = "right";
+        c.fillText(x.n + " 天", W - PAD, yy + 9);
+        c.textAlign = "left";
+      });
     } else if (it.type === "quote") {
       c.fillStyle = "#F4F1E7"; c.fillRect(PAD, cy + 4, IW, it.h - 10);
       c.fillStyle = "#C9A25F"; c.fillRect(PAD, cy + 4, 3, it.h - 10);
