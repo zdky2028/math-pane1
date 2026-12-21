@@ -865,6 +865,16 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:#7C96B1;box-shad
   font-size:12.8px;line-height:1.85;color:#4a4740;animation:vmIn .32s ease both}
 .vm-diag em{font-style:normal;color:#B85C5C;font-weight:600}
 .vm-diag b{color:#4E6E8E;font-weight:600}
+.vm-ans{margin-top:10px;padding:10px 12px;border-radius:10px;background:#fff;
+  border:1px solid rgba(0,0,0,.055);border-left:3px solid #C46A6A;text-align:left}
+.vm-ans-h{display:flex;align-items:baseline;gap:6px;font-size:12.5px;font-weight:600;color:#4a4740}
+.vm-ans-h .vr{flex:none;font-size:10px;font-weight:500;color:#a85858;background:rgba(196,106,106,.1);
+  border-radius:4px;padding:1px 5px;letter-spacing:.5px}
+.vm-ans-t{font-size:11.5px;color:#a8a29a;line-height:1.7;margin:4px 0 6px}
+.vm-ans ol{margin:0;padding-left:17px;font-size:12.5px;line-height:1.8;color:#4a4740}
+.vm-ans ol li{margin:3px 0}
+.vm-ans ol li::marker{color:#b8b2a8;font-size:11px}
+.vm-ans .katex{font-size:1em}
 .vm-xp{display:flex;align-items:baseline;gap:8px;margin-top:9px;padding:11px 13px;border-radius:12px;
   background:linear-gradient(90deg,rgba(200,155,90,.14),rgba(200,155,90,.03));
   border:1px solid rgba(200,155,90,.26);font-size:12.5px;color:#6b5528;
@@ -6179,7 +6189,31 @@ const VM_TIP={
 const VM_TYPE={cond:"条件遗漏",causal:"推导跳步",op:"方法误选",bound:"思维惯性"};
 const VM_XP={4:20,3:16,2:12,1:6,0:0};
 
-let vmPhase="idle",vmScore=0,vmHits={};
+let vmPhase="idle",vmScore=0,vmHits={},VM_KP=null;
+
+/* 没讲到的维度：从当前知识点里取「该怎么说」的参考内容
+   cond→必须满足的前提  causal→一句话本质  op→解题步骤  bound→常见反例/陷阱 */
+function vmAnswer(kp,key){
+  if(!kp)return [];
+  if(key==="cond")return ((kp.cond||[]).map(function(c){return c&&c.need;}).filter(Boolean)).slice(0,3);
+  if(key==="causal")return kp.idea?[kp.idea]:[];
+  if(key==="op")return (kp.steps||[]).slice(0,5);
+  if(key==="bound")return (kp.traps||[]).slice(0,3);
+  return [];
+}
+function vmAnsHTML(kp,misses){
+  if(!kp||!misses||!misses.length)return "";
+  return misses.map(function(m){
+    const items=vmAnswer(kp,m.key);
+    if(!items.length)return "";
+    const meta=VM_ITEMS.filter(function(x){return x.k===m.key;})[0]||{t:m.key};
+    return '<div class="vm-ans">'+
+      '<div class="vm-ans-h"><span class="vr">缺</span>'+esc(meta.t)+' · 这个考点该这么讲</div>'+
+      '<div class="vm-ans-t">'+esc(VM_TIP[m.key]||"")+'</div>'+
+      '<ol>'+items.map(function(s){return '<li>'+mdInline(s)+'</li>';}).join("")+'</ol>'+
+      '</div>';
+  }).join("");
+}
 
 function vmCards(mode,res){
   const box=$("#vm-chk");if(!box)return;
@@ -6251,16 +6285,17 @@ function vmResult(text){
     :(a.score?(a.score+" /4 通过 · 缺的几项在下面"):"这段里还没看到关键点 · 往下看怎么补");
   const d=$("#vm-diag");
   if(d){
+    let head="";
     if(!a.score){
-      d.innerHTML="这段话里没找到能判分的点——别慌，不是你不会，是「没写出来」。按「先说什么条件下能用 → 为什么成立 → 怎么一步步做 → 什么情况会失效」补两句，再点提交。";
+      head="这段话里没找到能判分的点——别慌，不是你不会，是「没写出来」。下面四条是这个考点的标准讲法，照着补两句再提交。";
     }else if(misses.length){
-      d.innerHTML="还差 <b>"+misses.length+"</b> 项：</br>"+misses.map(function(m){
-        return "· "+VM_TIP[m.key];
-      }).join("<br>");
+      head="还差 <b>"+misses.length+"</b> 项，下面逐条给出这个考点该怎么说：";
     }else{
-      d.innerHTML="四项都看到了，这题可以放它走了。";
+      head="四项都看到了，这题可以放它走了。";
     }
+    d.innerHTML=head+vmAnsHTML(VM_KP,misses);
     d.hidden=false;
+    try{renderMath(d);}catch(e){}
   }
   const xp=$("#vm-xp");
   if(xp){
@@ -6436,6 +6471,7 @@ function closeBox(){rtBack(function(){$("#box").classList.remove("on");});}
 
 function openAI(){
   const kp=(curKp&&KP[curKp])?KP[curKp]:ALL[0];
+  VM_KP=kp||null;
   $("#vm-kp").innerHTML="当前考点 <b>"+esc(plain(kp.title))+"</b>";
   vmReset();
   $("#ai").classList.add("on");
