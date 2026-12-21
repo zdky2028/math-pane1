@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.4.2
+// @version      5.4.4
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // 试跑期关闭自动更新，避免被静默升级到未审版本；稳定后再解开
@@ -49,6 +49,12 @@
                                   否则用户拿到缺页 PDF 毫不知情 —— 静默比报错危险。
        全部解码失败     极低 × 大  直接抛错记该节失败，不产出 0 页空 PDF（已实测）。
        iframe 未就绪    中 × 中    findSlideImg 返回 null 时提示"退回最大组"，报告可见。
+       单页课件         未知 × 中  若某节只有 1 张图，imgSig 恒为 ''，会走超时被判失败。
+                                  但「1 张」分不清是单页课件还是没加载完（aihelper 那次教训），
+                                  所以不猜、不把 1 张当合法终态。真遇到时日志会同时出现
+                                  「大图 1 张」和「已拒绝保存」——这个组合就是单页课件的指纹。
+                                  确认后改法：findSlideImg() 在 knowledge 子树内命中 /thumb/，
+                                  且子树 N 毫秒无新增，才认定为单页；判据顺序要先于 img_stale。
        CAS 竞争         低 × 大    需两标签页同点，已加二次读校验。
        toDataURL 阻塞   不成立     曾担心同步卡 1 秒，实测每页后 await sleep(8)，
                                   单次约 30ms，低于 50ms 长任务阈值，无需改。
@@ -1451,7 +1457,22 @@
     if (busyLocked()) { setTimeout(batchStep, 3000); return; }
     if (st.idx >= st.total) {
       setBatchState(null);
-      var msg = '整章跑完了 🎉 共 ' + st.total + ' 节，成功 ' + st.ok + ' 节' + (st.fail ? '，失败 ' + st.fail + ' 节' : '');
+      var pt0 = st.partial || [];
+      var bk0 = st.broken || [];
+
+      /* 「成功」必须等于「可以交」。以前标题只写成功 N 节，下面又说这 N 节全缺页，
+         等于用好消息的语气报坏消息 —— 和静默少页是同一类问题，只是从"不说"变成了"说反"。 */
+      var missSet = {};
+      for (var mi = 0; mi < pt0.length; mi++) missSet['n' + (pt0[mi].name || mi)] = 1;
+      for (var mj = 0; mj < bk0.length; mj++) missSet['n' + (bk0[mj].name || mj)] = 1;
+      var missN = 0;
+      for (var mk in missSet) missN++;
+      var fullN = Math.max(0, (st.ok || 0) - missN);
+      var clean = (missN === 0 && !st.fail);
+
+      var msg = '整章跑完了' + (clean ? ' 🎉' : '') + ' 共 ' + st.total + ' 节，成功 ' + st.ok + ' 节' +
+                (missN ? '（完整 ' + fullN + ' 节，缺页 ' + missN + ' 节）' : '') +
+                (st.fail ? '，失败 ' + st.fail + ' 节' : '');
       var fd = st.failed || [];
       if (fd.length) {
         var group = { switch_timeout: [], img_stale: [], collect_error: [], missing_snapshot: [] };
@@ -1478,14 +1499,22 @@
       var pt = st.partial || [];
       if (pt.length) {
         var pn = [];
-        for (var pi = 0; pi < pt.length && pi < 6; pi++) pn.push((pt[pi].name || '') + '(缺' + pt[pi].miss + '/' + pt[pi].total + ')');
-        msg += '\n· 有缺页 ' + pt.length + ' 节：' + pn.join('、') + (pt.length > 6 ? ' 等' : '');
+        for (var pi = 0; pi < pt.length && pi < 6; pi++) {
+          var pp = pt[pi];
+          var pReal = Math.max(0, pp.total - pp.miss);
+          pn.push((pp.name || '') + '(应' + pp.total + '页，实' + pReal + '页' + (pp.miss * 2 >= pp.total ? '，过半缺失' : '') + ')');
+        }
+        msg += '\n· 图片下载失败 ' + pt.length + ' 节：' + pn.join('、') + (pt.length > 6 ? ' 等' : '') + '，这些 PDF 页数不足';
       }
       var bk = st.broken || [];
       if (bk.length) {
         var bn = [];
-        for (var bi = 0; bi < bk.length && bi < 6; bi++) bn.push((bk[bi].name || '') + '(应' + bk[bi].total + '页，实' + (bk[bi].total - bk[bi].miss) + '页)');
-        msg += '\n· ⚠️ 图片解码失败 ' + bk.length + ' 节：' + bn.join('、') + (bk.length > 6 ? ' 等' : '') + '，这些 PDF 页数不足，需重跑该节';
+        for (var bi = 0; bi < bk.length && bi < 6; bi++) {
+          var bb = bk[bi];
+          var bReal = Math.max(0, bb.total - bb.miss);
+          bn.push((bb.name || '') + '(应' + bb.total + '页，实' + bReal + '页' + (bb.miss * 2 >= bb.total ? '，过半缺失' : '') + ')');
+        }
+        msg += '\n· 图片解码失败 ' + bk.length + ' 节：' + bn.join('、') + (bk.length > 6 ? ' 等' : '') + '，需重跑该节';
       }
 
       /* 收尾对账：快照可能本身就少扫，多出来才是危险信号 */
@@ -2282,6 +2311,20 @@
       }
       out.push('  [' + (di === 0 ? '顶层' : '同源框架' + di) + '] 画布 ' + cvs.length +
         '（能读 ' + okN + '）· 图片 ' + d.querySelectorAll('img').length);
+    }
+
+    /* 尺寸分布：宽高比阈值必须靠真实数据定，不能靠猜。
+       真机跑一节，点这里看分布，再决定要不要加 ratio 过滤、阈值取多少。 */
+    var allIm = deepImages(400);
+    if (allIm.length) {
+      out.push('———— 大图尺寸（共 ' + allIm.length + ' 张）————');
+      for (var ai = 0; ai < allIm.length && ai < 30; ai++) {
+        var aw = allIm[ai].naturalWidth || 0, ah = allIm[ai].naturalHeight || 0;
+        var ar = ah ? (aw / ah).toFixed(2) : '?';
+        out.push('  ' + (ai + 1) + '. ' + aw + '×' + ah + '  比 ' + ar + '  ' +
+          hashOf(dirOf(allIm[ai].currentSrc || allIm[ai].src || '')));
+      }
+      if (allIm.length > 30) out.push('  …还有 ' + (allIm.length - 30) + ' 张');
     }
 
     var bigImg = findSlideImg();
