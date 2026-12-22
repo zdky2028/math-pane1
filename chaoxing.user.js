@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.4.8
+// @version      5.4.9
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // 试跑期关闭自动更新，避免被静默升级到未审版本；稳定后再解开
@@ -1230,7 +1230,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     return;
   }
 
-  var UI = null, cntEl, infoEl, msgEl, btnDeep, btnBatch, btnTrial, btnAuto, btnZip, btnHtml, btnTxt, btnClear, btnPdf, btnDiag;
+  var UI = null, cntEl, infoEl, msgEl, btnDeep, btnBatch, btnTrial, btnRetry, btnAuto, btnZip, btnHtml, btnTxt, btnClear, btnPdf, btnDiag;
 
   function el(tag, css, text) {
     var d = document.createElement(tag);
@@ -1462,6 +1462,64 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     return saw;
   }
 
+  /* 数 DOM 里「src 带 /thumb/ 的 img」有几个，不看 naturalWidth。
+     naturalWidth=0 只能说明「还没解码完」，不能说明「没有这张图」。
+     这两件事必须分开，否则「这节压根没课件」和「这节只是慢」会混成同一个错。 */
+  function thumbImgN() {
+    var n = 0;
+    try {
+      var docs = deepDocs();
+      for (var k = 0; k < docs.length; k++) {
+        var ims;
+        try { ims = docs[k].querySelectorAll('img'); } catch (e) { continue; }
+        for (var i = 0; i < ims.length; i++) {
+          var u = ims[i].currentSrc || ims[i].src || '';
+          if (u.indexOf('/thumb/') >= 0) n++;
+        }
+      }
+    } catch (e) {}
+    return n;
+  }
+
+  /* 等「课件图片位」出现在 DOM 里 */
+  async function waitThumbDom(maxMs) {
+    var t0 = Date.now();
+    while (Date.now() - t0 < maxMs) {
+      var n = thumbImgN();
+      if (n > 0) return n;
+      await sleep(500);
+    }
+    return 0;
+  }
+
+  /* 失败现场快照：把这节页面上到底有什么记下来。
+     没有这份现场，「采集异常」就只能猜是没课件、还是没加载、还是结构变了。 */
+  function snapScene() {
+    var big = 0, thumb = 0, canvasN = 0, frames = 0, ktxt = '';
+    try {
+      var docs = deepDocs();
+      for (var k = 0; k < docs.length; k++) {
+        var ims;
+        try { ims = docs[k].querySelectorAll('img'); } catch (e) { ims = []; }
+        for (var i = 0; i < ims.length; i++) {
+          var u = ims[i].currentSrc || ims[i].src || '';
+          if (u.indexOf('/thumb/') >= 0) { thumb++; if ((ims[i].naturalWidth || 0) >= 400) big++; }
+        }
+        try { canvasN += docs[k].querySelectorAll('canvas').length; } catch (e) {}
+      }
+      frames = document.querySelectorAll('iframe').length;
+      var f2 = findCardsFrame();
+      var s2 = f2 ? String(f2.getAttribute('src') || '') : '';
+      var mm = s2.match(/knowledgeid=(\d+)/);
+      ktxt = mm ? ('kid=' + mm[1]) : (s2 ? '无kid' : '无课件框架');
+      if (f2 && f2.contentDocument && f2.contentDocument.body) {
+        var tt = String(f2.contentDocument.body.innerText || '').replace(/\s+/g, ' ').slice(0, 30);
+        if (tt) ktxt += '|' + tt;
+      }
+    } catch (e) {}
+    return '大图' + big + ' 图位' + thumb + ' canvas' + canvasN + ' 框架' + frames + (ktxt ? ' ' + ktxt : '');
+  }
+
   /* 扫描 + 下载全部页图，返回 [{path, blob}] */
   async function collectFiles() {
     /* 先滚动把懒加载逼出来，再等数量稳定，最后才采集 */
@@ -1473,13 +1531,25 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     /* 0 张时不能立刻判死：文档预览器是异步渲染的，
        自动跑刚切过来时页面往往还是一片空白，手动点的时候人已经等过了 */
     if (!deepImages(400).length) {
-      var waitN = await waitImagesAppear(20000, 1);
+      /* 先分清两种「空」：
+         · 连 /thumb/ 的 img 都没有 → 这节很可能就不是图片型课件（视频/文档/任务点）
+         · 有 img 位但解码不出来 → 只是慢或图挂了
+         两种病的治法完全不同，不能都无脑等 20 秒。 */
+      var tw = await waitThumbDom(15000);
+      var waitN = 0;
+      if (tw) waitN = await waitImagesAppear(15000, 1);
       if (waitN) say('图已出现（' + waitN + ' 张），继续等稳定…');
-      else say('已等 20 秒，页面上仍然没有可用的图');
+      else if (tw) say('页面有 ' + tw + ' 个课件图位，但 15 秒内没解码出来');
+      else {
+        /* 15 秒连一个 /thumb/ 图位都没生出来，基本可以断定这节不是图片型课件，
+           没必要再陪等"稳定"那 9 秒 —— 直接带着现场报错。 */
+        say('页面里连课件图位都没有（这节可能不是图片型课件）');
+        throw new Error('没有课件图位〔' + snapScene() + '〕');
+      }
     }
     await waitImagesStable(9000);
     var list = deepImages(400);
-    if (!list.length) throw new Error('没找到可用大图（已额外等 20 秒）');
+    if (!list.length) throw new Error('没找到可用大图〔' + snapScene() + '〕');
 
     var g = {}, dirs = [];
     for (var i = 0; i < list.length; i++) {
@@ -1488,7 +1558,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       if (!g[k2]) { g[k2] = []; dirs.push(k2); }
       g[k2].push(list[i]);
     }
-    if (!dirs.length) throw new Error('图片地址没有目录结构，无法分组');
+    if (!dirs.length) throw new Error('图片地址没有目录结构〔' + snapScene() + '〕');
     dirs.sort(function (a, b) { return g[b].length - g[a].length; });
 
     /* 只取一组：先按张数初筛，再用课件主图归属校验。
@@ -1595,7 +1665,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         }
       }
     }
-    if (!files.length) throw new Error('全部下载失败');
+    if (!files.length) throw new Error('全部下载失败〔' + snapScene() + '〕');
     cntEl.textContent = String(okN);
     return { files: files, okN: okN, failN: failN };
   }
@@ -1655,6 +1725,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   /* ================= v4.0 整章批量 ================= */
 
   var BATCH_KEY = 'cxgrab_batch_v1';
+  /* 上一轮失败的节单独存一份：批量状态跑完就清空了，
+     但用户最想做的恰恰是「只把那几节补上」，不该为 10 节再陪跑 49 节。 */
+  var LASTFAIL_KEY = 'cxgrab_lastfail_v1';
 
   function catSections() {
     var out = [];
@@ -1885,6 +1958,33 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     batchStep();
   }
 
+  /* 只补跑上轮失败的那几节。成功过的节不再重跑，省下 40 分钟的陪跑。 */
+  async function runRetry() {
+    var st0 = batchState();
+    if (st0 && st0.running) {
+      say('有批量正在跑，先等它跑完或点「整章自动跑」停掉。');
+      return;
+    }
+    var fd = [];
+    try { fd = JSON.parse(localStorage.getItem(LASTFAIL_KEY) || '[]'); } catch (e) { fd = []; }
+    if (!fd.length) { say('没有存到失败名单（可能上轮全成功，或换过浏览器）。直接点「整章自动跑」。'); return; }
+    var secs = catSections();
+    var nameOf = {};
+    for (var i = 0; i < secs.length; i++) nameOf[String(secs[i].kid)] = secs[i].name;
+    var list = [], seenKid = {};
+    for (var j = 0; j < fd.length; j++) {
+      var kid = String((fd[j] && fd[j].kid) || '');
+      if (kid && seenKid[kid]) continue;
+      if (kid) seenKid[kid] = 1;
+      list.push({ kid: kid, name: (fd[j] && fd[j].name) || nameOf[kid] || ('#' + kid) });
+    }
+    if (!list.length) { say('失败名单是空的，没什么可补的。'); return; }
+    setBatchState({ running: true, idx: 0, total: list.length, ok: 0, fail: 0, list: list, failed: [], limit: 0, retryMode: true });
+    say('补跑上轮失败的 ' + list.length + ' 节，共 ' + list.length + ' 节，中途别关页面。');
+    await sleep(700);
+    batchStep();
+  }
+
   async function batchStep() {
     var st = batchState();
     if (!st || !st.running) return;
@@ -1903,6 +2003,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     }
     if (busyLocked()) { setTimeout(batchStep, 3000); return; }
     if (st.idx >= st.total) {
+      /* 先把失败名单留档，再清批量状态 —— 顺序反了就丢名单 */
+      try {
+        var fdz = st.failed || [];
+        if (fdz.length) localStorage.setItem(LASTFAIL_KEY, JSON.stringify(fdz));
+        else localStorage.removeItem(LASTFAIL_KEY);
+      } catch (e) {}
       setBatchState(null);
       var pt0 = st.partial || [];
       var bk0 = st.broken || [];
@@ -1936,8 +2042,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           for (var ni = 0; ni < group[gk].length && ni < 6; ni++) {
             var one = group[gk][ni];
             var nm1 = one.name || ('#' + one.kid);
-            /* 图未更新要带现场，否则改的人不知道是"没渲染"还是"签名逻辑错" */
-            if (one.type === 'img_stale' && one.err) nm1 += '〔' + one.err + '〕';
+            /* 图未更新、采集异常都要带现场，否则改的人不知道是"没渲染"还是"签名逻辑错" */
+            if ((one.type === 'img_stale' || one.type === 'collect_error') && one.err) {
+              nm1 += '〔' + String(one.err).replace(/\s+/g, ' ').slice(0, 60) + '〕';
+            }
             names.push(nm1);
           }
           msg += '\n· ' + label[gk] + ' ' + group[gk].length + ' 节：' + names.join('、') + (group[gk].length > 6 ? ' 等' : '');
@@ -2250,6 +2358,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       '试跑前 3 节（先验通不通）');
     rowB2.appendChild(btnTrial);
 
+    var rowB3 = el('div', 'margin-bottom:7px;');
+    btnRetry = el('button',
+      'width:100%;padding:6px 0;border-radius:10px;border:1px solid #CBD8EA;background:#F4F7FD;color:#3B5C8A;' +
+      'font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;',
+      '补跑上轮失败的节');
+    rowB3.appendChild(btnRetry);
+
     var row0 = el('div', 'margin-bottom:7px;');
     btnAuto = el('button', btnCss(false), '翻页采集（旧）');
     row0.appendChild(btnAuto);
@@ -2281,6 +2396,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     body.appendChild(rowD);
     body.appendChild(rowB);
     body.appendChild(rowB2);
+    body.appendChild(rowB3);
     body.appendChild(row0);
     body.appendChild(row1);
     body.appendChild(row2);
@@ -2300,6 +2416,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     btnDeep.addEventListener('click', function () { grabDeepPdf(); });
     btnBatch.addEventListener('click', function () { runBatch(); });
     btnTrial.addEventListener('click', function () { runBatch(3); });
+    btnRetry.addEventListener('click', function () { runRetry(); });
     btnAuto.addEventListener('click', function () { autoRun(); });
     btnZip.addEventListener('click', function () { runExport('zip'); });
     btnHtml.addEventListener('click', function () { runExport('html'); });
