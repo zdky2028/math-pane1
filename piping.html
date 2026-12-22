@@ -150,7 +150,7 @@ details.tree>summary .badge.no{color:#A29A8C;background:#F4F2EC;border-color:#E7
 .seg.on{background:var(--green);border-color:var(--green);color:#FFF}
 .cvwrap{position:relative;width:100%;background:#FCFBF6;border:1px solid var(--line2);border-radius:11px;overflow:hidden}
 canvas{display:block;width:100%}
-.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:11px 0 4px}
+.readout{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:11px 0 4px}
 .ro{background:#F8F6EF;border:1px solid var(--line2);border-radius:10px;padding:8px 9px;text-align:center}
 .ro .l{font-size:10.5px;color:var(--mut);letter-spacing:.3px}
 .ro .v{font-size:17px;font-weight:600;color:var(--green);font-variant-numeric:tabular-nums;line-height:1.35}
@@ -320,6 +320,64 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
 .qa[open] summary{background:#FBF9F3;border-bottom:1px solid var(--line2)}
 .qaa{margin:0;padding:9px 13px 11px 30px}
 .qaa li{font-size:12.4px;line-height:1.78;color:var(--ink2);margin-bottom:5px}
+
+/* ---------- 可信度徽章 ---------- */
+.src{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;padding:1px 5px;border-radius:4px;letter-spacing:.3px;white-space:nowrap;flex:0 0 auto;line-height:1.5}
+.src.q{background:#EAF2EC;color:#2F6E52;border:1px solid #D3E3D8}
+.src.t{background:#F3F0E5;color:#7A7048;border:1px solid #E4DEC8}
+.src.i{background:#FCF1E6;color:#96602C;border:1px solid #F0DCC5}
+.legend{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:10px;padding:9px 11px;background:#F7F4EC;border:1px dashed var(--line);border-radius:9px}
+.legend span.it{font-size:10.5px;color:var(--ink2);line-height:1.5}
+
+/* ---------- 校准台 ---------- */
+.cal{margin-top:4px}
+.calrow{display:flex;align-items:flex-start;gap:9px;padding:10px 0;border-bottom:1px dashed var(--line2)}
+.calrow:last-child{border-bottom:none}
+.calrow .ck2{flex:0 0 52px;font-family:"Songti SC",serif;font-size:13.5px;font-weight:700;color:var(--green);padding-top:1px}
+.calrow .cb{flex:1;min-width:0}
+.calrow .ct2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.calrow .ct2 b{font-size:12.5px;font-weight:600}
+.calrow .cin{width:100%;font-family:inherit;font-size:12px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:#FDFBF6;color:var(--ink);line-height:1.5}
+.calrow .cin:focus{outline:none;border-color:var(--green2);background:#FFF}
+.calrow .proof{font-size:10.5px;color:#2F6E52;margin-top:4px;line-height:1.5}
+.calrow .proof.warnp{color:#96602C}
+
+/* ---------- 陷阱对比 ---------- */
+.trap{margin-bottom:13px;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#FFF}
+.trap:last-child{margin-bottom:0}
+.trap .th{background:#F4F1E8;padding:8px 12px;font-size:12.5px;font-weight:600;color:#4A463A}
+.trap .tpb{display:flex;flex-direction:row;align-items:stretch}
+.trap .tpb>div{flex:1;padding:10px 12px;min-width:0;text-align:left}
+.trap .tpb>div:first-child{border-right:1px solid var(--line2)}
+.trap .tl{font-size:11.5px;font-weight:600;color:var(--green);margin-bottom:5px}
+.trap .tpb ul{padding-left:15px;margin:0}
+.trap .tpb li{font-size:11.5px;line-height:1.62;color:var(--ink2);margin-bottom:3px;letter-spacing:0}
+.trap .tt{font-size:11.5px;line-height:1.65;color:#8A5A28;background:#FCF1E6;padding:8px 12px;border-top:1px solid #F0DCC5}
+
+/* ---------- 数字速查 ---------- */
+.numgrid{display:grid;grid-template-columns:1fr;gap:8px}
+.numit{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#FFF}
+.numit .nh{display:flex;align-items:baseline;gap:6px;margin-bottom:3px;flex-wrap:wrap}
+.numit .nh .nc{font-size:9.5px;padding:1px 6px;border-radius:4px;background:#EFF4EF;color:#2F6E52;border:1px solid #DCE6DC}
+.numit .nh .nt{font-size:12px;color:var(--ink2)}
+.numit .nv{font-family:"Songti SC",serif;font-size:17px;font-weight:700;color:var(--green);letter-spacing:-.2px;line-height:1.35}
+.numit .nv sub,.numit .nv sup{font-size:.6em}
+.numit .ne{font-size:11px;color:var(--mut);margin-top:3px;line-height:1.55}
+
+/* ---------- 判断模拟 ---------- */
+.tfs{background:#F7F4EC;border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:10px}
+.tfs .qs{font-size:13px;line-height:1.7;margin-bottom:9px;color:var(--ink)}
+.tfs .qs .qn{color:var(--green);font-weight:600;margin-right:5px}
+.tfs .ab{display:flex;gap:7px}
+.tfs .ab button{flex:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:#FFF;font-size:12.5px;color:var(--ink2);font-family:inherit}
+.tfs .ab button.on{background:var(--green);border-color:var(--green);color:#FFF}
+.tfs .fb{font-size:12px;line-height:1.65;margin-top:8px;padding:8px 10px;border-radius:8px;display:none}
+.tfs .fb.show{display:block}
+.tfs .fb.ok2{background:#EAF2EC;color:#2C5A45}
+.tfs .fb.no2{background:#FCF1E6;color:#8A5A28}
+.diagbox{background:#EFF4EF;border:1px solid #DCE6DC;border-radius:11px;padding:13px 14px}
+.diagbox .dt{font-size:13px;font-weight:600;color:#2C4F42;margin-bottom:7px}
+.diagbox .dr{font-size:12px;line-height:1.7;color:#3A5C4E}
 </style>
 
 </head>
@@ -384,6 +442,29 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
       <p class="muted" style="margin-top:9px">这些都是老师上课时<b>逐条点到</b>的内容。知识页里带「考」字角标的节，就是这 18 节。</p>
     </div>
 
+  <div class="card">
+    <div class="eyebrow">PROVENANCE · 可信度</div>
+    <h2 class="lead" style="font-size:17px">每个字是从哪来的</h2>
+    <p class="muted">整个复习台按三档标注来历。复习时该信任哪一档、该防备哪一档，看这里就够。</p>
+    <div class="legend">
+      <span class="it"><span class="src q">原话 · 已核对</span> 课件 OCR 原文，数字逐条回查</span>
+      <span class="it"><span class="src t">转述</span> 你转述的老师原话，照录未改</span>
+      <span class="it"><span class="src i">推断 · 自拟</span> 我做的判断或设计，待你确认</span>
+    </div>
+    <p class="muted" style="margin-top:11px"><b>属于「推断·自拟」的有五样：</b>章节对应表、核心/重点标签、25 道简答的问法、7 类大题的分步、拓展题四步框架。知识要点本身、公式数值、老师划的范围都不在此列。</p>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">CALIBRATION · 校准台</div>
+    <h2 class="lead" style="font-size:17px">章节 ↔ 课件节号</h2>
+    <p class="muted">老师讲的是教材章号，网页用的是课件节号，两套编号不是一回事。下面这张表<b>是我比对内容推出来的</b>，只有第 7 章有课件原话作证。老师或笔记若明确过别的对应，直接改——改完存在本机。</p>
+    <div class="cal" id="cal"></div>
+    <div class="btnrow" style="margin-top:11px">
+      <button class="btn gh" id="btn-cal-reset">恢复默认对应</button>
+    </div>
+  </div>
+
+
     <div class="card">
       <h3 class="ct">今日保命清单<span class="n" id="ck-n">0 / 4</span></h3>
       <div class="cklist" id="cklist">
@@ -445,6 +526,10 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
       <span><span class="ksg core" style="font-size:10px">核心</span> <span class="ksg imp" style="font-size:10px">重点</span> <span class="ksg read" style="font-size:10px">了解</span></span>
     </div>
   </div>
+  <div class="legend" style="margin-bottom:10px">
+    <span class="it"><span class="src q">原话 · 已核对</span> 本节要点来自课件 OCR 原文</span>
+    <span class="it"><span class="src i">推断</span> 「考」角标与核心/重点分级为我判断</span>
+  </div>
   <div id="klist"></div>
   <div class="kempty" id="k-empty">这个词在课件里没对上，换个说法试试（比如「喘振」「疏水器」「终限流速」）。</div>
 </section>
@@ -476,6 +561,13 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
   </div>
 
   <div id="flist"></div>
+
+  <div class="card">
+    <div class="eyebrow">NUMBERS · 数字速查</div>
+    <h2 class="lead" style="font-size:17px">考前最后一眼看这些数</h2>
+    <p class="muted">全是课件原文里的数，标了出自哪一节。备注里是容易记反、最容易丢分的点。</p>
+    <div class="numgrid" id="numgrid"></div>
+  </div>
 </section>
 
 <!-- ================= 5 曲线实验室 ================= -->
@@ -495,6 +587,7 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
       <div class="ro"><div class="l">流量 Q</div><div class="v" id="ro-q">—<span class="u"> m³/h</span></div></div>
       <div class="ro"><div class="l">扬程 H</div><div class="v" id="ro-h">—<span class="u"> m</span></div></div>
       <div class="ro"><div class="l">轴功率</div><div class="v" id="ro-p">—<span class="u"> kW</span></div></div>
+      <div class="ro"><div class="l">相对设计工况</div><div class="v" id="ro-d">—</div></div>
     </div>
     <div class="sld">
       <div class="h"><span>转速 n</span><b id="lb-n">100%</b></div>
@@ -539,17 +632,16 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
   </div>
 
   <div class="card">
-    <h3 class="ct">画图简答清单<span class="n">逐条打勾，别漏</span></h3>
+    <h3 class="ct">五步画图<span class="n">按顺序走，别跳步</span></h3>
+    <p class="muted">画图题的失分几乎都是漏步。按这五步走，每一步打勾，五步齐了图基本就满了。</p>
     <div class="cklist" id="ck-draw">
-      <label class="ck"><input type="checkbox" data-ck="d1"><span>纵轴标高 / 水头刻度，横轴沿程（热源→最远用户→回水）</span></label>
-      <label class="ck"><input type="checkbox" data-ck="d2"><span>静水压线：一条水平线，高度由定压点（膨胀水箱水位/补水泵定压）决定</span></label>
-      <label class="ck"><input type="checkbox" data-ck="d3"><span>动水压线：供水沿程下降，泵进出口处抬升，回水再下降</span></label>
-      <label class="ck"><input type="checkbox" data-ck="d4"><span>定压点位置标出，并说明接在泵吸入侧</span></label>
-      <label class="ck"><input type="checkbox" data-ck="d5"><span>膨胀水箱接管：水位高于系统最高点 1.5–3.0 m（课件给的数）</span></label>
-      <label class="ck"><input type="checkbox" data-ck="d6"><span>最不利环路：最远 + 最高，末端资用压头要够</span></label>
-      <label class="ck"><input type="checkbox" data-ck="d7"><span>标出四类风险边界：汽化、倒空、超压、吸空</span></label>
-      <label class="ck"><input type="checkbox" data-ck="d8"><span>各层用户接管点压力，逐层标注</span></label>
+      <label class="ck"><input type="checkbox" data-ck="d1"><span><b>① 立坐标、画骨架</b>：纵轴水头/标高（m），横轴沿程（热源 → 最远用户 → 回水）；标出各层接管标高、热源与最远用户位置。</span></label>
+      <label class="ck"><input type="checkbox" data-ck="d2"><span><b>② 画静水压线</b>：一条水平线，高度由定压点决定（膨胀水箱水位或补水泵定压）；水箱水位要高于系统最高点 <b>1.5–3.0 m</b>。</span></label>
+      <label class="ck"><input type="checkbox" data-ck="d3"><span><b>③ 画动水压线</b>：供水沿程下降 → 泵进出口处抬升 → 回水再下降；泵入口、泵出口两个点要标出来。</span></label>
+      <label class="ck"><input type="checkbox" data-ck="d4"><span><b>④ 标关键点</b>：定压点（接泵吸入侧）、最不利环路（最远 + 最高）、末端资用压头，三处都要点名。</span></label>
+      <label class="ck"><input type="checkbox" data-ck="d5"><span><b>⑤ 查五条边界</b>：汽化（p &lt; p<sub>sat</sub>）、倒空（p &lt; 0）、超压（p &gt; 承压上限）、吸空（泵内最低压力低于汽化压力）、压差不足（末端资用不够）——逐条判一句。</span></label>
     </div>
+    <p class="muted" style="margin-top:9px">第 ⑤ 步最容易一笔带过，但阅卷常在这里给分：五条边界哪怕只写「已校核，均满足」，也比不写强。</p>
   </div>
 
   <div class="card">
@@ -585,6 +677,12 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
   </div>
 
   <div class="card">
+    <h3 class="ct">多选 · 易混陷阱库<span class="n">7 组</span></h3>
+    <p class="muted">多选题的失分不在不会，在于「记混」。七组最容易对调的概念摆在一起，右边那行是最高频的错判。</p>
+    <div id="traps"></div>
+  </div>
+
+  <div class="card">
     <h3 class="ct">多选易混<span class="n" id="mcq-n"></span></h3>
     <div id="mcqs"></div>
   </div>
@@ -592,6 +690,13 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
   <div class="card">
     <h3 class="ct">判断题<span class="n" id="tf-n"></span></h3>
     <div id="tfs"></div>
+  </div>
+
+  <div class="card">
+    <h3 class="ct">判断模拟<span class="n">随机 5 道 · 即时诊断</span></h3>
+    <p class="muted">从题库里随机抽 5 道，点完立刻出对错和理由，5 道答完给一份诊断：错在哪、该回哪一节。</p>
+    <div class="btnrow"><button class="btn pri" id="btn-tfsim">抽 5 道开始</button></div>
+    <div id="tfsim"></div>
   </div>
 
   <div class="card">
@@ -1414,6 +1519,239 @@ var QA=[
 var $ = function(s,r){ return (r||document).querySelector(s); };
 var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
 
+
+/* ================= 可信度 · 校准台 ================= */
+var CALDEF=[
+ {ch:"第 2 章", note:"不会特别为难", secs:[9,10,12,13], lv:"infer"},
+ {ch:"第 3 章", note:"辅助章节", secs:[15,17,11], lv:"infer"},
+ {ch:"第 4 章", note:"计算主力", secs:[15,19,20], lv:"infer"},
+ {ch:"第 5 章", note:"相似率", secs:[26], lv:"infer"},
+ {ch:"第 6 章", note:"重点章节", secs:[27,30,31,32,33,36,37], lv:"infer"},
+ {ch:"第 7 章", note:"综合章节", secs:[34,35], lv:"proof", proof:"第 35 节原文：「如以例题 7-11 的计算分析……用户 3 关闭后，其流量从 100 m³/h 减到 0」"},
+ {ch:"第 8 章", note:"不考", secs:[], lv:"quote"}
+];
+
+/* ================= 多选 · 易混陷阱 ================= */
+var TRAP=[
+{id:"t1",n:"开式还是闭式",L:"开式",Lp:[
+ "与外界相通：风管、燃气、排水",
+ "水力<b>和</b>热力都相关",
+ "管内流体照样流动，不是「不循环」"],
+R:"闭式",Rp:[
+ "与外界隔绝：空调冷冻水、采暖",
+ "水力无关、热力相关",
+ "闭式 ≠ 环状，环状说的是拓扑"],
+trap:"最高频错判：把「开式」读成「水不循环」，把「闭式」读成「一定是环状管网」。这两个分类维度互相独立。"},
+
+{id:"t2",n:"同程式还是异程式",L:"同程式",Lp:[
+ "并联环路供回水走向一致、总长相近",
+ "各环阻抗差异<b>较小</b>",
+ "仍要做阻力平衡，只是量小"],
+R:"异程式",Rp:[
+ "各环路长度差别大",
+ "近端阻力小、远端阻力大",
+ "近端抢水，容易冷热不均"],
+trap:"错判：「同程式就不用做阻力平衡了」。课件讲的是阻抗差异较小，不等于阻抗相等。"},
+
+{id:"t3",n:"单管还是双管",L:"单管",Lp:[
+ "各组散热器串联，共用同一循环动力",
+ "要逐个计算水的密度变化",
+ "失调表现：<b>下层进水温度低</b>、散热器 K 值变化"],
+R:"双管",Rp:[
+ "各层 h 不同，重力作用压力逐层递增",
+ "失调表现：<b>上层流量大、室温偏高</b>",
+ "是「流量不均」，单管是「温度不均」"],
+trap:"错判：把单管系统的失调也讲成「上层过热」。两者根源相同（重力作用压力沿高度分布不均），但表现出来的量不一样。"},
+
+{id:"t4",n:"串联还是并联",L:"串联",Lp:[
+ "Q = Q₁ = Q₂，H = H₁ + H₂",
+ "S = S₁ + S₂",
+ "曲线越平坦，串联收益越大"],
+R:"并联",Rp:[
+ "H = H₁ = H₂，Q = Q₁ + Q₂",
+ "<b>1/√S = 1/√S₁ + 1/√S₂</b>",
+ "总流量小于各台单独运行流量之和"],
+trap:"最高频算错点：并联阻抗写成 1/S₁ + 1/S₂。另外「增压」不等于「增流量」——要看管网特性曲线陡不陡。"},
+
+{id:"t5",n:"重力循环还是机械循环",L:"重力循环",Lp:[
+ "靠密度差：ΔP = g·h·Δρ",
+ "95/70℃ 时每米高差约 156 Pa",
+ "2 cm 气泡约 192 Pa，足以破坏循环"],
+R:"机械循环",Rp:[
+ "泵提供的压力远大于重力作用压力",
+ "重力项可忽略",
+ "但<b>定压方式</b>仍要认真处理"],
+trap:"错判：以为机械循环就没有垂直失调。重力作用压力依然存在，只是被泵的压头盖住了，双管系统的垂直失调照样发生。"},
+
+{id:"t6",n:"直线特性还是等百分比",L:"直线特性",Lp:[
+ "单位开度变化引起的流量变化<b>恒定</b>",
+ "小开度灵敏、大开度迟钝",
+ "配静特性近直线的对象（如蒸汽-空气加热器）"],
+R:"等百分比",Rp:[
+ "单位开度变化引起的流量变化<b>与当前流量成正比</b>",
+ "各开度灵敏度一致",
+ "配静特性等百分比的对象（如热水-空气加热器）"],
+trap:"错判：以为选了直线特性，工作起来就一直是直线。阀权度 Sᵥ 小时它会畸变成快开特性；Sᵥ < 0.3 根本不适宜调节。"},
+
+{id:"t7",n:"恒定总管压差还是恒定末端压差",L:"恒定总管压差",Lp:[
+ "末端关闭后压差 248430 → <b>159451</b> Pa",
+ "多余压差仍偏高",
+ "要靠调节阀节流消耗掉"],
+R:"恒定末端压差",Rp:[
+ "末端关闭后压差 248430 → <b>86705</b> Pa",
+ "泵的出力随负荷明显下降",
+ "<b>更节能</b>"],
+trap:"错判：只看到「都降压了」就认为效果相当。159451 与 86705 差了近一倍，多出来的那部分必须靠节流吃掉。"}
+];
+
+/* ================= 数字速查 ================= */
+var NUM=[
+{c:"消防",t:"消火栓栓口静水压力",v:"≤ 1.0 MPa",sec:12,e:"占了这条就不会误写成 1.6 或 0.8"},
+{c:"消防",t:"系统最高压力",v:"≤ 2.4 MPa",sec:12,e:"与上一条是两个不同位置的口径"},
+{c:"重力循环",t:"每米高差作用压力（95/70℃）",v:"≈ 156 Pa/m",sec:15,e:"水温不同 Δρ 不同，别当常数到处套"},
+{c:"重力循环",t:"2 cm 气泡的反循环力",v:"≈ 192 Pa",sec:15,e:"超过每米 156 Pa，所以气塞能直接掐断循环"},
+{c:"气固输送",t:"输送风速 / 悬浮速度",v:"2.4 – 4.0 倍",sec:16,e:"密度大、易粘结的取 5–10 倍"},
+{c:"气固输送",t:"砂子等粒状物料",v:"1.2 – 2.0 倍（按临界风速）",sec:16,e:"粒状物料这一档最容易漏"},
+{c:"流速上限",t:"室内采暖 · 民用",v:"1.2 m/s",sec:20,e:"四个流速一起背，考选择常混"},
+{c:"流速上限",t:"厂房辅助建筑 / 生产厂房",v:"2 / 3 m/s",sec:20,e:"—"},
+{c:"流速上限",t:"室外供热",v:"3.5 m/s",sec:20,e:"室内室外不通用"},
+{c:"气压给水",t:"调节水量占总容积",v:"20% – 30%",sec:12,e:"不是 50%，也不是「全部容积」"},
+{c:"水箱",t:"膨胀水箱水位高于系统最高点",v:"1.5 – 3.0 m",sec:33,e:"水压图画图题的硬指标"},
+{c:"通气",t:"双立管系统通气管管径",v:"≥ 污水管的 1/2",sec:20,e:"单立管伸顶可与污水管同径"},
+{c:"通气",t:"伸顶通气管高出屋面",v:"0.3 m",sec:13,e:"—"},
+{c:"高层",t:"公共/工业建筑 / 住宅",v:"> 24 m / ≥ 10 层",sec:12,e:"两个判定口径不同，别混用"},
+{c:"调节阀",t:"阀权度下限",v:"Sᵥ < 0.3 不适宜调节",sec:32,e:"0.3–0.6 时两种要求都选理想等百分比"},
+{c:"调节阀",t:"合格开度区间",v:"10% – 90%",sec:32,e:"例题算得 85.1% 与 10.5%，刚好卡边"},
+{c:"选型",t:"流量扬程富裕量",v:"10% – 20%",sec:29,e:"课件例 6-6 就是各放大 10%"},
+{c:"公式",t:"流速当量直径",v:"D<sub>v</sub> = 2ab/(a+b)",sec:20,e:"查表配<b>流速</b>"},
+{c:"公式",t:"流量当量直径",v:"D = 1.3(ab)<sup>0.625</sup>/(a+b)<sup>0.25</sup>",sec:20,e:"查表配<b>流量</b>"}
+];
+
+
+/* ================= 渲染 · 校准台 ================= */
+function calOf(no, def){
+  var v = (S.cal||{})[no];
+  if(v === undefined) return def;
+  if(v === "") return [];
+  return v.split(/[,，\s]+/).filter(function(x){return x;}).map(Number).filter(function(x){return x>0;});
+}
+function renderCal(){
+  var box = $("#cal"); if(!box) return;
+  box.innerHTML = CALDEF.map(function(c){
+    var no = c.ch.replace(/[^0-9]/g,"");
+    var cur = calOf(no, c.secs);
+    var isEdited = (S.cal||{})[no] !== undefined;
+    var badge = c.lv==="proof" ? '<span class="src q">有课件原话证据</span>'
+              : c.lv==="quote" ? '<span class="src t">老师原话</span>'
+              : '<span class="src i">按内容比对推断 · 待确认</span>';
+    var proof = c.lv==="proof"
+      ? '<div class="proof">证据：'+c.proof+'</div>'
+      : c.lv==="quote"
+      ? '<div class="proof">老师明说不考，无需对应。</div>'
+      : '<div class="proof warnp">推断依据是内容重合，不是老师原话。如有出入直接改上面的节号。</div>';
+    return '<div class="calrow"><div class="ck2">'+no+'</div><div class="cb">'+
+      '<div class="ct2"><b>'+c.note+'</b>'+badge+(isEdited?'<span class="src t">已手改</span>':'')+'</div>'+
+      '<input class="cin" data-cal="'+no+'" value="'+cur.join(", ")+'" placeholder="例：9, 10, 12, 13（留空表示不考）">'+
+      proof+'</div></div>';
+  }).join("");
+}
+function initCal(){
+  document.addEventListener("input", function(e){
+    var el = e.target.closest("[data-cal]");
+    if(!el) return;
+    S.cal = S.cal || {};
+    S.cal[el.dataset.cal] = el.value;
+    save();
+    renderExam();
+  });
+  var btn = $("#btn-cal-reset");
+  if(btn) btn.addEventListener("click", function(){
+    S.cal = {}; save(); renderCal(); renderExam(); toast("已恢复默认对应");
+  });
+}
+
+/* ================= 渲染 · 陷阱库 ================= */
+function renderTraps(){
+  var box = $("#traps"); if(!box) return;
+  box.innerHTML = TRAP.map(function(t){
+    return '<div class="trap"><div class="th">'+t.n+'</div><div class="tpb">'+
+      '<div><div class="tl">'+t.L+'</div><ul>'+t.Lp.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>'+
+      '<div><div class="tl">'+t.R+'</div><ul>'+t.Rp.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>'+
+      '</div><div class="tt"><b>最高频错判：</b>'+t.trap+'</div></div>';
+  }).join("");
+}
+
+/* ================= 渲染 · 数字速查 ================= */
+function renderNum(){
+  var box = $("#numgrid"); if(!box) return;
+  box.innerHTML = NUM.map(function(n){
+    return '<div class="numit"><div class="nh"><span class="nc">'+n.c+'</span>'+
+      '<span class="nt">'+n.t+'</span></div>'+
+      '<div class="nv">'+n.v+'</div>'+
+      '<div class="ne">课件第 '+n.sec+' 节 · '+n.e+'</div></div>';
+  }).join("");
+}
+
+/* ================= 判断模拟 ================= */
+var TFTAG = {t1:"同程/异程",t2:"叶型与结构",t3:"调节代价",t4:"水力稳定性",t5:"欧拉方程",t6:"串并联",t7:"拓扑与简化"};
+var SECOF = {t1:15,t2:25,t3:36,t4:35,t5:23,t6:28,t7:34};
+var SIM = {list:[], ans:{}};
+
+function startTFSim(){
+  var pool = TF.slice();
+  for(var i=pool.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=pool[i]; pool[i]=pool[j]; pool[j]=t; }
+  SIM.list = pool.slice(0,5); SIM.ans = {};
+  drawTFSim();
+}
+function drawTFSim(){
+  var box = $("#tfsim"); if(!box) return;
+  if(!SIM.list.length){ box.innerHTML = '<p class="muted">点上面按钮抽题。</p>'; return; }
+  var done = Object.keys(SIM.ans).length;
+  var h = '';
+  SIM.list.forEach(function(q,i){
+    var got = SIM.ans[q.id];
+    var answered = (got !== undefined);
+    var right = answered && (got === q.a);
+    h += '<div class="tfs" data-q="'+q.id+'">'+
+      '<div class="qs"><span class="qn">'+(i+1)+'.</span>'+q.q+'</div>'+
+      '<div class="ab">'+
+        '<button data-tf="1" data-id="'+q.id+'" class="'+(answered&&got===true?'on':'')+'">对</button>'+
+        '<button data-tf="0" data-id="'+q.id+'" class="'+(answered&&got===false?'on':'')+'">错</button>'+
+      '</div>'+
+      '<div class="fb '+(answered?(right?'ok2':'no2')+' show':'')+'">'+
+        (answered ? (right?'✓ 答对了。':'✗ 答错了。')+q.ex : '')+
+      '</div>'+
+    '</div>';
+  });
+  if(done === SIM.list.length){
+    var wrong = SIM.list.filter(function(q){ return SIM.ans[q.id] !== q.a; });
+    var secs = wrong.map(function(q){ return SECOF[q.id]; }).filter(function(x){return x;});
+    var uniq = secs.filter(function(v,i){ return secs.indexOf(v)===i; });
+    h += '<div class="diagbox"><div class="dt">诊断 · '+ (5-wrong.length) +' / 5</div>'+
+      '<div class="dr">'+
+      (wrong.length===0
+        ? '全对。判断题这块不用再花时间，去练水压图和综合题。'
+        : '错的是：<b>'+wrong.map(function(q){ return TFTAG[q.id]; }).join('、')+'</b>。<br>'+
+          '回知识页看第 <b>'+uniq.join('、')+'</b> 节，重点看「易混在哪」——判断题考的都是边界，不是定义。')+
+      '</div></div>';
+  } else {
+    h += '<p class="muted" style="margin-top:7px">已答 '+done+' / '+SIM.list.length+'</p>';
+  }
+  box.innerHTML = h;
+}
+function initTFSim(){
+  var btn = $("#btn-tfsim");
+  if(btn) btn.addEventListener("click", startTFSim);
+  document.addEventListener("click", function(e){
+    var b = e.target.closest("[data-tf]");
+    if(!b) return;
+    var id = b.dataset.id;
+    if(SIM.ans[id] !== undefined) return;
+    SIM.ans[id] = (b.dataset.tf === "1");
+    drawTFSim();
+  });
+}
+
 /* ================= 渲染 · 知识精读 ================= */
 var KALL = KB.concat(KB2);
 var GRD = {core:"核心", imp:"重点", read:"了解"};
@@ -1526,11 +1864,12 @@ function openSec(n){
 /* ================= 渲染 · 考试范围 ================= */
 function renderExam(){
   $("#weight").innerHTML = EXAM.map(function(e){
-    var links = e.sec.map(function(n){
+    var secs = calOf(e.no, e.sec);
+    var links = secs.map(function(n){
       return '<span class="go2" data-sec="'+n+'">'+n+' '+secName(n)+'</span>';
     }).join("");
     return '<div class="exm"><div class="hh"><span class="no2">'+e.no+'</span><b>'+e.t+'</b>'+
-      '<span class="tg2 '+(e.cls||"")+'">'+(e.sec.length?e.sec.length+" 节":"跳过")+'</span></div>'+
+      '<span class="tg2 '+(e.cls||"")+'">'+(secs.length?secs.length+" 节":"跳过")+'</span></div>'+
       '<div class="ds">'+e.ds+'</div>'+(links?'<div>'+links+'</div>':'')+'</div>';
   }).join("");
 }
@@ -1772,6 +2111,15 @@ function drawLab(){
   $("#ro-q").innerHTML = pt.Q.toFixed(1)+'<span class="u"> m³/h</span>';
   $("#ro-h").innerHTML = pt.H.toFixed(1)+'<span class="u"> m</span>';
   $("#ro-p").innerHTML = pt.P.toFixed(2)+'<span class="u"> kW</span>';
+  if(!window.__BASEQ && nPct===100 && vPct===100 && mode==="1" && pt.Q>0){
+    window.__BASEQ = pt.Q; window.__BASEH = pt.H; window.__BASEP = pt.P;
+  }
+  if(window.__BASEQ){
+    var dq = (pt.Q/window.__BASEQ-1)*100, dp = (pt.P/window.__BASEP-1)*100;
+    var dEl = $("#ro-d");
+    if(dEl) dEl.innerHTML = '<span style="color:'+(dq<-0.5?'#2F6E52':dq>0.5?'#B3453A':'#57544C')+'">'+
+      (dq>=0?"+":"")+dq.toFixed(0)+'%</span><span class="u"> Q · '+(dp>=0?"+":"")+dp.toFixed(0)+'% P</span>';
+  }
 
   var n=nPct/100, open=vPct/100;
   var txt = "当前 " + (mode==="1"?"单台":mode==="2p"?"并联 2 台":mode==="3p"?"并联 3 台":"串联 2 台") +
@@ -1856,6 +2204,12 @@ function drawPress(){
   g.beginPath(); g.arc(X(0.055), Y((pIn+pOut)/2), 4, 0, Math.PI*2); g.fill();
   g.fillStyle="#8B8375"; g.font="9px -apple-system,sans-serif";
   g.fillText("泵", X(0.055)+7, Y((pIn+pOut)/2)+3);
+  g.fillStyle="#8B8375"; g.font="8.5px -apple-system,sans-serif";
+  g.fillText("泵入口", X(0.055)+6, Y(pIn)+11);
+  g.fillStyle="#2F5E4E";
+  g.fillText("泵出口", X(0.055)+6, Y(pOut)-3);
+  g.fillStyle="#8B8375";
+  g.fillText("最不利环路", X(0.62)-26, Y(pEnd)-5);
 
   g.strokeStyle="#C4783B"; g.lineWidth=1.4; g.setLineDash([3,3]);
   g.beginPath(); g.moveTo(X(0.03), Y(p0)); g.lineTo(X(0.03), Y(pIn)); g.stroke();
@@ -2047,6 +2401,11 @@ renderKnow();
 renderMap();
 renderExam();
 renderHot();
+renderCal();
+renderTraps();
+renderNum();
+initCal();
+initTFSim();
 renderBig();
 renderEXT();
 renderQA();
