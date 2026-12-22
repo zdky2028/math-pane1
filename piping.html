@@ -201,7 +201,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 
 /* ---------- tabbar ---------- */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(252,250,245,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:5px 4px calc(4px + env(safe-area-inset-bottom))}
-.tbin{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+.tbin{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(8,1fr);gap:1px}
 .tb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 1px;border-radius:9px;color:var(--mut);font-size:10px;letter-spacing:.2px}
 .tb .ic{font-size:16px;line-height:1.1}
 .tb.on{color:var(--green);background:#EFF3EE}
@@ -295,6 +295,31 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
 .exm .go2{display:inline-block;font-size:11px;color:var(--green);background:#EFF4EF;border:1px solid #DCE6DC;border-radius:6px;padding:2px 8px;margin:6px 5px 0 0;cursor:pointer;line-height:1.5}
 .exm .go2:active{background:#E3EDE5}
 .ksh{flex:0 0 auto;font-size:9.5px;padding:1px 5px;border-radius:4px;background:#FCF1E6;color:#96602C;border:1px solid #F0DCC5;letter-spacing:.5px}
+
+/* ---------- 答题库 ---------- */
+.segrow{display:flex;gap:7px;margin-top:11px}
+.segrow .seg{flex:1}
+.bighd{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.bign{font-family:"Songti SC",serif;font-size:17px;font-weight:700;color:var(--green);line-height:1}
+.bighd b{font-size:14.5px;font-weight:600}
+.bgtag{font-size:10.5px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+.bigsig{font-size:12px;color:var(--ink2);background:#F6F3EA;border-left:2px solid #DCE0D3;padding:7px 10px;border-radius:0 6px 6px 0;margin-bottom:10px;line-height:1.65}
+.bstep{margin:0;padding-left:19px}
+.bstep li{font-size:12.5px;line-height:1.78;color:var(--ink2);margin-bottom:4px}
+.bigkey{margin-top:10px;font-size:11.8px;background:#EFF4EF;border:1px solid #DCE6DC;border-radius:8px;padding:7px 10px;color:#2C4F42;line-height:1.68}
+.bigtrap{margin-top:6px;font-size:11.8px;background:#FCF1E6;border:1px solid #F0DCC5;border-radius:8px;padding:7px 10px;color:#8A5A28;line-height:1.68}
+.qg{display:flex;align-items:center;gap:8px;margin:15px 0 8px;padding:7px 12px;border-radius:9px;background:#F2EFE6;border:1px solid var(--line)}
+.qg b{font-size:12.5px;font-weight:600;color:#4A4638}
+.qg span{font-size:10.5px;color:var(--mut);margin-left:auto}
+.qa{background:#FFF;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;overflow:hidden}
+.qa summary{list-style:none;cursor:pointer;padding:11px 13px;font-size:13px;line-height:1.55;display:flex;gap:7px;align-items:flex-start}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::before{content:"+";flex:0 0 auto;color:var(--green2);font-weight:700;width:11px;font-size:14px;line-height:1.3}
+.qa[open] summary::before{content:"\2212"}
+.qa .qt{flex:1}
+.qa[open] summary{background:#FBF9F3;border-bottom:1px solid var(--line2)}
+.qaa{margin:0;padding:9px 13px 11px 30px}
+.qaa li{font-size:12.4px;line-height:1.78;color:var(--ink2);margin-bottom:5px}
 </style>
 
 </head>
@@ -422,6 +447,22 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
   </div>
   <div id="klist"></div>
   <div class="kempty" id="k-empty">这个词在课件里没对上，换个说法试试（比如「喘振」「疏水器」「终限流速」）。</div>
+</section>
+
+<!-- ================= 4 答题库 ================= -->
+<section class="page" id="p-say">
+  <div class="card tint">
+    <div class="eyebrow">ANSWER · 答题库</div>
+    <h2 class="lead" style="font-size:19px">简答靠模板，大题靠路径</h2>
+    <p class="muted">简答 7 道、判断 5 道、两道大题 30 分、拓展题 20 分。下面所有答案都从课件里摘出来，没有一条是我自己编的补充。</p>
+    <div class="segrow">
+      <button class="seg on" data-say="big">大题模板 · 7 类</button>
+      <button class="seg" data-say="qa">简答题库 · 25 题</button>
+    </div>
+  </div>
+
+  <div id="say-big"></div>
+  <div id="say-qa" style="display:none"></div>
 </section>
 
 <!-- ================= 4 公式手册 ================= -->
@@ -586,6 +627,7 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
     <button class="tb on" data-p="home"><span class="ic">◎</span>考情</button>
     <button class="tb" data-p="map"><span class="ic">⋔</span>地图</button>
     <button class="tb" data-p="know"><span class="ic">▤</span>知识</button>
+    <button class="tb" data-p="say"><span class="ic">✍</span>答题</button>
     <button class="tb" data-p="formula"><span class="ic">∑</span>公式</button>
     <button class="tb" data-p="lab"><span class="ic">∿</span>曲线</button>
     <button class="tb" data-p="press"><span class="ic">▥</span>水压</button>
@@ -1059,6 +1101,259 @@ var EXAM=[
  {no:"8", t:"不考", cls:"no", ds:"明确说了不考，不用花时间。", sec:[]}
 ];
 var HOT=[9,11,12,13,15,17,19,20,26,27,30,31,32,33,34,35,36,37];
+
+/* ================= 大题模板 ================= */
+var BIG=[
+{t:"重力循环作用压力与垂直失调",tag:"课件 15 节 · 液体管网水力特性",
+ sig:"题里出现「高差 h」「供回水温度 95/70」「上下层」「哪层热哪层冷」",
+ steps:[
+  "写重力循环作用压力式：<b>ΔP = g·h·Δρ</b>，h 取加热中心与冷却中心的高差，Δρ 取供回水密度差。",
+  "查表或按题目给的温度取密度，算出 Δρ；95/70℃ 这一组可直接用「每米高差约 156 Pa」快速估算。",
+  "双管系统：各层 h 不同 → 作用压力逐层递增 → 上层流量大、室温偏高，这就是垂直失调。",
+  "单管系统：各组串联、共用同一循环动力，要逐个算密度；失调表现为下层进水温度低、散热器 K 值变化。",
+  "结论落到「怎么改」：加大下层阻力、加调节阀、或改成分层独立的系统。"
+ ],
+ key:"ΔP = g·h·Δρ；95/70℃ 时每米高差 ≈ 156 Pa",
+ trap:"h 是「加热中心与冷却中心」的高度差，不是楼层高度；单管系统的失调机理与双管完全不同，别套同一个说法。"},
+
+{t:"枝状管网能量平衡方程的建立",tag:"课件 17 节 · 课堂习题两道",
+ sig:"题里出现「试建立该管网的能量平衡方程」「P1、P2 液面压力」「水泵输出压力 P」",
+ steps:[
+  "先判断开式还是闭式。开式要加<b>虚拟管路</b>把两个环境开口连起来，让它变成闭合回路（虚拟管：断面无限大、流速与阻力为零、密度取环境流体密度）。",
+  "沿选定回路逐段累加能量方程：位压项 ∮ρg dz、压差项、阻力项 ΣS·Q²，符号按流动方向定。",
+  "把重力作用力与阻力分开摆：<b>需用压力 = 阻力 − 重力作用</b>；<b>资用动力 = 阻力 + 重力作用</b>，是同一个方程的两种读法。",
+  "写出最终的平衡式，把已知量代进去。若要求「两个回路的能量平衡方程」，就按共用管路 + 独用管路分开列。",
+  "检查符号：动力项在一侧、阻力项在另一侧，量纲统一到 Pa。"
+ ],
+ key:"开式先虚拟闭合 → 再逐段累加 → 重力与阻力分离",
+ trap:"开式管网不做虚拟闭合就列方程，一定会漏掉环境交界压力那一项；回路方向定了以后符号不能中途改。"},
+
+{t:"串并联简化求工作点（含增容判断）",tag:"课件 27、28、34 节",
+ sig:"题里给出多段管路和用户、要你「求各段流量」或「加一台泵够不够」",
+ steps:[
+  "逐次简化：串联 S = S<sub>1</sub> + S<sub>2</sub>（流量相同）；并联 <b>1/√S = 1/√S<sub>1</sub> + 1/√S<sub>2</sub></b>（压降相同）。",
+  "把整张枝状管网化成一个等效管段，写出管网特性 <b>P = P<sub>st</sub> + S·Q²</b>；S 决定陡度，P<sub>st</sub> 决定起点在纵轴的位置。",
+  "与泵/风机 H-Q 曲线同比例尺画在一张图上，交点就是工作状态点；确认它落在曲线右侧下降段（稳定工况）。",
+  "求各管段流量：从总流量按并联分配规律往回推，或用 P = S·Q² 反解。",
+  "增容判断：加泵后重画并联曲线再求新交点。课件例题——200 m³/h 要求增 50%，串联后只到 220 m³/h（不够），并联后到 300 m³/h（满足）。"
+ ],
+ key:"1/√S 相加，不是 1/S 相加；P = P<sub>st</sub> + S·Q²",
+ trap:"并联阻抗写成 1/S<sub>1</sub> + 1/S<sub>2</sub> 是最高频的算错点。「增压」不等于「增流量」——要看管网特性曲线的斜率。"},
+
+{t:"相似律调速与叶轮切削",tag:"课件 37 节 · 动力调节",
+ sig:"题里出现「转速由 n 调到 n′」「求流量」「改变叶轮直径」「求 D₂」",
+ steps:[
+  "确认处在<b>雷诺自模区</b>、并且是相似工况，才能用相似律：<b>Q ∝ nD³、H ∝ n²D²、N ∝ n³D⁵</b>。",
+  "第一类（求转速）：过要求的工况点 B 作相似工况曲线 <b>H = kQ²</b>，与当前转速 n 的性能曲线交于相似工况点 A，再用 n′/n = Q<sub>B</sub>/Q<sub>A</sub> 或 √(H<sub>B</sub>/H<sub>A</sub>) 求 n′。",
+  "第二类（求流量）：先按相似律把转速 n 的性能曲线换算成 n′ 的曲线（取若干点逐点换算后连成线），再与管网特性曲线求交点。",
+  "切削叶轮：第一切削律（低比转数，b₂ 不变）Q ∝ D、H ∝ D²；第二切削律（中高比转数，πDb 不变）Q ∝ D²、H ∝ D³。切削曲线也是过原点的抛物线。",
+  "最后校核：切削会降低效率，切削量有限制，<b>比转数越大允许切削量越小</b>。"
+ ],
+ key:"相似工况曲线 H = kQ²；切削律两套，先判断比转数高低",
+ trap:"只有狭义管网特性（S 不变）时不同转速的工况点才互为相似工况；转速和 S 同时变就不能直接套 Q∝n。"},
+
+{t:"水力失调与流量转移（例题 7-11 型）",tag:"课件 35 节 · 教材例题 7-11",
+ sig:"题里出现「关闭某个用户」「求其他用户流量」「水力失调程度」",
+ steps:[
+  "先按原工况求出总阻抗 S 和总流量，确认各用户设计流量。",
+  "某个用户关闭 → 该支路阻抗变为无穷 → 重算管网总阻抗 → 总流量减小、干管压降下降。",
+  "干管压降下降意味着其余支路上的资用压差变大 → 其余用户流量增大。这就是<b>流量转移</b>。",
+  "逐个支路按 P = S·Q² 反解新流量，用<b>失调系数 x = Q<sub>实际</sub>/Q<sub>设计</sub></b> 表示失调程度。",
+  "算水力稳定性系数 <b>y = 用户规定流量 / 其他用户全关时该用户可能达到的最大流量 = 1/x<sub>max</sub></b>，y 越接近 1 越稳定。",
+  "课件给出的 7-11 结论可直接用作校核：用户 3 关闭后，其 100 m³/h 中有 <b>44.1</b> 转移到其他用户，全网流量减少 <b>55.9</b> m³/h。"
+ ],
+ key:"x = Q<sub>实</sub>/Q<sub>设</sub>；y = 1/x<sub>max</sub>；判断方法：干管压降降 → 其余用户资用压差升 → 流量转移",
+ trap:"「关掉一个用户」不等于「总流量等量减少」——被关掉的那部分流量大部分转移给了其他用户。"},
+
+{t:"调节阀口径选择与开度验算",tag:"课件 31、32 节",
+ sig:"题里给 Q<sub>max</sub>、Q<sub>min</sub>、ΔP<sub>min</sub>、ΔP<sub>max</sub>、S<sub>v</sub>，要你选阀、验算开度",
+ steps:[
+  "先算阀权度 <b>S<sub>v</sub> = 阀全开时阀上压降 / 支路总压降</b>，判断特性畸变程度。",
+  "按静特性选理想特性：蒸汽-空气加热器（静特性近直线）→ 直线特性；热水-空气加热器（静特性等百分比）→ 等百分比特性。",
+  "查表 7-3-1：S<sub>v</sub>=0.6~1 时按需选；S<sub>v</sub>=0.3~0.6 时两种要求都选<b>理想等百分比</b>；<b>S<sub>v</sub> &lt; 0.3 不适宜调节</b>。",
+  "用流通能力公式定阀门口径，再分别按直线和等百分比两套公式算最大开度、最小开度。",
+  "校核：开度必须落在 <b>10%~90%</b> 之间。课件例题算得最大开度 85.1%、最小开度 10.5%，合格。"
+ ],
+ key:"S<sub>v</sub> &lt; 0.3 不适宜调节；开度 10%~90% 为合格区间",
+ trap:"S<sub>v</sub> 越小畸变越重——直线特性趋向快开、等百分比趋向直线。别把「省运行能耗」和「可调性好」当成一回事，这两个是矛盾的。"},
+
+{t:"风管当量直径与阻力计算",tag:"课件 20 节 · 通风空调管网",
+ sig:"题里给矩形风管 a×b，要求查线算图算摩擦阻力",
+ steps:[
+  "判断查表口径：用流速当量直径查表，就配<b>管内流速</b>；用流量当量直径查表，就配<b>管内流量</b>。这一步错了结果就全错。",
+  "流速当量直径 <b>D<sub>v</sub> = 2ab/(a+b)</b>。",
+  "流量当量直径 <b>D = 1.3(ab)<sup>0.625</sup>/(a+b)<sup>0.25</sup></b>。",
+  "按 D 和流速/流量查线算图得<b>比摩阻 R</b>（标准状态 101.3 kPa、20℃、ρ=1.204 kg/m³），乘管长得沿程阻力；再乘修正系数处理温度、大气压偏离标准状态。",
+  "局部阻力按 ζ·ρv²/2 逐项累加；最后做并联支路阻力平衡，不平衡率控制在规范允许范围内。"
+ ],
+ key:"D<sub>v</sub> = 2ab/(a+b)；D = 1.3(ab)<sup>0.625</sup>/(a+b)<sup>0.25</sup>",
+ trap:"流速当量直径配流速、流量当量直径配流量，不能混用。非标准状态必须做密度和温度修正。"}
+];
+
+/* ================= 简答题库 ================= */
+var QA=[
+{g:"第 2 章 · 功能与构成",items:[
+{q:"流体输配管网由哪几个基本部分构成？为什么「动力装置」常常不单列？",h:1,a:[
+ "四大基本构成：<b>末端装置 + 源和汇 + 管道 + 动力装置</b>。",
+ "源是向管道输送流体，汇是从管道接受流体；两者可以在同一设备上合一——锅炉既是热源、也是回水的汇。",
+ "动力常常不单列：动力可以来源于源本身，比如锅炉的炉膛高度、储气罐的压力、上级管网的余压，不一定需要独立设置泵或风机。",
+ "实际工程还要加<b>调节装置</b>：管材尺寸不连续、管径不能连续可调；末端流量需求随时间变化且互相冲突，必须靠调节装置来分配。"
+]},
+{q:"直接连接和间接连接有什么区别？",h:1,a:[
+ "<b>直接连接</b>：流体穿越分界面进入下一级管网，<b>水力相关 + 热力相关</b>。",
+ "<b>间接连接</b>：用换热器把两级隔开，<b>只热力相关、水力无关</b>。",
+ "直接连接结构简单、造价低，但两级压力工况互相牵连；间接连接水力独立，便于分区、便于调压，代价是多了换热器和换热温差损失。"
+]},
+{q:"开式管网和闭式管网有什么区别？为什么说「开式 ≠ 不循环」？",h:1,a:[
+ "<b>开式</b>：与外界相通（风管、燃气），水力、热力都相关。",
+ "<b>闭式</b>：与外界隔绝（空调冷冻水），水力无关、热力相关。",
+ "开式不等于不循环：开式指的是与大气相通，管内流体照样在流动，送风系统就是典型。",
+ "闭式也不等于环状：闭式说的是「是否与外界隔绝」，环状说的是管网拓扑，两个分类维度互相独立。"
+]},
+{q:"同程式和异程式系统的区别是什么？同程式是不是就不需要做阻力平衡了？",h:0,a:[
+ "<b>同程式</b>：并联环路供回水走向一致，各环路总长相近。",
+ "<b>异程式</b>：各环路长度差别大，近端阻力小、远端阻力大。",
+ "同程式并联环路的<b>阻抗差异较小</b>，但<b>不等于阻抗相等</b>——仍然要做阻力平衡，只是不平衡量小、调节工作量轻。"
+]},
+{q:"闭式液体管网必须解决哪三个问题？",h:1,a:[
+ "<b>定压</b>：维持系统某点压力恒定，防止汽化和倒空。",
+ "<b>容纳膨胀</b>：水温升高体积膨胀，要有地方容纳。",
+ "<b>排气</b>：水中析出的气体会形成气塞，必须排出。"
+]},
+{q:"气压给水的原理是什么？有什么缺点？",h:0,a:[
+ "原理：水泵加压后把水充入有压缩空气的密闭罐，靠罐内气压把水送向管网。",
+ "适用：不宜设高位水箱的场所，如<b>纪念性、艺术性建筑和地下建筑</b>。",
+ "缺点：耗能、造价高；<b>调节水量仅占罐体总容积的 20%~30%</b>，调节能力有限。"
+]},
+{q:"建筑排水为什么要设通气管？水封为什么会失效？",h:1,a:[
+ "通气管作用：<b>补气、保护水封、减小管内压力波动</b>。",
+ "水封靠一定高度的静水柱抵抗管内气压波动，防止臭气窜入室内；水封强度与存水量有关。",
+ "失效原因：水量损失过大——蒸发、毛细作用、管内正负压反复抽吸，水封高度被破坏后就失去隔气能力。"
+]}
+]},
+
+{g:"第 3 章 · 水力特性与水力分析",items:[
+{q:"双管系统为什么会产生垂直失调？单管系统的失调表现有什么不同？",h:1,a:[
+ "双管：重力循环作用压力 ΔP = g·h·Δρ，各层 h 不同 → 作用压力逐层递增 → <b>上层流量大、室温偏高</b>，这就是垂直失调。",
+ "单管：各组散热器串联、共用同一循环动力，要逐个计算水的密度变化；失调表现为<b>下层进水温度低</b>，散热器传热系数 K 随之变化。",
+ "两者根源相同——重力作用压力沿高度分布不均；但双管是「流量不均」，单管是「温度不均」。"
+]},
+{q:"重力循环作用压力怎么算？为什么 2 cm 的气泡就能破坏循环？",h:1,a:[
+ "<b>ΔP = g·h·Δρ</b>，h 是加热中心与冷却中心的高差，Δρ 是供回水密度差。",
+ "95/70℃ 水温下，每米高差约产生 <b>156 Pa</b>。",
+ "回水管中 2 cm 的气泡约产生 <b>192 Pa</b> 的反向压力，已经超过每米高差提供的循环作用压力，足以阻断循环。",
+ "所以课件把「认真排气」列为硬性要求，气塞是重力循环系统的致命问题。"
+]},
+{q:"什么是共用管路和独用管路？设计时分别怎么处理？",h:1,a:[
+ "<b>共用管路</b>：多个环路共同经过的管段；<b>独用管路</b>：只属于某一个环路的管段。",
+ "共用管路的流量是各环路流量之和，其压降被各环路共同分担。",
+ "独用管路要做压损平衡：通过调管径改流速，使独用管路的阻力正好等于该环路的资用动力。",
+ "并联管路阻力平衡的原则：动力相等时阻力必然相等，设计时就要让各支路在各自设计流量下算出的阻力相等。"
+]},
+{q:"「需用压力」和「资用动力」有什么区别？",h:1,a:[
+ "<b>需用压力 = 阻力 − 重力作用</b>：站在「需要多少动力」的角度。",
+ "<b>资用动力 = 阻力 + 重力作用</b>：站在「手上有多少动力」的角度。",
+ "两者符号相反，本质是同一个平衡方程的两种读法，不是两个不同的物理量。"
+]},
+{q:"什么是虚拟闭合？为什么必须做？",h:1,a:[
+ "开式管网与大气相通，无法直接按闭合回路叠加能量方程。",
+ "做法：加一条连接两个环境开口的虚拟管路——<b>断面无限大、流速与阻力为零、密度取环境流体密度</b>。",
+ "作用：把开式管网变成闭合回路，才能用 ∮ρg dz 算重力作用力，才能按回路做阻力平衡。",
+ "不做虚拟闭合就列方程，一定会漏掉环境交界压力那一项。"
+]}
+]},
+
+{g:"第 4 章 · 水力计算（计算主力）",items:[
+{q:"三种水力计算方法各适用什么场合？它们的本质区别是什么？",h:1,a:[
+ "<b>假定流速法</b>：先定流速 → 定断面 → 算阻力 → 得所需动力。用于<b>动力未知</b>的场合。",
+ "<b>压损平均法</b>：把已知总资用动力按管长平均分配 → 定各段阻力 → 定断面。用于<b>动力已定</b>的场合。",
+ "<b>静压复得法</b>：调整断面维持管内静压，使各风口出流均匀。用于<b>要求各风口风量均匀</b>的送风管道。",
+ "三者本质相同：在「流量、断面、阻力、动力」四个量里已知两个求另外两个，区别只在已知的是谁。"
+]},
+{q:"假定流速法里，流速取大取小各有什么代价？规范怎么限制？",h:1,a:[
+ "流速高：断面小、造价低，但<b>阻力大、能耗高、噪声大</b>。",
+ "流速低：阻力小、能耗低、噪声小，但断面大、占空间、造价高。",
+ "所以流速是技术经济权衡点，要取「投资 + 运行费」综合最优。",
+ "最大允许流速：室内采暖民用 <b>1.2 m/s</b>、厂房辅助建筑 2 m/s、生产厂房 3 m/s；室外供热 <b>3.5 m/s</b>。"
+]},
+{q:"静压复得法的原理是什么？",h:1,a:[
+ "送风管道中，各分支处流速降低会把动压转成静压，静压沿程回升，这就是「静压复得」。",
+ "做法：调整各段断面，让静压回升量正好补偿该段的阻力损失，维持管内静压基本不变。",
+ "结果：各风口前后的静压相同，出流就均匀——所以它专门用于要求风口风量均匀的送风管道。"
+]},
+{q:"水力计算的七个步骤是什么？",h:1,a:[
+ "画轴测图并给管段编号。",
+ "开式管网加虚拟管路闭合。",
+ "计算重力作用动力。",
+ "确定最不利环路。",
+ "确定断面与阻力。",
+ "计算其他环路的资用动力。",
+ "做阻力平衡分配。"
+]}
+]},
+
+{g:"第 5 章 · 相似律与比转数",items:[
+{q:"相似三条件是什么？为什么雷诺条件常常自动满足？",h:1,a:[
+ "<b>几何相似</b> + <b>入口速度三角形相似</b> + <b>惯性力与粘性力之比相等（Re 相等）</b>。",
+ "泵与风机内部流动常处于<b>雷诺自模区</b>——阻力系数不再随 Re 变化，所以 Re 条件自动满足，实际只需保证几何相似和入口速度三角形相似。"
+]},
+{q:"比转数相等为什么不代表两台泵相似？",h:1,a:[
+ "比转数把转速、流量、压力三个参数综合成一个量，只能说明是<b>同一类型</b>。",
+ "它<b>不是相似的充分条件</b>，还必须几何相似。",
+ "同一台机器在不同工况点算出的比转数不同，工程上用<b>最高效率点</b>的参数作代表值。",
+ "比转数大 → 流量大、压力低（趋向轴流式）；比转数小 → 流量小、压力高（趋向离心式）。"
+]},
+{q:"相似律和相似工况曲线分别是什么？",h:1,a:[
+ "相似律：<b>Q ∝ nD³、H(P) ∝ n²D²、N ∝ n³D⁵</b>，对应工况效率相等。",
+ "相似工况曲线：<b>H = kQ²</b>，是过原点的抛物线。",
+ "狭义管网特性（S 不变）时，不同转速的工况点都是相似工况点 → Q∝n、H∝n²、N∝n³。",
+ "若变转速的同时 S 也变，就不再是相似工况，不能直接套用。"
+]}
+]},
+
+{g:"第 6 章 · 工况分析与调节（重点）",items:[
+{q:"理想流量特性和工作流量特性有什么区别？",h:1,a:[
+ "<b>理想流量特性</b>：阀前后压差恒定时的相对流量—相对开度关系，分直线、等百分比、快开、抛物线四种。",
+ "<b>工作流量特性</b>：实际运行中阀前后压差随负荷变化，特性会发生<b>畸变</b>。",
+ "阀权度 S<sub>v</sub> 越小畸变越重：直线特性趋向快开特性，等百分比特性趋向直线特性。"
+]},
+{q:"什么是阀权度？为什么它不能太小？",h:1,a:[
+ "<b>S<sub>v</sub> = 阀全开时阀上压降 / 支路总压降</b>。",
+ "S<sub>v</sub> = 1 表示管道阻抗为零、总压差全落在阀上，此时工作特性 = 理想特性。",
+ "S<sub>v</sub> 越小畸变越重：查表 7-3-1，S = 0.3~0.6 时两种要求都得选理想等百分比；<b>S &lt; 0.3 不适宜调节</b>。",
+ "但 S<sub>v</sub> 大意味着正常运行时阀上要消耗更多压降、运行能耗高——经济性与可调性是矛盾的。"
+]},
+{q:"水压图由哪几条线组成？定压点为什么设在循环水泵吸入端？",h:1,a:[
+ "<b>静水压曲线</b>：水平线，位置由定压方式和定压值决定。",
+ "<b>动水压曲线</b>：沿程下降、泵处抬升。",
+ "定压点一般设在<b>循环水泵的吸入端</b>：这里压力最低，定在这里能保证全系统不汽化、不倒空。",
+ "定压点的位置与压力值决定静水压线的位置，对整个系统的压力工况有决定性影响。"
+]},
+{q:"喘振的成因、现象和防止办法是什么？",h:1,a:[
+ "成因（内因）：<b>流量过小，叶轮内部出现严重脱流</b>，工作在性能曲线驼峰左侧的非稳定区。",
+ "现象四条：风量风压时大时小；电机电流波动大；机体强烈振动、地面墙壁抖动；发出「呼噜」声且噪声剧增。",
+ "易发规律：<b>轴流风机比离心风机易发，高压风机比低压风机易发</b>。",
+ "防止：避免在非稳定区工作；旁通或放空法（最简单但不经济）。"
+]},
+{q:"并联运行的总流量为什么小于各台单独运行流量之和？",h:1,a:[
+ "并联后总流量增大 → 管网流量增大 → 管网阻力按 S·Q² 上升 → 每台设备的工作扬程被抬高。",
+ "在 H-Q 曲线上，扬程升高就意味着单台流量减小。",
+ "所以总流量 = 各台被「挤小」后的流量之和，必然小于各台单独运行时的流量之和；同时任一台的流量小于其单独运行流量，压头则大于单独运行压头。"
+]},
+{q:"变速调节为什么「只降不升」？切削叶轮有什么限制？",h:1,a:[
+ "降转速：Q∝n、H∝n²、N∝n³，流量减小的同时能耗按三次方下降，<b>节能非常显著</b>。",
+ "升转速：能耗涨得剧烈；且叶轮圆周速度增大会带来振动噪声、机械强度、电机超载问题，<b>一般不采用增速调节</b>。",
+ "切削叶轮：切削后不再满足几何相似，但出口安装角不变、出口速度三角形相似，所以仍可按切削律计算。",
+ "限制：切削会降低效率，切削量有限制，<b>比转数越大允许切削量越小</b>；实际做法是备几套切削过的叶轮，需要时更换。"
+]},
+{q:"提高管网水力稳定性的主要方法是什么？",h:1,a:[
+ "稳定性系数 <b>y = 用户规定流量 / 其他用户全关时该用户可能达到的最大流量 = 1/x<sub>max</sub></b>，取值 0~1。",
+ "y = 1（干管压降为 0）：稳定性最好，任何用户变化都不影响其他用户。",
+ "y = 0（用户侧压降为 0 或干管压降趋于无穷）：稳定性最差，其他用户改变的流量全部转移过来。",
+ "主要方法：<b>相对减小网路干管的压降</b>（加大干管管径），或相对增大用户系统的压降；也可在用户侧装自动调节装置。代价是投资增加。"
+]}
+]}
+];
 var $ = function(s,r){ return (r||document).querySelector(s); };
 var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
 
@@ -1273,6 +1568,43 @@ $("#file-import").addEventListener("change", function(e){
     e.target.value="";
   };
   r.readAsText(f);
+});
+
+/* ================= 渲染 · 答题库 ================= */
+function renderBig(){
+  $("#say-big").innerHTML = BIG.map(function(b,i){
+    return '<div class="card">'+
+      '<div class="bighd"><span class="bign">'+(i+1)+'</span><b>'+b.t+'</b><span class="bgtag">'+b.tag+'</span></div>'+
+      '<div class="bigsig"><b>题目长这样：</b>'+b.sig+'</div>'+
+      '<ol class="bstep">'+b.steps.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol>'+
+      '<div class="bigkey"><b>记这几条 · </b>'+b.key+'</div>'+
+      '<div class="bigtrap"><b>坑 · </b>'+b.trap+'</div>'+
+    '</div>';
+  }).join("");
+}
+function renderQA(){
+  $("#say-qa").innerHTML = QA.map(function(g){
+    var inner = g.items.map(function(it){
+      return '<details class="qa"><summary>'+
+        (it.h ? '<span class="ksh" style="margin-top:2px">考</span>' : '')+
+        '<span class="qt">'+it.q+'</span></summary>'+
+        '<ul class="qaa">'+it.a.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'+
+      '</details>';
+    }).join("");
+    return '<div class="qg"><b>'+g.g+'</b><span>'+g.items.length+' 题</span></div>'+inner;
+  }).join("");
+}
+
+/* 答题库两段切换 */
+document.addEventListener("click", function(ev){
+  var b = ev.target.closest("[data-say]");
+  if(!b) return;
+  var v = b.getAttribute("data-say");
+  [].forEach.call(document.querySelectorAll("[data-say]"), function(x){
+    x.classList.toggle("on", x === b);
+  });
+  document.getElementById("say-big").style.display = (v === "big") ? "" : "none";
+  document.getElementById("say-qa").style.display = (v === "qa") ? "" : "none";
 });
 /* ================= 曲线实验室 ================= */
 var A0 = 32, B0 = 0.0008, S0 = 0.0024, ETA = 0.72;
@@ -1641,6 +1973,8 @@ renderKnow();
 renderMap();
 renderExam();
 renderHot();
+renderBig();
+renderQA();
 renderFormula();
 renderQuiz();
 renderCk();
