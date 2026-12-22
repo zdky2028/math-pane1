@@ -433,6 +433,7 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
 .kstar{margin-left:auto;font-size:11px;color:#8A8378;white-space:nowrap}
 .kstar .st{color:#DCD6CA;font-size:15px;cursor:pointer;padding:0 1px;line-height:1}
 .kstar .st.on{color:#C9822F}
+.ktg{flex:0 0 auto;font-size:10px;color:#8B5E34;background:#FBF1E4;border:1px solid #EBD9C2;border-radius:4px;padding:1px 5px;font-weight:600}
 .ktodo{background:#FBF3E6;color:#9A6B2F;border:1px solid #EEDFC4}
 </style>
 
@@ -573,7 +574,7 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
 <section class="page" id="p-know">
 <div class="kvbar">
     <button class="kvb on" data-kv="list">要点清单</button>
-    <button class="kvb" data-kv="card">知识卡片 · 30 节</button>
+    <button class="kvb" data-kv="card">知识卡片 · 34 节</button>
   </div>
   <div id="k-cards" style="display:none"></div>
   <div class="kbar">
@@ -2464,6 +2465,30 @@ $("#btn-rand").addEventListener("click", function(){
 
 /* ================= 知识卡片（第 4 / 6 / 7 章 高频节 12 张） ================= */
 var KCARD = [
+{ch:"第 1 章", n:1, t:"课程背景及简介",
+ pos:"这门课到底在学什么、学完要能干什么。",
+ fml:"—（概念节，无公式）",
+ cond:"限选课，48 学时（4×12 周）；先修流体力学；是供热、通风空调、燃气输配、冷热源工程的<b>共同技术基础</b>。",
+ eye:"问「这门课的定位」→ 把流体力学原理落到工程管网上：布置管网、算水力、选设备、调工况。",
+ rel:"简答 / 填空（课程性质与学时）"},
+{ch:"第 1 章", n:2, t:"大自然与工程中的流体输配管网",
+ pos:"从血管到西气东输，底层逻辑是同一套。",
+ fml:"—（概念节，无公式）",
+ cond:"血液循环 = 血管（管道）+ 心脏（动力）+ 器官（末端）；空调水系统两个贯通环路：<b>冷冻水</b>（机组—末端）、<b>冷却水</b>（冷却塔—冷凝器）。",
+ eye:"问「举一个天然管网」→ 血液循环，正好对应管道 / 动力 / 末端三件套。",
+ rel:"简答（举例并对上构成）"},
+{ch:"第 1 章", n:3, t:"流体输配管网的关键问题",
+ pos:"一句话：如何为用户输配所需的流量；但只盯流量会漏掉压力。",
+ fml:"两个约束：<b>流量分配符合需求 + 压力落在安全范围</b>，只满足一个不算合格",
+ cond:"泵选小 → 流量不够、末端不热；泵选大 → 能耗高、易超载，还会让调节变难。",
+ eye:"问「核心问题是什么」→ 输配所需流量；追问「为什么不能只看流量」→ 还有压力安全这一条。",
+ rel:"简答 · 选择（泵选大/选小的后果）"},
+{ch:"第 1 章", n:4, t:"流体输配管网的学习方法",
+ pos:"三类管网的分析套路是同构的，抓住这条主线六章就串起来了。",
+ fml:"<b>能量方程 → 阻力计算 → 回路平衡 → 流量分配</b>",
+ cond:"三个把握：共性特点、工程应用导向、与其他课程的内在联系；常引规范 GB50736、GB50019、GB50189、GB50028、CJJ34。",
+ eye:"问「气体、液体、多相管网的分析有什么共同点」→ 同构，都走这四步。",
+ rel:"简答（学习方法 / 主线四步）"},
 {ch:"第 4 章", n:26, t:"相似律与比转数",
  pos:"相似三条件加三个相似律，再由它们捏出比转数这个「综合身份证」。",
  fml:"<b>Q ∝ nD³、H(P) ∝ n²D²、N ∝ n³D⁵</b>；对应工况效率相等；比转数由转速、流量、全压综合而成",
@@ -2614,13 +2639,13 @@ var KCARD = [
  cond:"定压点一般设在循环水泵<b>吸入端</b>；气体吸入段全压和静压都是负值，风机入口负压最大。",
  eye:"问「定压点挪了会怎样」→ 静水压线整体平移；问「哪里会汽化」→ 动压线低于汽化压力处。",
  rel:"水压图大题 · 简答（定压方式四类）"},
-{ch:"第 6 章", n:34, t:"流量分配规律",
+{ch:"第 6 章", n:34, tag:"老师第 7 章", t:"流量分配规律",
  pos:"串并联怎么合并，以及「用户流量只由阻抗决定」这条铁律。",
  fml:"并联 <b>1/√S = 1/√S<sub>1</sub> + 1/√S<sub>2</sub></b>；P = P<sub>st</sub> + S·Q²",
  cond:"环状管网<b>不能</b>按串并联简化；不构成回路的两支路要加虚拟管路闭合后再按并联算。",
  eye:"问「各用户流量变没变」→ 只看阻抗；问「关掉一个用户」→ 走四步：算总阻抗 → 作工况图 → 定工况点 → 按分配规律定各段。",
  rel:"30 分综合大题（例题 7-11 原型）· 简答"},
-{ch:"第 6 章", n:35, t:"管网系统水力工况调适与水力稳定性",
+{ch:"第 6 章", n:35, tag:"老师第 7 章", t:"管网系统水力工况调适与水力稳定性",
  pos:"失调怎么量化，稳定性怎么定义、怎么提高。",
  fml:"水力失调系数 x = Q<sub>实际</sub>/Q<sub>设计</sub>；稳定性系数 <b>y = 1/x<sub>max</sub></b>",
  cond:"y=1 最好（干管压降为 0）；y=0 最差；实际 0<y<1。提高靠<b>相对减小干管压降</b>。",
@@ -2653,7 +2678,7 @@ function renderKCards(){
   });
   order.forEach(function(ch){ byCh[ch].sort(function(a,b){ return a.n - b.n; }); });
   order.sort(function(a,b){ return parseInt(a.replace(/\D/g,""),10) - parseInt(b.replace(/\D/g,""),10); });
-  var h = '<div class="knote" style="font-size:11px;line-height:1.6;color:#8A8378;background:#FFFDF7;border:1px solid #EFE8DA;border-radius:8px;padding:8px 10px;margin-bottom:4px">章号 = 课件目录章号（共 6 章），节号 = 课件节号。<br>老师口述的教材章号对照见考情页「章节校准台」。</div>';
+  var h = '<div class="knote" style="font-size:11px;line-height:1.6;color:#8A8378;background:#FFFDF7;border:1px solid #EFE8DA;border-radius:8px;padding:8px 10px;margin-bottom:4px">章号 = 课件目录章号（共 6 章），节号 = 课件节号。<br>老师说的<b>第 7 章（综合）＝课件第 6 章的 §34–35</b>，卡上已标出；其余教材章号对照见考情页「章节校准台」。</div>';
   order.forEach(function(ch){
     h += '<div class="kch" style="margin-top:14px"><b>'+ch+' · 高频节</b><span>'+byCh[ch].length+' 节</span></div>';
     byCh[ch].forEach(function(c){
@@ -2662,7 +2687,7 @@ function renderKCards(){
         stars += '<span class="st'+(i<=st?" on":"")+'" data-st="'+c.n+'" data-v="'+i+'">★</span>';
       }
       h += '<div class="kc">'+
-        '<div class="kct"><span class="kcn">§'+c.n+'</span>'+c.t+'</div>'+
+        '<div class="kct"><span class="kcn">§'+c.n+'</span>'+c.t+(c.tag?'<span class="ktg">'+c.tag+'</span>':'')+'</div>'+
         '<div class="kcl"><b>一句话定位</b><p>'+c.pos+'</p></div>'+
         '<div class="kcl"><b>公式 / 数字</b><p>'+c.fml+'</p></div>'+
         '<div class="kcl"><b>条件与易错</b><p>'+c.cond+'</p></div>'+
