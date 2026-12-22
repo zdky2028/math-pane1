@@ -201,7 +201,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 
 /* ---------- tabbar ---------- */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(252,250,245,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:5px 4px calc(4px + env(safe-area-inset-bottom))}
-.tbin{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+.tbin{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
 .tb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 1px;border-radius:9px;color:var(--mut);font-size:10px;letter-spacing:.2px}
 .tb .ic{font-size:16px;line-height:1.1}
 .tb.on{color:var(--green);background:#EFF3EE}
@@ -211,6 +211,53 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 .toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,10px);background:#243B33;color:#FFF;font-size:12.5px;padding:8px 15px;border-radius:999px;opacity:0;pointer-events:none;transition:.22s;z-index:99;max-width:86%;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:365px){.brand .sub{display:none}.hdin{padding:10px 11px}}
+
+/* ---------- 课件入口 ---------- */
+.cwent{padding:9px 12px 2px}
+.cwent span{display:inline-block;font-size:12px;color:var(--green);background:#EFF4EF;border:1px solid #DCE6DC;border-radius:8px;padding:4px 10px;cursor:pointer}
+.cwent span:active{background:#E3EDE5}
+
+/* ---------- 课件库 ---------- */
+.cwsearch{margin-top:10px}
+.cwsearch input{width:100%;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card2);font-size:14px;color:var(--ink);font-family:inherit}
+.cwsearch input:focus{outline:none;border-color:var(--green2);background:#fff}
+.cwch{margin-top:13px;border-radius:11px;overflow:hidden;box-shadow:var(--shadow)}
+.cwch-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 13px;background:var(--green);color:#fff}
+.cwch-h b{font-size:14px;letter-spacing:.3px;font-weight:600}
+.cwch-h span{font-size:11px;opacity:.8;flex:0 0 auto}
+.cwsec{background:var(--card);border:1px solid var(--line);border-top:none}
+.cwsec:last-child{border-radius:0 0 11px 11px}
+.cwsec summary{display:flex;align-items:center;gap:9px;padding:10px 12px;cursor:pointer;list-style:none}
+.cwsec summary::-webkit-details-marker{display:none}
+.cwsec summary::after{content:"+";margin-left:auto;color:var(--mut);font-size:15px;flex:0 0 auto;width:14px;text-align:center}
+.cwsec[open] summary::after{content:"−"}
+.cwsec[open] summary{background:#F7F4EC;position:sticky;top:52px;z-index:5;border-bottom:1px solid var(--line2)}
+.cwthumb{width:58px;height:43px;border-radius:5px;border:1px solid var(--line);object-fit:contain;background:#FFF;flex:0 0 auto;display:block}
+.cwnum{flex:0 0 auto;min-width:23px;height:21px;padding:0 4px;border-radius:6px;background:#EDEAE0;color:var(--green);font-size:11.5px;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.cwttl{font-size:13.5px;line-height:1.4;flex:1;min-width:0}
+.cwpgs{font-size:11px;color:var(--mut);flex:0 0 auto;font-variant-numeric:tabular-nums}
+.cwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:7px;padding:11px 12px 13px;background:#FBFAF6}
+.cwpg{position:relative;padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff;cursor:zoom-in;display:block;line-height:0}
+.cwpg img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:top center;transition:transform .16s}
+.cwpg:active img{transform:scale(.97)}
+.cwpg i{position:absolute;left:0;bottom:0;background:rgba(32,48,43,.72);color:#fff;font-size:10px;font-style:normal;padding:0 5px;border-radius:0 5px 0 0;line-height:1.6}
+.cw-empty{display:none;padding:22px 12px;text-align:center;color:var(--mut);font-size:13px}
+
+/* ---------- 全屏阅读器 ---------- */
+.rd{position:fixed;inset:0;z-index:300;background:#141A18;display:none;flex-direction:column}
+.rd.on{display:flex}
+.rd-hd{display:flex;align-items:center;gap:10px;padding:8px 11px;color:#E8E4DA;border-bottom:1px solid rgba(255,255,255,.07);flex:0 0 auto}
+.rd-hd .t{flex:1;min-width:0}
+.rd-hd .t b{display:block;font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-hd .t span{font-size:10.5px;color:#9C9C92}
+.rd-btn{width:33px;height:33px;border-radius:9px;background:rgba(255,255,255,.09);color:#E8E4DA;display:grid;place-items:center;font-size:15px;flex:0 0 auto;padding:0}
+.rd-btn:active{background:rgba(255,255,255,.2)}
+.rd-body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px;overflow:hidden}
+.rd-body img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;background:#fff}
+.rd-ft{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:7px 12px calc(9px + env(safe-area-inset-bottom));color:#CFCABF;font-size:11px}
+.rd-ft input[type=range]{flex:1;min-width:0;accent-color:#4E9C7C;height:16px}
+.rd-pg{flex:0 0 auto;min-width:54px;text-align:center;font-variant-numeric:tabular-nums;font-size:11.5px}
+
 </style>
 </head>
 <body>
@@ -341,6 +388,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 
   <details class="tree" id="t2">
     <summary>第 2 章 · 输配管网形式与连接<span class="badge hot">抓 3 块</span></summary>
+    <div class="cwent"><span data-go="cw9">▤ 课件原文：第 9–13 节 · 功能与构成</span></div>
     <div class="tbody">
       <div class="tnode"><b>连接方式</b> · 串联 / 并联 / 混合
         <div class="tleaf"><span data-go="f1">→ 串并联阻力卡</span></div>
@@ -355,6 +403,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 
   <details class="tree" id="t3">
     <summary>第 3 章 · 气体输配（辅助章）<span class="badge">不考燃气计算</span></summary>
+    <div class="cwent"><span data-go="cw14">▤ 课件原文：第 14–16 节 · 水力特性</span></div>
     <div class="tbody">
       <div class="tnode"><b>单管 / 双管调节原因</b> · 为什么单管难调、双管易调
         <div class="tleaf"><span data-go="f2">→ 重力作用压力卡</span></div>
@@ -367,6 +416,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 
   <details class="tree" id="t4" open>
     <summary>第 4 章 · 水力计算（重点展开）<span class="badge hot">计算主战场</span></summary>
+    <div class="cwent"><span data-go="cw18">▤ 课件原文：第 18–20 节 · 水力计算</span></div>
     <div class="tbody">
       <div class="tnode"><b>4.1 重力循环</b>
         <div class="tleaf"><span data-go="f2">→ 作用压力公式</span><span data-go="q3">→ 简答模板</span></div>
@@ -389,6 +439,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 
   <details class="tree" id="t5">
     <summary>第 5 章 · 泵与风机相似率<span class="badge">三式必背</span></summary>
+    <div class="cwent"><span data-go="cw26">▤ 课件原文：第 26 节 · 相似律与比转数</span></div>
     <div class="tbody">
       <div class="tnode"><b>相似律</b> · Q∝n、H∝n²、P∝n³
         <div class="tleaf"><span data-go="f5">→ 相似率卡</span><span data-go="lab">→ 曲线实验室</span></div>
@@ -401,6 +452,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 
   <details class="tree" id="t6">
     <summary>第 6 章 · 管网调节<span class="badge hot">概念 + 水压图</span></summary>
+    <div class="cwent"><span data-go="cw31">▤ 课件原文：第 31 节 · 调节阀特性</span></div>
     <div class="tbody">
       <div class="tnode"><b>重力调节</b> · 靠重力作用压力变化调节（不靠阀）</div>
       <div class="tnode"><b>调节阀调节</b> · 阀权度 Sv、理想特性 vs 工作特性
@@ -418,6 +470,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 
   <details class="tree" id="t7">
     <summary>第 7 章 · 综合应用<span class="badge hot">7-11 / 7-12</span></summary>
+    <div class="cwent"><span data-go="cw33">▤ 课件原文：第 33–38 节 · 工况分析与调节</span></div>
     <div class="tbody">
       <div class="tnode"><b>7-11</b> · 综合工况分析<span class="tag">重点</span>
         <div class="tleaf"><span data-go="qz1">→ 综合题骨架</span></div>
@@ -731,6 +784,838 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
   </div>
 </section>
 
+
+<!-- ================= 7 课件原文 ================= -->
+<section class="page" id="p-slides">
+  <div class="card">
+    <div class="eyebrow">COURSEWARE · 课件原文</div>
+    <h2 class="lead" style="font-size:18px">34 节 · 614 页，按章归档</h2>
+    <p class="muted">点开一节 → 看该节全部页面；点任意一页 → 全屏翻页（左右滑动、← → 键，或拖动底部进度条）。第 5–8 节与第 39–44 节学习通上没有课件，此处缺。</p>
+    <div class="cwsearch"><input id="cw-q" type="search" placeholder="搜节名，例如：水力计算 / 调节阀 / 比转数" autocomplete="off"></div>
+  </div>
+  <div id="cw-list">
+  <div class="cwch" data-ch="绪论">
+    <div class="cwch-h"><b>绪论</b><span>4 节 · 39 页</span></div>
+    <details class="cwsec" data-s="1" data-n="6" data-name="课程背景及简介">
+      <summary><img class="cwthumb" src="assets/pages/s01p01.webp" alt="" loading="lazy"><span class="cwnum">1</span><span class="cwttl">课程背景及简介</span><span class="cwpgs">6 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="1" data-p="1" aria-label="第1节 第1页"><img src="assets/pages/s01p01.webp" alt="第1节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="1" data-p="2" aria-label="第1节 第2页"><img src="assets/pages/s01p02.webp" alt="第1节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="1" data-p="3" aria-label="第1节 第3页"><img src="assets/pages/s01p03.webp" alt="第1节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="1" data-p="4" aria-label="第1节 第4页"><img src="assets/pages/s01p04.webp" alt="第1节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="1" data-p="5" aria-label="第1节 第5页"><img src="assets/pages/s01p05.webp" alt="第1节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="1" data-p="6" aria-label="第1节 第6页"><img src="assets/pages/s01p06.webp" alt="第1节 第6页" loading="lazy"><i>6</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="2" data-n="19" data-name="大自然与工程中的流体输配管网">
+      <summary><img class="cwthumb" src="assets/pages/s02p01.webp" alt="" loading="lazy"><span class="cwnum">2</span><span class="cwttl">大自然与工程中的流体输配管网</span><span class="cwpgs">19 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="2" data-p="1" aria-label="第2节 第1页"><img src="assets/pages/s02p01.webp" alt="第2节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="2" data-p="2" aria-label="第2节 第2页"><img src="assets/pages/s02p02.webp" alt="第2节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="2" data-p="3" aria-label="第2节 第3页"><img src="assets/pages/s02p03.webp" alt="第2节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="2" data-p="4" aria-label="第2节 第4页"><img src="assets/pages/s02p04.webp" alt="第2节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="2" data-p="5" aria-label="第2节 第5页"><img src="assets/pages/s02p05.webp" alt="第2节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="2" data-p="6" aria-label="第2节 第6页"><img src="assets/pages/s02p06.webp" alt="第2节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="2" data-p="7" aria-label="第2节 第7页"><img src="assets/pages/s02p07.webp" alt="第2节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="2" data-p="8" aria-label="第2节 第8页"><img src="assets/pages/s02p08.webp" alt="第2节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="2" data-p="9" aria-label="第2节 第9页"><img src="assets/pages/s02p09.webp" alt="第2节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="2" data-p="10" aria-label="第2节 第10页"><img src="assets/pages/s02p10.webp" alt="第2节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="2" data-p="11" aria-label="第2节 第11页"><img src="assets/pages/s02p11.webp" alt="第2节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="2" data-p="12" aria-label="第2节 第12页"><img src="assets/pages/s02p12.webp" alt="第2节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="2" data-p="13" aria-label="第2节 第13页"><img src="assets/pages/s02p13.webp" alt="第2节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="2" data-p="14" aria-label="第2节 第14页"><img src="assets/pages/s02p14.webp" alt="第2节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="2" data-p="15" aria-label="第2节 第15页"><img src="assets/pages/s02p15.webp" alt="第2节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="2" data-p="16" aria-label="第2节 第16页"><img src="assets/pages/s02p16.webp" alt="第2节 第16页" loading="lazy"><i>16</i></button>
+        <button class="cwpg" data-s="2" data-p="17" aria-label="第2节 第17页"><img src="assets/pages/s02p17.webp" alt="第2节 第17页" loading="lazy"><i>17</i></button>
+        <button class="cwpg" data-s="2" data-p="18" aria-label="第2节 第18页"><img src="assets/pages/s02p18.webp" alt="第2节 第18页" loading="lazy"><i>18</i></button>
+        <button class="cwpg" data-s="2" data-p="19" aria-label="第2节 第19页"><img src="assets/pages/s02p19.webp" alt="第2节 第19页" loading="lazy"><i>19</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="3" data-n="6" data-name="流体输配管网的关键问题">
+      <summary><img class="cwthumb" src="assets/pages/s03p01.webp" alt="" loading="lazy"><span class="cwnum">3</span><span class="cwttl">流体输配管网的关键问题</span><span class="cwpgs">6 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="3" data-p="1" aria-label="第3节 第1页"><img src="assets/pages/s03p01.webp" alt="第3节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="3" data-p="2" aria-label="第3节 第2页"><img src="assets/pages/s03p02.webp" alt="第3节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="3" data-p="3" aria-label="第3节 第3页"><img src="assets/pages/s03p03.webp" alt="第3节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="3" data-p="4" aria-label="第3节 第4页"><img src="assets/pages/s03p04.webp" alt="第3节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="3" data-p="5" aria-label="第3节 第5页"><img src="assets/pages/s03p05.webp" alt="第3节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="3" data-p="6" aria-label="第3节 第6页"><img src="assets/pages/s03p06.webp" alt="第3节 第6页" loading="lazy"><i>6</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="4" data-n="8" data-name="流体输配管网的学习方法">
+      <summary><img class="cwthumb" src="assets/pages/s04p01.webp" alt="" loading="lazy"><span class="cwnum">4</span><span class="cwttl">流体输配管网的学习方法</span><span class="cwpgs">8 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="4" data-p="1" aria-label="第4节 第1页"><img src="assets/pages/s04p01.webp" alt="第4节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="4" data-p="2" aria-label="第4节 第2页"><img src="assets/pages/s04p02.webp" alt="第4节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="4" data-p="3" aria-label="第4节 第3页"><img src="assets/pages/s04p03.webp" alt="第4节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="4" data-p="4" aria-label="第4节 第4页"><img src="assets/pages/s04p04.webp" alt="第4节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="4" data-p="5" aria-label="第4节 第5页"><img src="assets/pages/s04p05.webp" alt="第4节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="4" data-p="6" aria-label="第4节 第6页"><img src="assets/pages/s04p06.webp" alt="第4节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="4" data-p="7" aria-label="第4节 第7页"><img src="assets/pages/s04p07.webp" alt="第4节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="4" data-p="8" aria-label="第4节 第8页"><img src="assets/pages/s04p08.webp" alt="第4节 第8页" loading="lazy"><i>8</i></button>
+      </div>
+    </details>
+  </div>
+  <div class="cwch" data-ch="流体输配管网的功能与构成">
+    <div class="cwch-h"><b>流体输配管网的功能与构成</b><span>5 节 · 94 页</span></div>
+    <details class="cwsec" data-s="9" data-n="13" data-name="基本功能与基本构成">
+      <summary><img class="cwthumb" src="assets/pages/s09p01.webp" alt="" loading="lazy"><span class="cwnum">9</span><span class="cwttl">基本功能与基本构成</span><span class="cwpgs">13 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="9" data-p="1" aria-label="第9节 第1页"><img src="assets/pages/s09p01.webp" alt="第9节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="9" data-p="2" aria-label="第9节 第2页"><img src="assets/pages/s09p02.webp" alt="第9节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="9" data-p="3" aria-label="第9节 第3页"><img src="assets/pages/s09p03.webp" alt="第9节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="9" data-p="4" aria-label="第9节 第4页"><img src="assets/pages/s09p04.webp" alt="第9节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="9" data-p="5" aria-label="第9节 第5页"><img src="assets/pages/s09p05.webp" alt="第9节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="9" data-p="6" aria-label="第9节 第6页"><img src="assets/pages/s09p06.webp" alt="第9节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="9" data-p="7" aria-label="第9节 第7页"><img src="assets/pages/s09p07.webp" alt="第9节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="9" data-p="8" aria-label="第9节 第8页"><img src="assets/pages/s09p08.webp" alt="第9节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="9" data-p="9" aria-label="第9节 第9页"><img src="assets/pages/s09p09.webp" alt="第9节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="9" data-p="10" aria-label="第9节 第10页"><img src="assets/pages/s09p10.webp" alt="第9节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="9" data-p="11" aria-label="第9节 第11页"><img src="assets/pages/s09p11.webp" alt="第9节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="9" data-p="12" aria-label="第9节 第12页"><img src="assets/pages/s09p12.webp" alt="第9节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="9" data-p="13" aria-label="第9节 第13页"><img src="assets/pages/s09p13.webp" alt="第9节 第13页" loading="lazy"><i>13</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="10" data-n="9" data-name="流体输配管网的分类">
+      <summary><img class="cwthumb" src="assets/pages/s10p01.webp" alt="" loading="lazy"><span class="cwnum">10</span><span class="cwttl">流体输配管网的分类</span><span class="cwpgs">9 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="10" data-p="1" aria-label="第10节 第1页"><img src="assets/pages/s10p01.webp" alt="第10节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="10" data-p="2" aria-label="第10节 第2页"><img src="assets/pages/s10p02.webp" alt="第10节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="10" data-p="3" aria-label="第10节 第3页"><img src="assets/pages/s10p03.webp" alt="第10节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="10" data-p="4" aria-label="第10节 第4页"><img src="assets/pages/s10p04.webp" alt="第10节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="10" data-p="5" aria-label="第10节 第5页"><img src="assets/pages/s10p05.webp" alt="第10节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="10" data-p="6" aria-label="第10节 第6页"><img src="assets/pages/s10p06.webp" alt="第10节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="10" data-p="7" aria-label="第10节 第7页"><img src="assets/pages/s10p07.webp" alt="第10节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="10" data-p="8" aria-label="第10节 第8页"><img src="assets/pages/s10p08.webp" alt="第10节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="10" data-p="9" aria-label="第10节 第9页"><img src="assets/pages/s10p09.webp" alt="第10节 第9页" loading="lazy"><i>9</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="11" data-n="18" data-name="气体输配管网的功能与装置">
+      <summary><img class="cwthumb" src="assets/pages/s11p01.webp" alt="" loading="lazy"><span class="cwnum">11</span><span class="cwttl">气体输配管网的功能与装置</span><span class="cwpgs">18 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="11" data-p="1" aria-label="第11节 第1页"><img src="assets/pages/s11p01.webp" alt="第11节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="11" data-p="2" aria-label="第11节 第2页"><img src="assets/pages/s11p02.webp" alt="第11节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="11" data-p="3" aria-label="第11节 第3页"><img src="assets/pages/s11p03.webp" alt="第11节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="11" data-p="4" aria-label="第11节 第4页"><img src="assets/pages/s11p04.webp" alt="第11节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="11" data-p="5" aria-label="第11节 第5页"><img src="assets/pages/s11p05.webp" alt="第11节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="11" data-p="6" aria-label="第11节 第6页"><img src="assets/pages/s11p06.webp" alt="第11节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="11" data-p="7" aria-label="第11节 第7页"><img src="assets/pages/s11p07.webp" alt="第11节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="11" data-p="8" aria-label="第11节 第8页"><img src="assets/pages/s11p08.webp" alt="第11节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="11" data-p="9" aria-label="第11节 第9页"><img src="assets/pages/s11p09.webp" alt="第11节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="11" data-p="10" aria-label="第11节 第10页"><img src="assets/pages/s11p10.webp" alt="第11节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="11" data-p="11" aria-label="第11节 第11页"><img src="assets/pages/s11p11.webp" alt="第11节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="11" data-p="12" aria-label="第11节 第12页"><img src="assets/pages/s11p12.webp" alt="第11节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="11" data-p="13" aria-label="第11节 第13页"><img src="assets/pages/s11p13.webp" alt="第11节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="11" data-p="14" aria-label="第11节 第14页"><img src="assets/pages/s11p14.webp" alt="第11节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="11" data-p="15" aria-label="第11节 第15页"><img src="assets/pages/s11p15.webp" alt="第11节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="11" data-p="16" aria-label="第11节 第16页"><img src="assets/pages/s11p16.webp" alt="第11节 第16页" loading="lazy"><i>16</i></button>
+        <button class="cwpg" data-s="11" data-p="17" aria-label="第11节 第17页"><img src="assets/pages/s11p17.webp" alt="第11节 第17页" loading="lazy"><i>17</i></button>
+        <button class="cwpg" data-s="11" data-p="18" aria-label="第11节 第18页"><img src="assets/pages/s11p18.webp" alt="第11节 第18页" loading="lazy"><i>18</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="12" data-n="38" data-name="液体输配管网的功能与装置">
+      <summary><img class="cwthumb" src="assets/pages/s12p01.webp" alt="" loading="lazy"><span class="cwnum">12</span><span class="cwttl">液体输配管网的功能与装置</span><span class="cwpgs">38 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="12" data-p="1" aria-label="第12节 第1页"><img src="assets/pages/s12p01.webp" alt="第12节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="12" data-p="2" aria-label="第12节 第2页"><img src="assets/pages/s12p02.webp" alt="第12节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="12" data-p="3" aria-label="第12节 第3页"><img src="assets/pages/s12p03.webp" alt="第12节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="12" data-p="4" aria-label="第12节 第4页"><img src="assets/pages/s12p04.webp" alt="第12节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="12" data-p="5" aria-label="第12节 第5页"><img src="assets/pages/s12p05.webp" alt="第12节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="12" data-p="6" aria-label="第12节 第6页"><img src="assets/pages/s12p06.webp" alt="第12节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="12" data-p="7" aria-label="第12节 第7页"><img src="assets/pages/s12p07.webp" alt="第12节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="12" data-p="8" aria-label="第12节 第8页"><img src="assets/pages/s12p08.webp" alt="第12节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="12" data-p="9" aria-label="第12节 第9页"><img src="assets/pages/s12p09.webp" alt="第12节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="12" data-p="10" aria-label="第12节 第10页"><img src="assets/pages/s12p10.webp" alt="第12节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="12" data-p="11" aria-label="第12节 第11页"><img src="assets/pages/s12p11.webp" alt="第12节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="12" data-p="12" aria-label="第12节 第12页"><img src="assets/pages/s12p12.webp" alt="第12节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="12" data-p="13" aria-label="第12节 第13页"><img src="assets/pages/s12p13.webp" alt="第12节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="12" data-p="14" aria-label="第12节 第14页"><img src="assets/pages/s12p14.webp" alt="第12节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="12" data-p="15" aria-label="第12节 第15页"><img src="assets/pages/s12p15.webp" alt="第12节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="12" data-p="16" aria-label="第12节 第16页"><img src="assets/pages/s12p16.webp" alt="第12节 第16页" loading="lazy"><i>16</i></button>
+        <button class="cwpg" data-s="12" data-p="17" aria-label="第12节 第17页"><img src="assets/pages/s12p17.webp" alt="第12节 第17页" loading="lazy"><i>17</i></button>
+        <button class="cwpg" data-s="12" data-p="18" aria-label="第12节 第18页"><img src="assets/pages/s12p18.webp" alt="第12节 第18页" loading="lazy"><i>18</i></button>
+        <button class="cwpg" data-s="12" data-p="19" aria-label="第12节 第19页"><img src="assets/pages/s12p19.webp" alt="第12节 第19页" loading="lazy"><i>19</i></button>
+        <button class="cwpg" data-s="12" data-p="20" aria-label="第12节 第20页"><img src="assets/pages/s12p20.webp" alt="第12节 第20页" loading="lazy"><i>20</i></button>
+        <button class="cwpg" data-s="12" data-p="21" aria-label="第12节 第21页"><img src="assets/pages/s12p21.webp" alt="第12节 第21页" loading="lazy"><i>21</i></button>
+        <button class="cwpg" data-s="12" data-p="22" aria-label="第12节 第22页"><img src="assets/pages/s12p22.webp" alt="第12节 第22页" loading="lazy"><i>22</i></button>
+        <button class="cwpg" data-s="12" data-p="23" aria-label="第12节 第23页"><img src="assets/pages/s12p23.webp" alt="第12节 第23页" loading="lazy"><i>23</i></button>
+        <button class="cwpg" data-s="12" data-p="24" aria-label="第12节 第24页"><img src="assets/pages/s12p24.webp" alt="第12节 第24页" loading="lazy"><i>24</i></button>
+        <button class="cwpg" data-s="12" data-p="25" aria-label="第12节 第25页"><img src="assets/pages/s12p25.webp" alt="第12节 第25页" loading="lazy"><i>25</i></button>
+        <button class="cwpg" data-s="12" data-p="26" aria-label="第12节 第26页"><img src="assets/pages/s12p26.webp" alt="第12节 第26页" loading="lazy"><i>26</i></button>
+        <button class="cwpg" data-s="12" data-p="27" aria-label="第12节 第27页"><img src="assets/pages/s12p27.webp" alt="第12节 第27页" loading="lazy"><i>27</i></button>
+        <button class="cwpg" data-s="12" data-p="28" aria-label="第12节 第28页"><img src="assets/pages/s12p28.webp" alt="第12节 第28页" loading="lazy"><i>28</i></button>
+        <button class="cwpg" data-s="12" data-p="29" aria-label="第12节 第29页"><img src="assets/pages/s12p29.webp" alt="第12节 第29页" loading="lazy"><i>29</i></button>
+        <button class="cwpg" data-s="12" data-p="30" aria-label="第12节 第30页"><img src="assets/pages/s12p30.webp" alt="第12节 第30页" loading="lazy"><i>30</i></button>
+        <button class="cwpg" data-s="12" data-p="31" aria-label="第12节 第31页"><img src="assets/pages/s12p31.webp" alt="第12节 第31页" loading="lazy"><i>31</i></button>
+        <button class="cwpg" data-s="12" data-p="32" aria-label="第12节 第32页"><img src="assets/pages/s12p32.webp" alt="第12节 第32页" loading="lazy"><i>32</i></button>
+        <button class="cwpg" data-s="12" data-p="33" aria-label="第12节 第33页"><img src="assets/pages/s12p33.webp" alt="第12节 第33页" loading="lazy"><i>33</i></button>
+        <button class="cwpg" data-s="12" data-p="34" aria-label="第12节 第34页"><img src="assets/pages/s12p34.webp" alt="第12节 第34页" loading="lazy"><i>34</i></button>
+        <button class="cwpg" data-s="12" data-p="35" aria-label="第12节 第35页"><img src="assets/pages/s12p35.webp" alt="第12节 第35页" loading="lazy"><i>35</i></button>
+        <button class="cwpg" data-s="12" data-p="36" aria-label="第12节 第36页"><img src="assets/pages/s12p36.webp" alt="第12节 第36页" loading="lazy"><i>36</i></button>
+        <button class="cwpg" data-s="12" data-p="37" aria-label="第12节 第37页"><img src="assets/pages/s12p37.webp" alt="第12节 第37页" loading="lazy"><i>37</i></button>
+        <button class="cwpg" data-s="12" data-p="38" aria-label="第12节 第38页"><img src="assets/pages/s12p38.webp" alt="第12节 第38页" loading="lazy"><i>38</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="13" data-n="16" data-name="相变流或多相流管网">
+      <summary><img class="cwthumb" src="assets/pages/s13p01.webp" alt="" loading="lazy"><span class="cwnum">13</span><span class="cwttl">相变流或多相流管网</span><span class="cwpgs">16 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="13" data-p="1" aria-label="第13节 第1页"><img src="assets/pages/s13p01.webp" alt="第13节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="13" data-p="2" aria-label="第13节 第2页"><img src="assets/pages/s13p02.webp" alt="第13节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="13" data-p="3" aria-label="第13节 第3页"><img src="assets/pages/s13p03.webp" alt="第13节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="13" data-p="4" aria-label="第13节 第4页"><img src="assets/pages/s13p04.webp" alt="第13节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="13" data-p="5" aria-label="第13节 第5页"><img src="assets/pages/s13p05.webp" alt="第13节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="13" data-p="6" aria-label="第13节 第6页"><img src="assets/pages/s13p06.webp" alt="第13节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="13" data-p="7" aria-label="第13节 第7页"><img src="assets/pages/s13p07.webp" alt="第13节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="13" data-p="8" aria-label="第13节 第8页"><img src="assets/pages/s13p08.webp" alt="第13节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="13" data-p="9" aria-label="第13节 第9页"><img src="assets/pages/s13p09.webp" alt="第13节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="13" data-p="10" aria-label="第13节 第10页"><img src="assets/pages/s13p10.webp" alt="第13节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="13" data-p="11" aria-label="第13节 第11页"><img src="assets/pages/s13p11.webp" alt="第13节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="13" data-p="12" aria-label="第13节 第12页"><img src="assets/pages/s13p12.webp" alt="第13节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="13" data-p="13" aria-label="第13节 第13页"><img src="assets/pages/s13p13.webp" alt="第13节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="13" data-p="14" aria-label="第13节 第14页"><img src="assets/pages/s13p14.webp" alt="第13节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="13" data-p="15" aria-label="第13节 第15页"><img src="assets/pages/s13p15.webp" alt="第13节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="13" data-p="16" aria-label="第13节 第16页"><img src="assets/pages/s13p16.webp" alt="第13节 第16页" loading="lazy"><i>16</i></button>
+      </div>
+    </details>
+  </div>
+  <div class="cwch" data-ch="管流水力特性与枝状管网水力分析">
+    <div class="cwch-h"><b>管流水力特性与枝状管网水力分析</b><span>7 节 · 168 页</span></div>
+    <details class="cwsec" data-s="14" data-n="36" data-name="气体管流的水力特性">
+      <summary><img class="cwthumb" src="assets/pages/s14p01.webp" alt="" loading="lazy"><span class="cwnum">14</span><span class="cwttl">气体管流的水力特性</span><span class="cwpgs">36 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="14" data-p="1" aria-label="第14节 第1页"><img src="assets/pages/s14p01.webp" alt="第14节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="14" data-p="2" aria-label="第14节 第2页"><img src="assets/pages/s14p02.webp" alt="第14节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="14" data-p="3" aria-label="第14节 第3页"><img src="assets/pages/s14p03.webp" alt="第14节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="14" data-p="4" aria-label="第14节 第4页"><img src="assets/pages/s14p04.webp" alt="第14节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="14" data-p="5" aria-label="第14节 第5页"><img src="assets/pages/s14p05.webp" alt="第14节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="14" data-p="6" aria-label="第14节 第6页"><img src="assets/pages/s14p06.webp" alt="第14节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="14" data-p="7" aria-label="第14节 第7页"><img src="assets/pages/s14p07.webp" alt="第14节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="14" data-p="8" aria-label="第14节 第8页"><img src="assets/pages/s14p08.webp" alt="第14节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="14" data-p="9" aria-label="第14节 第9页"><img src="assets/pages/s14p09.webp" alt="第14节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="14" data-p="10" aria-label="第14节 第10页"><img src="assets/pages/s14p10.webp" alt="第14节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="14" data-p="11" aria-label="第14节 第11页"><img src="assets/pages/s14p11.webp" alt="第14节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="14" data-p="12" aria-label="第14节 第12页"><img src="assets/pages/s14p12.webp" alt="第14节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="14" data-p="13" aria-label="第14节 第13页"><img src="assets/pages/s14p13.webp" alt="第14节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="14" data-p="14" aria-label="第14节 第14页"><img src="assets/pages/s14p14.webp" alt="第14节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="14" data-p="15" aria-label="第14节 第15页"><img src="assets/pages/s14p15.webp" alt="第14节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="14" data-p="16" aria-label="第14节 第16页"><img src="assets/pages/s14p16.webp" alt="第14节 第16页" loading="lazy"><i>16</i></button>
+        <button class="cwpg" data-s="14" data-p="17" aria-label="第14节 第17页"><img src="assets/pages/s14p17.webp" alt="第14节 第17页" loading="lazy"><i>17</i></button>
+        <button class="cwpg" data-s="14" data-p="18" aria-label="第14节 第18页"><img src="assets/pages/s14p18.webp" alt="第14节 第18页" loading="lazy"><i>18</i></button>
+        <button class="cwpg" data-s="14" data-p="19" aria-label="第14节 第19页"><img src="assets/pages/s14p19.webp" alt="第14节 第19页" loading="lazy"><i>19</i></button>
+        <button class="cwpg" data-s="14" data-p="20" aria-label="第14节 第20页"><img src="assets/pages/s14p20.webp" alt="第14节 第20页" loading="lazy"><i>20</i></button>
+        <button class="cwpg" data-s="14" data-p="21" aria-label="第14节 第21页"><img src="assets/pages/s14p21.webp" alt="第14节 第21页" loading="lazy"><i>21</i></button>
+        <button class="cwpg" data-s="14" data-p="22" aria-label="第14节 第22页"><img src="assets/pages/s14p22.webp" alt="第14节 第22页" loading="lazy"><i>22</i></button>
+        <button class="cwpg" data-s="14" data-p="23" aria-label="第14节 第23页"><img src="assets/pages/s14p23.webp" alt="第14节 第23页" loading="lazy"><i>23</i></button>
+        <button class="cwpg" data-s="14" data-p="24" aria-label="第14节 第24页"><img src="assets/pages/s14p24.webp" alt="第14节 第24页" loading="lazy"><i>24</i></button>
+        <button class="cwpg" data-s="14" data-p="25" aria-label="第14节 第25页"><img src="assets/pages/s14p25.webp" alt="第14节 第25页" loading="lazy"><i>25</i></button>
+        <button class="cwpg" data-s="14" data-p="26" aria-label="第14节 第26页"><img src="assets/pages/s14p26.webp" alt="第14节 第26页" loading="lazy"><i>26</i></button>
+        <button class="cwpg" data-s="14" data-p="27" aria-label="第14节 第27页"><img src="assets/pages/s14p27.webp" alt="第14节 第27页" loading="lazy"><i>27</i></button>
+        <button class="cwpg" data-s="14" data-p="28" aria-label="第14节 第28页"><img src="assets/pages/s14p28.webp" alt="第14节 第28页" loading="lazy"><i>28</i></button>
+        <button class="cwpg" data-s="14" data-p="29" aria-label="第14节 第29页"><img src="assets/pages/s14p29.webp" alt="第14节 第29页" loading="lazy"><i>29</i></button>
+        <button class="cwpg" data-s="14" data-p="30" aria-label="第14节 第30页"><img src="assets/pages/s14p30.webp" alt="第14节 第30页" loading="lazy"><i>30</i></button>
+        <button class="cwpg" data-s="14" data-p="31" aria-label="第14节 第31页"><img src="assets/pages/s14p31.webp" alt="第14节 第31页" loading="lazy"><i>31</i></button>
+        <button class="cwpg" data-s="14" data-p="32" aria-label="第14节 第32页"><img src="assets/pages/s14p32.webp" alt="第14节 第32页" loading="lazy"><i>32</i></button>
+        <button class="cwpg" data-s="14" data-p="33" aria-label="第14节 第33页"><img src="assets/pages/s14p33.webp" alt="第14节 第33页" loading="lazy"><i>33</i></button>
+        <button class="cwpg" data-s="14" data-p="34" aria-label="第14节 第34页"><img src="assets/pages/s14p34.webp" alt="第14节 第34页" loading="lazy"><i>34</i></button>
+        <button class="cwpg" data-s="14" data-p="35" aria-label="第14节 第35页"><img src="assets/pages/s14p35.webp" alt="第14节 第35页" loading="lazy"><i>35</i></button>
+        <button class="cwpg" data-s="14" data-p="36" aria-label="第14节 第36页"><img src="assets/pages/s14p36.webp" alt="第14节 第36页" loading="lazy"><i>36</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="15" data-n="19" data-name="液体输配管网的水力特性">
+      <summary><img class="cwthumb" src="assets/pages/s15p01.webp" alt="" loading="lazy"><span class="cwnum">15</span><span class="cwttl">液体输配管网的水力特性</span><span class="cwpgs">19 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="15" data-p="1" aria-label="第15节 第1页"><img src="assets/pages/s15p01.webp" alt="第15节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="15" data-p="2" aria-label="第15节 第2页"><img src="assets/pages/s15p02.webp" alt="第15节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="15" data-p="3" aria-label="第15节 第3页"><img src="assets/pages/s15p03.webp" alt="第15节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="15" data-p="4" aria-label="第15节 第4页"><img src="assets/pages/s15p04.webp" alt="第15节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="15" data-p="5" aria-label="第15节 第5页"><img src="assets/pages/s15p05.webp" alt="第15节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="15" data-p="6" aria-label="第15节 第6页"><img src="assets/pages/s15p06.webp" alt="第15节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="15" data-p="7" aria-label="第15节 第7页"><img src="assets/pages/s15p07.webp" alt="第15节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="15" data-p="8" aria-label="第15节 第8页"><img src="assets/pages/s15p08.webp" alt="第15节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="15" data-p="9" aria-label="第15节 第9页"><img src="assets/pages/s15p09.webp" alt="第15节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="15" data-p="10" aria-label="第15节 第10页"><img src="assets/pages/s15p10.webp" alt="第15节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="15" data-p="11" aria-label="第15节 第11页"><img src="assets/pages/s15p11.webp" alt="第15节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="15" data-p="12" aria-label="第15节 第12页"><img src="assets/pages/s15p12.webp" alt="第15节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="15" data-p="13" aria-label="第15节 第13页"><img src="assets/pages/s15p13.webp" alt="第15节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="15" data-p="14" aria-label="第15节 第14页"><img src="assets/pages/s15p14.webp" alt="第15节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="15" data-p="15" aria-label="第15节 第15页"><img src="assets/pages/s15p15.webp" alt="第15节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="15" data-p="16" aria-label="第15节 第16页"><img src="assets/pages/s15p16.webp" alt="第15节 第16页" loading="lazy"><i>16</i></button>
+        <button class="cwpg" data-s="15" data-p="17" aria-label="第15节 第17页"><img src="assets/pages/s15p17.webp" alt="第15节 第17页" loading="lazy"><i>17</i></button>
+        <button class="cwpg" data-s="15" data-p="18" aria-label="第15节 第18页"><img src="assets/pages/s15p18.webp" alt="第15节 第18页" loading="lazy"><i>18</i></button>
+        <button class="cwpg" data-s="15" data-p="19" aria-label="第15节 第19页"><img src="assets/pages/s15p19.webp" alt="第15节 第19页" loading="lazy"><i>19</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="16" data-n="27" data-name="多相流管网的水力特性">
+      <summary><img class="cwthumb" src="assets/pages/s16p01.webp" alt="" loading="lazy"><span class="cwnum">16</span><span class="cwttl">多相流管网的水力特性</span><span class="cwpgs">27 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="16" data-p="1" aria-label="第16节 第1页"><img src="assets/pages/s16p01.webp" alt="第16节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="16" data-p="2" aria-label="第16节 第2页"><img src="assets/pages/s16p02.webp" alt="第16节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="16" data-p="3" aria-label="第16节 第3页"><img src="assets/pages/s16p03.webp" alt="第16节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="16" data-p="4" aria-label="第16节 第4页"><img src="assets/pages/s16p04.webp" alt="第16节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="16" data-p="5" aria-label="第16节 第5页"><img src="assets/pages/s16p05.webp" alt="第16节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="16" data-p="6" aria-label="第16节 第6页"><img src="assets/pages/s16p06.webp" alt="第16节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="16" data-p="7" aria-label="第16节 第7页"><img src="assets/pages/s16p07.webp" alt="第16节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="16" data-p="8" aria-label="第16节 第8页"><img src="assets/pages/s16p08.webp" alt="第16节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="16" data-p="9" aria-label="第16节 第9页"><img src="assets/pages/s16p09.webp" alt="第16节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="16" data-p="10" aria-label="第16节 第10页"><img src="assets/pages/s16p10.webp" alt="第16节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="16" data-p="11" aria-label="第16节 第11页"><img src="assets/pages/s16p11.webp" alt="第16节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="16" data-p="12" aria-label="第16节 第12页"><img src="assets/pages/s16p12.webp" alt="第16节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="16" data-p="13" aria-label="第16节 第13页"><img src="assets/pages/s16p13.webp" alt="第16节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="16" data-p="14" aria-label="第16节 第14页"><img src="assets/pages/s16p14.webp" alt="第16节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="16" data-p="15" aria-label="第16节 第15页"><img src="assets/pages/s16p15.webp" alt="第16节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="16" data-p="16" aria-label="第16节 第16页"><img src="assets/pages/s16p16.webp" alt="第16节 第16页" loading="lazy"><i>16</i></button>
+        <button class="cwpg" data-s="16" data-p="17" aria-label="第16节 第17页"><img src="assets/pages/s16p17.webp" alt="第16节 第17页" loading="lazy"><i>17</i></button>
+        <button class="cwpg" data-s="16" data-p="18" aria-label="第16节 第18页"><img src="assets/pages/s16p18.webp" alt="第16节 第18页" loading="lazy"><i>18</i></button>
+        <button class="cwpg" data-s="16" data-p="19" aria-label="第16节 第19页"><img src="assets/pages/s16p19.webp" alt="第16节 第19页" loading="lazy"><i>19</i></button>
+        <button class="cwpg" data-s="16" data-p="20" aria-label="第16节 第20页"><img src="assets/pages/s16p20.webp" alt="第16节 第20页" loading="lazy"><i>20</i></button>
+        <button class="cwpg" data-s="16" data-p="21" aria-label="第16节 第21页"><img src="assets/pages/s16p21.webp" alt="第16节 第21页" loading="lazy"><i>21</i></button>
+        <button class="cwpg" data-s="16" data-p="22" aria-label="第16节 第22页"><img src="assets/pages/s16p22.webp" alt="第16节 第22页" loading="lazy"><i>22</i></button>
+        <button class="cwpg" data-s="16" data-p="23" aria-label="第16节 第23页"><img src="assets/pages/s16p23.webp" alt="第16节 第23页" loading="lazy"><i>23</i></button>
+        <button class="cwpg" data-s="16" data-p="24" aria-label="第16节 第24页"><img src="assets/pages/s16p24.webp" alt="第16节 第24页" loading="lazy"><i>24</i></button>
+        <button class="cwpg" data-s="16" data-p="25" aria-label="第16节 第25页"><img src="assets/pages/s16p25.webp" alt="第16节 第25页" loading="lazy"><i>25</i></button>
+        <button class="cwpg" data-s="16" data-p="26" aria-label="第16节 第26页"><img src="assets/pages/s16p26.webp" alt="第16节 第26页" loading="lazy"><i>26</i></button>
+        <button class="cwpg" data-s="16" data-p="27" aria-label="第16节 第27页"><img src="assets/pages/s16p27.webp" alt="第16节 第27页" loading="lazy"><i>27</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="17" data-n="18" data-name="枝状管网的水力共性">
+      <summary><img class="cwthumb" src="assets/pages/s17p01.webp" alt="" loading="lazy"><span class="cwnum">17</span><span class="cwttl">枝状管网的水力共性</span><span class="cwpgs">18 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="17" data-p="1" aria-label="第17节 第1页"><img src="assets/pages/s17p01.webp" alt="第17节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="17" data-p="2" aria-label="第17节 第2页"><img src="assets/pages/s17p02.webp" alt="第17节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="17" data-p="3" aria-label="第17节 第3页"><img src="assets/pages/s17p03.webp" alt="第17节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="17" data-p="4" aria-label="第17节 第4页"><img src="assets/pages/s17p04.webp" alt="第17节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="17" data-p="5" aria-label="第17节 第5页"><img src="assets/pages/s17p05.webp" alt="第17节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="17" data-p="6" aria-label="第17节 第6页"><img src="assets/pages/s17p06.webp" alt="第17节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="17" data-p="7" aria-label="第17节 第7页"><img src="assets/pages/s17p07.webp" alt="第17节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="17" data-p="8" aria-label="第17节 第8页"><img src="assets/pages/s17p08.webp" alt="第17节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="17" data-p="9" aria-label="第17节 第9页"><img src="assets/pages/s17p09.webp" alt="第17节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="17" data-p="10" aria-label="第17节 第10页"><img src="assets/pages/s17p10.webp" alt="第17节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="17" data-p="11" aria-label="第17节 第11页"><img src="assets/pages/s17p11.webp" alt="第17节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="17" data-p="12" aria-label="第17节 第12页"><img src="assets/pages/s17p12.webp" alt="第17节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="17" data-p="13" aria-label="第17节 第13页"><img src="assets/pages/s17p13.webp" alt="第17节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="17" data-p="14" aria-label="第17节 第14页"><img src="assets/pages/s17p14.webp" alt="第17节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="17" data-p="15" aria-label="第17节 第15页"><img src="assets/pages/s17p15.webp" alt="第17节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="17" data-p="16" aria-label="第17节 第16页"><img src="assets/pages/s17p16.webp" alt="第17节 第16页" loading="lazy"><i>16</i></button>
+        <button class="cwpg" data-s="17" data-p="17" aria-label="第17节 第17页"><img src="assets/pages/s17p17.webp" alt="第17节 第17页" loading="lazy"><i>17</i></button>
+        <button class="cwpg" data-s="17" data-p="18" aria-label="第17节 第18页"><img src="assets/pages/s17p18.webp" alt="第17节 第18页" loading="lazy"><i>18</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="18" data-n="14" data-name="枝状管网水力计算的理论基础与基本步骤">
+      <summary><img class="cwthumb" src="assets/pages/s18p01.webp" alt="" loading="lazy"><span class="cwnum">18</span><span class="cwttl">枝状管网水力计算的理论基础与基本步骤</span><span class="cwpgs">14 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="18" data-p="1" aria-label="第18节 第1页"><img src="assets/pages/s18p01.webp" alt="第18节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="18" data-p="2" aria-label="第18节 第2页"><img src="assets/pages/s18p02.webp" alt="第18节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="18" data-p="3" aria-label="第18节 第3页"><img src="assets/pages/s18p03.webp" alt="第18节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="18" data-p="4" aria-label="第18节 第4页"><img src="assets/pages/s18p04.webp" alt="第18节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="18" data-p="5" aria-label="第18节 第5页"><img src="assets/pages/s18p05.webp" alt="第18节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="18" data-p="6" aria-label="第18节 第6页"><img src="assets/pages/s18p06.webp" alt="第18节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="18" data-p="7" aria-label="第18节 第7页"><img src="assets/pages/s18p07.webp" alt="第18节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="18" data-p="8" aria-label="第18节 第8页"><img src="assets/pages/s18p08.webp" alt="第18节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="18" data-p="9" aria-label="第18节 第9页"><img src="assets/pages/s18p09.webp" alt="第18节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="18" data-p="10" aria-label="第18节 第10页"><img src="assets/pages/s18p10.webp" alt="第18节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="18" data-p="11" aria-label="第18节 第11页"><img src="assets/pages/s18p11.webp" alt="第18节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="18" data-p="12" aria-label="第18节 第12页"><img src="assets/pages/s18p12.webp" alt="第18节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="18" data-p="13" aria-label="第18节 第13页"><img src="assets/pages/s18p13.webp" alt="第18节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="18" data-p="14" aria-label="第18节 第14页"><img src="assets/pages/s18p14.webp" alt="第18节 第14页" loading="lazy"><i>14</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="19" data-n="10" data-name="枝状管网的水力计算方法">
+      <summary><img class="cwthumb" src="assets/pages/s19p01.webp" alt="" loading="lazy"><span class="cwnum">19</span><span class="cwttl">枝状管网的水力计算方法</span><span class="cwpgs">10 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="19" data-p="1" aria-label="第19节 第1页"><img src="assets/pages/s19p01.webp" alt="第19节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="19" data-p="2" aria-label="第19节 第2页"><img src="assets/pages/s19p02.webp" alt="第19节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="19" data-p="3" aria-label="第19节 第3页"><img src="assets/pages/s19p03.webp" alt="第19节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="19" data-p="4" aria-label="第19节 第4页"><img src="assets/pages/s19p04.webp" alt="第19节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="19" data-p="5" aria-label="第19节 第5页"><img src="assets/pages/s19p05.webp" alt="第19节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="19" data-p="6" aria-label="第19节 第6页"><img src="assets/pages/s19p06.webp" alt="第19节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="19" data-p="7" aria-label="第19节 第7页"><img src="assets/pages/s19p07.webp" alt="第19节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="19" data-p="8" aria-label="第19节 第8页"><img src="assets/pages/s19p08.webp" alt="第19节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="19" data-p="9" aria-label="第19节 第9页"><img src="assets/pages/s19p09.webp" alt="第19节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="19" data-p="10" aria-label="第19节 第10页"><img src="assets/pages/s19p10.webp" alt="第19节 第10页" loading="lazy"><i>10</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="20" data-n="44" data-name="气体和液体管网的水力计算">
+      <summary><img class="cwthumb" src="assets/pages/s20p01.webp" alt="" loading="lazy"><span class="cwnum">20</span><span class="cwttl">气体和液体管网的水力计算</span><span class="cwpgs">44 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="20" data-p="1" aria-label="第20节 第1页"><img src="assets/pages/s20p01.webp" alt="第20节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="20" data-p="2" aria-label="第20节 第2页"><img src="assets/pages/s20p02.webp" alt="第20节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="20" data-p="3" aria-label="第20节 第3页"><img src="assets/pages/s20p03.webp" alt="第20节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="20" data-p="4" aria-label="第20节 第4页"><img src="assets/pages/s20p04.webp" alt="第20节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="20" data-p="5" aria-label="第20节 第5页"><img src="assets/pages/s20p05.webp" alt="第20节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="20" data-p="6" aria-label="第20节 第6页"><img src="assets/pages/s20p06.webp" alt="第20节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="20" data-p="7" aria-label="第20节 第7页"><img src="assets/pages/s20p07.webp" alt="第20节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="20" data-p="8" aria-label="第20节 第8页"><img src="assets/pages/s20p08.webp" alt="第20节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="20" data-p="9" aria-label="第20节 第9页"><img src="assets/pages/s20p09.webp" alt="第20节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="20" data-p="10" aria-label="第20节 第10页"><img src="assets/pages/s20p10.webp" alt="第20节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="20" data-p="11" aria-label="第20节 第11页"><img src="assets/pages/s20p11.webp" alt="第20节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="20" data-p="12" aria-label="第20节 第12页"><img src="assets/pages/s20p12.webp" alt="第20节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="20" data-p="13" aria-label="第20节 第13页"><img src="assets/pages/s20p13.webp" alt="第20节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="20" data-p="14" aria-label="第20节 第14页"><img src="assets/pages/s20p14.webp" alt="第20节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="20" data-p="15" aria-label="第20节 第15页"><img src="assets/pages/s20p15.webp" alt="第20节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="20" data-p="16" aria-label="第20节 第16页"><img src="assets/pages/s20p16.webp" alt="第20节 第16页" loading="lazy"><i>16</i></button>
+        <button class="cwpg" data-s="20" data-p="17" aria-label="第20节 第17页"><img src="assets/pages/s20p17.webp" alt="第20节 第17页" loading="lazy"><i>17</i></button>
+        <button class="cwpg" data-s="20" data-p="18" aria-label="第20节 第18页"><img src="assets/pages/s20p18.webp" alt="第20节 第18页" loading="lazy"><i>18</i></button>
+        <button class="cwpg" data-s="20" data-p="19" aria-label="第20节 第19页"><img src="assets/pages/s20p19.webp" alt="第20节 第19页" loading="lazy"><i>19</i></button>
+        <button class="cwpg" data-s="20" data-p="20" aria-label="第20节 第20页"><img src="assets/pages/s20p20.webp" alt="第20节 第20页" loading="lazy"><i>20</i></button>
+        <button class="cwpg" data-s="20" data-p="21" aria-label="第20节 第21页"><img src="assets/pages/s20p21.webp" alt="第20节 第21页" loading="lazy"><i>21</i></button>
+        <button class="cwpg" data-s="20" data-p="22" aria-label="第20节 第22页"><img src="assets/pages/s20p22.webp" alt="第20节 第22页" loading="lazy"><i>22</i></button>
+        <button class="cwpg" data-s="20" data-p="23" aria-label="第20节 第23页"><img src="assets/pages/s20p23.webp" alt="第20节 第23页" loading="lazy"><i>23</i></button>
+        <button class="cwpg" data-s="20" data-p="24" aria-label="第20节 第24页"><img src="assets/pages/s20p24.webp" alt="第20节 第24页" loading="lazy"><i>24</i></button>
+        <button class="cwpg" data-s="20" data-p="25" aria-label="第20节 第25页"><img src="assets/pages/s20p25.webp" alt="第20节 第25页" loading="lazy"><i>25</i></button>
+        <button class="cwpg" data-s="20" data-p="26" aria-label="第20节 第26页"><img src="assets/pages/s20p26.webp" alt="第20节 第26页" loading="lazy"><i>26</i></button>
+        <button class="cwpg" data-s="20" data-p="27" aria-label="第20节 第27页"><img src="assets/pages/s20p27.webp" alt="第20节 第27页" loading="lazy"><i>27</i></button>
+        <button class="cwpg" data-s="20" data-p="28" aria-label="第20节 第28页"><img src="assets/pages/s20p28.webp" alt="第20节 第28页" loading="lazy"><i>28</i></button>
+        <button class="cwpg" data-s="20" data-p="29" aria-label="第20节 第29页"><img src="assets/pages/s20p29.webp" alt="第20节 第29页" loading="lazy"><i>29</i></button>
+        <button class="cwpg" data-s="20" data-p="30" aria-label="第20节 第30页"><img src="assets/pages/s20p30.webp" alt="第20节 第30页" loading="lazy"><i>30</i></button>
+        <button class="cwpg" data-s="20" data-p="31" aria-label="第20节 第31页"><img src="assets/pages/s20p31.webp" alt="第20节 第31页" loading="lazy"><i>31</i></button>
+        <button class="cwpg" data-s="20" data-p="32" aria-label="第20节 第32页"><img src="assets/pages/s20p32.webp" alt="第20节 第32页" loading="lazy"><i>32</i></button>
+        <button class="cwpg" data-s="20" data-p="33" aria-label="第20节 第33页"><img src="assets/pages/s20p33.webp" alt="第20节 第33页" loading="lazy"><i>33</i></button>
+        <button class="cwpg" data-s="20" data-p="34" aria-label="第20节 第34页"><img src="assets/pages/s20p34.webp" alt="第20节 第34页" loading="lazy"><i>34</i></button>
+        <button class="cwpg" data-s="20" data-p="35" aria-label="第20节 第35页"><img src="assets/pages/s20p35.webp" alt="第20节 第35页" loading="lazy"><i>35</i></button>
+        <button class="cwpg" data-s="20" data-p="36" aria-label="第20节 第36页"><img src="assets/pages/s20p36.webp" alt="第20节 第36页" loading="lazy"><i>36</i></button>
+        <button class="cwpg" data-s="20" data-p="37" aria-label="第20节 第37页"><img src="assets/pages/s20p37.webp" alt="第20节 第37页" loading="lazy"><i>37</i></button>
+        <button class="cwpg" data-s="20" data-p="38" aria-label="第20节 第38页"><img src="assets/pages/s20p38.webp" alt="第20节 第38页" loading="lazy"><i>38</i></button>
+        <button class="cwpg" data-s="20" data-p="39" aria-label="第20节 第39页"><img src="assets/pages/s20p39.webp" alt="第20节 第39页" loading="lazy"><i>39</i></button>
+        <button class="cwpg" data-s="20" data-p="40" aria-label="第20节 第40页"><img src="assets/pages/s20p40.webp" alt="第20节 第40页" loading="lazy"><i>40</i></button>
+        <button class="cwpg" data-s="20" data-p="41" aria-label="第20节 第41页"><img src="assets/pages/s20p41.webp" alt="第20节 第41页" loading="lazy"><i>41</i></button>
+        <button class="cwpg" data-s="20" data-p="42" aria-label="第20节 第42页"><img src="assets/pages/s20p42.webp" alt="第20节 第42页" loading="lazy"><i>42</i></button>
+        <button class="cwpg" data-s="20" data-p="43" aria-label="第20节 第43页"><img src="assets/pages/s20p43.webp" alt="第20节 第43页" loading="lazy"><i>43</i></button>
+        <button class="cwpg" data-s="20" data-p="44" aria-label="第20节 第44页"><img src="assets/pages/s20p44.webp" alt="第20节 第44页" loading="lazy"><i>44</i></button>
+      </div>
+    </details>
+  </div>
+  <div class="cwch" data-ch="泵、风机的原理与性能">
+    <div class="cwch-h"><b>泵、风机的原理与性能</b><span>6 节 · 103 页</span></div>
+    <details class="cwsec" data-s="21" data-n="19" data-name="离心式泵与风机的基本结构">
+      <summary><img class="cwthumb" src="assets/pages/s21p01.webp" alt="" loading="lazy"><span class="cwnum">21</span><span class="cwttl">离心式泵与风机的基本结构</span><span class="cwpgs">19 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="21" data-p="1" aria-label="第21节 第1页"><img src="assets/pages/s21p01.webp" alt="第21节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="21" data-p="2" aria-label="第21节 第2页"><img src="assets/pages/s21p02.webp" alt="第21节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="21" data-p="3" aria-label="第21节 第3页"><img src="assets/pages/s21p03.webp" alt="第21节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="21" data-p="4" aria-label="第21节 第4页"><img src="assets/pages/s21p04.webp" alt="第21节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="21" data-p="5" aria-label="第21节 第5页"><img src="assets/pages/s21p05.webp" alt="第21节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="21" data-p="6" aria-label="第21节 第6页"><img src="assets/pages/s21p06.webp" alt="第21节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="21" data-p="7" aria-label="第21节 第7页"><img src="assets/pages/s21p07.webp" alt="第21节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="21" data-p="8" aria-label="第21节 第8页"><img src="assets/pages/s21p08.webp" alt="第21节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="21" data-p="9" aria-label="第21节 第9页"><img src="assets/pages/s21p09.webp" alt="第21节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="21" data-p="10" aria-label="第21节 第10页"><img src="assets/pages/s21p10.webp" alt="第21节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="21" data-p="11" aria-label="第21节 第11页"><img src="assets/pages/s21p11.webp" alt="第21节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="21" data-p="12" aria-label="第21节 第12页"><img src="assets/pages/s21p12.webp" alt="第21节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="21" data-p="13" aria-label="第21节 第13页"><img src="assets/pages/s21p13.webp" alt="第21节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="21" data-p="14" aria-label="第21节 第14页"><img src="assets/pages/s21p14.webp" alt="第21节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="21" data-p="15" aria-label="第21节 第15页"><img src="assets/pages/s21p15.webp" alt="第21节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="21" data-p="16" aria-label="第21节 第16页"><img src="assets/pages/s21p16.webp" alt="第21节 第16页" loading="lazy"><i>16</i></button>
+        <button class="cwpg" data-s="21" data-p="17" aria-label="第21节 第17页"><img src="assets/pages/s21p17.webp" alt="第21节 第17页" loading="lazy"><i>17</i></button>
+        <button class="cwpg" data-s="21" data-p="18" aria-label="第21节 第18页"><img src="assets/pages/s21p18.webp" alt="第21节 第18页" loading="lazy"><i>18</i></button>
+        <button class="cwpg" data-s="21" data-p="19" aria-label="第21节 第19页"><img src="assets/pages/s21p19.webp" alt="第21节 第19页" loading="lazy"><i>19</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="22" data-n="5" data-name="离心式泵与风机的工作原理及性能参数">
+      <summary><img class="cwthumb" src="assets/pages/s22p01.webp" alt="" loading="lazy"><span class="cwnum">22</span><span class="cwttl">离心式泵与风机的工作原理及性能参数</span><span class="cwpgs">5 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="22" data-p="1" aria-label="第22节 第1页"><img src="assets/pages/s22p01.webp" alt="第22节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="22" data-p="2" aria-label="第22节 第2页"><img src="assets/pages/s22p02.webp" alt="第22节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="22" data-p="3" aria-label="第22节 第3页"><img src="assets/pages/s22p03.webp" alt="第22节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="22" data-p="4" aria-label="第22节 第4页"><img src="assets/pages/s22p04.webp" alt="第22节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="22" data-p="5" aria-label="第22节 第5页"><img src="assets/pages/s22p05.webp" alt="第22节 第5页" loading="lazy"><i>5</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="23" data-n="28" data-name="欧拉方程">
+      <summary><img class="cwthumb" src="assets/pages/s23p01.webp" alt="" loading="lazy"><span class="cwnum">23</span><span class="cwttl">欧拉方程</span><span class="cwpgs">28 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="23" data-p="1" aria-label="第23节 第1页"><img src="assets/pages/s23p01.webp" alt="第23节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="23" data-p="2" aria-label="第23节 第2页"><img src="assets/pages/s23p02.webp" alt="第23节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="23" data-p="3" aria-label="第23节 第3页"><img src="assets/pages/s23p03.webp" alt="第23节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="23" data-p="4" aria-label="第23节 第4页"><img src="assets/pages/s23p04.webp" alt="第23节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="23" data-p="5" aria-label="第23节 第5页"><img src="assets/pages/s23p05.webp" alt="第23节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="23" data-p="6" aria-label="第23节 第6页"><img src="assets/pages/s23p06.webp" alt="第23节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="23" data-p="7" aria-label="第23节 第7页"><img src="assets/pages/s23p07.webp" alt="第23节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="23" data-p="8" aria-label="第23节 第8页"><img src="assets/pages/s23p08.webp" alt="第23节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="23" data-p="9" aria-label="第23节 第9页"><img src="assets/pages/s23p09.webp" alt="第23节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="23" data-p="10" aria-label="第23节 第10页"><img src="assets/pages/s23p10.webp" alt="第23节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="23" data-p="11" aria-label="第23节 第11页"><img src="assets/pages/s23p11.webp" alt="第23节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="23" data-p="12" aria-label="第23节 第12页"><img src="assets/pages/s23p12.webp" alt="第23节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="23" data-p="13" aria-label="第23节 第13页"><img src="assets/pages/s23p13.webp" alt="第23节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="23" data-p="14" aria-label="第23节 第14页"><img src="assets/pages/s23p14.webp" alt="第23节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="23" data-p="15" aria-label="第23节 第15页"><img src="assets/pages/s23p15.webp" alt="第23节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="23" data-p="16" aria-label="第23节 第16页"><img src="assets/pages/s23p16.webp" alt="第23节 第16页" loading="lazy"><i>16</i></button>
+        <button class="cwpg" data-s="23" data-p="17" aria-label="第23节 第17页"><img src="assets/pages/s23p17.webp" alt="第23节 第17页" loading="lazy"><i>17</i></button>
+        <button class="cwpg" data-s="23" data-p="18" aria-label="第23节 第18页"><img src="assets/pages/s23p18.webp" alt="第23节 第18页" loading="lazy"><i>18</i></button>
+        <button class="cwpg" data-s="23" data-p="19" aria-label="第23节 第19页"><img src="assets/pages/s23p19.webp" alt="第23节 第19页" loading="lazy"><i>19</i></button>
+        <button class="cwpg" data-s="23" data-p="20" aria-label="第23节 第20页"><img src="assets/pages/s23p20.webp" alt="第23节 第20页" loading="lazy"><i>20</i></button>
+        <button class="cwpg" data-s="23" data-p="21" aria-label="第23节 第21页"><img src="assets/pages/s23p21.webp" alt="第23节 第21页" loading="lazy"><i>21</i></button>
+        <button class="cwpg" data-s="23" data-p="22" aria-label="第23节 第22页"><img src="assets/pages/s23p22.webp" alt="第23节 第22页" loading="lazy"><i>22</i></button>
+        <button class="cwpg" data-s="23" data-p="23" aria-label="第23节 第23页"><img src="assets/pages/s23p23.webp" alt="第23节 第23页" loading="lazy"><i>23</i></button>
+        <button class="cwpg" data-s="23" data-p="24" aria-label="第23节 第24页"><img src="assets/pages/s23p24.webp" alt="第23节 第24页" loading="lazy"><i>24</i></button>
+        <button class="cwpg" data-s="23" data-p="25" aria-label="第23节 第25页"><img src="assets/pages/s23p25.webp" alt="第23节 第25页" loading="lazy"><i>25</i></button>
+        <button class="cwpg" data-s="23" data-p="26" aria-label="第23节 第26页"><img src="assets/pages/s23p26.webp" alt="第23节 第26页" loading="lazy"><i>26</i></button>
+        <button class="cwpg" data-s="23" data-p="27" aria-label="第23节 第27页"><img src="assets/pages/s23p27.webp" alt="第23节 第27页" loading="lazy"><i>27</i></button>
+        <button class="cwpg" data-s="23" data-p="28" aria-label="第23节 第28页"><img src="assets/pages/s23p28.webp" alt="第23节 第28页" loading="lazy"><i>28</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="24" data-n="9" data-name="泵与风机的损失与效率">
+      <summary><img class="cwthumb" src="assets/pages/s24p01.webp" alt="" loading="lazy"><span class="cwnum">24</span><span class="cwttl">泵与风机的损失与效率</span><span class="cwpgs">9 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="24" data-p="1" aria-label="第24节 第1页"><img src="assets/pages/s24p01.webp" alt="第24节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="24" data-p="2" aria-label="第24节 第2页"><img src="assets/pages/s24p02.webp" alt="第24节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="24" data-p="3" aria-label="第24节 第3页"><img src="assets/pages/s24p03.webp" alt="第24节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="24" data-p="4" aria-label="第24节 第4页"><img src="assets/pages/s24p04.webp" alt="第24节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="24" data-p="5" aria-label="第24节 第5页"><img src="assets/pages/s24p05.webp" alt="第24节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="24" data-p="6" aria-label="第24节 第6页"><img src="assets/pages/s24p06.webp" alt="第24节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="24" data-p="7" aria-label="第24节 第7页"><img src="assets/pages/s24p07.webp" alt="第24节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="24" data-p="8" aria-label="第24节 第8页"><img src="assets/pages/s24p08.webp" alt="第24节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="24" data-p="9" aria-label="第24节 第9页"><img src="assets/pages/s24p09.webp" alt="第24节 第9页" loading="lazy"><i>9</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="25" data-n="18" data-name="性能曲线及叶型对性能的影响">
+      <summary><img class="cwthumb" src="assets/pages/s25p01.webp" alt="" loading="lazy"><span class="cwnum">25</span><span class="cwttl">性能曲线及叶型对性能的影响</span><span class="cwpgs">18 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="25" data-p="1" aria-label="第25节 第1页"><img src="assets/pages/s25p01.webp" alt="第25节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="25" data-p="2" aria-label="第25节 第2页"><img src="assets/pages/s25p02.webp" alt="第25节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="25" data-p="3" aria-label="第25节 第3页"><img src="assets/pages/s25p03.webp" alt="第25节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="25" data-p="4" aria-label="第25节 第4页"><img src="assets/pages/s25p04.webp" alt="第25节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="25" data-p="5" aria-label="第25节 第5页"><img src="assets/pages/s25p05.webp" alt="第25节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="25" data-p="6" aria-label="第25节 第6页"><img src="assets/pages/s25p06.webp" alt="第25节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="25" data-p="7" aria-label="第25节 第7页"><img src="assets/pages/s25p07.webp" alt="第25节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="25" data-p="8" aria-label="第25节 第8页"><img src="assets/pages/s25p08.webp" alt="第25节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="25" data-p="9" aria-label="第25节 第9页"><img src="assets/pages/s25p09.webp" alt="第25节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="25" data-p="10" aria-label="第25节 第10页"><img src="assets/pages/s25p10.webp" alt="第25节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="25" data-p="11" aria-label="第25节 第11页"><img src="assets/pages/s25p11.webp" alt="第25节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="25" data-p="12" aria-label="第25节 第12页"><img src="assets/pages/s25p12.webp" alt="第25节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="25" data-p="13" aria-label="第25节 第13页"><img src="assets/pages/s25p13.webp" alt="第25节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="25" data-p="14" aria-label="第25节 第14页"><img src="assets/pages/s25p14.webp" alt="第25节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="25" data-p="15" aria-label="第25节 第15页"><img src="assets/pages/s25p15.webp" alt="第25节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="25" data-p="16" aria-label="第25节 第16页"><img src="assets/pages/s25p16.webp" alt="第25节 第16页" loading="lazy"><i>16</i></button>
+        <button class="cwpg" data-s="25" data-p="17" aria-label="第25节 第17页"><img src="assets/pages/s25p17.webp" alt="第25节 第17页" loading="lazy"><i>17</i></button>
+        <button class="cwpg" data-s="25" data-p="18" aria-label="第25节 第18页"><img src="assets/pages/s25p18.webp" alt="第25节 第18页" loading="lazy"><i>18</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="26" data-n="24" data-name="相似律与比转数">
+      <summary><img class="cwthumb" src="assets/pages/s26p01.webp" alt="" loading="lazy"><span class="cwnum">26</span><span class="cwttl">相似律与比转数</span><span class="cwpgs">24 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="26" data-p="1" aria-label="第26节 第1页"><img src="assets/pages/s26p01.webp" alt="第26节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="26" data-p="2" aria-label="第26节 第2页"><img src="assets/pages/s26p02.webp" alt="第26节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="26" data-p="3" aria-label="第26节 第3页"><img src="assets/pages/s26p03.webp" alt="第26节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="26" data-p="4" aria-label="第26节 第4页"><img src="assets/pages/s26p04.webp" alt="第26节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="26" data-p="5" aria-label="第26节 第5页"><img src="assets/pages/s26p05.webp" alt="第26节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="26" data-p="6" aria-label="第26节 第6页"><img src="assets/pages/s26p06.webp" alt="第26节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="26" data-p="7" aria-label="第26节 第7页"><img src="assets/pages/s26p07.webp" alt="第26节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="26" data-p="8" aria-label="第26节 第8页"><img src="assets/pages/s26p08.webp" alt="第26节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="26" data-p="9" aria-label="第26节 第9页"><img src="assets/pages/s26p09.webp" alt="第26节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="26" data-p="10" aria-label="第26节 第10页"><img src="assets/pages/s26p10.webp" alt="第26节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="26" data-p="11" aria-label="第26节 第11页"><img src="assets/pages/s26p11.webp" alt="第26节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="26" data-p="12" aria-label="第26节 第12页"><img src="assets/pages/s26p12.webp" alt="第26节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="26" data-p="13" aria-label="第26节 第13页"><img src="assets/pages/s26p13.webp" alt="第26节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="26" data-p="14" aria-label="第26节 第14页"><img src="assets/pages/s26p14.webp" alt="第26节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="26" data-p="15" aria-label="第26节 第15页"><img src="assets/pages/s26p15.webp" alt="第26节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="26" data-p="16" aria-label="第26节 第16页"><img src="assets/pages/s26p16.webp" alt="第26节 第16页" loading="lazy"><i>16</i></button>
+        <button class="cwpg" data-s="26" data-p="17" aria-label="第26节 第17页"><img src="assets/pages/s26p17.webp" alt="第26节 第17页" loading="lazy"><i>17</i></button>
+        <button class="cwpg" data-s="26" data-p="18" aria-label="第26节 第18页"><img src="assets/pages/s26p18.webp" alt="第26节 第18页" loading="lazy"><i>18</i></button>
+        <button class="cwpg" data-s="26" data-p="19" aria-label="第26节 第19页"><img src="assets/pages/s26p19.webp" alt="第26节 第19页" loading="lazy"><i>19</i></button>
+        <button class="cwpg" data-s="26" data-p="20" aria-label="第26节 第20页"><img src="assets/pages/s26p20.webp" alt="第26节 第20页" loading="lazy"><i>20</i></button>
+        <button class="cwpg" data-s="26" data-p="21" aria-label="第26节 第21页"><img src="assets/pages/s26p21.webp" alt="第26节 第21页" loading="lazy"><i>21</i></button>
+        <button class="cwpg" data-s="26" data-p="22" aria-label="第26节 第22页"><img src="assets/pages/s26p22.webp" alt="第26节 第22页" loading="lazy"><i>22</i></button>
+        <button class="cwpg" data-s="26" data-p="23" aria-label="第26节 第23页"><img src="assets/pages/s26p23.webp" alt="第26节 第23页" loading="lazy"><i>23</i></button>
+        <button class="cwpg" data-s="26" data-p="24" aria-label="第26节 第24页"><img src="assets/pages/s26p24.webp" alt="第26节 第24页" loading="lazy"><i>24</i></button>
+      </div>
+    </details>
+  </div>
+  <div class="cwch" data-ch="枝状管网的动力和调节装置匹配">
+    <div class="cwch-h"><b>枝状管网的动力和调节装置匹配</b><span>6 节 · 127 页</span></div>
+    <details class="cwsec" data-s="27" data-n="30" data-name="泵、风机在管网系统中的工作状态点">
+      <summary><img class="cwthumb" src="assets/pages/s27p01.webp" alt="" loading="lazy"><span class="cwnum">27</span><span class="cwttl">泵、风机在管网系统中的工作状态点</span><span class="cwpgs">30 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="27" data-p="1" aria-label="第27节 第1页"><img src="assets/pages/s27p01.webp" alt="第27节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="27" data-p="2" aria-label="第27节 第2页"><img src="assets/pages/s27p02.webp" alt="第27节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="27" data-p="3" aria-label="第27节 第3页"><img src="assets/pages/s27p03.webp" alt="第27节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="27" data-p="4" aria-label="第27节 第4页"><img src="assets/pages/s27p04.webp" alt="第27节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="27" data-p="5" aria-label="第27节 第5页"><img src="assets/pages/s27p05.webp" alt="第27节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="27" data-p="6" aria-label="第27节 第6页"><img src="assets/pages/s27p06.webp" alt="第27节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="27" data-p="7" aria-label="第27节 第7页"><img src="assets/pages/s27p07.webp" alt="第27节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="27" data-p="8" aria-label="第27节 第8页"><img src="assets/pages/s27p08.webp" alt="第27节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="27" data-p="9" aria-label="第27节 第9页"><img src="assets/pages/s27p09.webp" alt="第27节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="27" data-p="10" aria-label="第27节 第10页"><img src="assets/pages/s27p10.webp" alt="第27节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="27" data-p="11" aria-label="第27节 第11页"><img src="assets/pages/s27p11.webp" alt="第27节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="27" data-p="12" aria-label="第27节 第12页"><img src="assets/pages/s27p12.webp" alt="第27节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="27" data-p="13" aria-label="第27节 第13页"><img src="assets/pages/s27p13.webp" alt="第27节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="27" data-p="14" aria-label="第27节 第14页"><img src="assets/pages/s27p14.webp" alt="第27节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="27" data-p="15" aria-label="第27节 第15页"><img src="assets/pages/s27p15.webp" alt="第27节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="27" data-p="16" aria-label="第27节 第16页"><img src="assets/pages/s27p16.webp" alt="第27节 第16页" loading="lazy"><i>16</i></button>
+        <button class="cwpg" data-s="27" data-p="17" aria-label="第27节 第17页"><img src="assets/pages/s27p17.webp" alt="第27节 第17页" loading="lazy"><i>17</i></button>
+        <button class="cwpg" data-s="27" data-p="18" aria-label="第27节 第18页"><img src="assets/pages/s27p18.webp" alt="第27节 第18页" loading="lazy"><i>18</i></button>
+        <button class="cwpg" data-s="27" data-p="19" aria-label="第27节 第19页"><img src="assets/pages/s27p19.webp" alt="第27节 第19页" loading="lazy"><i>19</i></button>
+        <button class="cwpg" data-s="27" data-p="20" aria-label="第27节 第20页"><img src="assets/pages/s27p20.webp" alt="第27节 第20页" loading="lazy"><i>20</i></button>
+        <button class="cwpg" data-s="27" data-p="21" aria-label="第27节 第21页"><img src="assets/pages/s27p21.webp" alt="第27节 第21页" loading="lazy"><i>21</i></button>
+        <button class="cwpg" data-s="27" data-p="22" aria-label="第27节 第22页"><img src="assets/pages/s27p22.webp" alt="第27节 第22页" loading="lazy"><i>22</i></button>
+        <button class="cwpg" data-s="27" data-p="23" aria-label="第27节 第23页"><img src="assets/pages/s27p23.webp" alt="第27节 第23页" loading="lazy"><i>23</i></button>
+        <button class="cwpg" data-s="27" data-p="24" aria-label="第27节 第24页"><img src="assets/pages/s27p24.webp" alt="第27节 第24页" loading="lazy"><i>24</i></button>
+        <button class="cwpg" data-s="27" data-p="25" aria-label="第27节 第25页"><img src="assets/pages/s27p25.webp" alt="第27节 第25页" loading="lazy"><i>25</i></button>
+        <button class="cwpg" data-s="27" data-p="26" aria-label="第27节 第26页"><img src="assets/pages/s27p26.webp" alt="第27节 第26页" loading="lazy"><i>26</i></button>
+        <button class="cwpg" data-s="27" data-p="27" aria-label="第27节 第27页"><img src="assets/pages/s27p27.webp" alt="第27节 第27页" loading="lazy"><i>27</i></button>
+        <button class="cwpg" data-s="27" data-p="28" aria-label="第27节 第28页"><img src="assets/pages/s27p28.webp" alt="第27节 第28页" loading="lazy"><i>28</i></button>
+        <button class="cwpg" data-s="27" data-p="29" aria-label="第27节 第29页"><img src="assets/pages/s27p29.webp" alt="第27节 第29页" loading="lazy"><i>29</i></button>
+        <button class="cwpg" data-s="27" data-p="30" aria-label="第27节 第30页"><img src="assets/pages/s27p30.webp" alt="第27节 第30页" loading="lazy"><i>30</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="28" data-n="25" data-name="管网系统中泵、风机的联合运行">
+      <summary><img class="cwthumb" src="assets/pages/s28p01.webp" alt="" loading="lazy"><span class="cwnum">28</span><span class="cwttl">管网系统中泵、风机的联合运行</span><span class="cwpgs">25 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="28" data-p="1" aria-label="第28节 第1页"><img src="assets/pages/s28p01.webp" alt="第28节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="28" data-p="2" aria-label="第28节 第2页"><img src="assets/pages/s28p02.webp" alt="第28节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="28" data-p="3" aria-label="第28节 第3页"><img src="assets/pages/s28p03.webp" alt="第28节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="28" data-p="4" aria-label="第28节 第4页"><img src="assets/pages/s28p04.webp" alt="第28节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="28" data-p="5" aria-label="第28节 第5页"><img src="assets/pages/s28p05.webp" alt="第28节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="28" data-p="6" aria-label="第28节 第6页"><img src="assets/pages/s28p06.webp" alt="第28节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="28" data-p="7" aria-label="第28节 第7页"><img src="assets/pages/s28p07.webp" alt="第28节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="28" data-p="8" aria-label="第28节 第8页"><img src="assets/pages/s28p08.webp" alt="第28节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="28" data-p="9" aria-label="第28节 第9页"><img src="assets/pages/s28p09.webp" alt="第28节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="28" data-p="10" aria-label="第28节 第10页"><img src="assets/pages/s28p10.webp" alt="第28节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="28" data-p="11" aria-label="第28节 第11页"><img src="assets/pages/s28p11.webp" alt="第28节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="28" data-p="12" aria-label="第28节 第12页"><img src="assets/pages/s28p12.webp" alt="第28节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="28" data-p="13" aria-label="第28节 第13页"><img src="assets/pages/s28p13.webp" alt="第28节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="28" data-p="14" aria-label="第28节 第14页"><img src="assets/pages/s28p14.webp" alt="第28节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="28" data-p="15" aria-label="第28节 第15页"><img src="assets/pages/s28p15.webp" alt="第28节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="28" data-p="16" aria-label="第28节 第16页"><img src="assets/pages/s28p16.webp" alt="第28节 第16页" loading="lazy"><i>16</i></button>
+        <button class="cwpg" data-s="28" data-p="17" aria-label="第28节 第17页"><img src="assets/pages/s28p17.webp" alt="第28节 第17页" loading="lazy"><i>17</i></button>
+        <button class="cwpg" data-s="28" data-p="18" aria-label="第28节 第18页"><img src="assets/pages/s28p18.webp" alt="第28节 第18页" loading="lazy"><i>18</i></button>
+        <button class="cwpg" data-s="28" data-p="19" aria-label="第28节 第19页"><img src="assets/pages/s28p19.webp" alt="第28节 第19页" loading="lazy"><i>19</i></button>
+        <button class="cwpg" data-s="28" data-p="20" aria-label="第28节 第20页"><img src="assets/pages/s28p20.webp" alt="第28节 第20页" loading="lazy"><i>20</i></button>
+        <button class="cwpg" data-s="28" data-p="21" aria-label="第28节 第21页"><img src="assets/pages/s28p21.webp" alt="第28节 第21页" loading="lazy"><i>21</i></button>
+        <button class="cwpg" data-s="28" data-p="22" aria-label="第28节 第22页"><img src="assets/pages/s28p22.webp" alt="第28节 第22页" loading="lazy"><i>22</i></button>
+        <button class="cwpg" data-s="28" data-p="23" aria-label="第28节 第23页"><img src="assets/pages/s28p23.webp" alt="第28节 第23页" loading="lazy"><i>23</i></button>
+        <button class="cwpg" data-s="28" data-p="24" aria-label="第28节 第24页"><img src="assets/pages/s28p24.webp" alt="第28节 第24页" loading="lazy"><i>24</i></button>
+        <button class="cwpg" data-s="28" data-p="25" aria-label="第28节 第25页"><img src="assets/pages/s28p25.webp" alt="第28节 第25页" loading="lazy"><i>25</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="29" data-n="17" data-name="泵、风机的选配">
+      <summary><img class="cwthumb" src="assets/pages/s29p01.webp" alt="" loading="lazy"><span class="cwnum">29</span><span class="cwttl">泵、风机的选配</span><span class="cwpgs">17 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="29" data-p="1" aria-label="第29节 第1页"><img src="assets/pages/s29p01.webp" alt="第29节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="29" data-p="2" aria-label="第29节 第2页"><img src="assets/pages/s29p02.webp" alt="第29节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="29" data-p="3" aria-label="第29节 第3页"><img src="assets/pages/s29p03.webp" alt="第29节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="29" data-p="4" aria-label="第29节 第4页"><img src="assets/pages/s29p04.webp" alt="第29节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="29" data-p="5" aria-label="第29节 第5页"><img src="assets/pages/s29p05.webp" alt="第29节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="29" data-p="6" aria-label="第29节 第6页"><img src="assets/pages/s29p06.webp" alt="第29节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="29" data-p="7" aria-label="第29节 第7页"><img src="assets/pages/s29p07.webp" alt="第29节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="29" data-p="8" aria-label="第29节 第8页"><img src="assets/pages/s29p08.webp" alt="第29节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="29" data-p="9" aria-label="第29节 第9页"><img src="assets/pages/s29p09.webp" alt="第29节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="29" data-p="10" aria-label="第29节 第10页"><img src="assets/pages/s29p10.webp" alt="第29节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="29" data-p="11" aria-label="第29节 第11页"><img src="assets/pages/s29p11.webp" alt="第29节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="29" data-p="12" aria-label="第29节 第12页"><img src="assets/pages/s29p12.webp" alt="第29节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="29" data-p="13" aria-label="第29节 第13页"><img src="assets/pages/s29p13.webp" alt="第29节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="29" data-p="14" aria-label="第29节 第14页"><img src="assets/pages/s29p14.webp" alt="第29节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="29" data-p="15" aria-label="第29节 第15页"><img src="assets/pages/s29p15.webp" alt="第29节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="29" data-p="16" aria-label="第29节 第16页"><img src="assets/pages/s29p16.webp" alt="第29节 第16页" loading="lazy"><i>16</i></button>
+        <button class="cwpg" data-s="29" data-p="17" aria-label="第29节 第17页"><img src="assets/pages/s29p17.webp" alt="第29节 第17页" loading="lazy"><i>17</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="30" data-n="18" data-name="泵、风机与管网的连接">
+      <summary><img class="cwthumb" src="assets/pages/s30p01.webp" alt="" loading="lazy"><span class="cwnum">30</span><span class="cwttl">泵、风机与管网的连接</span><span class="cwpgs">18 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="30" data-p="1" aria-label="第30节 第1页"><img src="assets/pages/s30p01.webp" alt="第30节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="30" data-p="2" aria-label="第30节 第2页"><img src="assets/pages/s30p02.webp" alt="第30节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="30" data-p="3" aria-label="第30节 第3页"><img src="assets/pages/s30p03.webp" alt="第30节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="30" data-p="4" aria-label="第30节 第4页"><img src="assets/pages/s30p04.webp" alt="第30节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="30" data-p="5" aria-label="第30节 第5页"><img src="assets/pages/s30p05.webp" alt="第30节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="30" data-p="6" aria-label="第30节 第6页"><img src="assets/pages/s30p06.webp" alt="第30节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="30" data-p="7" aria-label="第30节 第7页"><img src="assets/pages/s30p07.webp" alt="第30节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="30" data-p="8" aria-label="第30节 第8页"><img src="assets/pages/s30p08.webp" alt="第30节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="30" data-p="9" aria-label="第30节 第9页"><img src="assets/pages/s30p09.webp" alt="第30节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="30" data-p="10" aria-label="第30节 第10页"><img src="assets/pages/s30p10.webp" alt="第30节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="30" data-p="11" aria-label="第30节 第11页"><img src="assets/pages/s30p11.webp" alt="第30节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="30" data-p="12" aria-label="第30节 第12页"><img src="assets/pages/s30p12.webp" alt="第30节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="30" data-p="13" aria-label="第30节 第13页"><img src="assets/pages/s30p13.webp" alt="第30节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="30" data-p="14" aria-label="第30节 第14页"><img src="assets/pages/s30p14.webp" alt="第30节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="30" data-p="15" aria-label="第30节 第15页"><img src="assets/pages/s30p15.webp" alt="第30节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="30" data-p="16" aria-label="第30节 第16页"><img src="assets/pages/s30p16.webp" alt="第30节 第16页" loading="lazy"><i>16</i></button>
+        <button class="cwpg" data-s="30" data-p="17" aria-label="第30节 第17页"><img src="assets/pages/s30p17.webp" alt="第30节 第17页" loading="lazy"><i>17</i></button>
+        <button class="cwpg" data-s="30" data-p="18" aria-label="第30节 第18页"><img src="assets/pages/s30p18.webp" alt="第30节 第18页" loading="lazy"><i>18</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="31" data-n="26" data-name="调节阀的节流原理与流量特性">
+      <summary><img class="cwthumb" src="assets/pages/s31p01.webp" alt="" loading="lazy"><span class="cwnum">31</span><span class="cwttl">调节阀的节流原理与流量特性</span><span class="cwpgs">26 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="31" data-p="1" aria-label="第31节 第1页"><img src="assets/pages/s31p01.webp" alt="第31节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="31" data-p="2" aria-label="第31节 第2页"><img src="assets/pages/s31p02.webp" alt="第31节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="31" data-p="3" aria-label="第31节 第3页"><img src="assets/pages/s31p03.webp" alt="第31节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="31" data-p="4" aria-label="第31节 第4页"><img src="assets/pages/s31p04.webp" alt="第31节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="31" data-p="5" aria-label="第31节 第5页"><img src="assets/pages/s31p05.webp" alt="第31节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="31" data-p="6" aria-label="第31节 第6页"><img src="assets/pages/s31p06.webp" alt="第31节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="31" data-p="7" aria-label="第31节 第7页"><img src="assets/pages/s31p07.webp" alt="第31节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="31" data-p="8" aria-label="第31节 第8页"><img src="assets/pages/s31p08.webp" alt="第31节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="31" data-p="9" aria-label="第31节 第9页"><img src="assets/pages/s31p09.webp" alt="第31节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="31" data-p="10" aria-label="第31节 第10页"><img src="assets/pages/s31p10.webp" alt="第31节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="31" data-p="11" aria-label="第31节 第11页"><img src="assets/pages/s31p11.webp" alt="第31节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="31" data-p="12" aria-label="第31节 第12页"><img src="assets/pages/s31p12.webp" alt="第31节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="31" data-p="13" aria-label="第31节 第13页"><img src="assets/pages/s31p13.webp" alt="第31节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="31" data-p="14" aria-label="第31节 第14页"><img src="assets/pages/s31p14.webp" alt="第31节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="31" data-p="15" aria-label="第31节 第15页"><img src="assets/pages/s31p15.webp" alt="第31节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="31" data-p="16" aria-label="第31节 第16页"><img src="assets/pages/s31p16.webp" alt="第31节 第16页" loading="lazy"><i>16</i></button>
+        <button class="cwpg" data-s="31" data-p="17" aria-label="第31节 第17页"><img src="assets/pages/s31p17.webp" alt="第31节 第17页" loading="lazy"><i>17</i></button>
+        <button class="cwpg" data-s="31" data-p="18" aria-label="第31节 第18页"><img src="assets/pages/s31p18.webp" alt="第31节 第18页" loading="lazy"><i>18</i></button>
+        <button class="cwpg" data-s="31" data-p="19" aria-label="第31节 第19页"><img src="assets/pages/s31p19.webp" alt="第31节 第19页" loading="lazy"><i>19</i></button>
+        <button class="cwpg" data-s="31" data-p="20" aria-label="第31节 第20页"><img src="assets/pages/s31p20.webp" alt="第31节 第20页" loading="lazy"><i>20</i></button>
+        <button class="cwpg" data-s="31" data-p="21" aria-label="第31节 第21页"><img src="assets/pages/s31p21.webp" alt="第31节 第21页" loading="lazy"><i>21</i></button>
+        <button class="cwpg" data-s="31" data-p="22" aria-label="第31节 第22页"><img src="assets/pages/s31p22.webp" alt="第31节 第22页" loading="lazy"><i>22</i></button>
+        <button class="cwpg" data-s="31" data-p="23" aria-label="第31节 第23页"><img src="assets/pages/s31p23.webp" alt="第31节 第23页" loading="lazy"><i>23</i></button>
+        <button class="cwpg" data-s="31" data-p="24" aria-label="第31节 第24页"><img src="assets/pages/s31p24.webp" alt="第31节 第24页" loading="lazy"><i>24</i></button>
+        <button class="cwpg" data-s="31" data-p="25" aria-label="第31节 第25页"><img src="assets/pages/s31p25.webp" alt="第31节 第25页" loading="lazy"><i>25</i></button>
+        <button class="cwpg" data-s="31" data-p="26" aria-label="第31节 第26页"><img src="assets/pages/s31p26.webp" alt="第31节 第26页" loading="lazy"><i>26</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="32" data-n="11" data-name="调节阀的匹配">
+      <summary><img class="cwthumb" src="assets/pages/s32p01.webp" alt="" loading="lazy"><span class="cwnum">32</span><span class="cwttl">调节阀的匹配</span><span class="cwpgs">11 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="32" data-p="1" aria-label="第32节 第1页"><img src="assets/pages/s32p01.webp" alt="第32节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="32" data-p="2" aria-label="第32节 第2页"><img src="assets/pages/s32p02.webp" alt="第32节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="32" data-p="3" aria-label="第32节 第3页"><img src="assets/pages/s32p03.webp" alt="第32节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="32" data-p="4" aria-label="第32节 第4页"><img src="assets/pages/s32p04.webp" alt="第32节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="32" data-p="5" aria-label="第32节 第5页"><img src="assets/pages/s32p05.webp" alt="第32节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="32" data-p="6" aria-label="第32节 第6页"><img src="assets/pages/s32p06.webp" alt="第32节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="32" data-p="7" aria-label="第32节 第7页"><img src="assets/pages/s32p07.webp" alt="第32节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="32" data-p="8" aria-label="第32节 第8页"><img src="assets/pages/s32p08.webp" alt="第32节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="32" data-p="9" aria-label="第32节 第9页"><img src="assets/pages/s32p09.webp" alt="第32节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="32" data-p="10" aria-label="第32节 第10页"><img src="assets/pages/s32p10.webp" alt="第32节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="32" data-p="11" aria-label="第32节 第11页"><img src="assets/pages/s32p11.webp" alt="第32节 第11页" loading="lazy"><i>11</i></button>
+      </div>
+    </details>
+  </div>
+  <div class="cwch" data-ch="枝状管网水力工况分析与调节">
+    <div class="cwch-h"><b>枝状管网水力工况分析与调节</b><span>6 节 · 83 页</span></div>
+    <details class="cwsec" data-s="33" data-n="23" data-name="管网系统压力分布图">
+      <summary><img class="cwthumb" src="assets/pages/s33p01.webp" alt="" loading="lazy"><span class="cwnum">33</span><span class="cwttl">管网系统压力分布图</span><span class="cwpgs">23 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="33" data-p="1" aria-label="第33节 第1页"><img src="assets/pages/s33p01.webp" alt="第33节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="33" data-p="2" aria-label="第33节 第2页"><img src="assets/pages/s33p02.webp" alt="第33节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="33" data-p="3" aria-label="第33节 第3页"><img src="assets/pages/s33p03.webp" alt="第33节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="33" data-p="4" aria-label="第33节 第4页"><img src="assets/pages/s33p04.webp" alt="第33节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="33" data-p="5" aria-label="第33节 第5页"><img src="assets/pages/s33p05.webp" alt="第33节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="33" data-p="6" aria-label="第33节 第6页"><img src="assets/pages/s33p06.webp" alt="第33节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="33" data-p="7" aria-label="第33节 第7页"><img src="assets/pages/s33p07.webp" alt="第33节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="33" data-p="8" aria-label="第33节 第8页"><img src="assets/pages/s33p08.webp" alt="第33节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="33" data-p="9" aria-label="第33节 第9页"><img src="assets/pages/s33p09.webp" alt="第33节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="33" data-p="10" aria-label="第33节 第10页"><img src="assets/pages/s33p10.webp" alt="第33节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="33" data-p="11" aria-label="第33节 第11页"><img src="assets/pages/s33p11.webp" alt="第33节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="33" data-p="12" aria-label="第33节 第12页"><img src="assets/pages/s33p12.webp" alt="第33节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="33" data-p="13" aria-label="第33节 第13页"><img src="assets/pages/s33p13.webp" alt="第33节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="33" data-p="14" aria-label="第33节 第14页"><img src="assets/pages/s33p14.webp" alt="第33节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="33" data-p="15" aria-label="第33节 第15页"><img src="assets/pages/s33p15.webp" alt="第33节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="33" data-p="16" aria-label="第33节 第16页"><img src="assets/pages/s33p16.webp" alt="第33节 第16页" loading="lazy"><i>16</i></button>
+        <button class="cwpg" data-s="33" data-p="17" aria-label="第33节 第17页"><img src="assets/pages/s33p17.webp" alt="第33节 第17页" loading="lazy"><i>17</i></button>
+        <button class="cwpg" data-s="33" data-p="18" aria-label="第33节 第18页"><img src="assets/pages/s33p18.webp" alt="第33节 第18页" loading="lazy"><i>18</i></button>
+        <button class="cwpg" data-s="33" data-p="19" aria-label="第33节 第19页"><img src="assets/pages/s33p19.webp" alt="第33节 第19页" loading="lazy"><i>19</i></button>
+        <button class="cwpg" data-s="33" data-p="20" aria-label="第33节 第20页"><img src="assets/pages/s33p20.webp" alt="第33节 第20页" loading="lazy"><i>20</i></button>
+        <button class="cwpg" data-s="33" data-p="21" aria-label="第33节 第21页"><img src="assets/pages/s33p21.webp" alt="第33节 第21页" loading="lazy"><i>21</i></button>
+        <button class="cwpg" data-s="33" data-p="22" aria-label="第33节 第22页"><img src="assets/pages/s33p22.webp" alt="第33节 第22页" loading="lazy"><i>22</i></button>
+        <button class="cwpg" data-s="33" data-p="23" aria-label="第33节 第23页"><img src="assets/pages/s33p23.webp" alt="第33节 第23页" loading="lazy"><i>23</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="34" data-n="18" data-name="流量分配规律">
+      <summary><img class="cwthumb" src="assets/pages/s34p01.webp" alt="" loading="lazy"><span class="cwnum">34</span><span class="cwttl">流量分配规律</span><span class="cwpgs">18 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="34" data-p="1" aria-label="第34节 第1页"><img src="assets/pages/s34p01.webp" alt="第34节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="34" data-p="2" aria-label="第34节 第2页"><img src="assets/pages/s34p02.webp" alt="第34节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="34" data-p="3" aria-label="第34节 第3页"><img src="assets/pages/s34p03.webp" alt="第34节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="34" data-p="4" aria-label="第34节 第4页"><img src="assets/pages/s34p04.webp" alt="第34节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="34" data-p="5" aria-label="第34节 第5页"><img src="assets/pages/s34p05.webp" alt="第34节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="34" data-p="6" aria-label="第34节 第6页"><img src="assets/pages/s34p06.webp" alt="第34节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="34" data-p="7" aria-label="第34节 第7页"><img src="assets/pages/s34p07.webp" alt="第34节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="34" data-p="8" aria-label="第34节 第8页"><img src="assets/pages/s34p08.webp" alt="第34节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="34" data-p="9" aria-label="第34节 第9页"><img src="assets/pages/s34p09.webp" alt="第34节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="34" data-p="10" aria-label="第34节 第10页"><img src="assets/pages/s34p10.webp" alt="第34节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="34" data-p="11" aria-label="第34节 第11页"><img src="assets/pages/s34p11.webp" alt="第34节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="34" data-p="12" aria-label="第34节 第12页"><img src="assets/pages/s34p12.webp" alt="第34节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="34" data-p="13" aria-label="第34节 第13页"><img src="assets/pages/s34p13.webp" alt="第34节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="34" data-p="14" aria-label="第34节 第14页"><img src="assets/pages/s34p14.webp" alt="第34节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="34" data-p="15" aria-label="第34节 第15页"><img src="assets/pages/s34p15.webp" alt="第34节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="34" data-p="16" aria-label="第34节 第16页"><img src="assets/pages/s34p16.webp" alt="第34节 第16页" loading="lazy"><i>16</i></button>
+        <button class="cwpg" data-s="34" data-p="17" aria-label="第34节 第17页"><img src="assets/pages/s34p17.webp" alt="第34节 第17页" loading="lazy"><i>17</i></button>
+        <button class="cwpg" data-s="34" data-p="18" aria-label="第34节 第18页"><img src="assets/pages/s34p18.webp" alt="第34节 第18页" loading="lazy"><i>18</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="35" data-n="8" data-name="管网系统水力工况调适与水力稳定性">
+      <summary><img class="cwthumb" src="assets/pages/s35p01.webp" alt="" loading="lazy"><span class="cwnum">35</span><span class="cwttl">管网系统水力工况调适与水力稳定性</span><span class="cwpgs">8 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="35" data-p="1" aria-label="第35节 第1页"><img src="assets/pages/s35p01.webp" alt="第35节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="35" data-p="2" aria-label="第35节 第2页"><img src="assets/pages/s35p02.webp" alt="第35节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="35" data-p="3" aria-label="第35节 第3页"><img src="assets/pages/s35p03.webp" alt="第35节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="35" data-p="4" aria-label="第35节 第4页"><img src="assets/pages/s35p04.webp" alt="第35节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="35" data-p="5" aria-label="第35节 第5页"><img src="assets/pages/s35p05.webp" alt="第35节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="35" data-p="6" aria-label="第35节 第6页"><img src="assets/pages/s35p06.webp" alt="第35节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="35" data-p="7" aria-label="第35节 第7页"><img src="assets/pages/s35p07.webp" alt="第35节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="35" data-p="8" aria-label="第35节 第8页"><img src="assets/pages/s35p08.webp" alt="第35节 第8页" loading="lazy"><i>8</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="36" data-n="10" data-name="枝状管网的调节阀调节">
+      <summary><img class="cwthumb" src="assets/pages/s36p01.webp" alt="" loading="lazy"><span class="cwnum">36</span><span class="cwttl">枝状管网的调节阀调节</span><span class="cwpgs">10 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="36" data-p="1" aria-label="第36节 第1页"><img src="assets/pages/s36p01.webp" alt="第36节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="36" data-p="2" aria-label="第36节 第2页"><img src="assets/pages/s36p02.webp" alt="第36节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="36" data-p="3" aria-label="第36节 第3页"><img src="assets/pages/s36p03.webp" alt="第36节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="36" data-p="4" aria-label="第36节 第4页"><img src="assets/pages/s36p04.webp" alt="第36节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="36" data-p="5" aria-label="第36节 第5页"><img src="assets/pages/s36p05.webp" alt="第36节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="36" data-p="6" aria-label="第36节 第6页"><img src="assets/pages/s36p06.webp" alt="第36节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="36" data-p="7" aria-label="第36节 第7页"><img src="assets/pages/s36p07.webp" alt="第36节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="36" data-p="8" aria-label="第36节 第8页"><img src="assets/pages/s36p08.webp" alt="第36节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="36" data-p="9" aria-label="第36节 第9页"><img src="assets/pages/s36p09.webp" alt="第36节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="36" data-p="10" aria-label="第36节 第10页"><img src="assets/pages/s36p10.webp" alt="第36节 第10页" loading="lazy"><i>10</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="37" data-n="20" data-name="枝状管网的动力调节">
+      <summary><img class="cwthumb" src="assets/pages/s37p01.webp" alt="" loading="lazy"><span class="cwnum">37</span><span class="cwttl">枝状管网的动力调节</span><span class="cwpgs">20 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="37" data-p="1" aria-label="第37节 第1页"><img src="assets/pages/s37p01.webp" alt="第37节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="37" data-p="2" aria-label="第37节 第2页"><img src="assets/pages/s37p02.webp" alt="第37节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="37" data-p="3" aria-label="第37节 第3页"><img src="assets/pages/s37p03.webp" alt="第37节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="37" data-p="4" aria-label="第37节 第4页"><img src="assets/pages/s37p04.webp" alt="第37节 第4页" loading="lazy"><i>4</i></button>
+        <button class="cwpg" data-s="37" data-p="5" aria-label="第37节 第5页"><img src="assets/pages/s37p05.webp" alt="第37节 第5页" loading="lazy"><i>5</i></button>
+        <button class="cwpg" data-s="37" data-p="6" aria-label="第37节 第6页"><img src="assets/pages/s37p06.webp" alt="第37节 第6页" loading="lazy"><i>6</i></button>
+        <button class="cwpg" data-s="37" data-p="7" aria-label="第37节 第7页"><img src="assets/pages/s37p07.webp" alt="第37节 第7页" loading="lazy"><i>7</i></button>
+        <button class="cwpg" data-s="37" data-p="8" aria-label="第37节 第8页"><img src="assets/pages/s37p08.webp" alt="第37节 第8页" loading="lazy"><i>8</i></button>
+        <button class="cwpg" data-s="37" data-p="9" aria-label="第37节 第9页"><img src="assets/pages/s37p09.webp" alt="第37节 第9页" loading="lazy"><i>9</i></button>
+        <button class="cwpg" data-s="37" data-p="10" aria-label="第37节 第10页"><img src="assets/pages/s37p10.webp" alt="第37节 第10页" loading="lazy"><i>10</i></button>
+        <button class="cwpg" data-s="37" data-p="11" aria-label="第37节 第11页"><img src="assets/pages/s37p11.webp" alt="第37节 第11页" loading="lazy"><i>11</i></button>
+        <button class="cwpg" data-s="37" data-p="12" aria-label="第37节 第12页"><img src="assets/pages/s37p12.webp" alt="第37节 第12页" loading="lazy"><i>12</i></button>
+        <button class="cwpg" data-s="37" data-p="13" aria-label="第37节 第13页"><img src="assets/pages/s37p13.webp" alt="第37节 第13页" loading="lazy"><i>13</i></button>
+        <button class="cwpg" data-s="37" data-p="14" aria-label="第37节 第14页"><img src="assets/pages/s37p14.webp" alt="第37节 第14页" loading="lazy"><i>14</i></button>
+        <button class="cwpg" data-s="37" data-p="15" aria-label="第37节 第15页"><img src="assets/pages/s37p15.webp" alt="第37节 第15页" loading="lazy"><i>15</i></button>
+        <button class="cwpg" data-s="37" data-p="16" aria-label="第37节 第16页"><img src="assets/pages/s37p16.webp" alt="第37节 第16页" loading="lazy"><i>16</i></button>
+        <button class="cwpg" data-s="37" data-p="17" aria-label="第37节 第17页"><img src="assets/pages/s37p17.webp" alt="第37节 第17页" loading="lazy"><i>17</i></button>
+        <button class="cwpg" data-s="37" data-p="18" aria-label="第37节 第18页"><img src="assets/pages/s37p18.webp" alt="第37节 第18页" loading="lazy"><i>18</i></button>
+        <button class="cwpg" data-s="37" data-p="19" aria-label="第37节 第19页"><img src="assets/pages/s37p19.webp" alt="第37节 第19页" loading="lazy"><i>19</i></button>
+        <button class="cwpg" data-s="37" data-p="20" aria-label="第37节 第20页"><img src="assets/pages/s37p20.webp" alt="第37节 第20页" loading="lazy"><i>20</i></button>
+      </div>
+    </details>
+    <details class="cwsec" data-s="38" data-n="4" data-name="调节案例项目简介">
+      <summary><img class="cwthumb" src="assets/pages/s38p01.webp" alt="" loading="lazy"><span class="cwnum">38</span><span class="cwttl">调节案例项目简介</span><span class="cwpgs">4 页</span></summary>
+      <div class="cwgrid">
+        <button class="cwpg" data-s="38" data-p="1" aria-label="第38节 第1页"><img src="assets/pages/s38p01.webp" alt="第38节 第1页" loading="lazy"><i>1</i></button>
+        <button class="cwpg" data-s="38" data-p="2" aria-label="第38节 第2页"><img src="assets/pages/s38p02.webp" alt="第38节 第2页" loading="lazy"><i>2</i></button>
+        <button class="cwpg" data-s="38" data-p="3" aria-label="第38节 第3页"><img src="assets/pages/s38p03.webp" alt="第38节 第3页" loading="lazy"><i>3</i></button>
+        <button class="cwpg" data-s="38" data-p="4" aria-label="第38节 第4页"><img src="assets/pages/s38p04.webp" alt="第38节 第4页" loading="lazy"><i>4</i></button>
+      </div>
+    </details>
+  </div>
+  </div>
+  <div class="cw-empty" id="cw-empty">没有匹配的节，换个词试试。</div>
+</section>
+
+<!-- 全屏阅读器 -->
+<div class="rd" id="rd" aria-hidden="true">
+  <div class="rd-hd">
+    <button class="rd-btn" id="rd-close" aria-label="关闭">✕</button>
+    <div class="t"><b id="rd-name">—</b><span id="rd-sub">—</span></div>
+    <button class="rd-btn" id="rd-list" aria-label="回到列表">▤</button>
+  </div>
+  <div class="rd-body" id="rd-body"><img id="rd-img" src="assets/pages/s01p01.webp" alt="课件页"></div>
+  <div class="rd-ft">
+    <button class="rd-btn" id="rd-prev" aria-label="上一页">‹</button>
+    <input type="range" id="rd-range" min="1" max="1" value="1" aria-label="页码">
+    <button class="rd-btn" id="rd-next" aria-label="下一页">›</button>
+    <span class="rd-pg" id="rd-pg">1 / 1</span>
+  </div>
+</div>
+
 </main>
 
 <nav class="tabbar">
@@ -741,6 +1626,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
     <button class="tb" data-p="lab"><span class="ic">∿</span>曲线</button>
     <button class="tb" data-p="press"><span class="ic">⌁</span>水压图</button>
     <button class="tb" data-p="quiz"><span class="ic">✓</span>自测</button>
+    <button class="tb" data-p="slides"><span class="ic">▤</span>课件</button>
   </div>
 </nav>
 
@@ -770,6 +1656,7 @@ function toast(t){
 /* ---------------- 切换 ---------------- */
 function go(p){
   $$(".page").forEach(function(el){ el.classList.toggle("on", el.id === "p-"+p); });
+  if(location.hash !== "#"+p){ try{ history.replaceState(null,"","#"+p); }catch(e){ location.hash = p; } }
   $$(".tb").forEach(function(b){ b.classList.toggle("on", b.dataset.p === p); });
   window.scrollTo({top:0,behavior:"instant"});
   if(p==="lab") drawLab();
@@ -825,6 +1712,7 @@ document.addEventListener("click", function(e){
 });
 function jump(g){
   if(g==="press"){ go("press"); return; }
+  if(g.indexOf("cw")===0){ cwJump(g.slice(2)); return; }
   if(g==="lab"){ go("lab"); return; }
   if(g==="q1"||g==="q3"||g==="qz1"){ go("quiz"); setTimeout(function(){
       var el = $("#"+g); if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
@@ -1255,6 +2143,98 @@ $("#btn-sixty").addEventListener("click", function(){
    '</div>';
 });
 
+
+/* ---------------- 课件库 ---------------- */
+var rdS = 0, rdP = 1, rdN = 1;
+var SECS = $$(".cwsec");
+var SECS_MAP = {};
+SECS.forEach(function(el, i){ SECS_MAP[el.dataset.s] = {el: el, i: i, n: +el.dataset.n, name: el.dataset.name}; });
+
+function cwImg(s, p){ return $('.cwpg[data-s="'+s+'"][data-p="'+p+'"] img'); }
+
+function rdShow(s, p){
+  var info = SECS_MAP[s]; if(!info) return;
+  if(p < 1){ var prev = SECS[info.i-1]; if(!prev) { p = 1; } else { s = prev.dataset.s; info = SECS_MAP[s]; p = info.n; } }
+  if(p > info.n){ var nx = SECS[info.i+1]; if(!nx) { p = info.n; } else { s = nx.dataset.s; info = SECS_MAP[s]; p = 1; } }
+  var im = cwImg(s, p); if(!im) return;
+  rdS = s; rdP = p; rdN = info.n;
+  var big = $("#rd-img");
+  big.src = im.getAttribute("src");
+  big.alt = "第"+s+"节 第"+p+"页";
+  $("#rd-name").textContent = s + "　" + info.name;
+  $("#rd-sub").textContent = "第 " + p + " / " + rdN + " 页";
+  $("#rd-pg").textContent = p + " / " + rdN;
+  var r = $("#rd-range"); r.max = rdN; r.value = p;
+  $("#rd-prev").style.opacity = (p===1 && !SECS[info.i-1]) ? .35 : 1;
+  $("#rd-next").style.opacity = (p===info.n && !SECS[info.i+1]) ? .35 : 1;
+}
+
+function rdOpen(s, p){
+  rdShow(s, p);
+  $("#rd").classList.add("on");
+  $("#rd").setAttribute("aria-hidden","false");
+  document.body.style.overflow = "hidden";
+}
+function rdClose(){
+  $("#rd").classList.remove("on");
+  $("#rd").setAttribute("aria-hidden","true");
+  document.body.style.overflow = "";
+}
+
+document.addEventListener("click", function(e){
+  var pg = e.target.closest(".cwpg");
+  if(pg){ rdOpen(pg.dataset.s, +pg.dataset.p); return; }
+});
+$("#rd-close").addEventListener("click", rdClose);
+$("#rd-list").addEventListener("click", function(){ rdClose(); });
+$("#rd-prev").addEventListener("click", function(){ rdShow(rdS, rdP-1); });
+$("#rd-next").addEventListener("click", function(){ rdShow(rdS, rdP+1); });
+$("#rd-range").addEventListener("input", function(){ rdShow(rdS, +this.value); });
+
+document.addEventListener("keydown", function(e){
+  if(!$("#rd").classList.contains("on")) return;
+  if(e.key === "Escape"){ rdClose(); }
+  else if(e.key === "ArrowLeft"){ rdShow(rdS, rdP-1); e.preventDefault(); }
+  else if(e.key === "ArrowRight"){ rdShow(rdS, rdP+1); e.preventDefault(); }
+});
+
+var tX = 0, tY = 0;
+$("#rd-body").addEventListener("touchstart", function(e){
+  tX = e.changedTouches[0].clientX; tY = e.changedTouches[0].clientY;
+}, {passive:true});
+$("#rd-body").addEventListener("touchend", function(e){
+  var dx = e.changedTouches[0].clientX - tX, dy = e.changedTouches[0].clientY - tY;
+  if(Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy)*1.4){ rdShow(rdS, rdP + (dx < 0 ? 1 : -1)); }
+}, {passive:true});
+
+/* 搜索 */
+var cwq = $("#cw-q");
+if(cwq){
+  cwq.addEventListener("input", function(){
+    var q = this.value.trim().toLowerCase();
+    var hit = 0;
+    SECS.forEach(function(el){
+      var ok = !q || (el.dataset.name + el.dataset.s).toLowerCase().indexOf(q) > -1;
+      el.style.display = ok ? "" : "none";
+      if(ok) hit++;
+    });
+    $$(".cwch").forEach(function(ch){
+      var any = $$(".cwsec", ch).some(function(el){ return el.style.display !== "none"; });
+      ch.style.display = any ? "" : "none";
+    });
+    $("#cw-empty").style.display = hit ? "none" : "block";
+  });
+}
+
+/* 跳到指定节（供导图使用） */
+function cwJump(s){
+  go("slides");
+  var info = SECS_MAP[s]; if(!info) return;
+  cwq.value = ""; cwq.dispatchEvent(new Event("input"));
+  info.el.open = true;
+  setTimeout(function(){ info.el.scrollIntoView({behavior:"smooth", block:"start"}); }, 140);
+}
+
 /* ---------------- 启动 ---------------- */
 load();
 renderCk();
@@ -1273,6 +2253,9 @@ window.addEventListener("resize", function(){
 });
 // 首次进入时把两个画布准备好（供切页瞬时显示）
 setTimeout(function(){ drawLab(); drawPress(); }, 60);
+// 深链：#slides / #map / #formula ...
+var h0 = (location.hash||"").replace("#","");
+if(h0 && document.getElementById("p-"+h0)) go(h0);
 
 })();
 </script>
