@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.4.7
+// @version      5.4.8
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // 试跑期关闭自动更新，避免被静默升级到未审版本；稳定后再解开
@@ -1438,6 +1438,30 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     return lastN;
   }
 
+  /* 切节后页面是「先空白、再慢慢出图」。waitImagesStable 只判「数量稳不稳」，
+     而 0 张本身也是稳定的 —— 稳定在 0 会立刻返回，等于根本没等。
+     这里先死等「图真的出现」，再把稳定性交给 waitImagesStable。 */
+  async function waitImagesAppear(maxMs, need) {
+    need = need || 1;
+    var t0 = Date.now(), saw = 0;
+    while (Date.now() - t0 < maxMs) {
+      var n = 0;
+      try {
+        var docs = deepDocs();
+        for (var k = 0; k < docs.length; k++) {
+          var imgs = docs[k].querySelectorAll('img');
+          for (var i = 0; i < imgs.length; i++) {
+            if ((imgs[i].naturalWidth || 0) >= 400) n++;
+          }
+        }
+      } catch (e) {}
+      if (n > saw) saw = n;
+      if (n >= need) return n;
+      await sleep(500);
+    }
+    return saw;
+  }
+
   /* 扫描 + 下载全部页图，返回 [{path, blob}] */
   async function collectFiles() {
     /* 先滚动把懒加载逼出来，再等数量稳定，最后才采集 */
@@ -1446,9 +1470,16 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       say('只看到 ' + pre.length + ' 张，先滚动触发加载…');
       await primeScroll();
     }
+    /* 0 张时不能立刻判死：文档预览器是异步渲染的，
+       自动跑刚切过来时页面往往还是一片空白，手动点的时候人已经等过了 */
+    if (!deepImages(400).length) {
+      var waitN = await waitImagesAppear(20000, 1);
+      if (waitN) say('图已出现（' + waitN + ' 张），继续等稳定…');
+      else say('已等 20 秒，页面上仍然没有可用的图');
+    }
     await waitImagesStable(9000);
     var list = deepImages(400);
-    if (!list.length) throw new Error('没找到可用大图，等几秒再点一次');
+    if (!list.length) throw new Error('没找到可用大图（已额外等 20 秒）');
 
     var g = {}, dirs = [];
     for (var i = 0; i < list.length; i++) {
@@ -1969,8 +2000,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     try { kidsNow = currentKids(); } catch (e0) {}
     /* 只在本节第一次尝试时允许「已在这节」豁免；重试时必须走图校验，
        否则上一轮切过去但图没变的情况会被重试路径放过 */
-    var alreadyHere = st.tries === 1 && kidsNow.length && kidsNow.indexOf(String(cur.kid)) >= 0;
-    var moved = true, how = alreadyHere ? '已在当前节' : '无';
+    /* 三种「人已经在目标节」要区别对待，混为一谈就会出错：
+       · 第一次进来就停在这节：直接采，切同一节图不会变
+       · 上一轮是「采集报错」重试：图其实已经换好了，再硬切一次反而会被判成图没换
+       · 上一轮是「图没换」：必须硬切，否则会把上一节的图存成这一节 */
+    var atTarget = !!(kidsNow.length && kidsNow.indexOf(String(cur.kid)) >= 0);
+    var alreadyHere = atTarget && (st.tries === 1 || !!st.retryNoSwitch);
+    var moved = true, how = alreadyHere ? (st.tries === 1 ? '已在当前节' : '已在本节（采集重试）') : '无';
     if (!alreadyHere) {
       var sigBefore = await stableSig(3000);   /* 基线稳住再切，别取到半张 */
       how = switchTo(cur.kid);
@@ -1995,6 +2031,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       var ftype = String(how || '').indexOf('图未更新') >= 0 ? 'img_stale' : 'switch_timeout';
       st.failed.push({ kid: cur.kid, name: cur.name, type: ftype, err: String(how || '') });
       st.tries = 0;
+      st.retryNoSwitch = false;
       st.idx++;
       setBatchState(st);
       say('[' + st.idx + '/' + st.total + '] 连续两次切不过去，记为失败并跳过');
@@ -2019,6 +2056,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       }
       st.ok = (st.ok || 0) + 1;
       st.tries = 0;
+      st.retryNoSwitch = false;
       st.idx++;
       setBatchState(st);
       markBusy(false);
@@ -2031,6 +2069,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       markBusy(false);
       if (st.tries < 2) {
         say('[' + (st.idx + 1) + '/' + st.total + '] 抓取失败：' + ((e && e.message) || e) + '\n重试一次…');
+        st.retryNoSwitch = true;   /* 图已就位，重试直接重采，别再硬切一次 */
         setBatchState(st);
         await sleep(2500);
         return batchStep();
@@ -2039,6 +2078,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       st.failed = st.failed || [];
       st.failed.push({ kid: cur.kid, name: cur.name, type: 'collect_error', err: String((e && e.message) || e) });
       st.tries = 0;
+      st.retryNoSwitch = false;
       st.idx++;
       setBatchState(st);
       say('[' + st.idx + '/' + st.total + '] 两次都失败，记失败并跳过');
