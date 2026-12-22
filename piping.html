@@ -298,7 +298,7 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
 
 /* ---------- 答题库 ---------- */
 .segrow{display:flex;gap:7px;margin-top:11px}
-.segrow .seg{flex:1}
+.segrow .seg{flex:1;font-size:11.5px;padding-left:2px;padding-right:2px}
 .bighd{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .bign{font-family:"Songti SC",serif;font-size:17px;font-weight:700;color:var(--green);line-height:1}
 .bighd b{font-size:14.5px;font-weight:600}
@@ -367,9 +367,9 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
       <div class="typerow"><b>多选</b><span class="star">★★☆</span></div>
       <p class="note">先看每个题型的分值分布，再决定在细节上投多少时间。易混点：并联 1/√S、比转数不是相似的充分条件、喘振的易发机型。</p>
       <div class="typerow"><b>两道大题 · 30 分</b><span class="star">★★★</span></div>
-      <p class="note">综合性计算，一道题里连着好几问：串并联简化 → 流量分配 → 工作点 → 调节后怎么变。第 34 节的例题就是模子。</p>
+      <p class="note">综合性计算，一道题里问好几问、后一问接着前一问的结果走（算阻抗 → 求流量 → 换工况 → 判断失调）。它不是单独一道计算题，是几块模板串起来用——答题页那 7 类就是积木。</p>
       <div class="typerow"><b>拓展题 · 20 分</b><span class="star">★★★</span></div>
-      <p class="note">不要求算准，要求逻辑链完整：认对象 → 列关系 → 定趋势 → 给工程结论。第七章是综合章节，这类题多半从这里出。</p>
+      <p class="note">主观题，老师有意给分。不考算，考答得全不全：定性表态 → 机理分析 → 定量支撑 → 措施与代价。四步答满基本就稳，答题页给了 5 个方向和骨架。</p>
       <div class="typerow"><b>水压图 + 画图</b><span class="star">★★★</span></div>
       <p class="note">必拿分：静水压线、动水压线、定压点（泵吸入端）、最不利环路、四类风险边界。</p>
     <div class="card">
@@ -454,14 +454,16 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
   <div class="card tint">
     <div class="eyebrow">ANSWER · 答题库</div>
     <h2 class="lead" style="font-size:19px">简答靠模板，大题靠路径</h2>
-    <p class="muted">简答 7 道、判断 5 道、两道大题 30 分、拓展题 20 分。下面所有答案都从课件里摘出来，没有一条是我自己编的补充。</p>
+    <p class="muted">三块分开准备：<b>大题</b>= 一道题问好几问的综合性计算（30 分）；<b>拓展题</b>= 老师给的主观送分题（20 分）；<b>简答</b>= 7 道模板题。答案全部从课件里摘的。</p>
     <div class="segrow">
-      <button class="seg on" data-say="big">大题模板 · 7 类</button>
-      <button class="seg" data-say="qa">简答题库 · 25 题</button>
+      <button class="seg on" data-say="big">大题 30 分</button>
+      <button class="seg" data-say="ext">拓展 20 分</button>
+      <button class="seg" data-say="qa">简答 25 题</button>
     </div>
   </div>
 
   <div id="say-big"></div>
+  <div id="say-ext" style="display:none"></div>
   <div id="say-qa" style="display:none"></div>
 </section>
 
@@ -1190,6 +1192,61 @@ var BIG=[
  trap:"流速当量直径配流速、流量当量直径配流量，不能混用。非标准状态必须做密度和温度修正。"}
 ];
 
+/* ================= 拓展题 · 20 分 ================= */
+var EXTFRAME=[
+ "定性表态：第一句就给结论。合理 / 不合理、更优 / 有缺陷、能 / 不能。老师阅卷先找这句话，别铺垫。",
+ "机理分析：回到课件原理。水力失调、阀权度、特性曲线、重力作用压力、相似律——你背的简答题就是这里的弹药。",
+ "定量支撑：能算就给一个数（y=0.3 说明稳定性差、N∝n³ 降速 20% 省 49%）；算不了就给趋势（干管压降减小 → 流量转移增大）。有数比没数高一档。",
+ "工程措施 + 代价：改什么、为什么改、代价是什么。没有代价的方案是空话——加粗干管要投资、节流调节要多耗能，说出来老师才认。"
+];
+var EXT=[
+{t:"冷热不均 / 水力失调",
+ sig:"某小区供热，近端用户过热、远端不热；或某栋楼上下层温差大",
+ pts:[
+  "<b>定性</b>：典型水力失调，近端资用压差大流量偏大、远端压差不足流量偏小。",
+  "<b>机理</b>：各环路阻抗差异大，且干管压降在总压降里占比高 → 水力稳定性系数 y 低 → 任何一个用户变化都会牵连其他用户。双管系统还要叠加重力作用压力沿高度递增，造成垂直失调。",
+  "<b>定量</b>：课件 7-11 的数据可直接引用——用户 3 关闭后 100 m³/h 中有 44.1 转移给其他用户，全网只减少 55.9。说明失调是「你少了我多」，不是「一起少」。",
+  "<b>措施</b>：相对减小干管压降（加大干管管径，提 y）；用户侧装平衡阀做初调节（比例法由远到近、补偿法以最远端为参照阀）；改同程式减小环阻抗差异。",
+  "<b>代价</b>：加粗干管增加投资；节流调节是「用增加阻力换流量」，必然多耗能。"
+ ]},
+{t:"大马拉小车 / 泵选型偏大",
+ sig:"某工程水泵长期小流量运行，能耗高、噪声大、电机发热",
+ pts:[
+  "<b>定性</b>：工作点严重偏离高效区，选型时按最不利工况加富裕量，实际负荷率低。",
+  "<b>机理</b>：管网阻抗大 → 工况点左移 → 流量小、扬程高、效率低；过度左移还会进入性能曲线驼峰左侧非稳定区，引发喘振（风量风压时大时小、电流波动、机体振动、呼噜声）。",
+  "<b>定量</b>：N ∝ n³——降速 20%，轴功率约降到 51%，省近一半；这是变速调节最硬的依据。",
+  "<b>措施</b>：变频调速（首选，N∝n³）；切削叶轮（Q∝D、H∝D² 或 Q∝D²、H∝D³）；多台并联用台数控制。",
+  "<b>代价</b>：变频器投资；切削会降效率且<b>比转数越大允许切削量越小</b>，实际做法是备几套切削过的叶轮更换。"
+ ]},
+{t:"定流量还是变流量 / 压差控制方式",
+ sig:"比较两种控制方案的能耗；或问某系统改造后能省多少",
+ pts:[
+  "<b>定性</b>：末端压差控制优于总管压差控制，负荷下降时泵的出力能真正跟着降。",
+  "<b>机理</b>：恒定总管压差时，末端关闭只是让多余压差堆在总管上，必须靠调节阀节流消耗掉；恒定末端压差则让泵降速，从源头减少输入功率。",
+  "<b>定量</b>：课件案例——末端用户关闭后，恒定总管压差从 248430 Pa 仅降到 159451 Pa；恒定末端压差降到 86705 Pa。后者能耗明显更低。",
+  "<b>措施</b>：末端最不利环路设压差传感器，变频泵按最不利压差调速；配合平衡阀保证各支路在设计流量下阻力相等。",
+  "<b>代价</b>：需要压差传感器与变频控制，初投资高；传感器位置选错会造成误调。"
+ ]},
+{t:"调节阀调不动 / 调节效果差",
+ sig:"某空调水系统阀门开一点流量就到顶，或者关到底流量还很大",
+ pts:[
+  "<b>定性</b>：阀权度 S<sub>v</sub> 太小，工作流量特性严重畸变。",
+  "<b>机理</b>：S<sub>v</sub> = 阀全开压降 / 支路总压降。S<sub>v</sub> 小时管道阻抗占比大，阀门开度变化对总流量影响被稀释，直线特性趋向快开、等百分比趋向直线。",
+  "<b>定量</b>：课件给的判据——S<sub>v</sub> = 0.3~0.6 时两种要求都得选理想等百分比；<b>S<sub>v</sub> &lt; 0.3 不适宜调节</b>；开度应落在 10%~90%（例题算出 85.1% 与 10.5%）。",
+  "<b>措施</b>：重新选阀（按 S<sub>v</sub> 反算口径）、改等百分比特性、必要时增大阀上设计压降。",
+  "<b>代价</b>：增大阀上压降会提高运行能耗——经济性与可调性本身就是矛盾的，要权衡。"
+ ]},
+{t:"双碳背景下的管网节能",
+ sig:"结合双碳/建筑节能，谈流体输配管网的节能途径",
+ pts:[
+  "<b>定性</b>：管网是建筑运行能耗的重要组成，节能要从「设计—设备—运行—控制」四个环节同时下手。",
+  "<b>设计</b>：合理选流速（技术经济权衡点，规范限值民用采暖 1.2 m/s、室外供热 3.5 m/s）；加大干管管径降低干管压降占比，提高水力稳定性；减少不必要的局部阻力。",
+  "<b>设备</b>：选高效泵风机、工作点落在高效区（型谱图方框内）；避免大马拉小车。",
+  "<b>运行与控制</b>：变频调速（N∝n³，降速 20% 省近一半）；末端压差控制优于总管压差控制（248430→86705 Pa）；做好初调节实现水力平衡。",
+  "<b>代价</b>：初投资增加、需要自控系统与运维能力；要算全寿命周期账，不能只看初投资。"
+ ]}
+];
+
 /* ================= 简答题库 ================= */
 var QA=[
 {g:"第 2 章 · 功能与构成",items:[
@@ -1582,6 +1639,21 @@ function renderBig(){
     '</div>';
   }).join("");
 }
+function renderEXT(){
+  var h = '<div class="card"><div class="bighd"><b>主观题万能四步</b><span class="bgtag">20 分 · 送分队</span></div>'+
+    '<p class="muted" style="margin-bottom:9px">老师说了这题是为了让大家多拿分，所以它不怕你答偏，就怕你答不满。四步走完，分值基本吃住。</p>'+
+    '<ol class="bstep">'+EXTFRAME.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>'+
+    '<div class="bigkey"><b>一条经验 · </b>哪怕不会算，也要把「机理」和「措施」写满。主观题的分是按点给的，不是按对错给的。</div>'+
+  '</div>';
+  h += EXT.map(function(e,i){
+    return '<div class="card">'+
+      '<div class="bighd"><span class="bign">'+(i+1)+'</span><b>'+e.t+'</b></div>'+
+      '<div class="bigsig"><b>可能这样问：</b>'+e.sig+'</div>'+
+      '<ol class="bstep">'+e.pts.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>'+
+    '</div>';
+  }).join("");
+  $("#say-ext").innerHTML = h;
+}
 function renderQA(){
   $("#say-qa").innerHTML = QA.map(function(g){
     var inner = g.items.map(function(it){
@@ -1603,8 +1675,10 @@ document.addEventListener("click", function(ev){
   [].forEach.call(document.querySelectorAll("[data-say]"), function(x){
     x.classList.toggle("on", x === b);
   });
-  document.getElementById("say-big").style.display = (v === "big") ? "" : "none";
-  document.getElementById("say-qa").style.display = (v === "qa") ? "" : "none";
+  ["big","ext","qa"].forEach(function(k){
+    var el = document.getElementById("say-" + k);
+    if(el) el.style.display = (v === k) ? "" : "none";
+  });
 });
 /* ================= 曲线实验室 ================= */
 var A0 = 32, B0 = 0.0008, S0 = 0.0024, ETA = 0.72;
@@ -1974,6 +2048,7 @@ renderMap();
 renderExam();
 renderHot();
 renderBig();
+renderEXT();
 renderQA();
 renderFormula();
 renderQuiz();
