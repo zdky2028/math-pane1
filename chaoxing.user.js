@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         学习通课件抓取（包包版）
 // @namespace    https://zdky2028.github.io/
-// @version      5.4.9
+// @version      5.5.0
 // @description  学习通课件页一键导出：递归穿透多层 iframe 直取整节原图、打包 ZIP；也支持翻页采集、诊断、可打印 HTML、导出文字
 // @author       baobao
 // 试跑期关闭自动更新，避免被静默升级到未审版本；稳定后再解开
@@ -1717,7 +1717,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       say('完成：' + n + ' 页已合成 PDF' + (r.failN ? '（' + r.failN + ' 张失败）' : '') +
           (lastSkipN ? '（⚠️ ' + lastSkipN + ' 张解码失败已跳过，PDF 缺页）' : '') + '\n去下载文件夹取。');
     } catch (e) {
-      say('出错：' + ((e && e.message) || e));
+      var em = String((e && e.message) || e);
+      if (em.indexOf('没有课件图位') === 0) {
+        say('这节没有图片课件，生成不了 PDF。\n（老师这几节放的是视频/讨论/纯文字，不是 PPT）');
+      } else {
+        say('出错：' + em);
+      }
     }
     markBusy(false);
   }
@@ -2023,7 +2028,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       var fullN = Math.max(0, (st.ok || 0) - missN);
       var clean = (missN === 0 && !st.fail);
 
+      var nsd = st.noSlide || [];
       var msg = '整章跑完了' + (clean ? ' 🎉' : '') + ' 共 ' + st.total + ' 节，成功 ' + st.ok + ' 节' +
+                (nsd.length ? '，跳过 ' + nsd.length + ' 节（这几节老师没放图片课件）' : '') +
                 (missN ? '（完整 ' + fullN + ' 节，缺页 ' + missN + ' 节）' : '') +
                 (st.fail ? '，失败 ' + st.fail + ' 节' : '');
       var fd = st.failed || [];
@@ -2050,6 +2057,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           }
           msg += '\n· ' + label[gk] + ' ' + group[gk].length + ' 节：' + names.join('、') + (group[gk].length > 6 ? ' 等' : '');
         }
+      }
+      if (nsd.length) {
+        var nn = [];
+        for (var z0 = 0; z0 < nsd.length && z0 < 8; z0++) nn.push(nsd[z0].name || ('#' + nsd[z0].kid));
+        msg += '\n· 跳过 ' + nsd.length + ' 节（老师没放图片课件，不是出错）：' + nn.join('、') + (nsd.length > 8 ? ' 等' : '');
       }
       var pt = st.partial || [];
       if (pt.length) {
@@ -2175,6 +2187,20 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       return batchStep();
     } catch (e) {
       markBusy(false);
+      var emsg = String((e && e.message) || e);
+      /* 这节本来就没放图片课件（视频/讨论/纯文字页）——不是失败，别重试也别报警。
+         重试只会再白等 15 秒，还把它算进失败数，让人以为脚本坏了。 */
+      if (emsg.indexOf('没有课件图位') === 0) {
+        st.noSlide = st.noSlide || [];
+        st.noSlide.push({ kid: cur.kid, name: cur.name, type: 'no_slide', err: emsg });
+        st.tries = 0;
+        st.retryNoSwitch = false;
+        st.idx++;
+        setBatchState(st);
+        say('[' + st.idx + '/' + st.total + '] 这节没有图片课件，跳过');
+        await sleep(600);
+        return batchStep();
+      }
       if (st.tries < 2) {
         say('[' + (st.idx + 1) + '/' + st.total + '] 抓取失败：' + ((e && e.message) || e) + '\n重试一次…');
         st.retryNoSwitch = true;   /* 图已就位，重试直接重采，别再硬切一次 */
