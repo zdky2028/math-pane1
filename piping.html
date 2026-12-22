@@ -280,6 +280,21 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
 .fml sub{vertical-align:-.28em}
 .fml sup{vertical-align:.42em}
 .fml br{display:block;content:"";margin-top:4px}
+
+/* ---------- 考试范围 ---------- */
+.exm{padding:10px 0;border-bottom:1px dashed var(--line2)}
+.exm:last-child{border-bottom:none;padding-bottom:2px}
+.exm .hh{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.exm .hh .no2{font-family:"Songti SC",serif;font-size:15px;font-weight:700;color:var(--green);min-width:15px}
+.exm .hh b{font-size:13.5px;font-weight:600}
+.exm .hh .tg2{font-size:10.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.exm .hh .tg2.hot{color:#96602C;border-color:#F0DCC5;background:#FCF1E6}
+.exm .hh .tg2.no{color:#A29A8C;background:#F4F2EC;border-color:#E7E2D6}
+.exm .ds{font-size:12px;color:var(--ink2);line-height:1.62;margin-top:5px}
+.exm .ds em{font-style:normal;color:var(--mut)}
+.exm .go2{display:inline-block;font-size:11px;color:var(--green);background:#EFF4EF;border:1px solid #DCE6DC;border-radius:6px;padding:2px 8px;margin:6px 5px 0 0;cursor:pointer;line-height:1.5}
+.exm .go2:active{background:#E3EDE5}
+.ksh{flex:0 0 auto;font-size:9.5px;padding:1px 5px;border-radius:4px;background:#FCF1E6;color:#96602C;border:1px solid #F0DCC5;letter-spacing:.5px}
 </style>
 
 </head>
@@ -306,11 +321,11 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
     <div class="card full" style="border-left:3px solid var(--green)">
       <div class="eyebrow">EXAM OPS · 考情作战台</div>
       <h2 class="lead">先把能拿的分圈出来，再攻计算。</h2>
-      <p class="muted">考试结构按你的口径摆在这里；具体分值比例以老师最后说法为准，我不替你定。章节权重已换成<strong>课件口径</strong>（6 章 34 节），不再用教材章号。</p>
+      <p class="muted">考试结构按你的口径摆在这里；具体分值比例以老师最后说法为准，我不替你定。下面章节范围用<b>老师的章号</b>（第 2–7 章，第 8 章不考），每章后面标了它对应课件里的哪几节 —— 两套编号不一样，别对混。</p>
       <div class="chips" style="margin-top:10px">
         <span class="chip g">多选</span><span class="chip g">5 判断</span><span class="chip g">7 简答</span>
         <span class="chip b">画图</span><span class="chip b">水压图</span>
-        <span class="chip o">2 × 30 分综合计算</span><span class="chip o">后续章节综合/拓展</span>
+        <span class="chip o">两道大题 · 30 分</span><span class="chip o">拓展题 20 分</span>
       </div>
       <div class="btnrow">
         <button class="btn pri" data-go="know">进知识精读</button>
@@ -319,24 +334,29 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
     </div>
 
     <div class="card">
-      <h3 class="ct">题型 × 抓法</h3>
-      <div class="typerow"><b>5 判断题</b><span class="star">★★☆</span></div>
-      <p class="note">只考概念边界：开式/闭式、枝状/环状、同程/异程、阀权度、稳定与不稳定工况。每题都要能说出「为什么反」。</p>
-      <div class="typerow"><b>7 简答题</b><span class="star">★★★</span></div>
-      <p class="note">模板化输出：定义 → 公式/依据 → 差异或后果。第 3 章（水力特性）、第 5–6 章（调节）占比高。</p>
+      <h3 class="ct">题型 × 抓法<span class="n">7+5+2+1</span></h3>
+      <div class="typerow"><b>7 道简答</b><span class="star">★★★</span></div>
+      <p class="note">含画图。模板化输出：定义 → 公式/依据 → 差异或后果。第 6 章（调节阀、曲线变化、水压图）占比高。</p>
+      <div class="typerow"><b>5 道判断</b><span class="star">★★☆</span></div>
+      <p class="note">只考概念边界：开式/闭式、枝状/环状、同程/异程、稳定工况/喘振、阀权度大小。每题都要说得出「为什么反」。</p>
       <div class="typerow"><b>多选</b><span class="star">★★☆</span></div>
-      <p class="note">易混点：并联阻力数「1/√S 相加」、串联「S 相加」、比转数相等不等于相似、喘振的易发机型。</p>
-      <div class="typerow"><b>画图 + 水压图</b><span class="star">★★★</span></div>
+      <p class="note">先看每个题型的分值分布，再决定在细节上投多少时间。易混点：并联 1/√S、比转数不是相似的充分条件、喘振的易发机型。</p>
+      <div class="typerow"><b>两道大题 · 30 分</b><span class="star">★★★</span></div>
+      <p class="note">综合性计算，一道题里连着好几问：串并联简化 → 流量分配 → 工作点 → 调节后怎么变。第 34 节的例题就是模子。</p>
+      <div class="typerow"><b>拓展题 · 20 分</b><span class="star">★★★</span></div>
+      <p class="note">不要求算准，要求逻辑链完整：认对象 → 列关系 → 定趋势 → 给工程结论。第七章是综合章节，这类题多半从这里出。</p>
+      <div class="typerow"><b>水压图 + 画图</b><span class="star">★★★</span></div>
       <p class="note">必拿分：静水压线、动水压线、定压点（泵吸入端）、最不利环路、四类风险边界。</p>
-      <div class="typerow"><b>2 × 30 分综合计算</b><span class="star">★★★</span></div>
-      <p class="note">串并联 → 流量分配 → 选泵/工作点 → 调节后变化，一条链问到底。课件第 34 节的例题就是模子。</p>
-      <div class="typerow"><b>章节综合/拓展</b><span class="star">★★☆</span></div>
-      <p class="note">答「判断趋势 + 工程结论」，不要死算。趋势靠管网特性曲线 P = P<sub>st</sub> + SL² 判断。</p>
+    <div class="card">
+      <h3 class="ct">老师划的章节范围<span class="n">原话照录</span></h3>
+      <div id="weight"></div>
+      <p class="muted" style="margin-top:10px">左边是老师的章号，右边是我给的字号对应——两套体系不一样，别对混了。点绿框可以直接跳到知识页那一节。</p>
     </div>
 
     <div class="card">
-      <h3 class="ct">课件章节权重<span class="n">按节数，非分值</span></h3>
-      <div id="weight"></div>
+      <h3 class="ct">点名考点<span class="n">点一下跳过去</span></h3>
+      <div class="chips" id="hotspots"></div>
+      <p class="muted" style="margin-top:9px">这些都是老师上课时<b>逐条点到</b>的内容。知识页里带「考」字角标的节，就是这 18 节。</p>
     </div>
 
     <div class="card">
@@ -392,6 +412,7 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
   <div class="kbar">
     <div class="kin">
       <input type="search" id="k-q" placeholder="搜知识点：喘振 / 阀权度 / 终限流速 …">
+      <button id="k-hot" title="只看老师点名的考点">只看考</button>
       <button id="k-only" title="只看重点">只看★</button>
     </div>
     <div class="ktip">
@@ -1026,6 +1047,18 @@ var QZ=[{id:"qz1",title:"综合题 · 关闭一个热用户之后（课件第 34
   "⑥ 画出关闭前后的水压图对比，说明干管压降的变化。"
  ],
  hint:"答题顺序就是 ①→⑥。每一步都要写：用的公式、代数过程、单位、一句结论。第 ⑤ 问对应课件例 7-11 的口径（100 m³/h 中转移 44.1、全网减少 55.9）。" }];
+
+/* ================= 老师划的考试范围 ================= */
+var EXAM=[
+ {no:"2", t:"不会特别为难", cls:"", ds:"连接方式 · 给排水 · 多相流。概念为主，不必深挖计算。", sec:[9,10,12,13]},
+ {no:"3", t:"辅助章节", cls:"", ds:"单双管调节的原因 · 重力循环 · 作用力的通用方法。燃气只考概念，不考计算。", sec:[15,17,11]},
+ {no:"4", t:"计算主力", cls:"hot", ds:"重力循环 · 通风 · 均匀送风，要会算。这一章的思维导图要自己理解着梳理一遍。", sec:[15,19,20]},
+ {no:"5", t:"相似率", cls:"hot", ds:"相似律与相似工况，配调速、切削一起考。", sec:[26,37]},
+ {no:"6", t:"重点章节", cls:"hot", ds:"重力调节 · 调节阀调节 · 动了什么东西之后曲线怎么变 · 水压图 · 连接也很重要。", sec:[36,37,31,32,27,33,30]},
+ {no:"7", t:"综合章节", cls:"hot", ds:"不只是计算题。重点是 7-11、7-12（教材 294 页一带），要能连着几问答下来。", sec:[34,35]},
+ {no:"8", t:"不考", cls:"no", ds:"明确说了不考，不用花时间。", sec:[]}
+];
+var HOT=[9,11,12,13,15,17,19,20,26,27,30,31,32,33,34,35,36,37];
 var $ = function(s,r){ return (r||document).querySelector(s); };
 var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
 
@@ -1042,9 +1075,11 @@ function renderKnow(){
     html += '<div class="kch" data-ch="'+ch.cn+'"><b>'+ch.cn+' · '+ch.c+'</b><span>'+ch.secs.length+' 节</span></div>';
     ch.secs.forEach(function(s){
       var cls = s.g==="core" ? "ksn hot" : "ksn";
-      html += '<details class="ks" data-n="'+s.n+'" data-g="'+s.g+'" data-t="'+ch.c+' '+s.t+'">'+
+      var isHot = HOT.indexOf(s.n) > -1;
+      html += '<details class="ks" data-n="'+s.n+'" data-g="'+s.g+'" data-hot="'+(isHot?1:0)+'" data-t="'+ch.c+' '+s.t+'">'+
         '<summary><span class="'+cls+'">'+s.n+'</span>'+
         '<span class="kst">'+s.t+'</span>'+
+        (isHot ? '<span class="ksh">考</span>' : '')+
         '<span class="ksg '+s.g+'">'+GRD[s.g]+'</span></summary>'+
         '<div class="kbody">'+
         s.p.map(function(x,i){
@@ -1058,12 +1093,19 @@ function renderKnow(){
 }
 
 /* 搜索 */
-var kQ = "", kOnly = false;
+var kQ = "", kOnly = false, kHotOnly = false;
+function secName(n){
+  var r = "";
+  KALL.forEach(function(ch){ ch.secs.forEach(function(s){ if(s.n===n) r = s.t; }); });
+  return r;
+}
 function filterKnow(){
   var q = kQ.toLowerCase(), hit = 0, hitSec = 0;
   $$("#klist details.ks").forEach(function(el){
     var txt = (el.dataset.t + " " + el.textContent).toLowerCase();
-    var ok = (!q || txt.indexOf(q) > -1) && (!kOnly || el.dataset.g !== "read");
+    var ok = (!q || txt.indexOf(q) > -1)
+          && (!kOnly || el.dataset.g !== "read")
+          && (!kHotOnly || el.dataset.hot === "1");
     el.style.display = ok ? "" : "none";
     if(ok){ hitSec++; }
     if(ok && q) el.open = true;
@@ -1083,12 +1125,17 @@ function filterKnow(){
     ch.style.display = vis ? "" : "none";
     var sp = ch.querySelector("span"); if(sp && q) sp.textContent = vis + " 节命中";
   });
-  $("#k-hit").textContent = q || kOnly
-    ? ("命中 " + hitSec + " 节" + (kOnly ? "（只看核心+重点）" : ""))
-    : "34 节 · 课件原文提炼";
+  $("#k-hit").textContent = (q || kOnly || kHotOnly)
+    ? ("命中 " + hitSec + " 节" + (kOnly ? " · 只看★" : "") + (kHotOnly ? " · 只看考点" : ""))
+    : "34 节 · 课件原文提炼 · 「考」= 老师点名";
   $("#k-empty").style.display = hitSec ? "none" : "block";
 }
 $("#k-q").addEventListener("input", function(){ kQ = this.value.trim(); filterKnow(); });
+$("#k-hot").addEventListener("click", function(){
+  kHotOnly = !kHotOnly; this.classList.toggle("on", kHotOnly);
+  this.textContent = kHotOnly ? "看全部" : "只看考";
+  filterKnow();
+});
 $("#k-only").addEventListener("click", function(){
   kOnly = !kOnly; this.classList.toggle("on", kOnly);
   this.textContent = kOnly ? "看全部" : "只看★";
@@ -1124,22 +1171,20 @@ function openSec(n){
   if(el) setTimeout(function(){ el.scrollIntoView({behavior:"smooth",block:"start"}); }, 130);
 }
 
-/* ================= 渲染 · 首页权重 ================= */
-function renderWeight(){
-  var max = 7;
-  $("#weight").innerHTML = KALL.map(function(ch){
-    var core = ch.secs.filter(function(s){return s.g==="core";}).length;
-    var pct = Math.round(ch.secs.length/max*100);
-    return '<div class="chap"><div class="no"><b>'+ch.cn.replace(/[^0-9]/g,"")+'</b>'+ch.secs.length+' 节</div>'+
-      '<div><div class="t">'+ch.c+'</div>'+
-      '<div class="d">核心 '+core+' 节 / 共 '+ch.secs.length+' 节。'+(
-        ch.cn.indexOf("3")>-1 ? "计算主战场：阻力、回路、三种计算方法、四类管网任务。" :
-        ch.cn.indexOf("5")>-1 ? "工作点、并联串联、选配、气蚀、调节阀——概念题富矿。" :
-        ch.cn.indexOf("6")>-1 ? "水压图 + 失调 + 稳定性 + 变速调节，综合题必考。" :
-        ch.cn.indexOf("4")>-1 ? "欧拉方程与相似律，公式要能默写。" :
-        ch.cn.indexOf("2")>-1 ? "定义、构成、分类。判断题和多选的主产地。" :
-        "开篇引言，抓住「输配什么、为什么难」即可。"
-      )+'</div><div class="bar"><i style="width:'+pct+'%"></i></div></div></div>';
+/* ================= 渲染 · 考试范围 ================= */
+function renderExam(){
+  $("#weight").innerHTML = EXAM.map(function(e){
+    var links = e.sec.map(function(n){
+      return '<span class="go2" data-sec="'+n+'">'+n+' '+secName(n)+'</span>';
+    }).join("");
+    return '<div class="exm"><div class="hh"><span class="no2">'+e.no+'</span><b>'+e.t+'</b>'+
+      '<span class="tg2 '+(e.cls||"")+'">'+(e.sec.length?e.sec.length+" 节":"跳过")+'</span></div>'+
+      '<div class="ds">'+e.ds+'</div>'+(links?'<div>'+links+'</div>':'')+'</div>';
+  }).join("");
+}
+function renderHot(){
+  $("#hotspots").innerHTML = HOT.map(function(n){
+    return '<span class="go2" data-sec="'+n+'">'+n+' '+secName(n)+'</span>';
   }).join("");
 }
 
@@ -1594,7 +1639,8 @@ $("#btn-sixty").addEventListener("click", function(){
 load();
 renderKnow();
 renderMap();
-renderWeight();
+renderExam();
+renderHot();
 renderFormula();
 renderQuiz();
 renderCk();
