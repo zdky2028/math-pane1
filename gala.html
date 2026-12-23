@@ -4453,7 +4453,7 @@
   }
 
   /* 拉取：把房间状态并回本机 S，只重渲染真正变了的块 */
-  var SEGT = null, FIRSTSYNC = true;
+  var SEGT = null, FIRSTSYNC = true, LATESHOWN = false;
   function segTip(txt, ms){
     var el = $("segTip"); if(!el || !txt) return;
     el.textContent = txt;
@@ -4552,8 +4552,12 @@
         if(S.role === "guest"){
           var ix = S.show.map(function(x){ return x.id; }).indexOf(cid) + 1;
           var tt = (S.show[ix - 1] || {}).title || "";
-          if(!oldId || FIRSTSYNC) segTip("已演到第 " + ix + " 段 · " + tt, 4600);
-          else segTip("下一段 · " + tt, 3000);
+          if(!LATESHOWN){
+            LATESHOWN = true;
+            if(ix > 1) segTip("已演到第 " + ix + " 段 · " + tt, 5000);
+          }else{
+            segTip("下一段 · " + tt, 3000);
+          }
           loadVideo(true);
         }
       }
