@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>民间春晚 · 彩排验收单</title>
+<style>
+  :root{--deep:#4A0A0E;--red:#7E1418;--gold:#E8C071;--gold-l:#F8E6BB;--cream:#FFEEDA}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--deep);color:var(--cream);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    padding:18px 14px calc(86px + env(safe-area-inset-bottom,0));line-height:1.6}
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-size:20px;margin:6px 0 4px;letter-spacing:.06em;font-family:"Songti SC",serif}
+  .sub{font-size:12px;color:rgba(255,238,218,.55);margin-bottom:16px;letter-spacing:.04em}
+  .card{background:linear-gradient(180deg,rgba(255,236,206,.06),rgba(255,236,206,.02));
+    border:1px solid rgba(232,192,113,.28);border-radius:12px;padding:13px;margin-bottom:11px}
+  .no{display:inline-block;min-width:26px;padding:1px 7px;border-radius:6px;font-size:12px;
+    color:#5A0D11;background:linear-gradient(180deg,var(--gold-l),#DDB06A);font-weight:700}
+  .name{font-size:15px;font-weight:700;margin-left:6px}
+  .how{font-size:13px;color:rgba(255,238,218,.82);margin:8px 0 6px}
+  .why{font-size:12px;color:rgba(248,230,187,.58);border-left:2px solid rgba(232,192,113,.4);
+    padding-left:8px;margin-bottom:9px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .seg{display:flex;gap:6px}
+  .seg button{padding:7px 15px;border-radius:8px;font-size:13px;cursor:pointer;
+    color:rgba(248,230,187,.8);background:rgba(232,192,113,.08);
+    border:1px solid rgba(232,192,113,.32);font-family:inherit}
+  .seg button.pass{background:linear-gradient(180deg,#F8E6BB,#DDB06A);color:#5A0D11;font-weight:700}
+  .seg button.fail{background:rgba(240,90,70,.9);color:#FFF;border-color:rgba(255,160,140,.5);font-weight:700}
+  textarea{width:100%;margin-top:8px;min-height:52px;resize:vertical;border-radius:9px;padding:9px;
+    font-size:13px;line-height:1.6;color:var(--cream);background:rgba(0,0,0,.26);
+    border:1px solid rgba(232,192,113,.3);font-family:inherit;display:none}
+  textarea.on{display:block}
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:9;
+    padding:11px 14px calc(11px + env(safe-area-inset-bottom,0));
+    background:rgba(30,4,6,.96);border-top:1px solid rgba(232,192,113,.32);
+    display:flex;gap:9px;align-items:center;justify-content:center}
+  .bar b{font-size:13px;color:var(--gold-l);margin-right:auto}
+  .bar button{padding:9px 16px;border-radius:9px;font-size:13px;font-family:inherit;cursor:pointer;
+    color:#5A0D11;background:linear-gradient(180deg,var(--gold-l),#DDB06A);border:0;font-weight:700}
+  .bar button.ghost{background:transparent;color:rgba(248,230,187,.8);
+    border:1px solid rgba(232,192,113,.36);font-weight:400}
+  .out{white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;
+    background:rgba(0,0,0,.4);border-radius:8px;padding:10px;margin-top:12px;display:none}
+  .out.on{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>民间春晚 · 彩排验收单</h1>
+  <div class="sub">两台手机、不同网络（一台 Wi-Fi 一台流量）· 逐条给现象，别只说"不行"</div>
+  <div id="list"></div>
+  <div class="out" id="out"></div>
+</div>
+<div class="bar">
+  <b id="prog">0 / 14</b>
+  <button id="btnExp">导出结论</button>
+  <button class="ghost" id="btnReset">清空</button>
+</div>
+<script>
+var ITEMS = [
+  ["双端联通 + 权限","主持人用主持链接开、观众用观众链接开，两边状态条都出「已连上」；观众端翻遍页面，看不到「现场 / 存底 / 切换身份 / 新增节目」任何主持控件。",
+   "连不上 → broker 被拦或 wss 有问题；观众能看到主持控件 → 权限层没落地，等于人人可改台。"],
+  ["改一处，全场变","主持人在节目单里改第一席的标题，等 5 秒，观众端标题跟着变。",
+   "不变 → 推送没发出去或观众没订阅成功；变了但每次只变一半 → 快照字段漏了。"],
+  ["3a 事后伪造","主持人已在场，另开一台设备订阅同一房间发一条假快照，看观众端是「跟着变」还是「被覆盖回来」。",
+   "跟着变且回不来 → 只能回到「4 秒覆盖」这一层，签名缺失是架构硬伤，需在群里说明。"],
+  ["3b 抢注","先于主持人连上同一 topic 发一条快照，然后主持人再进场，看主持人能否正常接管全场。",
+   "主持人被标成「来源异常」或推不出去 → hostId 派生有问题；这条验不过要立刻改 token 派生逻辑。"],
+  ["晚到者","开演 10 分钟后才点链接进来，应看到「已演到第 X 段 · 节目名」。",
+   "看到空白或第 1 段 → 首次同步没带 curId。"],
+  ["断网 20 秒","主持端断网 20 秒再恢复，观众端应先出「连接中断，正在重连…」，恢复后自动接上。",
+   "不报断线 → 12 秒判定没生效；报断线但恢复不了 → 重连没重建订阅。"],
+  ["断网 5 秒","断网 5 秒再恢复，全程不应该出现断线提示。",
+   "误报了 → 判定阈值写错，中场休息会被全场误判成掉线。"],
+  ["落盘恢复","开奖后立刻杀掉页面，重新进房，用导出的 JSON 恢复，中奖榜和「已开奖轮次」都要回来。",
+   "只回来一半 → 恢复只并了 winners 没并 roundsDone；完全回不来 → 备份只是文件，不是保险。"],
+  ["换手机接管","主持人换一台手机、换一个网络重新打开主持链接，能否正常接管，观众端是否自动跟上。",
+   "接管不了 → 主持人是单点故障且无退路，要提前准备好备用机。"],
+  ["20 人同时狂点（并发）","20 个人同时连点同一轮福袋，开奖瞬间再连点三次：奖品不超发、同一个人不会中两次。",
+   "超发或重复中 → 库存扣减不是原子操作，这是实物，比丢数据严重。"],
+  ["连跑 90 分钟","连续跑 60～90 分钟，再翻弹幕区和节目单，看有没有明显卡顿。",
+   "卡顿 → DOM 没回收，长跑杀手，短时彩排测不出来。"],
+  ["改手机时间","把手机时间手动改快/改慢一小时，倒计时和跟位不应该乱跳。",
+   "乱跳 → 用了绝对时间戳做差值，应改成单调时钟。"],
+  ["微信内播放","在微信里点开链接，视频能播、能全屏、横屏影院模式正常、不被拦。",
+   "播不了 → https 下有 http 资源；全屏无反应 → iOS 微信不支持，只能走手动横屏。"],
+  ["散场信号","主持人点「现场 → 散场了」，观众端应出现「今晚就到这儿 · 谢谢捧场」，不是「连接中断」。",
+   "显示成断线 → 缺显式结束信号，大家会一直等。"]
+];
+var KEY = "gala_check_v1";
+var st = {};
+try{ st = JSON.parse(localStorage.getItem(KEY) || "{}"); }catch(e){ st = {}; }
+
+function render(){
+  var box = document.getElementById("list");
+  box.innerHTML = "";
+  ITEMS.forEach(function(it, i){
+    var n = i + 1;
+    var d = document.createElement("div");
+    d.className = "card";
+    var cur = st[n] || {};
+    d.innerHTML =
+      '<div><span class="no">' + (n < 10 ? "0" + n : n) + '</span><span class="name">' + it[0] + '</span></div>' +
+      '<div class="how">' + it[1] + '</div>' +
+      '<div class="why">不过说明：' + it[2] + '</div>' +
+      '<div class="seg">' +
+        '<button data-k="' + n + '" data-v="pass" class="' + (cur.r === "pass" ? "pass" : "") + '">过了</button>' +
+        '<button data-k="' + n + '" data-v="fail" class="' + (cur.r === "fail" ? "fail" : "") + '">没过</button>' +
+      '</div>' +
+      '<textarea data-n="' + n + '" class="' + (cur.r === "fail" || cur.n ? "on" : "") +
+        '" placeholder="写下现象：在哪一步、看到什么、有没有报错">' + (cur.n || "") + '</textarea>';
+    box.appendChild(d);
+  });
+  prog();
+}
+function prog(){
+  var p = 0, f = 0;
+  ITEMS.forEach(function(_, i){
+    var c = st[i + 1] || {};
+    if(c.r === "pass") p++;
+    if(c.r === "fail") f++;
+  });
+  document.getElementById("prog").textContent = "过 " + p + " · 没过 " + f + " / " + ITEMS.length;
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest("button[data-k]");
+  if(!b) return;
+  var k = b.dataset.k;
+  st[k] = st[k] || {};
+  st[k].r = (st[k].r === b.dataset.v) ? "" : b.dataset.v;
+  try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(err){}
+  render();
+});
+document.addEventListener("input", function(e){
+  var t = e.target.closest("textarea[data-n]");
+  if(!t) return;
+  var k = t.dataset.n;
+  st[k] = st[k] || {};
+  st[k].n = t.value;
+  try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(err){}
+  prog();
+});
+document.getElementById("btnExp").addEventListener("click", function(){
+  var out = document.getElementById("out");
+  var lines = ["# 民间春晚彩排结论 " + new Date().toLocaleString("zh-CN"), ""];
+  ITEMS.forEach(function(it, i){
+    var n = i + 1, c = st[n] || {};
+    lines.push(n + ". " + it[0] + " → " + (c.r === "pass" ? "通过" : c.r === "fail" ? "未通过" : "未跑"));
+    if(c.n) lines.push("   现象：" + c.n.replace(/\n/g, " "));
+  });
+  var txt = lines.join("\n");
+  out.textContent = txt;
+  out.classList.add("on");
+  try{
+    if(navigator.clipboard) navigator.clipboard.writeText(txt);
+  }catch(e){}
+  out.scrollIntoView({behavior: "smooth", block: "start"});
+});
+document.getElementById("btnReset").addEventListener("click", function(){
+  st = {};
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  document.getElementById("out").classList.remove("on");
+  render();
+});
+render();
+</script>
+</body>
+</html>
