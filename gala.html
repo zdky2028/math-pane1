@@ -204,6 +204,27 @@
   .dmrow input.msg{flex:1 1 auto;min-width:0}
   .dmrow .btn{flex:0 0 auto;padding:11px 14px;font-size:14px}
 
+  /* 页面级弹幕飘屏 */
+  .floatbar{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .toggle{font:inherit;font-size:12px;letter-spacing:.04em;cursor:pointer;padding:7px 13px;border-radius:999px;
+    color:rgba(248,230,187,.82);background:rgba(232,192,113,.08);border:1px solid rgba(232,192,113,.38)}
+  .toggle.on{color:#5A0D11;background:linear-gradient(180deg,#F8E6BB,#DDB06A);
+    border-color:rgba(240,205,138,.7);font-weight:700}
+  .toggle:active{transform:translateY(1px)}
+  .floatbar .note{font-size:11px;color:rgba(255,238,218,.42);letter-spacing:.02em}
+  .floatlane{position:fixed;left:0;right:0;top:0;height:0;z-index:45;pointer-events:none;
+    overflow:hidden;transition:height .3s}
+  .floatlane.on{height:76px}
+  .floatlane .fl{position:absolute;left:0;right:0;height:34px;overflow:hidden}
+  .floatlane .fl.a{top:6px}
+  .floatlane .fl.b{top:40px;opacity:.82}
+  .floatlane .fl span{position:absolute;left:100%;top:0;white-space:nowrap;font-size:14px;
+    padding:3px 12px;border-radius:999px;
+    background:rgba(74,10,14,.72);border:1px solid rgba(232,192,113,.28);
+    -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+    animation:drift linear forwards}
+  .floatlane .fl span i{font-style:normal;font-size:10px;opacity:.55;margin-right:5px;letter-spacing:.1em}
+
   /* ===== 互动 ===== */
   .big{display:flex;flex-direction:column;gap:10px}
   .big .btn{width:100%;padding:14px;font-size:15px;letter-spacing:.12em}
@@ -306,7 +327,7 @@
   @keyframes drift{from{transform:translateX(0)}to{transform:translateX(calc(-100vw - 110%))}}
   .stage-main{flex:1 1 auto;display:flex;gap:18px;min-height:0}
   .stage-show{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;
-    align-content:safe center;overflow:auto;padding:6px 4px 6px 0}
+    align-content:safe start;overflow:auto;padding:4px 4px 8px 0}
   .scard{padding:13px 15px;border-radius:12px;background:rgba(255,238,218,.07);
     border:1px solid rgba(240,205,138,.42);position:relative}
   .scard .st{font-size:10.5px;letter-spacing:.16em;color:rgba(232,192,113,.85)}
@@ -426,6 +447,10 @@
         <input type="text" id="dmInput" class="msg" placeholder="说点什么，别太难听" maxlength="28">
         <button class="btn" id="addDm">发射</button>
       </div>
+      <div class="floatbar">
+        <button class="toggle" id="btnScroll">弹幕滚动：关</button>
+        <span class="note" id="scrollNote">开了以后弹幕从屏幕上方飘过，不挡正文</span>
+      </div>
     </div>
   </section>
 
@@ -461,6 +486,12 @@
     草台班子春晚剧组<br>
     不追求完美，先把台子搭起来
   </footer>
+</div>
+
+<!-- ===== 页面级弹幕飘屏 ===== -->
+<div class="floatlane" id="floatlane">
+  <div class="fl a" id="flA"></div>
+  <div class="fl b" id="flB"></div>
 </div>
 
 <!-- ===== 大屏 ===== -->
@@ -568,6 +599,7 @@
       ],
       cheers: 0,
       muted: true,
+      dmScroll: false,
       sync: "",
       big: false
     };
@@ -598,6 +630,7 @@
     }).filter(function(x){ return x.t; }) : d.danmu;
     out.cheers = Number(o.cheers) || 0;
     out.muted = o.muted !== false;
+    out.dmScroll = o.dmScroll === true;
     out.sync = o.sync || "";
     out.big = false;
     return out;
@@ -919,6 +952,51 @@
   $("addDm").addEventListener("click", addDm);
   $("dmInput").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); addDm(); } });
 
+  /* ================= 页面级弹幕飘屏 ================= */
+  var floatTimers = [];
+  function floatSpawn(id){
+    var lane = $(id);
+    if(!lane || document.hidden) return;
+    if(document.body.classList.contains("big")) return;
+    var d = pickDanmu();
+    if(!d) return;
+    var el = document.createElement("span");
+    el.innerHTML = '<i>' + esc(d.who || "观众") + '</i>' + esc(d.t);
+    el.style.color = DM_COLORS[(d.c || 0) % DM_COLORS.length];
+    var dur = 13 + Math.random() * 7;
+    el.style.animationDuration = dur.toFixed(1) + "s";
+    lane.appendChild(el);
+    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, dur * 1000 + 300);
+  }
+  function startFloat(){
+    stopFloat();
+    $("floatlane").classList.add("on");
+    floatSpawn("flA");
+    floatTimers.push(setInterval(function(){ floatSpawn("flA"); }, 3400));
+    floatTimers.push(setInterval(function(){ floatSpawn("flB"); }, 4700));
+    setTimeout(function(){ floatSpawn("flB"); }, 1700);
+  }
+  function stopFloat(){
+    floatTimers.forEach(clearInterval);
+    floatTimers = [];
+    $("floatlane").classList.remove("on");
+    ["flA","flB"].forEach(function(id){ var l = $(id); if(l) l.innerHTML = ""; });
+  }
+  function syncScrollUI(){
+    var b = $("btnScroll");
+    b.textContent = S.dmScroll ? "弹幕滚动：开" : "弹幕滚动：关";
+    b.classList.toggle("on", S.dmScroll);
+    $("scrollNote").textContent = S.dmScroll
+      ? "正在飘，再点一下关掉"
+      : "开了以后弹幕从屏幕上方飘过，不挡正文";
+  }
+  $("btnScroll").addEventListener("click", function(){
+    S.dmScroll = !S.dmScroll;
+    save(); syncScrollUI();
+    if(S.dmScroll) startFloat(); else stopFloat();
+    tone(S.dmScroll ? 820 : 460, .12, "sine", .04);
+  });
+
   /* ================= 抽节目 ================= */
   var DRAW_LINES = ["就它了，上台别忘词。","今晚的C位，先排练三遍。","这个节目，负责把场子撑住。","抽到了，跑不掉。","观众已经坐好了，上吧。"];
   $("btnDraw").addEventListener("click", function(){
@@ -1089,6 +1167,7 @@
     renderStage();
     document.body.classList.add("big");
     S.big = true;
+    stopFloat();
     startLanes();
     try{ if(document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen(); } }catch(e){}
     toast("大屏模式 · 右上角可退出");
@@ -1097,6 +1176,7 @@
     document.body.classList.remove("big");
     S.big = false;
     stopLanes();
+    if(S.dmScroll) startFloat();
     try{ if(document.fullscreenElement && document.exitFullscreen){ document.exitFullscreen(); } }catch(e){}
   }
   $("btnBig").addEventListener("click", enterBig);
@@ -1112,7 +1192,7 @@
   $("exportData").addEventListener("click", function(){
     var data = JSON.stringify({
       v: 2, exported: new Date().toISOString(),
-      show: S.show, keys: S.keys, danmu: S.danmu, cheers: S.cheers
+      show: S.show, keys: S.keys, danmu: S.danmu, cheers: S.cheers, dmScroll: S.dmScroll
     }, null, 2);
     var blob = new Blob([data], {type:"application/json"});
     var url = URL.createObjectURL(blob);
@@ -1507,6 +1587,8 @@
   load();
   renderAll();
   syncSoundUI();
+  syncScrollUI();
+  if(S.dmScroll) startFloat();
   scraps();
   if(S.big){ S.big = false; save(); }
 })();
