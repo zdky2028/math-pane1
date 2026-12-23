@@ -2658,6 +2658,14 @@
     if(S.autoNext) step(1);
     else toast("这一席播完了，点「下一席」继续");
   });
+  vid.addEventListener("error", function(){
+    if(!vid.dataset.src || vid.error == null) return;
+    $("screen").classList.remove("has");
+    $("phNum").textContent = "视频没加载出来";
+    $("phTitle").textContent = "检查一下地址";
+    $("phDesc").textContent = "地址 404 或格式不支持：优先用 .mp4（H.264）或 .webm，链接要能直接打开";
+    $("phPlay").style.display = "none";
+  });
   vid.addEventListener("play", function(){
     $("screen").classList.remove("needtap"); $("screen").classList.add("playing");
     $("pToggle").textContent = "暂停";
