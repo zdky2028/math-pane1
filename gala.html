@@ -3736,6 +3736,7 @@
     $("lkTitle").textContent = title;
     $("lkSub").textContent = sub;
     $("lkUrl").value = url;
+    $("lkUrl").style.height = url.length > 90 ? "168px" : "88px";
     $("linkMask").classList.add("on");
   }
   function copyText(t){
@@ -4072,7 +4073,17 @@
   on("gGuest", "click", function(){ enterRoom("guest"); });
   on("gNick", "keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); enterRoom("guest"); } });
   on("btnShare", "click", function(){
-    openLink("邀请朋友进场", "这是观众链接，发给群里就行", cleanUrl());
+    var room = S.room || "8888";
+    var t = [
+      "【民间春晚 · 草台班子也有春天】",
+      "点这里进场：" + cleanUrl(),
+      "房间号：" + room,
+      "",
+      "如果点开提示「网页存在风险」或打不开，不是活动的问题——是这个免费域名被 App 拦了。",
+      "两个办法：① 长按复制上面链接，粘到手机浏览器（Safari / Chrome）打开；",
+      "② 直接扫我发的二维码，用手机相机扫，会在浏览器里打开。"
+    ].join("\n");
+    openLink("发群里的话", "整段复制，直接粘到群里，别只发链接", t);
   });
   on("btnSwitchRole", "click", function(){
     syncStop();
