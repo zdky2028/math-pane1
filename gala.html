@@ -2656,7 +2656,9 @@
   function showLucky(rec){
     LASTWIN = rec;
     $("luckyPrize").textContent = rec.prize;
-    $("luckyWho").textContent = rec.who + " 抽到了";
+    var mine = (signedNick() === rec.who);
+    $("luckyWho").textContent = mine ? (rec.who + "，就是你") : (rec.who + " 抽到了");
+    $("luckyCard").classList.toggle("mine", mine);
     $("luckySaying").textContent = SAYINGS[Math.floor(Math.random() * SAYINGS.length)];
     $("luckyCard").classList.remove("comfort");
     $("btnCert").textContent = "存一张奖状图";
@@ -5065,6 +5067,17 @@
   })();
 
   var lastSeatUp = 0;
+  var SEENK = "gala_seenwin_";
+  function seenWins(){
+    try{ return JSON.parse(localStorage.getItem(SEENK + (S.room || "8888")) || "[]"); }catch(e){ return []; }
+  }
+  function markSeenWin(k){
+    try{
+      var a = seenWins(); a.push(k);
+      if(a.length > 80) a = a.slice(-80);
+      localStorage.setItem(SEENK + (S.room || "8888"), JSON.stringify(a));
+    }catch(e){}
+  }
   function syncStart(){
     syncStop();
     if(!S.started || !S.role) return;
@@ -5088,6 +5101,25 @@
           }
           writeRoom(o);
           syncPull(true);
+          /* 我被抽中了：自己这边弹奖状 */
+          try{
+            var meW = signedNick();
+            var ws = o.winners || [];
+            if(meW && meW !== "skip" && ws.length){
+              var seen = seenWins();
+              for(var wi = ws.length - 1; wi >= Math.max(0, ws.length - 6); wi--){
+                var w = ws[wi];
+                if(!w || w.who !== meW) continue;
+                var kk = w.who + "@" + w.t + "@" + w.prize;
+                if(seen.indexOf(kk) >= 0) continue;
+                markSeenWin(kk);
+                showLucky({who: w.who, prize: w.prize});
+                try{ tone(1180, .2, "sine", .05); }catch(e){}
+                try{ FW && FW.show && FW.show(2, {gap: 200}); }catch(e){}
+                break;
+              }
+            }
+          }catch(e){}
           /* 快照里没有我，就把我的签到再报一次（首报可能赶在连上之前被丢） */
           try{
             var me = signedNick();
