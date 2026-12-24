@@ -626,6 +626,12 @@
   @keyframes obIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
   .obx{position:absolute;right:10px;top:8px;width:30px;height:30px;border:0;background:transparent;
     color:rgba(255,238,218,.55);font-size:20px;line-height:1;cursor:pointer}
+  .oblamb{width:94px;height:94px;margin:0 auto 4px;
+    animation:obLambIn .52s cubic-bezier(.2,.9,.3,1.28) both, lambBreath 3.4s ease-in-out .6s infinite}
+  .oblamb svg{width:100%;height:100%;display:block;
+    filter:drop-shadow(0 8px 16px rgba(0,0,0,.42))}
+  @keyframes obLambIn{0%{opacity:0;transform:translateY(18px) scale(.55)}
+    64%{opacity:1;transform:translateY(-5px) scale(1.09)}100%{opacity:1;transform:none}}
   .obbt{font-size:24px;font-weight:700;letter-spacing:.14em;color:#FFF6DC;
     font-family:'Songti SC','STSong',serif}
   .obst{font-size:12px;color:rgba(255,238,218,.6);margin:7px 0 18px;letter-spacing:.04em}
@@ -1343,8 +1349,9 @@
 <div class="obmask" id="obMask">
   <div class="obcard">
     <button class="obx" id="obClose" aria-label="稍后再说">×</button>
+    <div class="oblamb" id="obLamb"></div>
     <div class="obbt" id="obbt">先签个到</div>
-    <div class="obst">小羊好认人 · 一会儿要在吉羊身上把你连起来</div>
+    <div class="obst" id="obst">咩～小羊好认人，一会儿要在吉羊身上把你连起来</div>
     <div class="obf" id="obF">
       <input id="obNick" maxlength="10" placeholder="昵称 / 床位" autocomplete="off">
       <input id="obCity" maxlength="8" placeholder="城市（选填）" autocomplete="off">
@@ -4109,6 +4116,7 @@
     $("obF").style.display = "";
     $("obGo").style.display = "";
     $("obbt").textContent = "先签个到";
+    $("obst").textContent = "咩～小羊好认人，一会儿要在吉羊身上把你连起来";
     $("obNick").value = S.nick || "";
     $("obMask").classList.add("on");
   }
@@ -4127,6 +4135,7 @@
     $("obNo").textContent = "第 " + n + " 位";
     $("obTip").textContent = n >= cap ? "全员到齐，吉羊亮了" : (n >= cap * .8 ? "快坐满了，吉羊快亮了" : "已经连上了，找个位子坐");
     $("obbt").textContent = "签好了";
+    $("obst").textContent = "咩～小羊记住你了";
     $("obF").style.display = "none";
     $("obGo").style.display = "none";
     $("obDone").classList.add("on");
@@ -5100,6 +5109,7 @@
   }
 
   $("lamb").innerHTML = LAMB_SVG;
+  if($("obLamb")) $("obLamb").innerHTML = LAMB_SVG;
   $("cueLamb").innerHTML = LAMB_SVG;
   $("bagImg").src = BAG_SRC;
   $("stageBagImg").src = BAG_SRC;
