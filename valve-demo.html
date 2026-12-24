@@ -128,7 +128,7 @@
 
 <header>
   <h1>区域供暖用户侧通断阀迟滞控制演示</h1>
-  <p>郑州寒冷地区 · 楼栋东西两侧用户 · ≥3 层 · 课程方案验证</p>
+  <p>郑州寒冷地区 · 一栋楼的东西两侧 · 三层以上 · 夏禅 202404000422</p>
 </header>
 
 <section class="card">
@@ -184,12 +184,12 @@
 <section class="card">
   <h2>楼栋剖面与热流路径</h2>
   <canvas id="cBuild"></canvas>
-  <p class="cap">立体图为水力／热流路径示意，数值由双节点热惰性模型计算：房间正面色块=空气温度，顶面与侧面=围护结构蓄热，所以关阀后颜色还会慢慢回落。</p>
+  <p class="cap">这张立体图讲的是水怎么流、热怎么走，数字由双节点热惰性模型算出来。房间正面那块颜色是室温，顶面和侧面是围护结构蓄的热，所以关了阀，颜色还会慢慢往回掉。</p>
 </section>
 
 <section class="card">
   <h2>全天室温与阀门动作</h2>
-  <p class="sub">浅绿为舒适带 18–22 ℃；虚线为控制上下限；条带为阀门通断（暖橘=开）。</p>
+  <p class="sub">浅绿那块是舒适带 18–22 ℃，虚线是控制的上下限，条带就是阀门的开关——暖橘色表示开着。</p>
   <canvas id="cMain"></canvas>
   <canvas id="cSup"></canvas>
   <canvas id="cVal"></canvas>
@@ -210,13 +210,13 @@
 
 <section class="card">
   <h2>一天跑完的三组对比</h2>
-  <p class="sub">同样一组参数，从 19 ℃ 起步跑满 24 小时。</p>
+  <p class="sub">同一套参数，都从 19 ℃ 起步，跑满 24 小时。</p>
   <table class="cmp">
     <thead><tr><th><span>模式</span></th><th><span>动作</span></th><th><span>供热占比</span></th><th><span>室温范围</span></th><th><span>舒适</span></th></tr></thead>
     <tbody id="cmpBody"></tbody>
   </table>
   <div class="result" id="result">正在计算……</div>
-  <div class="warnline" id="warn">参数整定不当：这组参数下迟滞方案没有优势，建议点“恢复推荐参数”。</div>
+  <div class="warnline" id="warn">这组参数下迟滞方案没什么优势，点一下“恢复推荐参数”再看看。</div>
 </section>
 
 <section class="card notes">
