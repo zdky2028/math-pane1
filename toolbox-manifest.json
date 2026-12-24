@@ -1,0 +1,17 @@
+{
+  "name": "极客生存箱 · 工具箱",
+  "short_name": "工具箱",
+  "description": "生活小妙招、厨房妙招、实用工具合集",
+  "start_url": "./toolbox.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F7F5",
+  "theme_color": "#F7F7F5",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "./toolbox-icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "./toolbox-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./toolbox-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
