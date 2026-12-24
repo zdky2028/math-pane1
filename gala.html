@@ -990,21 +990,9 @@
         </div>
         <div class="syncbar" id="syncBar">
           <span class="dot"></span>
-          <span id="syncTxt">本地模拟 · 未连接云端</span>
+          <span id="syncTxt">未进房 · 先在启幕页选身份</span>
           <button id="btnCalib" style="display:none">校准</button>
         </div>
-        <details class="cloudbox">
-          <summary>云端同步（待接）</summary>
-          <div class="cf">
-            <label>服务商</label>
-            <input type="text" id="cfVendor" placeholder="cloudbase / leancloud" autocomplete="off">
-            <label>环境 ID</label>
-            <input type="text" id="cfEnv" placeholder="env-xxxx" autocomplete="off">
-            <label>匿名 Key</label>
-            <input type="text" id="cfKey" placeholder="填客户端匿名 key，别用主密钥" autocomplete="off">
-            <p>现在只是占位：不填也能本地双端互动。真实密钥别写进公开仓库。</p>
-          </div>
-        </details>
       </div>
     </div>
     <div class="pbar" style="margin-top:10px">
@@ -4235,7 +4223,7 @@
     $("pToggle").textContent = vid.paused ? "播放" : "暂停";
     $("pAuto").textContent = "连播：" + (S.autoNext ? "开" : "关");
     $("pAuto").classList.toggle("on", S.autoNext);
-    if($("syncTxt") && !syncEnabled()) $("syncTxt").textContent = "本地模拟 · 同一浏览器双标签页可见";
+    if($("syncTxt") && !syncEnabled()) $("syncTxt").textContent = "未进房 · 先在启幕页选身份";
     if(dy){
       var dp = $("dplayer");
       if(dp.dataset.vid !== dy){ dp.dataset.vid = dy; dp.src = dySrc(dy); }
