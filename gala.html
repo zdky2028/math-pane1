@@ -1947,6 +1947,10 @@
     toast("小羊开嗓了");
   });
   $("lamb").addEventListener("click", function(){
+    if(S.role === "guest" && (!signedNick() || signedNick() === "skip")){
+      onboardShow(true);
+      return;
+    }
     var it = S.show[curIdx()];
     if(!it){ bub("咩～还没排节目呢"); return; }
     if(S.role === "host" && !$("cue").classList.contains("on")){
@@ -4106,6 +4110,9 @@
   function signedNick(){ try{ return localStorage.getItem(signk()) || ""; }catch(e){ return ""; } }
   function markSigned(nk){ try{ localStorage.setItem(signk(), nk); }catch(e){} }
 
+  function lambHide(){ var l = $("lamb"); if(l) l.classList.add("hide"); var b = $("lambBub"); if(b) b.classList.remove("on"); }
+  function lambShow(){ var l = $("lamb"); if(l) l.classList.remove("hide"); }
+
   function onboardShow(force){
     if(S.role !== "guest") return;
     if(!force && signedNick()) return;
@@ -4138,6 +4145,7 @@
     tone(980, .16, "sine", .05);
     try{ FW.show(1); }catch(e){}
     if($("seatAgain")) $("seatAgain").style.display = "none";
+    lambHide();
     setTimeout(function(){ $("obMask").classList.remove("on"); }, 1600);
   }
   if($("obGo")) $("obGo").addEventListener("click", onboardGo);
@@ -4165,6 +4173,7 @@
     tone(880, .2, "sine", .05);
     toast(role === "host" ? "启幕了，你是主持人" : "进场了，房间 " + room);
     if(role === "guest") setTimeout(onboardShow, 900);
+    else setTimeout(lambHide, 1200);
     setTimeout(function(){ FW.show(3, {gap: 240}); }, 260);
   }
   function onEnterRoom(){ if(S.role === "host") syncPushRoom(); syncStart(); }
