@@ -626,6 +626,7 @@
   @keyframes obIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
   .obx{position:absolute;right:10px;top:8px;width:30px;height:30px;border:0;background:transparent;
     color:rgba(255,238,218,.55);font-size:20px;line-height:1;cursor:pointer}
+  #seatSec.gone{display:none}
   .oblamb{width:94px;height:94px;margin:0 auto 4px;
     animation:obLambIn .52s cubic-bezier(.2,.9,.3,1.28) both, lambBreath 3.4s ease-in-out .6s infinite}
   .oblamb svg{width:100%;height:100%;display:block;
@@ -4108,6 +4109,13 @@
   function lambHide(){ var l = $("lamb"); if(l) l.classList.add("hide"); var b = $("lambBub"); if(b) b.classList.remove("on"); }
   function lambShow(){ var l = $("lamb"); if(l) l.classList.remove("hide"); }
 
+  function seatCollapse(){
+    if(S.role !== "guest") return;
+    var sec = $("seatSec"); if(!sec || sec.classList.contains("gone")) return;
+    try{ FW.show(2, {gap: 220}); }catch(e){}
+    setTimeout(function(){ sec.classList.add("gone"); }, 950);
+  }
+
   function onboardShow(force){
     if(S.role !== "guest") return;
     if(!force && signedNick()) return;
@@ -4142,8 +4150,8 @@
     tone(980, .16, "sine", .05);
     try{ FW.show(1); }catch(e){}
     if($("seatAgain")) $("seatAgain").style.display = "none";
-    lambHide();
     setTimeout(function(){ $("obMask").classList.remove("on"); }, 1600);
+    setTimeout(seatCollapse, 1750);
   }
   if($("obGo")) $("obGo").addEventListener("click", onboardGo);
   if($("seatAgain")) $("seatAgain").addEventListener("click", function(){ onboardShow(true); });
@@ -4170,10 +4178,17 @@
     tone(880, .2, "sine", .05);
     toast(role === "host" ? "启幕了，你是主持人" : "进场了，房间 " + room);
     if(role === "guest") setTimeout(onboardShow, 900);
-    else setTimeout(lambHide, 1200);
+    else setTimeout(lambShow, 800);
     setTimeout(function(){ FW.show(3, {gap: 240}); }, 260);
   }
-  function onEnterRoom(){ if(S.role === "host") syncPushRoom(); syncStart(); }
+  function onEnterRoom(){
+    if(S.role === "host") syncPushRoom();
+    if(S.role === "guest"){
+      var sk = signedNick();
+      if(sk && sk !== "skip" && $("seatSec")) $("seatSec").classList.add("gone");
+    }
+    syncStart();
+  }
   function syncPushRoom(){ /* 由同步层实现 */ }
   function syncStart(){ /* 由同步层实现 */ }
   function syncStop(){ /* 由同步层实现 */ }
