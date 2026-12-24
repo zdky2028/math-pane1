@@ -614,6 +614,36 @@
     background:rgba(20,3,4,.58);border:1px solid rgba(232,192,113,.5);backdrop-filter:blur(4px)}
   .fsbtn:active{transform:translateY(1px)}
 
+  /* ===== 进场签到 ===== */
+  .obmask{position:fixed;inset:0;z-index:98;display:none;align-items:center;justify-content:center;
+    padding:20px;background:rgba(20,3,5,.9);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .obmask.on{display:flex}
+  .obcard{position:relative;width:min(400px,94vw);padding:26px 20px 22px;border-radius:16px;
+    text-align:center;
+    background:linear-gradient(180deg,rgba(255,236,206,.1),rgba(255,236,206,.02)),#7E1418;
+    border:1px solid rgba(240,205,138,.55);box-shadow:0 18px 46px rgba(0,0,0,.6);
+    animation:obIn .34s cubic-bezier(.2,.9,.3,1.1)}
+  @keyframes obIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+  .obx{position:absolute;right:10px;top:8px;width:30px;height:30px;border:0;background:transparent;
+    color:rgba(255,238,218,.55);font-size:20px;line-height:1;cursor:pointer}
+  .obbt{font-size:24px;font-weight:700;letter-spacing:.14em;color:#FFF6DC;
+    font-family:'Songti SC','STSong',serif}
+  .obst{font-size:12px;color:rgba(255,238,218,.6);margin:7px 0 18px;letter-spacing:.04em}
+  .obf{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+  .obf input{width:100%;padding:12px 13px;border-radius:10px;font-size:14px;font-family:inherit;
+    color:#FFF3DA;background:rgba(0,0,0,.26);border:1px solid rgba(232,192,113,.36)}
+  .obf input::placeholder{color:rgba(255,238,218,.38)}
+  .obf input:focus{outline:0;border-color:rgba(240,205,138,.78)}
+  .obgo{width:100%;padding:14px;border-radius:11px;border:0;cursor:pointer;font-family:inherit;
+    font-size:16px;font-weight:700;letter-spacing:.1em;color:#5A0D11;
+    background:linear-gradient(180deg,#F8E6BB,#DDB06A)}
+  .obgo:active{transform:translateY(1px)}
+  .obdone{display:none;padding:6px 0 4px}
+  .obdone.on{display:block;animation:obIn .3s ease}
+  .obno{font-size:30px;font-weight:700;color:#F8E6BB;letter-spacing:.08em;
+    font-family:'Songti SC','STSong',serif}
+  .obtip{font-size:13px;color:rgba(255,238,218,.72);margin-top:6px}
+
   /* ===== 庙会三样 ===== */
   .fortune,.riddle,.fwtext{display:none;margin-top:12px;padding:14px;border-radius:12px;
     background:linear-gradient(180deg,rgba(255,236,206,.07),rgba(255,236,206,.02));
@@ -1026,6 +1056,7 @@
         <button class="btn ghost" id="seatCap">点数：24</button>
         <button class="btn ghost danger" id="seatReset">重置签到</button>
       </div>
+      <button class="btn ghost" id="seatAgain" style="display:none">我也要签到 · 上吉羊</button>
       <div class="seatlist" id="seatList"></div>
       <div class="seatempty" id="seatEmpty">点一个空位、或者上面填名字，按顺序点亮。</div>
     </div>
@@ -1321,6 +1352,23 @@
 
 <div class="livebar" id="liveBar"></div>
 <div class="segtip" id="segTip"></div>
+<div class="obmask" id="obMask">
+  <div class="obcard">
+    <button class="obx" id="obClose" aria-label="稍后再说">×</button>
+    <div class="obbt" id="obbt">先签个到</div>
+    <div class="obst">小羊好认人 · 一会儿要在吉羊身上把你连起来</div>
+    <div class="obf" id="obF">
+      <input id="obNick" maxlength="10" placeholder="昵称 / 床位" autocomplete="off">
+      <input id="obCity" maxlength="8" placeholder="城市（选填）" autocomplete="off">
+      <input id="obBless" maxlength="16" placeholder="一句祝福（选填）" autocomplete="off">
+    </div>
+    <button class="obgo" id="obGo">签到 · 进场</button>
+    <div class="obdone" id="obDone">
+      <div class="obno" id="obNo">第 1 位</div>
+      <div class="obtip" id="obTip">已经连上了，找个位子坐</div>
+    </div>
+  </div>
+</div>
 <div class="livemenu" id="liveMenu">
   <button data-ls="live">直播中</button>
   <button data-ls="paused">暂停一下</button>
@@ -4039,6 +4087,13 @@
       var sh = $("btnShare"); if(sh && sh.parentNode) sh.parentNode.removeChild(sh);
       var ar = $("btnArch"); if(ar && ar.parentNode) ar.parentNode.removeChild(ar);
       var lv = $("btnLive"); if(lv && lv.parentNode) lv.parentNode.removeChild(lv);
+      var sr = document.querySelectorAll("#seatSec .seatrow");
+      Array.prototype.forEach.call(sr, function(r){ if(!r.classList.contains("host-only")) r.style.display = "none"; });
+      var sa = $("seatAgain");
+      if(sa){
+        sa.style.display = "block";
+        if(signedNick() && signedNick() !== "skip") sa.style.display = "none";
+      }
     }
     if($("gNick")) $("gNick").value = S.nick || "";
   }
@@ -4046,6 +4101,54 @@
     $("gate").classList.remove("off");
     applyRole();
   }
+  var SIGNK = "gala_sign";
+  function signk(){ return SIGNK + "_" + (S.room || "8888"); }
+  function signedNick(){ try{ return localStorage.getItem(signk()) || ""; }catch(e){ return ""; } }
+  function markSigned(nk){ try{ localStorage.setItem(signk(), nk); }catch(e){} }
+
+  function onboardShow(force){
+    if(S.role !== "guest") return;
+    if(!force && signedNick()) return;
+    if(!$("obMask")) return;
+    $("obDone").classList.remove("on");
+    $("obF").style.display = "";
+    $("obGo").style.display = "";
+    $("obbt").textContent = "先签个到";
+    $("obNick").value = S.nick || "";
+    $("obMask").classList.add("on");
+  }
+  function onboardGo(){
+    var nk = ($("obNick").value || "").trim();
+    var ct = ($("obCity").value || "").trim();
+    var bl = ($("obBless").value || "").trim();
+    if(!nk){ toast("写个昵称，小羊才知道你是谁"); $("obNick").focus(); return; }
+    var already = S.seat.list.some(function(x){ return x.nick === nk; });
+    if(!already){
+      if(!seatSign(nk, ct, bl)) return;
+      try{ guestEvent({k:"seat", nick:nk.slice(0,10), city:ct.slice(0,8), bless:bl.slice(0,24)}); }catch(e){}
+    }
+    markSigned(nk);
+    var n = S.seat.list.length, cap = seatN();
+    $("obNo").textContent = "第 " + n + " 位";
+    $("obTip").textContent = n >= cap ? "全员到齐，吉羊亮了" : (n >= cap * .8 ? "快坐满了，吉羊快亮了" : "已经连上了，找个位子坐");
+    $("obbt").textContent = "签好了";
+    $("obF").style.display = "none";
+    $("obGo").style.display = "none";
+    $("obDone").classList.add("on");
+    tone(980, .16, "sine", .05);
+    try{ FW.show(1); }catch(e){}
+    if($("seatAgain")) $("seatAgain").style.display = "none";
+    setTimeout(function(){ $("obMask").classList.remove("on"); }, 1600);
+  }
+  if($("obGo")) $("obGo").addEventListener("click", onboardGo);
+  if($("seatAgain")) $("seatAgain").addEventListener("click", function(){ onboardShow(true); });
+  if($("obClose")) $("obClose").addEventListener("click", function(){
+    if(!signedNick()) markSigned("skip");
+    $("obMask").classList.remove("on");
+  });
+  if($("obBless")) $("obBless").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); onboardGo(); } });
+  if($("obNick")) $("obNick").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); onboardGo(); } });
+
   function enterRoom(role){
     var room = ($("gRoom").value || "").trim().replace(/[^0-9A-Za-z]/g, "").slice(0, 8) || "8888";
     var nick = ($("gNick").value || "").trim().slice(0, 12);
@@ -4061,6 +4164,7 @@
     onEnterRoom();
     tone(880, .2, "sine", .05);
     toast(role === "host" ? "启幕了，你是主持人" : "进场了，房间 " + room);
+    if(role === "guest") setTimeout(onboardShow, 900);
     setTimeout(function(){ FW.show(3, {gap: 240}); }, 260);
   }
   function onEnterRoom(){ if(S.role === "host") syncPushRoom(); syncStart(); }
