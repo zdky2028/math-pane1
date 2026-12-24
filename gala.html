@@ -5275,7 +5275,13 @@
       return S.lucky.allowRepeat || !S.lucky.winners.some(function(w){ return w.who === n; });
     });
     if(!names.length){
-      toast(srcName === "seat" ? "签到名单还是空的（也可能都中过了）" : "弹幕里还没有人（也可能都中过了）");
+      if(srcName === "seat"){
+        var tot = (S.seat.list || []).length;
+        toast(tot ? ("签到名单里有 " + tot + " 个人，但都中过了 · 想再抽就打开「允许重复抽」")
+                  : "签到名单还是空的，等大家签完到再抽");
+      }else{
+        toast("弹幕里还没有人（也可能都中过了）");
+      }
       return;
     }
     var who = names[Math.floor(Math.random() * names.length)];
