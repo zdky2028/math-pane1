@@ -4182,6 +4182,22 @@
     setTimeout(function(){ sec.classList.add("gone"); }, 950);
   }
 
+  function guestSignCheck(){
+    if(S.role !== "guest") return;
+    var fs = /(^|[#&])sign(&|$)/.test(location.hash);
+    setTimeout(function(){ onboardShow(fs); }, 900);
+    if(!fs){
+      var sk = signedNick();
+      if(sk && sk !== "skip"){
+        var me = null;
+        S.seat.list.forEach(function(x){ if(x.nick === sk) me = x; });
+        setTimeout(function(){
+          toast(me ? "「" + sk + "」签过了 · 你是第 " + (me.idx + 1) + " 个位子" : "「" + sk + "」签过了");
+        }, 700);
+      }
+    }
+  }
+
   function onboardShow(force){
     if(S.role !== "guest") return;
     if(!force && signedNick()) return;
@@ -4219,6 +4235,9 @@
     setTimeout(function(){ $("obMask").classList.remove("on"); }, 1600);
     setTimeout(function(){ seatSoloShow(nk); }, 1800);
   }
+  window.addEventListener("hashchange", function(){
+    if(/(^|[#&])sign(&|$)/.test(location.hash) && S.role === "guest") onboardShow(true);
+  });
   if($("obGo")) $("obGo").addEventListener("click", onboardGo);
   if($("seatAgain")) $("seatAgain").addEventListener("click", function(){ onboardShow(true); });
   if($("obClose")) $("obClose").addEventListener("click", function(){
@@ -4243,7 +4262,7 @@
     onEnterRoom();
     tone(880, .2, "sine", .05);
     toast(role === "host" ? "启幕了，你是主持人" : "进场了，房间 " + room);
-    if(role === "guest") setTimeout(onboardShow, 900);
+    if(role === "guest") guestSignCheck();
     else setTimeout(lambShow, 800);
     setTimeout(function(){ FW.show(3, {gap: 240}); }, 260);
   }
@@ -5205,6 +5224,11 @@
     loadVideo(false);
     syncStart();
     if(S.role === "host") syncPushRoom();
+    if(S.role === "guest"){
+      var sk0 = signedNick();
+      if(sk0 && sk0 !== "skip" && $("seatSec")) $("seatSec").classList.add("gone");
+      guestSignCheck();
+    }
   }else{
     $("gate").classList.remove("off");
   }
