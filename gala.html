@@ -627,6 +627,31 @@
   .obx{position:absolute;right:10px;top:8px;width:30px;height:30px;border:0;background:transparent;
     color:rgba(255,238,218,.55);font-size:20px;line-height:1;cursor:pointer}
   #seatSec.gone{display:none}
+  #seatSolo{position:fixed;inset:0;z-index:9988;display:flex;align-items:center;justify-content:center;
+    opacity:0;visibility:hidden;transition:opacity .42s ease,visibility .42s ease;
+    background:radial-gradient(circle at 50% 38%,rgba(96,16,20,.88),rgba(20,5,7,.95))}
+  #seatSolo.on{opacity:1;visibility:visible}
+  .ssbox{width:86%;max-width:352px;padding:18px 16px 16px;border-radius:22px;
+    background:linear-gradient(180deg,#7E1418,#560C10);border:1px solid rgba(232,192,113,.55);
+    box-shadow:0 22px 60px rgba(0,0,0,.62),inset 0 0 0 1px rgba(255,238,218,.06);
+    transform:translateY(16px) scale(.95);transition:transform .5s cubic-bezier(.2,.9,.3,1.2)}
+  #seatSolo.on .ssbox{transform:none}
+  .sskick{font-size:11px;letter-spacing:.34em;color:#E8C071;text-align:center;opacity:.85}
+  #seatSoloSvg{width:100%;height:auto;display:block;margin:8px 0 0}
+  .ssn{text-align:center;font-size:31px;font-weight:800;color:#FFEEDA;margin-top:4px}
+  .sst{text-align:center;font-size:13px;color:#F8E6BB;opacity:.82;margin-top:5px;letter-spacing:.08em}
+  #seatSoloSvg .sl{stroke:rgba(232,192,113,.26);stroke-width:1.1;stroke-dasharray:3 4}
+  #seatSoloSvg .sd{fill:rgba(232,192,113,.2);stroke:rgba(232,192,113,.42);stroke-width:.8}
+  #seatSoloSvg .meHalo{fill:none;stroke:#E8C071;stroke-width:1.6;transform-box:fill-box;
+    transform-origin:center;animation:meRing 1.7s ease-out .25s infinite}
+  #seatSoloSvg .meCore{transform-box:fill-box;transform-origin:center;
+    animation:mePop .5s cubic-bezier(.2,.9,.3,1.5) both,mePulse 1.4s ease-in-out .5s infinite}
+  #seatSoloSvg .melbl{fill:#FFEEDA;font-size:10px;font-weight:700;text-anchor:middle;
+    font-family:inherit;animation:meFade .4s .32s both}
+  @keyframes meRing{0%{transform:scale(.35);opacity:.9}100%{transform:scale(2.9);opacity:0}}
+  @keyframes mePop{0%{transform:scale(0)}100%{transform:scale(1)}}
+  @keyframes mePulse{0%,100%{opacity:1}50%{opacity:.72}}
+  @keyframes meFade{from{opacity:0}to{opacity:1}}
   .oblamb{width:94px;height:94px;margin:0 auto 4px;
     animation:obLambIn .52s cubic-bezier(.2,.9,.3,1.28) both, lambBreath 3.4s ease-in-out .6s infinite}
   .oblamb svg{width:100%;height:100%;display:block;
@@ -4109,6 +4134,47 @@
   function lambHide(){ var l = $("lamb"); if(l) l.classList.add("hide"); var b = $("lambBub"); if(b) b.classList.remove("on"); }
   function lambShow(){ var l = $("lamb"); if(l) l.classList.remove("hide"); }
 
+  function renderSeatSolo(nick){
+    var svg = $("seatSoloSvg"); if(!svg) return;
+    var n = seatN(), pts = seatPts(n), me = -1;
+    S.seat.list.forEach(function(x){ if(x.nick === nick) me = x.idx; });
+    if(me < 0 || me >= n) me = Math.max(0, n - 1);
+    var s = '<defs><radialGradient id="ssg" cx="45%" cy="38%">' +
+      '<stop offset="0%" stop-color="#FFF6E4"/><stop offset="100%" stop-color="#E8C071"/>' +
+      '</radialGradient></defs>';
+    s += '<g opacity=".42"><circle cx="120" cy="123" r="4" fill="#4A0A0E"/>' +
+      '<circle cx="180" cy="123" r="4" fill="#4A0A0E"/>' +
+      '<ellipse cx="150" cy="156" rx="6.2" ry="4.3" fill="#4A0A0E"/>' +
+      '<path d="M150 163 v6 M150 169 q-7 5 -12 0 M150 169 q7 5 12 0" stroke="#4A0A0E" ' +
+      'stroke-width="2" fill="none" stroke-linecap="round"/></g>';
+    for(var i = 0; i < n; i++){
+      var a = pts[i], b = pts[(i + 1) % n];
+      s += '<line class="sl" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"/>';
+    }
+    for(var j = 0; j < n; j++){
+      if(j === me) continue;
+      s += '<circle class="sd" cx="' + pts[j][0] + '" cy="' + pts[j][1] + '" r="4.6"/>';
+    }
+    var p = pts[me];
+    s += '<circle class="meHalo" cx="' + p[0] + '" cy="' + p[1] + '" r="9"/>' +
+      '<circle class="meCore" cx="' + p[0] + '" cy="' + p[1] + '" r="7.4" fill="url(#ssg)"/>';
+    var lx = Math.max(46, Math.min(254, p[0])), ly = p[1] + (p[1] < 137 ? -17 : 21);
+    s += '<text class="melbl" x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '">' +
+      esc(nick.slice(0, 6)) + '</text>';
+    svg.innerHTML = s;
+  }
+  function seatSoloShow(nick){
+    if(S.role !== "guest" || !$("seatSolo")) return;
+    var cap = seatN(), n = S.seat.list.length;
+    renderSeatSolo(nick);
+    $("seatSoloN").textContent = "第 " + n + " 位";
+    $("seatSoloT").textContent = n >= cap ? "全员到齐 · 吉羊亮了" : "你连上了吉羊";
+    $("seatSolo").classList.add("on");
+    setTimeout(function(){ $("seatSolo").classList.remove("on"); }, 3000);
+    setTimeout(function(){ try{ FW.show(1); }catch(e){} }, 3120);
+    setTimeout(function(){ var sec = $("seatSec"); if(sec) sec.classList.add("gone"); }, 3700);
+  }
+
   function seatCollapse(){
     if(S.role !== "guest") return;
     var sec = $("seatSec"); if(!sec || sec.classList.contains("gone")) return;
@@ -4151,7 +4217,7 @@
     try{ FW.show(1); }catch(e){}
     if($("seatAgain")) $("seatAgain").style.display = "none";
     setTimeout(function(){ $("obMask").classList.remove("on"); }, 1600);
-    setTimeout(seatCollapse, 1750);
+    setTimeout(function(){ seatSoloShow(nk); }, 1800);
   }
   if($("obGo")) $("obGo").addEventListener("click", onboardGo);
   if($("seatAgain")) $("seatAgain").addEventListener("click", function(){ onboardShow(true); });
@@ -5148,5 +5214,13 @@
   if(S.big){ S.big = false; save(); }
 })();
 </script>
+<div id="seatSolo">
+  <div class="ssbox">
+    <div class="sskick">吉 羊 连 线</div>
+    <svg id="seatSoloSvg" viewBox="24 14 256 206" preserveAspectRatio="xMidYMid meet" aria-label="你在吉羊上的位置"></svg>
+    <div class="ssn" id="seatSoloN">第 1 位</div>
+    <div class="sst" id="seatSoloT">你连上了吉羊</div>
+  </div>
+</div>
 </body>
 </html>
