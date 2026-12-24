@@ -526,6 +526,9 @@
     .stage-head .s-sub{display:none}
     .stage-foot{font-size:10px;gap:10px}
   }
+  #fsOut{display:none;position:fixed;top:10px;right:10px;z-index:99999;padding:8px 14px;border-radius:999px;
+    background:rgba(24,16,10,.82);color:#f3e2c2;border:1px solid rgba(232,192,113,.55);font-size:13px;letter-spacing:.04em}
+  #fsOut.on{display:block}
   /* ===== 手动横屏：只留视频 + 节目名 ===== */
   @media (orientation: landscape) and (max-height: 620px){
     #toast{bottom:auto;top:12px;transform:translate(-50%,-10px)}
@@ -1252,6 +1255,7 @@
   </footer>
 </div>
 
+<button id="fsOut" type="button">退出影院</button>
 <!-- ===== 页面级弹幕飘屏 ===== -->
 <div class="floatlane" id="floatlane">
   <div class="fl a" id="flA"></div>
@@ -1719,12 +1723,12 @@
 
   /* ================= 提示 ================= */
   var toastTimer = null;
-  function toast(msg){
+  function toast(msg, ms){
     var el = $("toast");
     el.textContent = msg;
     el.classList.add("on");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ el.classList.remove("on"); }, 1900);
+    toastTimer = setTimeout(function(){ el.classList.remove("on"); }, ms || 1900);
   }
 
   /* ================= 节目单 ================= */
@@ -3960,7 +3964,11 @@
     if(["live","paused","break","ended"].indexOf(st) < 0) return;
     S.liveState = st;
     save();
-    if(S.role === "host" && S.started) syncPushRoom();
+    if(S.role === "host" && S.started){
+      syncPushRoom();
+      setTimeout(function(){ if(S.role === "host" && S.started) syncPushRoom(); }, 1200);
+      setTimeout(function(){ if(S.role === "host" && S.started) syncPushRoom(); }, 3500);
+    }
     renderLive();
     if(st === "ended"){
       try{ FW.stop && FW.stop(); }catch(e){}
@@ -4084,12 +4092,7 @@
       if(tapN < 5) return;
       tapN = 0;
       if(!HTOKEN){
-        var chars = "abcdefghijkmnpqrstuvwxyz23456789", t = "";
-        for(var i = 0; i < 20; i++) t += chars[Math.floor(Math.random() * chars.length)];
-        HTOKEN = t;
-        try{ localStorage.setItem(HK, t); }catch(e){}
-        toast("主持通道已生成");
-        setTimeout(function(){ $("gate").classList.add("off"); location.reload(); }, 600);
+        toast("主持通道要用发起人给的专用链接打开，这台机器上没有");
         return;
       }
       openLink("你的主持链接", "只发给自己，发到群里等于把主持权送出去", hostUrl());
@@ -4247,6 +4250,21 @@
   if($("obBless")) $("obBless").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); onboardGo(); } });
   if($("obNick")) $("obNick").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); onboardGo(); } });
 
+  var wakeLock = null;
+  function keepAwake(){
+    if(S.role !== "host" || !("wakeLock" in navigator)) return;
+    try{
+      navigator.wakeLock.request("screen").then(function(w){ wakeLock = w; }).catch(function(){});
+    }catch(e){}
+  }
+  document.addEventListener("click", function(e){
+    if(e.target && e.target.id === "fsOut" && window.__galaFsBack) window.__galaFsBack();
+  });
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState !== "visible") return;
+    if(S.role === "host" && (!wakeLock || wakeLock.released !== false)) keepAwake();
+  });
+
   function enterRoom(role){
     var room = ($("gRoom").value || "").trim().replace(/[^0-9A-Za-z]/g, "").slice(0, 8) || "8888";
     var nick = ($("gNick").value || "").trim().slice(0, 12);
@@ -4254,6 +4272,7 @@
     if(!nick) nick = "主持人";
     S.role = role; S.room = room; S.nick = nick; S.started = true;
     if(role === "host") S.liveState = "live";
+    if(role === "host") keepAwake();
     if(!S.curId && S.show.length) S.curId = S.show[0].id;
     save(); applyRole();
     $("gate").classList.add("off");
@@ -4457,26 +4476,38 @@
     var isDy = $("screen").classList.contains("dy");
     var el = isDy ? $("dplayer") : vid;
     var called = false;
+    function fsBack(){
+      try{ document.exitFullscreen && document.exitFullscreen(); }catch(e){}
+      try{ screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); }catch(e){}
+      document.body.classList.remove("fs");
+      if($("fsOut")) $("fsOut").classList.remove("on");
+    }
     try{
-      if(el.requestFullscreen){ document.body.classList.add("fs"); el.requestFullscreen(); called = true; }
+      if(el.requestFullscreen){
+        var pr = el.requestFullscreen();
+        if(pr && pr.catch) pr.catch(function(){ document.body.classList.remove("fs"); toast("这台设备不让网页全屏 · 把手机横过来就是影院模式", 3200); });
+        called = true;
+      }
       else if(el.webkitEnterFullscreen){ el.webkitEnterFullscreen(); called = true; }
       else if(el.webkitRequestFullscreen){ el.webkitRequestFullscreen(); called = true; }
       else if(el.msRequestFullscreen){ el.msRequestFullscreen(); called = true; }
-    }catch(e){}
+    }catch(e){ document.body.classList.remove("fs"); }
     try{
       if(screen.orientation && screen.orientation.lock){
         var lp = screen.orientation.lock("landscape");
         if(lp && lp.catch) lp.catch(function(){});
       }
     }catch(e){}
-    if(!called) toast("这台设备不让脚本全屏：把手机横过来就是影院模式");
-    else toast("没自动横屏的话，手动横一下也一样");
+    if($("fsOut")) $("fsOut").classList.add("on");
+    if(!called) toast("这台设备不让网页全屏 · 把手机横过来就是影院模式", 3200);
+    else toast("没自动横屏的话，手动横一下也一样", 2600);
+    window.__galaFsBack = fsBack;
   });
   document.addEventListener("fullscreenchange", function(){
-    if(!document.fullscreenElement) document.body.classList.remove("fs");
+    if(!document.fullscreenElement){ document.body.classList.remove("fs"); if($("fsOut")) $("fsOut").classList.remove("on"); }
   });
   document.addEventListener("webkitfullscreenchange", function(){
-    if(!document.webkitFullscreenElement) document.body.classList.remove("fs");
+    if(!document.webkitFullscreenElement){ document.body.classList.remove("fs"); if($("fsOut")) $("fsOut").classList.remove("on"); }
   });
   vid.addEventListener("ended", function(){ $("screen").classList.remove("playing");
     $("screen").classList.remove("needtap");
@@ -4891,7 +4922,11 @@
       return {type: type, ret: b[1]};
     }
 
+    var badUntil = 0;
     function status(txt, bad){
+      var now = Date.now();
+      if(!bad && now < badUntil) return;   /* 好状态晚一点再说，断线提示至少留 1.8 秒 */
+      if(bad) badUntil = now + 1800;
       if(onStatus) onStatus(txt, !!bad);
     }
     function drop(){
@@ -4925,6 +4960,7 @@
             try{ if(ws && ws.readyState === 1) ws.send(pPing()); }catch(e){}
           }, 45000);
           status(role === "host" ? "已连上 · 你在广播 · 房间 " + room : "已连上 · 跟着主持人 · 房间 " + room, false);
+          flushQ();
           if(role === "host") kick();
         }else if(m.type === 3){
           lastHeard = Date.now();
@@ -4938,13 +4974,19 @@
       ws.onclose = function(){ connected = false; if(want) retryLater(); };
       ws.onerror = function(){ connected = false; };
     }
-    function retryLater(){
+    function retryLater(why){
       if(!want) return;
       drop();
       retry++;
       bi++;
       var wait = Math.min(12000, 800 * Math.pow(1.7, Math.min(retry, 6)));
-      status(retry <= 1 ? "连接中…" : "连接中断，正在重连…（第 " + retry + " 次）", true);
+      var txt;
+      if(why === "lost"){
+        txt = role === "host" ? "网络断了 · 正在重连…" : "主持端没声音了 · 正在重连…";
+      }else{
+        txt = retry <= 1 ? "连接中…" : "连接中断，正在重连…（第 " + retry + " 次）";
+      }
+      status(txt, true);
       setTimeout(function(){ if(want) connect(); }, wait);
     }
 
@@ -4993,8 +5035,7 @@
         if(!want) return;
         if(!connected && ws && ws.readyState === 1) return;
         if(connected && Date.now() - lastHeard > 12000){
-          status("连接中断，正在重连…", true);
-          retryLater();
+          retryLater("lost");
         }
       }, 3000);
     }
@@ -5004,14 +5045,26 @@
       if(dogTimer){ clearInterval(dogTimer); dogTimer = null; }
       drop();
     }
+    var outQ = [];
     function act(obj){
-      if(role !== "host" && connected && T){
-        try{ ws.send(pPub(T.act, JSON.stringify(obj), false)); }catch(e){}
+      if(role === "host" || !T) return;
+      var str = JSON.stringify(obj);
+      if(connected){
+        try{ ws.send(pPub(T.act, str, false)); return; }catch(e){}
+      }
+      if(outQ.length < 80) outQ.push(str);   /* 没连上先攒着，连上了补发 */
+    }
+    function flushQ(){
+      if(!connected || role === "host") return;
+      var q = outQ; outQ = [];
+      for(var i = 0; i < q.length; i++){
+        try{ ws.send(pPub(T.act, q[i], false)); }catch(e){ outQ.push(q[i]); }
       }
     }
     return {start: start, stop: stop, push: pushNow, act: act, isOn: function(){ return connected; }};
   })();
 
+  var lastSeatUp = 0;
   function syncStart(){
     syncStop();
     if(!S.started || !S.role) return;
@@ -5035,6 +5088,17 @@
           }
           writeRoom(o);
           syncPull(true);
+          /* 快照里没有我，就把我的签到再报一次（首报可能赶在连上之前被丢） */
+          try{
+            var me = signedNick();
+            if(me && me !== "skip"){
+              var has = ((o.seat && o.seat.list) || []).some(function(x){ return x.nick === me; });
+              if(!has && Date.now() - lastSeatUp > 6000){
+                lastSeatUp = Date.now();
+                PUSH.act({ k: "seat", nick: me, city: "", bless: "" });
+              }
+            }
+          }catch(e){}
         },
         onAct: function(a){
           if(S.role !== "host" || !a) return;
