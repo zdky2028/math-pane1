@@ -4924,7 +4924,7 @@
       return {type: type, ret: b[1]};
     }
 
-    var badUntil = 0;
+    var badUntil = 0, lostFlag = false;
     function status(txt, bad){
       var now = Date.now();
       if(!bad && now < badUntil) return;   /* 好状态晚一点再说，断线提示至少留 1.8 秒 */
@@ -4984,7 +4984,7 @@
       var wait = Math.min(12000, 800 * Math.pow(1.7, Math.min(retry, 6)));
       var txt;
       if(why === "lost"){
-        txt = role === "host" ? "网络断了 · 正在重连…" : "主持端没声音了 · 正在重连…";
+        txt = role === "host" ? "网络断了 · 正在重连…" : "主持端信号断了 · 正在重连…";
       }else{
         txt = retry <= 1 ? "连接中…" : "连接中断，正在重连…（第 " + retry + " 次）";
       }
@@ -5032,12 +5032,29 @@
           try{ if(!pushing){ pushing = true; syncPushRoom(); pushing = false; } }catch(e){ pushing = false; }
         }, 4000);
       }
+      if(!window.__galaOnlineBound){
+        window.__galaOnlineBound = 1;
+        window.addEventListener("online", function(){
+          if(!want || connected) return;
+          retry = 0; bi = 0;
+          badUntil = 0;
+          try{ drop(); connect(); }catch(e){}
+        });
+      }
       if(dogTimer) clearInterval(dogTimer);
       dogTimer = setInterval(function(){
         if(!want) return;
         if(!connected && ws && ws.readyState === 1) return;
-        if(connected && Date.now() - lastHeard > 12000){
-          retryLater("lost");
+        if(!connected) return;
+        var silence = Date.now() - lastHeard;
+        if(silence > 12000 && !lostFlag){
+          /* 自己的连接还在，只是对面没声音了：只提示，别自己断开重连 */
+          lostFlag = true;
+          status(role === "host" ? "对面没声音了 · 再等等" : "主持端没声音了 · 等一会儿", true);
+        }else if(lostFlag && silence < 6000){
+          lostFlag = false;
+          badUntil = 0;
+          status(role === "host" ? "已连上 · 你在广播 · 房间 " + room : "已连上 · 跟着主持人 · 房间 " + room, false);
         }
       }, 3000);
     }
