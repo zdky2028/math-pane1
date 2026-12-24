@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07182E">
+<title>万蝶寻花 · 晴空百合</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{overflow:hidden;background:#07182E;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+  #stage{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #word{
+    position:fixed;right:max(6%,34px);bottom:max(7%,calc(env(safe-area-inset-bottom) + 26px));
+    text-align:right;pointer-events:none;opacity:0;transition:opacity 2.6s ease;
+    font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",serif;
+    color:#EAF2FF;text-shadow:0 0 24px rgba(120,190,255,.35);
+  }
+  #word.on{opacity:.92}
+  #word .m{font-size:19px;letter-spacing:.42em;text-indent:.42em}
+  #word .s{margin-top:10px;font-size:10.5px;letter-spacing:.26em;color:#9FBBD8;opacity:.8}
+  @media (max-width:680px){
+    #word{left:0;right:0;text-align:center;bottom:max(5%,calc(env(safe-area-inset-bottom) + 18px))}
+    #word .m{font-size:13px;letter-spacing:.34em;text-indent:.34em}
+  }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="晴空下的白百合，蝴蝶绕花而落。轻触屏幕，蝶群惊起。"></canvas>
+<div id="word"><div class="m">风起时，花正好。</div><div class="s" id="sign"></div></div>
+
+<script>
+'use strict';
+(() => {
+  // ═════ 可改 ═════
+  const CFG = {
+    line: '圣诞快乐',
+    sign: '风起时，花正好。',
+    flies: 15
+  };
+  // ══════════════
+
+  const TAU = Math.PI * 2;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const word = document.getElementById('word');
+  document.querySelector('#word .m').textContent = CFG.line;
+  if (CFG.sign) document.getElementById('sign').textContent = CFG.sign;
+  else document.getElementById('sign').style.display = 'none';
+
+  let W = 1, H = 1, dpr = 1, mobile = false;
+  const bloomCv = document.createElement('canvas');
+  const bctx = bloomCv.getContext('2d');
+  let waterY = 0, fx = 0, fy = 0, R = 1, AK = 1;
+
+  function resize() {
+    const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
+    mobile = Math.min(w, h) <= 680 || matchMedia('(pointer:coarse)').matches;
+    const budget = mobile ? 2.4e6 : 6.8e6;
+    dpr = Math.min(devicePixelRatio || 1, Math.sqrt(budget / (w * h)), mobile ? 2.4 : 2);
+    W = w; H = h;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    const bs = mobile ? 6 : 5;
+    bloomCv.width = Math.max(2, Math.round(w / bs));
+    bloomCv.height = Math.max(2, Math.round(h / bs));
+    layout();
+  }
+
+  function layout() {
+    const landscape = W > H;
+    waterY = H * (landscape ? 0.755 : 0.775);
+    R = Math.min(W * (landscape ? 0.163 : 0.372), H * (landscape ? 0.200 : 0.195));
+    fx = W * (landscape ? 0.500 : 0.5);
+    fy = H * (landscape ? 0.335 : 0.360);
+    buildPetals(); buildBuds(); buildLeaves(); buildFlies(); buildDust(); initRipple();
+  }
+
+  // ══════════ 花瓣 ══════════
+  const PETAL_N = 6;
+  let petals = [];
+  function buildPetals() {
+    petals = [];
+    for (let i = 0; i < PETAL_N; i++) {
+      const a = (i / PETAL_N) * TAU - Math.PI / 2 + 0.06 + (i % 2 ? 0.055 : -0.035) + (Math.random() - 0.5) * 0.05;
+      const outer = i % 2 === 0;
+      petals.push({
+        a, outer,
+        len: outer ? 1.0 : 0.88,
+        wide: outer ? 1.0 : 0.70,
+        curl: outer ? 1.0 : 0.62,
+        phase: rnd(0, TAU),
+        z: Math.sin(a),
+        spots: outer ? 0 : 6
+      });
+    }
+    petals.sort((p, q) => p.z - q.z);
+  }
+
+  // 花瓣轮廓：狭长、边缘微波、尖端外卷
+  function petalOutline(w, curl) {
+    const N = 40;
+    const left = [], right = [];
+    for (let i = 0; i <= N; i++) {
+      const u = i / N;
+      let hw = w * Math.pow(Math.sin(Math.pow(u, 0.58) * Math.PI), 1.15);
+      hw *= 1 - 0.26 * u * u;
+      const wave = 1 + 0.045 * Math.sin(u * 9.5 + 1.7) * smooth(0.25, 0.9, u);
+      hw *= wave;
+      const flip = smooth(0.74, 1.0, u) * curl * w * 0.40;
+      const y = -u + smooth(0.82, 1.0, u) * curl * 0.030;
+      left.push([-hw + flip, y]);
+      right.push([hw + flip, y]);
+    }
+    return { left, right, tip: [curl * w * 0.38, -1 + curl * 0.030] };
+  }
+
+  function drawPetal(p, t, open) {
+    const a = p.a;
+    const persp = 0.90 + 0.24 * Math.sin(a);
+    const breeze = Math.sin(t * 0.85 + p.phase) * 0.014 + Math.sin(t * 1.62 + p.phase * 1.9) * 0.007;
+    const L = R * p.len * persp * (0.48 + 0.52 * open) * (1 + breeze);
+    const Wd = R * 0.258 * p.wide;
+    const o = petalOutline(1, p.curl);
+
+    ctx.save();
+    ctx.translate(fx, fy);
+    ctx.rotate(a);
+    ctx.translate(0, R * 0.055 * (1 - open));
+    ctx.scale(Wd, L);
+
+    ctx.beginPath();
+    ctx.moveTo(o.left[0][0], o.left[0][1]);
+    for (let i = 1; i < o.left.length; i++) ctx.lineTo(o.left[i][0], o.left[i][1]);
+    for (let i = o.right.length - 1; i >= 0; i--) ctx.lineTo(o.right[i][0], o.right[i][1]);
+    ctx.closePath();
+
+    const g = ctx.createLinearGradient(0, 0, 0, -1);
+    if (p.outer) {
+      g.addColorStop(0, 'rgba(203,222,138,0.975)');
+      g.addColorStop(0.10, 'rgba(231,238,176,0.975)');
+      g.addColorStop(0.28, 'rgba(248,245,214,0.975)');
+      g.addColorStop(0.54, 'rgba(255,250,238,0.978)');
+      g.addColorStop(0.82, 'rgba(251,250,246,0.982)');
+      g.addColorStop(1, 'rgba(238,246,253,0.986)');
+    } else {
+      g.addColorStop(0, 'rgba(196,216,134,0.96)');
+      g.addColorStop(0.09, 'rgba(226,234,170,0.96)');
+      g.addColorStop(0.26, 'rgba(245,242,208,0.97)');
+      g.addColorStop(0.52, 'rgba(253,250,240,0.975)');
+      g.addColorStop(0.84, 'rgba(250,249,244,0.98)');
+      g.addColorStop(1, 'rgba(236,245,252,0.985)');
+    }
+    ctx.fillStyle = g;
+    ctx.globalAlpha = AK * (p.outer ? 1 : 0.97);
+    ctx.fill();
+
+    // 瓣根透出花喉暖光（次表面）
+    const warm = ctx.createRadialGradient(0, -0.06, 0, 0, -0.06, 0.62);
+    warm.addColorStop(0, 'rgba(226,238,158,0.42)');
+    warm.addColorStop(0.55, 'rgba(232,240,180,0.14)');
+    warm.addColorStop(1, 'rgba(232,240,180,0)');
+    ctx.fillStyle = warm;
+    ctx.fill();
+
+    // 瓣尖掠射天光
+    const tip = ctx.createRadialGradient(o.tip[0], -0.97, 0, o.tip[0], -0.97, 0.50);
+    tip.addColorStop(0, 'rgba(196,228,255,0.42)');
+    tip.addColorStop(0.55, 'rgba(200,230,255,0.10)');
+    tip.addColorStop(1, 'rgba(198,230,255,0)');
+    ctx.fillStyle = tip;
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(150,196,220,0.22)';
+    ctx.lineWidth = 0.035;
+    ctx.beginPath();
+    ctx.moveTo(0, -0.04);
+    for (let i = 1; i <= 8; i++) {
+      const u = i / 8;
+      ctx.lineTo(Math.sin(u * 3.1) * 0.05 + u * u * 0.10, -u * 0.94);
+    }
+    ctx.stroke();
+
+    if (p.spots) {
+      ctx.fillStyle = 'rgba(138,75,56,0.22)';
+      for (let i = 0; i < p.spots; i++) {
+        const u = 0.09 + Math.random() * 0.20;
+        const x = (Math.random() - 0.5) * 0.8 * Math.sin(u * Math.PI * 0.9);
+        ctx.beginPath();
+        ctx.ellipse(x, -u, 0.012 + Math.random() * 0.006, 0.008, 0, 0, TAU);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  // ══════════ 花喉 / 蕊 ══════════
+  function drawThroat() {
+    const r = R * 0.30;
+    const g = ctx.createRadialGradient(fx, fy - r * 0.05, 0, fx, fy - r * 0.05, r * 1.7);
+    g.addColorStop(0, 'rgba(246,240,198,0.98)');
+    g.addColorStop(0.38, 'rgba(222,232,156,0.86)');
+    g.addColorStop(1, 'rgba(210,224,150,0)');
+    ctx.globalAlpha = AK;
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(fx, fy - r * 0.04, r * 1.95, r * 1.32, 0, 0, TAU);
+    ctx.fill();
+    // 花喉内凹的暗部
+    const d = ctx.createRadialGradient(fx, fy - r * 0.03, r * 0.10, fx, fy - r * 0.03, r * 0.86);
+    d.addColorStop(0, 'rgba(58,78,38,0.20)');
+    d.addColorStop(1, 'rgba(58,78,38,0)');
+    ctx.fillStyle = d;
+    ctx.beginPath();
+    ctx.ellipse(fx, fy - r * 0.03, r * 0.86, r * 0.66, 0, 0, TAU);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  function drawStamen(t) {
+    const sway = Math.sin(t * 1.05) * 0.018;
+    const bx = fx, by = fy - R * 0.02;
+    ctx.globalAlpha = AK;
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * TAU - Math.PI / 2 + 0.28 + sway;
+      const L = R * (0.40 + 0.09 * Math.cos(a));
+      const ex = fx + Math.cos(a) * L * 0.56;
+      const ey = by + Math.sin(a) * L * 0.60 - L * 0.46;
+
+      ctx.strokeStyle = 'rgba(230,238,208,0.80)';
+      ctx.lineWidth = Math.max(0.7, R * 0.0075);
+      ctx.beginPath();
+      ctx.moveTo(bx + Math.cos(a) * R * 0.045, by + Math.sin(a) * R * 0.035);
+      ctx.quadraticCurveTo(bx + Math.cos(a) * L * 0.26, by + Math.sin(a) * L * 0.22 - L * 0.34, ex, ey);
+      ctx.stroke();
+
+      const sz = Math.max(1.5, R * 0.038);
+      const ang = Math.atan2(ey - by, ex - bx) + Math.PI / 2;
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.rotate(ang);
+      const g = ctx.createLinearGradient(-sz, 0, sz, 0);
+      g.addColorStop(0, 'rgba(96,58,34,0.18)');
+      g.addColorStop(0.32, 'rgba(138,75,56,0.92)');
+      g.addColorStop(0.68, 'rgba(122,74,42,0.92)');
+      g.addColorStop(1, 'rgba(96,58,34,0.18)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, sz, sz * 0.40, 0, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+    const tx = fx - R * 0.045, ty = fy - R * 0.62;
+    ctx.strokeStyle = 'rgba(226,236,204,0.85)';
+    ctx.lineWidth = Math.max(0.9, R * 0.011);
+    ctx.beginPath();
+    ctx.moveTo(fx - R * 0.01, fy - R * 0.03);
+    ctx.quadraticCurveTo(fx + R * 0.05, fy - R * 0.34, tx, ty);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(216,228,186,0.92)';
+    for (let i = -1; i <= 1; i++) {
+      ctx.beginPath();
+      ctx.ellipse(tx + i * R * 0.030, ty - Math.abs(i) * R * 0.014, R * 0.027, R * 0.018, i * 0.6, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ══════════ 苞 / 叶 / 茎 ══════════
+  let buds = [], leaves = [];
+  function buildBuds() {
+    buds = [
+      { dx: -0.62, dy: 0.46, len: 0.70, rot: -0.46, t: 0, front: 0 },
+      { dx: -0.34, dy: 0.66, len: 0.50, rot: -0.30, t: 1, front: 1 },
+      { dx: 0.60, dy: 0.54, len: 0.44, rot: 0.40, t: 2, front: 0 }
+    ];
+  }
+  function buildLeaves() {
+    leaves = [
+      { rot: -1.72, len: 0.86, wide: 0.055, bend: 0.52, t: 0, front: 0, dy: 0.96 },
+      { rot: -1.10, len: 0.72, wide: 0.047, bend: 0.34, t: 1, front: 1, dy: 1.10 },
+      { rot: 1.86, len: 0.80, wide: 0.050, bend: -0.44, t: 2, front: 0, dy: 1.02 },
+      { rot: 1.24, len: 0.64, wide: 0.044, bend: -0.28, t: 3, front: 1, dy: 1.16 }
+    ];
+  }
+
+  function drawBud(b, t) {
+    const x = fx + b.dx * R, y = fy + b.dy * R;
+    const sway = Math.sin(t * 0.8 + b.t * 1.7) * 0.028;
+    const L = R * b.len, Wd = R * 0.088;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(b.rot + sway);
+    ctx.globalAlpha = AK;
+    for (const s of [-1, 1]) {
+      const g = ctx.createLinearGradient(0, 0, 0, -L);
+      g.addColorStop(0, 'rgba(28,66,42,0.96)');
+      g.addColorStop(0.5, 'rgba(66,104,56,0.96)');
+      g.addColorStop(1, 'rgba(108,144,82,0.94)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(s * Wd * 1.15, -L * 0.28, s * Wd * 0.80, -L * 0.78, s * Wd * 0.05, -L);
+      ctx.quadraticCurveTo(s * Wd * 0.50, -L * 0.52, 0, 0);
+      ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(196,226,172,0.26)';
+    ctx.lineWidth = Math.max(0.6, R * 0.005);
+    ctx.beginPath();
+    ctx.moveTo(-Wd * 0.30, -L * 0.12);
+    ctx.quadraticCurveTo(-Wd * 0.46, -L * 0.56, -Wd * 0.12, -L * 0.90);
+    ctx.stroke();
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  function drawLeaf(lf, t) {
+    const sway = Math.sin(t * 0.66 + lf.t * 2.1) * 0.040;
+    ctx.save();
+    ctx.translate(fx, fy + R * lf.dy);
+    ctx.rotate(lf.rot + sway);
+    ctx.globalAlpha = AK;
+    const L = R * lf.len, Wd = R * lf.wide;
+    const g = ctx.createLinearGradient(0, 0, 0, -L);
+    g.addColorStop(0, lf.front ? 'rgba(22,54,34,0.94)' : 'rgba(18,46,30,0.88)');
+    g.addColorStop(0.55, lf.front ? 'rgba(52,92,58,0.94)' : 'rgba(42,80,50,0.90)');
+    g.addColorStop(1, 'rgba(96,136,74,0.90)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(Wd, -L * 0.28, Wd * 0.70 + lf.bend * R * 0.24, -L * 0.78, lf.bend * R * 0.30, -L);
+    ctx.bezierCurveTo(-Wd * 0.70 + lf.bend * R * 0.24, -L * 0.78, -Wd, -L * 0.28, 0, 0);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(158,196,128,0.20)';
+    ctx.lineWidth = Math.max(0.5, R * 0.004);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(lf.bend * R * 0.14, -L * 0.56, lf.bend * R * 0.30, -L);
+    ctx.stroke();
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  function drawStem() {
+    const topY = fy + R * 0.52;
+    const g = ctx.createLinearGradient(fx, topY, fx, waterY + 4);
+    g.addColorStop(0, 'rgba(78,116,62,0.96)');
+    g.addColorStop(1, 'rgba(30,66,44,0.98)');
+    ctx.strokeStyle = g;
+    ctx.lineWidth = Math.max(1.8, R * 0.030);
+    ctx.beginPath();
+    ctx.moveTo(fx, topY);
+    ctx.bezierCurveTo(fx + R * 0.20, topY + R * 0.42, fx - R * 0.22, waterY - R * 0.55, fx - R * 0.05, waterY + 3);
+    ctx.stroke();
+  }
+
+  // ══════════ 蝶 ══════════
+  let flies = [];
+  function buildFlies() {
+    flies = [];
+    for (let i = 0; i < CFG.flies; i++) {
+      const land = Math.random() < 0.30;
+      flies.push({
+        land,
+        r0: rnd(1.9, 3.8),
+        r1: land ? rnd(0.96, 1.28) : rnd(1.45, 3.1),
+        a0: Math.random() * TAU,
+        spin: (Math.random() < 0.5 ? -1 : 1) * rnd(0.40, 0.85),
+        yOff: rnd(-0.55, 0.55),
+        landA: rnd(-Math.PI, Math.PI),
+        landY: rnd(-0.34, 0.30),
+        scale: rnd(0.45, 1.30),
+        flap: Math.random() * TAU,
+        flapSpeed: rnd(6.5, 10.5),
+        appear: rnd(1.4, 4.4),
+        warm: Math.random() < 0.12,
+        alpha: rnd(0.55, 0.95)
+      });
+    }
+  }
+
+  function drawFly(f, t) {
+    const born = smooth(f.appear, f.appear + 1.5, t);
+    if (born <= 0.004) return;
+    let x, y, ang, landed = false;
+
+    if (f.land && t > f.appear + 3.6) {
+      const settle = smooth(f.appear + 3.6, f.appear + 5.4, t);
+      x = fx + Math.cos(f.landA) * R * f.r1;
+      y = fy + f.landY * R;
+      ang = f.landA + 0.5;
+      x += Math.sin(t * 1.35 + f.flap) * R * 0.008 * (1 - settle * 0.5);
+      y += Math.cos(t * 1.15 + f.flap) * R * 0.006;
+      landed = settle > 0.5;
+    } else {
+      const r = lerp(f.r0, f.r1, smooth(0, 7, t - f.appear)) * R;
+      const a = f.a0 + (t - f.appear) * f.spin;
+      x = fx + Math.cos(a) * r;
+      y = fy + Math.sin(a) * r * 0.50 + f.yOff * R * 0.42 + Math.sin(t * 0.8 + f.flap) * R * 0.07;
+      ang = a + Math.PI / 2;
+    }
+
+    const flap = Math.sin(t * f.flapSpeed + f.flap);
+    const sc = R * 0.108 * f.scale * born;
+    const col = f.warm ? '248,244,214' : '250,252,255';
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.globalAlpha = f.alpha * born * (landed ? 0.9 : 0.70 + 0.30 * Math.abs(flap));
+    ctx.globalCompositeOperation = 'lighter';
+
+    const span = 0.28 + 0.72 * Math.abs(flap);
+    for (const s of [-1, 1]) {
+      ctx.save();
+      ctx.scale(s * span, 1);
+      const g = ctx.createRadialGradient(sc * 0.85, -sc * 0.28, 0, sc * 0.85, -sc * 0.28, sc * 1.7);
+      g.addColorStop(0, 'rgba(' + col + ',0.92)');
+      g.addColorStop(0.34, 'rgba(' + col + ',0.52)');
+      g.addColorStop(0.72, 'rgba(' + col + ',0.16)');
+      g.addColorStop(1, 'rgba(' + col + ',0)');
+      ctx.fillStyle = g;
+      // 上翅：前缘拉长，翅尖上挑
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(sc * 0.30, -sc * 1.42, sc * 2.05, -sc * 1.30, sc * 1.92, -sc * 0.30);
+      ctx.bezierCurveTo(sc * 1.84, sc * 0.12, sc * 0.86, sc * 0.20, 0, 0);
+      ctx.fill();
+      // 下翅：小而圆，带一点尾突
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(sc * 0.52, sc * 0.22, sc * 1.16, sc * 0.50, sc * 1.02, sc * 0.94);
+      ctx.bezierCurveTo(sc * 0.92, sc * 1.26, sc * 0.66, sc * 0.84, sc * 0.30, sc * 0.34);
+      ctx.quadraticCurveTo(sc * 0.12, sc * 0.16, 0, 0);
+      ctx.fill();
+      // 翼脉：细、克制
+      ctx.strokeStyle = 'rgba(206,224,246,0.26)';
+      ctx.lineWidth = Math.max(0.35, sc * 0.035);
+      for (let k = 0; k < 3; k++) {
+        const q = 0.34 + k * 0.24;
+        ctx.beginPath();
+        ctx.moveTo(sc * 0.10, -sc * 0.05);
+        ctx.quadraticCurveTo(sc * (0.55 + k * 0.28), -sc * (1.05 - k * 0.20), sc * (1.55 - k * 0.18), -sc * (0.42 - k * 0.10));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.fillStyle = 'rgba(' + col + ',0.80)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, sc * 0.09, sc * 0.46, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+  }
+
+  // ══════════ 花粉 ══════════
+  let dust = [];
+  function buildDust() {
+    dust = [];
+    const n = mobile ? 80 : 150;
+    for (let i = 0; i < n; i++) dust.push(newDust(true));
+  }
+  function newDust(spread) {
+    return {
+      life: spread ? Math.random() : 0,
+      speed: rnd(0.045, 0.14),
+      px: rnd(-0.55, 0.55),
+      py: rnd(-0.30, 0.16),
+      drift: rnd(-0.22, 0.22),
+      size: rnd(0.5, 1.7),
+      warm: Math.random() < 0.68,
+      ph: Math.random() * TAU
+    };
+  }
+  function drawDust(t, dt) {
+    ctx.globalCompositeOperation = 'lighter';
+    for (const d of dust) {
+      d.life += dt * d.speed;
+      if (d.life > 1) Object.assign(d, newDust(false));
+      const life = d.life;
+      const px = fx + (d.px + d.drift * life + Math.sin(t * 0.55 + d.ph) * 0.06) * R;
+      const py = fy + (d.py - life * 1.55) * R;
+      const a = Math.sin(Math.PI * clamp(life, 0, 1)) * 0.42;
+      if (a <= 0.012) continue;
+      const sz = d.size * (mobile ? 1.0 : 1.35);
+      const col = d.warm ? '232,226,164' : '188,222,255';
+      const g = ctx.createRadialGradient(px, py, 0, px, py, sz * 2.8);
+      g.addColorStop(0, 'rgba(' + col + ',' + a + ')');
+      g.addColorStop(0.45, 'rgba(' + col + ',' + a * 0.35 + ')');
+      g.addColorStop(1, 'rgba(' + col + ',0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(px, py, sz * 2.8, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  // ══════════ 天空 / 水 ══════════
+  function drawSky() {
+    const g = ctx.createLinearGradient(0, 0, 0, waterY);
+    g.addColorStop(0, '#0E3070');
+    g.addColorStop(0.42, '#123A78');
+    g.addColorStop(0.78, '#0A2450');
+    g.addColorStop(1, '#07182E');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, waterY + 1);
+
+    const g2 = ctx.createRadialGradient(fx + R * 0.15, fy - R * 0.25, 0, fx + R * 0.15, fy - R * 0.25, Math.max(W, H) * 0.66);
+    g2.addColorStop(0, 'rgba(148,200,255,0.13)');
+    g2.addColorStop(0.42, 'rgba(96,158,224,0.05)');
+    g2.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, W, waterY + 1);
+  }
+
+  let ripple = [];
+  function initRipple() {
+    ripple = [];
+    for (let i = 0; i < (mobile ? 30 : 54); i++) {
+      ripple.push({ y: rnd(0.03, 1), len: rnd(0.10, 0.50), x: rnd(-0.2, 1.2), a: rnd(0.04, 0.17), sp: rnd(0.008, 0.042), ph: Math.random() * TAU });
+    }
+  }
+
+  function drawWater(t) {
+    const g = ctx.createLinearGradient(0, waterY, 0, H);
+    g.addColorStop(0, '#2C5C90');
+    g.addColorStop(0.16, '#1A4674');
+    g.addColorStop(0.55, '#0D2A4C');
+    g.addColorStop(1, '#061529');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, waterY, W, H - waterY);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, waterY, W, H - waterY);
+    ctx.clip();
+    ctx.translate(fx, waterY);
+    ctx.scale(1, -0.50);
+    ctx.translate(-fx, -waterY);
+    ctx.filter = 'blur(1.4px)';
+    AK = 0.24;
+    drawStem();
+    drawFlowerBody(t);
+    AK = 1;
+    ctx.filter = 'none';
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, waterY, W, H - waterY);
+    ctx.clip();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const r of ripple) {
+      const y = waterY + r.y * (H - waterY);
+      const x = (((r.x + t * r.sp) % 1.5) - 0.25) * W;
+      const len = r.len * W * 0.55;
+      const fl = 0.55 + 0.45 * Math.sin(t * 0.8 + r.ph);
+      const gg = ctx.createLinearGradient(x, y, x + len, y);
+      gg.addColorStop(0, 'rgba(196,226,255,0)');
+      gg.addColorStop(0.5, 'rgba(206,232,255,' + (r.a * fl) + ')');
+      gg.addColorStop(1, 'rgba(196,226,255,0)');
+      ctx.strokeStyle = gg;
+      ctx.lineWidth = Math.max(0.6, (H - waterY) * 0.006);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + len, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.globalCompositeOperation = 'source-over';
+
+    // 纵向柔光柱（花与天的倒影立柱）
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, waterY, W, H - waterY);
+    ctx.clip();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) {
+      const cx0 = fx + R * (-0.55 + i * 0.55) + Math.sin(t * 0.35 + i) * R * 0.10;
+      const wdt = R * (0.28 + i * 0.10);
+      const gg = ctx.createLinearGradient(cx0, waterY, cx0, H);
+      gg.addColorStop(0, 'rgba(176,214,255,0.045)');
+      gg.addColorStop(0.55, 'rgba(150,198,246,0.016)');
+      gg.addColorStop(1, 'rgba(140,190,240,0)');
+      ctx.fillStyle = gg;
+      ctx.beginPath();
+      ctx.moveTo(cx0 - wdt * 0.45, waterY);
+      ctx.lineTo(cx0 + wdt * 0.45, waterY);
+      ctx.lineTo(cx0 + wdt * 1.35, H);
+      ctx.lineTo(cx0 - wdt * 1.35, H);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.globalCompositeOperation = 'source-over';
+
+    const line = ctx.createLinearGradient(0, waterY - 3, 0, waterY + 9);
+    line.addColorStop(0, 'rgba(186,220,255,0)');
+    line.addColorStop(0.45, 'rgba(206,230,255,0.34)');
+    line.addColorStop(1, 'rgba(186,220,255,0)');
+    ctx.fillStyle = line;
+    ctx.fillRect(0, waterY - 3, W, 12);
+  }
+
+  // ══════════ 花体 ══════════
+  function drawFlowerBody(t) {
+    const open = smooth(0.35, 4.0, t);
+    for (const lf of leaves) if (!lf.front) drawLeaf(lf, t);
+    drawBud(buds[0], t);
+    drawBud(buds[2], t);
+
+    const half = Math.floor(petals.length / 2);
+    for (let i = 0; i < half; i++) drawPetal(petals[i], t, open);
+    drawThroat();
+    drawStamen(t);
+    for (let i = half; i < petals.length; i++) drawPetal(petals[i], t, open);
+
+    drawBud(buds[1], t);
+    for (const lf of leaves) if (lf.front) drawLeaf(lf, t);
+  }
+
+  // ══════════ 循环 ══════════
+  let last = 0, startAt = 0, said = false;
+
+  function frame(ms) {
+    if (!startAt) startAt = ms;
+    const t = (ms - startAt) / 1000;
+    const dt = Math.min(0.05, last ? t - last : 0.016);
+    last = t;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.filter = 'none';
+
+    drawSky();
+    drawStem();
+
+    // 次花位置（横竖屏自适应，避免竖屏贴边）
+    const land2 = W > H;
+    const sc2 = land2 ? 0.52 : 0.46;
+    const tx2 = fx - R * (land2 ? 1.42 : 1.02), ty2 = fy + R * (land2 ? 0.62 : 1.06);
+
+    // 次花的茎
+    (() => {
+      const ty2s = ty2;
+      const g = ctx.createLinearGradient(tx2, ty2s, tx2, waterY + 3);
+      g.addColorStop(0, 'rgba(64,100,56,0.80)');
+      g.addColorStop(1, 'rgba(26,58,40,0.85)');
+      ctx.strokeStyle = g;
+      ctx.lineWidth = Math.max(1.0, R * 0.017);
+      ctx.beginPath();
+      ctx.moveTo(tx2, ty2s);
+      ctx.bezierCurveTo(tx2 - R * 0.10, ty2s + R * 0.4, tx2 + R * 0.14, waterY - R * 0.5, tx2 + R * 0.04, waterY + 3);
+      ctx.stroke();
+    })();
+
+    // 次花：整体变换（略小、略后）
+    ctx.save();
+    ctx.translate(tx2, ty2);
+    ctx.scale(sc2, sc2);
+    ctx.translate(-fx, -fy);
+    AK = 0.64;
+    drawFlowerBody(t);
+    AK = 1;
+    ctx.restore();
+
+    drawFlowerBody(t);
+    drawWater(t);
+    for (const f of flies) drawFly(f, t);
+    drawDust(t, dt);
+
+    // 柔光（Bloom 近似）
+    bctx.clearRect(0, 0, bloomCv.width, bloomCv.height);
+    bctx.drawImage(canvas, 0, 0, bloomCv.width, bloomCv.height);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = mobile ? 0.10 : 0.14;
+    ctx.filter = 'brightness(0.92) contrast(2.05) blur(' + (mobile ? 2.4 : 3.2) + 'px)';
+    ctx.drawImage(bloomCv, 0, 0, canvas.width, canvas.height);
+    ctx.filter = 'none';
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+
+    if (!said && t > 3.4) { said = true; word.classList.add('on'); }
+    requestAnimationFrame(frame);
+  }
+
+  document.addEventListener('pointerdown', () => {
+    for (const f of flies) {
+      f.appear = Math.min(f.appear, 0.15 + Math.random() * 0.8);
+      f.a0 = Math.random() * TAU;
+      f.r0 = rnd(1.7, 3.2);
+      f.r1 = f.land ? rnd(0.96, 1.3) : rnd(1.2, 2.4);
+      f.spin = (Math.random() < 0.5 ? -1 : 1) * rnd(0.55, 1.15);
+      f.flap = Math.random() * TAU;
+    }
+  }, { passive: true });
+
+  let rt = 0;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 180); });
+
+  resize();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
