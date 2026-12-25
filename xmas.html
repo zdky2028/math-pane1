@@ -59,20 +59,20 @@ in vec4 dust;
 in vec2 angle;
 out vec4 color;
 void main(){
-  vec2 p=(gl_PointCoord-.5)*2.;            // -1..1
-  p.y/=max(dust.z,.62);                     // 纵向轻压 → 横向柔椭圆
-  float r=length(p);
+  vec2 p=(gl_PointCoord-.5)*2.;           // -1..1
+  p.y/=max(dust.z,.62);                    // 纵向轻压 → 横向柔椭圆
+  float r2=dot(p,p), r=sqrt(r2);
+  float core=exp(-r2*7.4)*.52;             // 紧致柔核，单颗峰值 0.5 上下
+  float halo=min(.26, .0008/(r2+.0035));   // 柔和外晕，不用 1/dist^2 的硬心
   vec2 sp=mat2(angle.x,-angle.y,angle.y,angle.x)*p;
-  float core=exp(-r*r*7.2);                 // 紧致柔核
-  float halo=exp(-r*r*2.0)*.24;             // 外晕
   float bx=abs(sp.x),by=abs(sp.y);
-  float beam=(exp(-by*12.)*exp(-bx*2.0)+exp(-bx*10.)*exp(-by*2.4))*.5;   // 轻十字衍射芒
-  float spike=0.;
-  if(dust.y>.0005) spike=dust.y*(beam*1.1+exp(-r*3.2)*.5);
-  float tail=exp(-length(vec2((sp.x+.52)*1.9,sp.y*2.6))*2.2)*.20;        // 短彗尾，不是流星长条
-  float e=core+halo+spike+tail*(.5+.5*max(0.,1.-r));
+  float beam=(exp(-by*12.)*exp(-bx*2.2)+exp(-bx*10.)*exp(-by*2.6))*.5;
+  float spike=dust.y*beam;                 // 十字衍射芒，权重 ≤0.15
+  float td=length(vec2((sp.x+.42)*3.6, sp.y*3.2));
+  float tail=exp(-td*2.5)*.13;             // 短彗尾：屏上不超过 15px
+  float e=(core+halo+spike+tail)*smoothstep(1.,.62,r);   // 边缘收零，防方块裁切
   vec3 c=gleam.rgb*e;
-  c+=vec3(.10,.19,.15)*e*e*.7;
+  c+=vec3(.09,.17,.13)*e*e*.55;
   color=vec4(c*dust.w,0.);
 }`;
 
@@ -289,12 +289,34 @@ layout(location=3) in vec4 aUV;      // u,v, part(0瓣 1叶 2蕊 3苞 4茎), see
 out vec3 pos;
 out vec3 norm;
 out vec4 uv4;
+// 生长曲线：0-4s 紧闭 → 4-7s 缓开到 30% → 7-11s 阻尼弹簧加速到盛放（约 4.5% 过冲）→ 稳态只留风息
+float bloomCurve(float t0, float t){
+  float a = clamp((t - t0) / 3.0, 0., 1.);
+  a = a * a * (3. - 2. * a);
+  float slow = .30 * a;
+  float b = max(0., t - t0 - 3.0);
+  float fast = .70 * (1. - exp(-3.4 * b) * cos(3.9 * b));
+  return slow + fast;
+}
 void main(){
   vec3 p = aPos;
   float part = aUV.z;
   float seed = aUV.w;
   float fl = floor(seed + .001);
-  float open = fl < .5 ? lilyA.x : (fl < 1.5 ? lilyA.y : lilyA.y * .88);
+  float layer = fract(seed);                    // .05 外瓣 / .55 内瓣
+  // 逐层错峰：茎先立、叶随后，外瓣先开，内瓣滞后 1.2s，花蕊最后伸
+  float t0;
+  if (part < .5) t0 = (layer > .30 ? 5.2 : 4.0) + fl * .40;      // 花瓣：外层先，内层滞后 1.2s
+  else if (part < 1.5) t0 = -3.4;                                // 叶：开场已就位，只随风
+  else if (part < 2.5) t0 = 5.6 + fl * .40;                      // 蕊：瓣开到一半才伸
+  else if (part < 3.5) t0 = .6 + fl * .40;                       // 花苞
+  else t0 = -4.6;                                                // 茎：开场已立好，接着才是花苞的事
+  float open = min(1.05, bloomCurve(t0, TIME));
+  // 苞期轻颤：只在未开、且偶发时才抖一下
+  if (open < .12) {
+    float tick = pow(max(0., sin(TIME * .83 + seed * 5.1)), 6.);
+    p += normalize(aNorm + vec3(1e-4, 0., 0.)) * sin(TIME * 6.1 + seed * 11.) * 1.6 * tick;
+  }
   // 花开：从苞形旋开到盛开
   p = mix(aRest, aPos, clamp01(open));
   // 风息：越高越摆，瓣尖与叶尖轻颤
@@ -803,20 +825,17 @@ void main(){
   const vec2 FLOWER=vec2(26.,423.);
 
   if(kind<0.5){
-    // 绕花风轨：疏朗的三圈斜椭圆，不闭合、不拼心
-    float lane=step(.5,fract(id*7.31+aSeed.x*3.7));
-    float spd=mix(.055,.105,fract(id*3.7+aSeed.y))*(lane>.5?1.:-1.);
-    float a=fract(id*3.11+aSeed.z)*6.2831+t*spd;   // 角向打散，不排成环
-    float rr=mix(300.,545.,fract(id*5.3+aSeed.y*1.7))+sin(t*.31+id*9.)*18.;
-    float ecc=mix(.50,.72,fract(id*2.9));
-    px=FLOWER.x+cos(a)*rr;
-    py=FLOWER.y-8.+sin(a)*rr*ecc+sin(t*.4+id*4.)*14.;
-    pz=-60.+sin(a*1.3+id)*90.;
-    size=mix(2.0,3.6,fract(id*11.));
-    alpha=.13+.26*fract(id*13.);
-    spike=.005+.008*fract(id*23.);
-    warm=step(.55,fract(id*17.));
-    stretch=mix(1.02,1.24,fract(id*19.));
+    // 空气中的尘：随机浮在花周，缓慢上飘侧移，不成任何曲线
+    float sx=fract(aSeed.x*1.37+.0045*t);
+    float sy=fract(aSeed.y*1.91+.0072*t);
+    px=FLOWER.x+(sx-.5)*780.;
+    py=-30.+sy*690.;
+    pz=mix(-210.,170.,aSeed.z)+sin(t*.27+id*6.3)*26.;
+    size=mix(2.2,3.9,fract(id*11.));
+    alpha=(.26+.26*fract(id*13.))*smoothstep(0.,.10,sy)*smoothstep(1.,.88,sy);
+    spike=.003+.005*fract(id*23.);
+    warm=step(.58,fract(id*17.));
+    stretch=mix(1.0,1.16,fract(id*19.));
   } else if(kind<1.5){
     // 花粉：从花药附近散出，随风斜上飘散
     float life=fract(t*.055+id);
@@ -826,11 +845,11 @@ void main(){
     px=FLOWER.x+cos(aa)*rad+sin(t*.42+id*20.)*12.*life+life*78.*(fract(id*23.)-.35);
     py=FLOWER.y+sin(aa)*rad*.86-life*250.+sin(t*.7+id*30.)*9.;
     pz=66.+life*46.;
-    size=mix(1.3,2.7,fract(id*29.));
-    alpha=sin(3.14159*life)*.40;
-    spike=.010;
+    size=mix(1.3,2.2,fract(id*29.));
+    alpha=sin(3.14159*life)*.42;
+    spike=.006;
     warm=1.;
-    stretch=1.06;
+    stretch=1.04;
   } else {
     // 点击：花药一圈散粉
     float age=AGE;
@@ -840,11 +859,11 @@ void main(){
     px=FLOWER.x+cos(a)*sp*age;
     py=FLOWER.y+18.+sin(a)*sp*age*.62-age*age*26.;
     pz=20.+sin(a*2.)*26.;
-    size=mix(1.7,3.1,fract(id*37.));
-    alpha=(1.-age/3.)*.58;
-    spike=.014;
+    size=mix(1.4,2.4,fract(id*37.));
+    alpha=(1.-age/3.)*.46;
+    spike=.008;
     warm=.75;
-    stretch=1.12;
+    stretch=1.08;
   }
   // 深度遮挡吸收
   float occl=mix(.42,1.,clamp01((pz+90.)/220.));
@@ -863,7 +882,7 @@ void main(){
   dust=vec4(4.8,spike,stretch,alpha*POWER*vis);
   angle=vec2(cos(id*40.),sin(id*40.));
   gl_Position=pr;
-  gl_PointSize=max(2.,size*lilyXf.x*3.2*stretch);
+  gl_PointSize=max(2.,size*lilyXf.x*6.2*stretch);
 }`;
 
 const U = {};
@@ -1054,6 +1073,18 @@ function buildLily() {
       return [q[0] + cx, q[1] + cy, q[2] + cz];
     };
     const budPose = shrink([cx, cy, cz], 0.21, 0.30);
+    // 花苞：六片被片不是等比缩小，而是绕着花轴裹成纺锤形（内层收在外层里），才像“包着”的花苞
+    const budWrap = (gn) => (p, u, v) => {
+      const ang = Math.atan2(p[1] - cy, p[0] - cx);
+      const t = v < 0 ? 0 : v > 1 ? 1 : v;
+      const prof = Math.pow(Math.sin(Math.PI * (0.10 + 0.90 * t)), 1.25);
+      const rr = gn * (2.2 + 30 * prof) * size;   // 泪滴剖面：底部窄、腰最宽、顶尖收拢
+      return [
+        cx + Math.cos(ang) * rr,
+        cy + (-24 + 112 * Math.pow(t, 0.92)) * size,
+        cz + (gn < 0.92 ? -3.5 : 3.0) * size
+      ];
+    };
 
     const tepals = [
       { n: 3, off: 0.0,  L: 176, W: 50, splay: -0.12, curl: 1.0,  seed: 0.05, dz: -8 },
@@ -1070,7 +1101,7 @@ function buildLily() {
           return [q[0], q[1], q[2] + g.dz * size];
         };
         pushGrid(out, idx, 20, 34, (u, v) => tepalPoint(u, v, L, W, g.curl), 0,
-          seedBase + g.seed, place, budPose);
+          seedBase + g.seed, place, budWrap(g.seed > 0.4 ? 0.78 : 1.0));
       }
     }
 
@@ -1141,13 +1172,14 @@ function buildLily() {
   }
 
   // ── 茎：细、微弯 ──
-  function stem(x0, y0, x1, y1, r0, r1, bend, seed) {
+  function stem(x0, y0, x1, y1, r0, r1, bend, seed, zoff) {
+    const zo = zoff || 0;
     const f = (u, v) => {
       const th = u * TAU;
       const x = mix(x0, x1, v) + Math.sin(v * Math.PI) * bend;
       const y = mix(y0, y1, v);
       const r = mix(r0, r1, v);
-      return [x + Math.cos(th) * r, y, Math.sin(th) * r];
+      return [x + Math.cos(th) * r, y, Math.sin(th) * r + zo];
     };
     pushGrid(out, idx, 8, 26, f, 4, seed, null, (p, u, v) => [
       mix(x0, x1, v * 0.55) + Math.sin(v * 0.55 * Math.PI) * bend * 0.5 + (p[0] - mix(x0, x1, v)) * 0.85,
@@ -1165,7 +1197,7 @@ function buildLily() {
 
   bud(300, 336, -46, 78, -0.42, 2.0);
 
-  stem(2, -58, mainX - 8, mainY - 8, 6.6, 4.4, -26, 0);
+  stem(2, -58, mainX - 8, mainY - 26, 6.6, 4.4, -26, 0, -26);   // 主茎退到花瓣之后，别从花心里穿出来
   stem(-6, 236, secondX + 14, secondY + 8, 5.4, 3.0, -26, 1);
   stem(30, 292, 296, 330, 2.6, 1.6, 28, 3);
 
@@ -1384,7 +1416,7 @@ function drawFlies(t) {
 // ── 粒子：绕花风轨 + 花粉 + 点击散粉 ──
 let dustVAO = null, dustCount = 0;
 function buildDust() {
-  const N = 620;
+  const N = 320;
   const seeds = new Float32Array(N * 4);
   const rr = rng(917);
   for (let i = 0; i < N; i++) {
@@ -1421,7 +1453,7 @@ function renderLily(t, age) {
   // 百合投影：原点在水面线中心；花头按「高度占画面一半以上 + 不超出画宽」双向夹住
   const waterY = f.oy + (f.water - CY) * f.scale;
   const top = f.h * 0.05;
-  const s = min((waterY - top) / 690, (0.88 * f.w) / 522);
+  const s = min((waterY - top) / 690, (0.84 * f.w) / 522);
   U.lilyXf = [s, f.w * 0.5, waterY, 0];
   lakeXfV = Math.max(0.03, 1 - waterY / f.h);
   U.lakeXf = [lakeXfV, 0, 0, 0];
