@@ -50,7 +50,7 @@ void main(){
  vec3 sum=texture(tex0,uv+s).rgb+texture(tex0,uv-s).rgb+
           texture(tex0,uv+s*vec2(-1,1)).rgb+texture(tex0,uv+s*vec2(1,-1)).rgb;
  vec3 c=sum*.25;
- if(param.z>.5)c*=.30+.70*smoothstep(.47,1.47,energyOf(c)/POWER);
+ if(param.z>.5)c*=.20+.80*smoothstep(.88,2.15,energyOf(c)/POWER);
  color=vec4(c,0);
 }`;
 
@@ -289,6 +289,8 @@ layout(location=3) in vec4 aUV;      // u,v, part(0瓣 1叶 2蕊 3苞 4茎), see
 out vec3 pos;
 out vec3 norm;
 out vec4 uv4;
+out vec2 fdUV;      // 本片在花体深度图上的 uv（用于瓣间投影）
+out float fdZ;      // 本片深度
 // 生长曲线：一条连续的 S 曲线再做前段加权。
 // v(0)=0、v(1)=0 → 起止速度都为 0，接上苞期的静止不会出现速度台阶；
 // 幂次 .78 < 1 让峰值速度落在前三分之一，「初期快、后期慢」，全程不过冲（不做机械回弹）。
@@ -356,14 +358,20 @@ void main(){
   norm = aNorm;
   uv4 = aUV;
   if (part > 5.5) uv4.x = clamp01(open);   // 外壳淡出改用「本朵花开度」，别再读全局 clock.z
-  gl_Position = lilyProject(p);
+  vec4 pr = lilyProject(p);
+  fdUV = clamp(pr.xy / pr.w * .5 + .5, vec2(.002), vec2(.998));
+  fdZ  = clamp((p.z + 260.) / 520., 0., 1.);
+  gl_Position = pr;
 }`;
 
 const lilyFS = `
 in vec3 pos;
 in vec3 norm;
 in vec4 uv4;
+in vec2 fdUV;
+in float fdZ;
 out vec4 color;
+uniform sampler2D tex0;     // 花体深度图（自己投在自己身上）
 
 float hash21(vec2 p){
   vec3 p3 = fract(vec3(p.xyx) * vec3(.1031, .11369, .13787));
@@ -409,40 +417,60 @@ void main(){
     float e2 = abs(u - .5) * 2.;
     float lam = max(0., dot(L1, n));
     float fillSky = .5 + .5 * n.y;
-    vec3 ivory = vec3(.985, .962, .902);
-    vec3 air   = vec3(.52, .60, .72);                 // 冷象牙暗部（低饱和，别发脏蓝）
-    // 半透白瓣：最暗停在 .72 的冷象牙，靠中调与逐瓣明暗拉形态，不靠把暗部压黑
-    c = mix(air * (.62 + .26 * fillSky), ivory, clamp01(.30 + .74 * pow(lam, .88)));
-    // 体积：朝上的瓣面亮、朝下的压一档
-    c *= .84 + .24 * clamp01((pos.y - THROAT.y) / 300. + .5);
-    // 背光薄瓣透暖黄绿
-    float trans = pow(1. - facing, 1.6) * (.28 + .72 * smoothstep(.12, 1., v));
-    c += vec3(.80, .88, .54) * trans * .225;
-    // 薄处吃光：瓣尖与边缘最薄，给一层温润的透亮，压掉死白粉笔感
-    float thin = smoothstep(.50, 1., v) * smoothstep(.20, .96, e2);
-    c += vec3(.92, .93, .78) * thin * .105;
-    c += ivory * pow(max(0., dot(H1, n)), 3.2) * .028;
-    // 瓣缘卷向背面 → 吃到的是暗部空气色：给每片被片一圈自然的收暗，出体量
-    c *= 1. - .20 * smoothstep(.66, .99, e2) * (.45 + .55 * (1. - clamp01(n.z)));
-    // 逐瓣侧光：让每片被片自己有明暗面，而不是六片同亮度的白板
+    vec3 ivory = vec3(.980, .958, .900);              // 只有被主光直接打到的瓣面才到这儿
+    vec3 air   = vec3(.505, .545, .635);              // 暖象牙灰暗部（低饱和，别发脏蓝）
+    // 主光：把动态范围还给花瓣（暗 .10 → 亮 .96）。之前整片堆到 1.6+ 顶死白，
+    // 再被 bloom 一晕，就是那层"注塑白壳"。这一行是这次去塑料感的核心。
+    float diff = .17 + .84 * pow(lam, 1.22);
+    c = mix(air * (.40 + .34 * fillSky), ivory, clamp01(diff));
+    // 球面朝向：朝上的瓣面亮、朝下的压一档
+    c *= .90 + .19 * clamp01((pos.y - THROAT.y) / 320. + .5);
+    // 背面透光（薄瓣）：暖黄绿，只在掠射时透出来
+    float trans = pow(1. - facing, 1.7) * (.24 + .76 * smoothstep(.10, 1., v));
+    c += vec3(.74, .83, .48) * trans * .165;
+    // 瓣尖与瓣缘最薄，给一层温润透亮，不是死白粉笔
+    float thin = smoothstep(.52, 1., v) * smoothstep(.30, .97, e2);
+    c += vec3(.88, .90, .74) * thin * .080;
+    // 瓣缘卷向背面 → 一圈自然收暗，出体量
+    c *= 1. - .22 * smoothstep(.62, .99, e2) * (.40 + .60 * (1. - clamp01(n.z)));
+    // 逐瓣侧光：每片被片自己有明暗面，而不是六片同亮度白板
     vec2 rad = normalize(pos.xy - THROAT.xy + vec2(1e-4, 0.));
     float lit = clamp01(.5 + .5 * dot(rad, vec2(-.58, .81)));
-    c *= .885 + .155 * lit;
-    // 水面反上来的冷光，托住朝下那几片，别让它们灰成一团
-    c += vec3(.24, .30, .42) * .095 * clamp01(-n.y);
+    c *= .86 + .20 * lit;
+    // 暗部暖反射：白瓣自己会把光反到背光面，纯冷蓝是发脏的主因
+    c += vec3(.150, .130, .092) * (1. - clamp01(lam));
+    // 水面反上来的冷光，托住朝下那几片
+    c += vec3(.22, .28, .40) * .085 * clamp01(-n.y);
+    // 右后方的暖边光：瓣面转开的边缘被点亮一圈，形体立起来
+    vec3 L2 = normalize(vec3(.72, .26, -.40));
+    float rim2 = pow(clamp01(dot(n, normalize(L2 + V))), 5.) * pow(1. - facing, 1.35);
+    c += vec3(.99, .955, .855) * rim2 * .21;
     // 掠射边缘透天蓝冷光
     float rimE = exp(-pow((1. - facing) / .17, 2.));
-    c += vec3(.46, .70, 1.0) * rimE * .068 * (1. - .8 * (1. - smoothstep(.10, .40, v)));
-    // 宽丝柔光泽 + 克制锐高光（film() 会压高光，不爆白）
+    c += vec3(.46, .70, 1.0) * rimE * .055 * (1. - .8 * (1. - smoothstep(.10, .40, v)));
+    // 表面纤维：三档各向异性极弱纹理（沿瓣轴拉长），专门破掉"注塑件"的匀净表面
+    float fib1 = vnoise(vec2(u * 21.0 + seed * 5.1, v * 3.0));
+    float fib2 = vnoise(vec2(u * 47.0 - seed * 3.3, v * 7.4));
+    float fib3 = vnoise(vec2(u * 83.0 + seed * 9.7, v * 13.0));
+    float fib = fib1 * .55 + fib2 * .30 + fib3 * .15;
+    c *= .955 + .085 * fib;
+    // 前后层次：靠后的被片整体压一档并偏冷（后排本来吃不到光）
+    float rear = clamp01(-pos.z / 64.);
+    c = mix(c, c * vec3(.76, .81, .92), rear * .62);
+    // 杯内 AO：越靠近花轴越暗，喉口一圈沉下去，花心才有洞
+    float fromAxis = clamp01(length(pos.xy - THROAT.xy) / 92.);
+    c *= .72 + .28 * smoothstep(0., 1., fromAxis);
+    // 缎面光泽：宽、弱、被纹理勾碎；锐镜面是塑料感头号来源，只留一点被勾碎的光
     float spH = max(0., dot(H1, n));
-    c += ivory * pow(spH, 9.) * .045 + ivory * pow(spH, 96.) * .062;
+    c += ivory * pow(spH, 4.2) * (.042 + .034 * fib2);
+    c += ivory * pow(spH, 26.) * .048 * (.50 + .95 * fib3);
     // 中脉：凸脊 + 两侧柔和凹槽（宽度按 u 计约 0.07，喉细尖粗用 grad 控）
     float grad = smoothstep(.02, .28, v) * (1. - .50 * smoothstep(.62, 1., v));
     float rib    = exp(-pow(e2 / .070, 2.));
     float groove = exp(-pow((e2 - .150) / .085, 2.));
     c *= 1. - groove * .118 * grad;
     c *= 1. - rib * .045 * grad;
-    c += vec3(.99, .97, .90) * rib * .095 * grad;
+    c += vec3(.99, .97, .90) * rib * .120 * grad;
     // 次级纵脉：每侧 4 条，靠 v 从喉到尖渐显
     float sec = .5 + .5 * sin(e2 * 26.5 + seed * 11.3 + v * .6);
     float secM = smoothstep(.62, .97, sec) * smoothstep(.09, .30, e2)
@@ -450,9 +478,21 @@ void main(){
     c *= 1. - secM * .030;
     // 缓慢薄雾流光：整体亮度呼吸，不是表面颗粒
     float flow = vnoise(vec2(u * 2.2 + seed * 3.1, v * 1.5 - TIME * .042));
-    c *= .965 + .07 * flow;
+    c *= .955 + .085 * flow;
     // 走动的一层柔光：绢在呼吸，不是静态贴图
     c *= .968 + .044 * sin(TIME * .52 - v * 2.7 + seed * 2.2);
+    // 瓣间投影：拿花体深度图沿主光方向采三档，前瓣把后瓣压暗一圈。
+    // 这是"六片各自独立、谁都不遮谁"那种标本感的直接来源。
+    vec2 ld = normalize(vec2(-.46, .74));
+    float sh = 0.;
+    for (int i = 1; i <= 3; i++) {
+      float k = 3.5 + float(i) * 3.2;
+      float dz = texture(tex0, fdUV + ld * k / vec2(RES, RES * .66)).r;
+      float hit = smoothstep(fdZ - .004, fdZ - .045, dz) * (1. - step(.985, dz));
+      sh = max(sh, hit * (1. - float(i - 1) * .26));
+    }
+    c *= 1. - .34 * sh;
+    c += vec3(.020, .026, .040) * sh;              // 阴影里带一点天空反光，不是压黑
     // 花喉：喉底嫩黄绿 → 奶油黄 → 象牙白，柔和体积渐变，不刺眼
     // 只占瓣根 1/5，别让绿一路爬到瓣腰（那会在斜视角下变成一片绿舌头）
     float thm = 1. - smoothstep(.004, .21, v);
@@ -471,9 +511,12 @@ void main(){
         c = mix(c, vec3(.52, .34, .20), sp * .13);
       }
     }
+    // 瓣根接触阴影：六片在喉口互相挤压，那里本来就该最暗（假 AO，压掉"每片都均匀受光"）
+    c *= 1. - .26 * (1. - smoothstep(0., .15, v)) * (1. - .45 * smoothstep(.05, .30, v));
     // 花喉内壁：基部整段压暗，形成喇叭纵深（不做发光球）
     float inTh = 1. - smoothstep(.04, .21, v);
     c *= 1. - .58 * inTh;
+
     c += vec3(.30, .38, .16) * inTh * .10;
     // 次花（flower #1）：补一盏来自主花方向的弱暖侧光，并把喉部内透提亮，脱离冷灰
     float fi = floor(seed);
@@ -590,7 +633,9 @@ void main(){
  // 水面区域底色压深
  float below=smoothstep(raster.y-30.,raster.y+90.,xy.y);
  sky=mix(sky,vec3(.010,.030,.062)*(1.-.35*h),below*.85);
- sky+=vec3(.020,.048,.096)*exp(-abs(xy.y-raster.y-60.)/380.)*(1.-.4*DUSK);   // 水面之上的冷光晕
+ sky+=vec3(.020,.048,.096)*exp(-abs(xy.y-raster.y-60.)/380.)*(1.-.4*DUSK);
+ float gd=length((xy-vec2(CENTER.x,THROAT.y))/vec2(430.,330.));
+ sky+=vec3(.030,.046,.070)*exp(-gd*gd*1.15)*smoothstep(0.,4.,TIME);   // 花后柔光：空气有厚度
  // 花体是不透明层（alpha=1），天空只补在空白处，不能糊到花上
  float cover=clamp01(texture(tex0,uv).a);
  c+=sky*(1.-.94*cover);
@@ -893,7 +938,7 @@ void main(){
   float spd=.050+.038*fract(seed*7.31);
   float life=fract(TIME*spd+seed);
   // 局部瓣形：窄爪 → 中段最宽 → 收尖，带杯状与尖后卷
-  float w=(.08+.92*sin(3.14159*pow(v,.72)))*.21*(1.-.18*v);
+  float w=(.08+.92*sin(3.14159*pow(v,.72)))*.175*(1.-.20*v);   // 收窄：宽:长 ~1:2.6，不然小尺寸读成水滴
   float x=(u-.5)*2.*w;
   float y=(v-.44);
   float z=(1.-pow((u-.5)*2.,2.))*.055-.040*v*v;
@@ -917,6 +962,7 @@ void main(){
   fnrm=n;
   float a=aS.z*smoothstep(0.,.07,life)*(1.-smoothstep(.84,1.,life));
   a*=smoothstep(56.,124.,wp.y);          // 离水线还有一段就化掉，免得水里多出一排倒影
+  a*=smoothstep(.55,.95,OPEN);           // 花还没开就不该有瓣在飘
   falpha=a;
   vec4 pr=lilyProject(wp);
   vec2 suv=clamp(pr.xy/pr.w*.5+.5,vec2(.002),vec2(.998));
@@ -947,7 +993,9 @@ void main(){
   c+=vec3(.94,.94,.72)*pow(1.-facing,1.7)*.13;        // 薄瓣透光
   c+=ivory*pow(max(0.,dot(H1,n)),26.)*.10;            // 一点丝光
   c*=1.-.18*smoothstep(.70,1.,e2);                    // 瓣缘卷走收暗
-  float a=falpha*focc*(1.-.55*smoothstep(.78,1.,e2));
+  float rp=exp(-pow(e2/.20,2.));
+  c*=1.-.10*rp; c+=vec3(.90,.92,.84)*rp*.05;          // 中脉：一条淡凹槽+丝光，别是一块白
+  float a=falpha*focc*(1.-.55*smoothstep(.78,1.,e2))*(1.-.28*smoothstep(.86,1.,e2));
   a*=smoothstep(.0,.06,fuv.y);
   c*=POWER;
   color=vec4(c*a, a);                                 // 预乘，配 over()
@@ -1263,7 +1311,9 @@ function buildLily() {
       const claw = 0.34 + 0.66 * smooth(0., 0.32, vv);
       const shoulder = 1.00 + 0.34 * Math.sin(Math.PI * Math.pow(vv, 0.82));
       const tipp = 0.08 + 0.92 * Math.pow(max(0., 1. - vv), 0.70);
-      const angW = 1.06 * claw * shoulder * tipp * wide;
+      // 瓣缘不是解析光滑曲线：低幅正弦起伏（约 2%），出图时轮廓才不像裁剪贴片
+      const undul = 1 + 0.022 * Math.sin(vv * 9.5 + phi * 6.1) + 0.010 * Math.sin(vv * 21.0 - phi * 3.3);
+      const angW = 1.06 * claw * shoulder * tipp * wide * undul;
       // 截面：杯状弧（中脉微凹、两侧向镜头卷起）+ 边缘柔滑微波浪
       z += (4.20 * (1 - e * e) - 7.60 * e * e) * (0.28 + 0.72 * vv);
       z -= 3.4 * e * e * Math.pow(vv, 3) * curl;
@@ -1489,7 +1539,7 @@ function drawLily() {
   gl.disable(gl.CULL_FACE);
   over();
   gl.bindVertexArray(lilyMesh.vao);
-  lilyProgram();
+  lilyProgram(depthMap ? [depthMap] : []);
   gl.drawElements(gl.TRIANGLES, lilyMesh.count, gl.UNSIGNED_INT, 0);
   gl.bindVertexArray(null);
 }
