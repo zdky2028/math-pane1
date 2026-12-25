@@ -294,11 +294,18 @@ out float fdZ;      // 本片深度
 // 生长曲线：一条连续的 S 曲线再做前段加权。
 // v(0)=0、v(1)=0 → 起止速度都为 0，接上苞期的静止不会出现速度台阶；
 // 幂次 .78 < 1 让峰值速度落在前三分之一，「初期快、后期慢」，全程不过冲（不做机械回弹）。
-float bloomCurve(float t0, float t){
-  float u = clamp((t - t0) / 5.8, 0., 1.);
+float bloomCurveD(float t0, float t, float dur){
+  float u = clamp((t - t0) / dur, 0., 1.);
   float s = u * u * (3. - 2. * u);
-  return pow(s, .78);
+  float v = pow(s, .78);
+  // 开到六成时会「顶一下」：瓣被花被片卡住、挣一下才过，匀速电机感就是这里没有的
+  v += .048 * sin(3.14159 * u) * sin(6.28318 * u);
+  // 到位之后轻轻过冲再回落（惯性），停得死是机械臂的第一特征
+  float tt = t - t0 - dur;
+  if (tt > 0.) v += .080 * exp(-tt * 2.7) * sin(tt * 9.2);
+  return v;
 }
+float bloomCurve(float t0, float t){ return bloomCurveD(t0, t, 5.8); }
 void main(){
   vec3 p = aPos;
   float part = aUV.z;
@@ -316,14 +323,18 @@ void main(){
   // 同层各片不齐步：只许用「每片恒定」的量（seed）做哈希。
   // 早前用 aRest.x/.y 是逐顶点哈希 → 同一片瓣上每个顶点开度不同，整片被拉扯成锯齿/羽毛边。
   float jit = (fract(sin(seed * 12.9898) * 43758.5453) - .5) * .45;
-  float open = bloomCurve(t0 + (part < .5 ? jit : 0.), TIME);
+  float hs1 = fract(sin(seed * 78.233) * 43758.5453);
+  // 每片自己的开门时长（±18%）与幅度（±4%）：六片被同一台电机同时推开，就是僵直的来源
+  float dur  = (part < .5) ? 5.8 * (.84 + .32 * hs1) : 5.8;
+  float open = bloomCurveD(t0 + (part < .5 ? jit : 0.), TIME, dur);
+  if (part < .5) open *= .965 + .075 * fract(sin(seed * 39.425) * 24634.6345);
   // 苞期轻颤：只在未开、且偶发时才抖一下
   if (open < .12) {
     float tick = pow(max(0., sin(TIME * .83 + seed * 5.1)), 6.);
     p += normalize(aNorm + vec3(1e-4, 0., 0.)) * sin(TIME * 6.1 + seed * 11.) * 1.6 * tick;
   }
   // 花开：从苞形旋开到盛开
-  p = mix(aRest, aPos, clamp01(open));
+  p = mix(aRest, aPos, min(open, 1.075));   // 允许过冲 7%：clamp 会把惯性整个吃掉
   // 花瓣不只转角度：后段沿瓣轴再舒展一点长度、横向微张，曲率随 mix 自然放松
   if (part < .5) {
     float late = smoothstep(.62, 1., open);
@@ -335,6 +346,14 @@ void main(){
   // 风息：越高越摆，瓣尖与叶尖轻颤
   float h = clamp01(p.y / 620.);
   float gust = lilyA.z;
+  // 整枝慢摆：两个不同周期的慢节拍叠加，越靠上摆得越多（抛物形弯曲，不是整体平移）
+  float swayA = sin(TIME * .29 + 1.1) * .64 + sin(TIME * .17 + 2.7) * .36;
+  p.x += swayA * 12.0 * h * h * (.60 + .40 * gust);
+  p.y += sin(TIME * .23 + .8) * 3.4 * h * h;
+  // 开瓣反冲：花瓣挣开那一下把整枝顶得侧一下再回弹（open(1-open) 在开到一半时最大）
+  float rec = clamp01(open) * (1. - clamp01(open)) * 4.;
+  p.x -= rec * 3.4 * h * h;
+  // 细节风息
   p.x += sin(TIME * .62 + p.y * .011 + seed * 1.7) * 5.4 * h * gust;
   p.y += sin(TIME * .47 + p.x * .014) * 2.6 * h * gust;
   if (part < .5) {
