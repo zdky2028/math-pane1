@@ -875,6 +875,84 @@ void main(){
 }`;
 
 // ━━━ 尘：软核 + 轻衍射芒 + 彗尾；淡金/黄绿花粉与冷蓝微尘绕花风轨 ━━━
+// ━━━ 飘落的花瓣：从花头脱下的被片碎片，在风里打转、落到水线化掉 ━━━
+// 不是"撒纸片"：每片有自己的下落速度、飘摆相位、两轴翻转周期，翻转时正反面亮度不同
+const petalVS = `
+layout(location=0) in vec2 aG;
+layout(location=1) in vec4 aP;      // x,y,z,size
+layout(location=2) in vec4 aS;      // seed, spin, alpha, tint
+uniform sampler2D tex0;             // 花体深度图（纹理遮挡）
+out vec2 fuv;
+out vec3 fnrm;
+out float falpha;
+out float focc;
+void main(){
+  float u=aG.x, v=aG.y;
+  float seed=aS.x;
+  // 每片自己的节奏：速度、相位、翻转周期都不许一样，否则一眼就是同一台机器发的
+  float spd=.050+.038*fract(seed*7.31);
+  float life=fract(TIME*spd+seed);
+  // 局部瓣形：窄爪 → 中段最宽 → 收尖，带杯状与尖后卷
+  float w=(.08+.92*sin(3.14159*pow(v,.72)))*.21*(1.-.18*v);
+  float x=(u-.5)*2.*w;
+  float y=(v-.44);
+  float z=(1.-pow((u-.5)*2.,2.))*.055-.040*v*v;
+  // 两轴不同周期的翻滚
+  float a1=.55*sin(TIME*(.50+.34*fract(seed*13.7))+seed*3.7);
+  float a2=.40+.34*sin(TIME*(.38+.26*fract(seed*19.3))+seed*5.1);
+  float c1=cos(a1), s1=sin(a1), c2=cos(a2), s2=sin(a2);
+  vec3 p=vec3(x,y,z);
+  p=vec3(p.x*c1+p.z*s1, p.y, -p.x*s1+p.z*c1);
+  p=vec3(p.x, p.y*c2-p.z*s2, p.y*s2+p.z*c2);
+  vec3 n=normalize(vec3((u-.5)*1.7, -.22, 1.));
+  n=vec3(n.x*c1+n.z*s1, n.y, -n.x*s1+n.z*c1);
+  n=vec3(n.x, n.y*c2-n.z*s2, n.y*s2+n.z*c2);
+  // 世界：从花头附近垂下，越落越偏，带侧向漂
+  vec3 o=aP.xyz;
+  o.x+=sin(TIME*.29+seed*9.1)*26.0*life+life*34.0*(fract(seed*23.1)-.42);
+  o.y-=life*720.0;
+  o.z+=cos(TIME*.21+seed*5.7)*14.0-life*34.0;
+  vec3 wp=o+p*aP.w*62.0;
+  fuv=vec2(u,v);
+  fnrm=n;
+  float a=aS.z*smoothstep(0.,.07,life)*(1.-smoothstep(.84,1.,life));
+  a*=smoothstep(56.,124.,wp.y);          // 离水线还有一段就化掉，免得水里多出一排倒影
+  falpha=a;
+  vec4 pr=lilyProject(wp);
+  vec2 suv=clamp(pr.xy/pr.w*.5+.5,vec2(.002),vec2(.998));
+  float dz=texture(tex0,suv).r;
+  float mine=clamp((wp.z+260.)/520.,0.,1.);
+  float has=1.-step(.985,dz);
+  focc=mix(1.,smoothstep(-.01,.05,mine-dz),has*.85);   // 在花身之后的那几片淡掉
+  gl_Position=pr;
+}`;
+
+const petalFallFS = `
+in vec2 fuv;
+in vec3 fnrm;
+in float falpha;
+in float focc;
+out vec4 color;
+void main(){
+  float e2=abs(fuv.x-.5)*2.;
+  vec3 V=vec3(0.,0.,1.);
+  vec3 L1=normalize(vec3(-.46,.74,.56));
+  vec3 H1=normalize(L1+V);
+  vec3 n=normalize(fnrm);
+  float facing=clamp01(n.z*.5+.5);
+  float lam=max(0.,dot(L1,n));
+  vec3 ivory=vec3(.985,.962,.902);
+  vec3 air=vec3(.52,.60,.72);
+  vec3 c=mix(air*.68, ivory, .32+.72*pow(lam,.88));
+  c+=vec3(.94,.94,.72)*pow(1.-facing,1.7)*.13;        // 薄瓣透光
+  c+=ivory*pow(max(0.,dot(H1,n)),26.)*.10;            // 一点丝光
+  c*=1.-.18*smoothstep(.70,1.,e2);                    // 瓣缘卷走收暗
+  float a=falpha*focc*(1.-.55*smoothstep(.78,1.,e2));
+  a*=smoothstep(.0,.06,fuv.y);
+  c*=POWER;
+  color=vec4(c*a, a);                                 // 预乘，配 over()
+}`;
+
 const dustVS = `
 layout(location=0) in vec4 aSeed;   // 随机种子
 uniform vec4 dustCfg;               // x=类型(0绕花风轨 1花粉 2点击散粉)
@@ -1424,7 +1502,7 @@ const layers = {
 };
 let paletteStart = layers.lily, paletteGoal = layers.lily, changedAt = -10;
 
-let lilyProgram, wingProgram, dustProgram, depthProgram;
+let lilyProgram, wingProgram, dustProgram, depthProgram, fallProgram;
 let lilyTime = { open: 0, open2: 0, breeze: 1, tap: 0 };
 
 function initLily() {
@@ -1432,10 +1510,12 @@ function initLily() {
   depthProgram = program(lilyVS, lilyDepthFS);
   wingProgram = program(wingVS, wingFS);
   dustProgram = program(dustVS, dustFS);
+  fallProgram = program(petalVS, petalFallFS);
   frame.push = 0;
   buildLily();
   buildWings();
   buildDust();
+  buildFall();
 }
 
 // ── 风息与花开相位 ──
@@ -1572,6 +1652,59 @@ function drawFlies(t) {
   gl.disable(gl.BLEND);
 }
 
+// ── 飘落的花瓣：一次建好实例，运动全在着色器里跑，CPU 每帧不做任何事 ──
+let fallMesh = null, fallInst = null;
+const FALL_N = 9;
+function buildFall() {
+  const NU = 10, NV = 8, verts = [], idx = [];
+  for (let j = 0; j <= NV; j++)
+    for (let i = 0; i <= NU; i++) verts.push(i / NU, j / NV);
+  for (let j = 0; j < NV; j++)
+    for (let i = 0; i < NU; i++) {
+      const k = i + j * (NU + 1);
+      idx.push(k, k + 1, k + NU + 1, k + NU + 1, k + 1, k + NU + 2);
+    }
+  fallMesh = gl.createVertexArray();
+  gl.bindVertexArray(fallMesh);
+  buffer(new Float32Array(verts), [2], 0, 0);
+  fallMesh.count = idx.length;
+  const ib = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+
+  const data = new Float32Array(FALL_N * 8), r = rng(9137);
+  for (let i = 0; i < FALL_N; i++) {
+    const o = i * 8;
+    data[o] = FLOWER.x + (r() - .5) * 820;            // 整幅都有，不只围着花
+    data[o + 1] = 560 + r() * 260;                    // 从上方飘下来
+    data[o + 2] = -40 + r() * 200;                    // 前后分层
+    data[o + 3] = .50 + r() * .58;                    // 大小
+    data[o + 4] = r();                                // seed
+    data[o + 5] = 0;
+    data[o + 6] = .42 + r() * .30;                    // 透明度
+    data[o + 7] = 0;
+  }
+  fallInst = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, fallInst);
+  gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  for (const [loc, off] of [[1, 0], [2, 16]]) {
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 32, off);
+    gl.vertexAttribDivisor(loc, 1);
+  }
+  gl.bindVertexArray(null);
+}
+
+function drawFallPetals() {
+  if (!fallMesh) return;
+  gl.bindVertexArray(fallMesh);
+  over();
+  fallProgram([depthMap]);
+  gl.drawElementsInstanced(gl.TRIANGLES, fallMesh.count, gl.UNSIGNED_SHORT, 0, FALL_N);
+  gl.bindVertexArray(null);
+  gl.disable(gl.BLEND);
+}
+
 // ── 粒子：绕花风轨 + 花粉 + 点击散粉 ──
 let dustVAO = null, dustCount = 0;
 function buildDust() {
@@ -1629,6 +1762,7 @@ function renderLily(t, age) {
   over();                   // 花瓣薄绢：标准 over
   drawLily();
 
+  drawFallPetals();                          // 飘落的花瓣：贴着花开完之后才陆续脱片
   if (layers.lake) reflectLily();
   if (layers.dust) drawDust(0, 1.0);        // 远层风轨
   if (layers.dust) drawDust(1, 1.0);        // 花粉
