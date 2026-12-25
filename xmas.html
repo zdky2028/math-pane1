@@ -305,7 +305,7 @@ void main(){
   float layer = fract(seed);                    // .05 外瓣 / .55 内瓣
   // 逐层错峰：茎先立、叶随后，外瓣先开，内瓣滞后 1.2s，花蕊最后伸
   float t0;
-  if (part < .5) t0 = (layer > .30 ? 5.2 : 4.0) + fl * .40;      // 花瓣：外层先，内层滞后 1.2s
+  if (part < .5) t0 = (layer > .30 ? 5.1 : 4.0) + fl * .40;      // 花瓣：外层先，内层滞后 1.1s
   else if (part < 1.5) t0 = -3.4;                                // 叶：开场已就位，只随风
   else if (part < 2.5) t0 = 5.6 + fl * .40;                      // 蕊：瓣开到一半才伸
   else if (part < 3.5) t0 = .6 + fl * .40;                       // 花苞
@@ -412,11 +412,18 @@ void main(){
     // 宽丝柔光泽 + 克制锐高光（film() 会压高光，不爆白）
     float spH = max(0., dot(H1, n));
     c += ivory * pow(spH, 7.) * .055 + ivory * pow(spH, 30.) * .105;
-    // 极细纵纹 + 中脉微凹：只压不亮，不加脏噪点
-    float vein = .5 + .5 * sin((u - .5) * 116. + 2.2 * sin(v * 5.1) + seed * 6.3);
-    float fine = smoothstep(.60, .97, vein) * smoothstep(.04, .22, v) * (1. - smoothstep(.64, .94, v));
-    float mid  = exp(-pow((u - .5) * 27., 2.));
-    c *= 1. - mid * .125 - fine * .040;
+    // 中脉：凸脊 + 两侧柔和凹槽（宽度按 u 计约 0.07，喉细尖粗用 grad 控）
+    float grad = smoothstep(.02, .28, v) * (1. - .50 * smoothstep(.62, 1., v));
+    float rib    = exp(-pow(e2 / .070, 2.));
+    float groove = exp(-pow((e2 - .150) / .085, 2.));
+    c *= 1. - groove * .118 * grad;
+    c *= 1. - rib * .045 * grad;
+    c += vec3(.99, .97, .90) * rib * .095 * grad;
+    // 次级纵脉：每侧 4 条，靠 v 从喉到尖渐显
+    float sec = .5 + .5 * sin(e2 * 26.5 + seed * 11.3 + v * .6);
+    float secM = smoothstep(.78, .99, sec) * smoothstep(.09, .30, e2)
+               * smoothstep(.08, .34, v) * (1. - smoothstep(.66, .94, v));
+    c *= 1. - secM * .050;
     // 缓慢薄雾流光：整体亮度呼吸，不是表面颗粒
     float flow = vnoise(vec2(u * 2.2 + seed * 3.1, v * 1.5 - TIME * .042));
     c *= .965 + .07 * flow;
@@ -441,6 +448,15 @@ void main(){
     float inTh = 1. - smoothstep(.06, .34, v);
     c *= 1. - .62 * inTh;
     c += vec3(.30, .38, .16) * inTh * .10;
+    // 次花（flower #1）：补一盏来自主花方向的弱暖侧光，并把喉部内透提亮，脱离冷灰
+    float fi = floor(seed);
+    if (fi > .5 && fi < 1.5) {
+      vec3 L2 = normalize(vec3(.80, .34, .49));
+      float d2 = max(0., dot(L2, n));
+      c += vec3(.98, .92, .77) * pow(d2, 1.7) * .175;
+      c += vec3(.92, .94, .64) * inTh * .13;
+      c = mix(c, c * vec3(1.04, 1.01, .95), .55);
+    }
     c += vec3(.95, .90, .72) * tap * .10;
   } else if (part < 1.5) {
     // ── 叶：深翠蜡质，叶脉微显 ──
@@ -1088,15 +1104,19 @@ function buildLily() {
     };
     const budPose = shrink([cx, cy, cz], 0.21, 0.30);
     // 花苞：六片被片不是等比缩小，而是绕着花轴裹成纺锤形（内层收在外层里）
-    const budWrap = (gn) => (p, u, v) => {
-      const ang = Math.atan2(p[1] - cy, p[0] - cx);
+    // 花苞锁合：不再沿用瓣面自身角向（那样缝会漏天光），而是把每片被片按 u 均分到
+    // 62° 的扇区上——六片交错叠压、整圈闭合；中脉外凸成一条纵向锁缝
+    const budWrap = (gn, ph0) => (p, u, v) => {
       const t = v < 0 ? 0 : v > 1 ? 1 : v;
-      const prof = Math.pow(Math.sin(Math.PI * (0.10 + 0.90 * t)), 1.25);
-      const rr = gn * (1.5 + 23 * prof) * size;
+      const prof = Math.pow(Math.sin(Math.PI * (0.02 + 0.97 * t)), 1.10);
+      const a = ph0 + (u - 0.5) * (TAU / 6);                    // 六片正好拼满整圈，边缘相接不出飞边
+      const seam = 0.050 * Math.exp(-Math.pow((u - 0.5) * 5.2, 2.));  // 中脉锁缝外凸
+      const jitR = 1 + 0.016 * Math.sin(ph0 * 3.7 + gn * 5.3);   // 每片半径微差，避免共面毛边
+      const rr = gn * (1.2 + 22.6 * prof) * (1 + seam) * jitR * size;
       return [
-        cx + Math.cos(ang) * rr,
-        cy + (-26 + 104 * Math.pow(t, 0.92)) * size,
-        cz + (gn < 0.92 ? -3.5 : 3.0) * size
+        cx + Math.cos(a) * rr,
+        cy + (-40 + 132 * Math.pow(t, 0.92)) * size,
+        cz + (gn < 1.0 ? 3.0 : -3.0) * size
       ];
     };
 
@@ -1118,6 +1138,7 @@ function buildLily() {
       z -= 3.4 * e * e * Math.pow(vv, 3) * curl;
       r += 1.3 * Math.sin(vv * Math.PI * 3.1 + phi * 5.5) * Math.pow(e, 3);
       z += 1.6 * Math.sin(vv * Math.PI * 2.4 + phi * 3.0) * e * e;
+      z += 3.0 * Math.sin(vv * 2.3 + phi * 2.1) * (0.45 + 0.55 * (1 - e * e));
       const ph = phi + (u - 0.5) * angW;
       const rr = r * long * size;
       return [Math.cos(ph) * rr, Math.sin(ph) * rr, z * long * size];
@@ -1134,17 +1155,18 @@ function buildLily() {
           const q = head(p);
           return [q[0], q[1], q[2] + g.dz * size];
         };
-        pushGrid(out, idx, 24, 40, (u, v) => tepalPoint(u, v, phi, g.long, g.curl, g.wide), 0,
-          seedBase + g.seed, place, budWrap(g.seed > 0.4 ? 0.78 : 1.0));
+        pushGrid(out, idx, 26, 52, (u, v) => tepalPoint(u, v, phi, g.long, g.curl, g.wide), 0,
+          seedBase + g.seed, place, budWrap(g.seed > 0.4 ? 0.90 : 1.0, phi));
       }
     }
 
     // 花喉：补上筒底，中心嫩黄绿 → 喉口奶油象牙白
     const cap = (u, v) => {
-      const th = u * TAU, rr = 15.0 * v * size;
-      return [Math.cos(th) * rr, Math.sin(th) * rr, (-30 + 38 * v) * size];
+      const th = u * TAU, rr = 20.5 * v * size;
+      return [Math.cos(th) * rr, Math.sin(th) * rr, (-32 + 40 * v) * size];
     };
-    pushGrid(out, idx, 26, 9, cap, 5, seedBase + 0.02, p => head(p), null);
+    const capRest = p => head([p[0] * 0.34, p[1] * 0.34, p[2] * 0.80 - 14 * size]);
+    pushGrid(out, idx, 26, 9, cap, 5, seedBase + 0.02, p => head(p), capRest);
 
     const placeS = p => head([p[0] * size, p[1] * size, p[2] * size]);
     // 花丝：6 根极细、微弯、向前外伸
@@ -2181,9 +2203,14 @@ if(v&&t){v.textContent=t;v.classList.add('on');}},3400);
   pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
   opacity:0;transition:opacity 1.1s ease;
 }
-#chan.on{opacity:.80}
+#chan.on{opacity:.66}
+/* 笔触：减细成薄绢，弱冷蓝柔光，不做粗白硬笔 */
+#chan .s1,#chan .s2{stroke-width:1.95}
+#chan .s3,#chan .s4{stroke-width:2.05}
+#chan .s5{stroke-width:1.40}
+#chan .sub{color:rgba(198,222,250,.20)}
 @media (max-aspect-ratio: 4/5){ #chan{transform:rotate(-8deg);width:clamp(110px,28vw,124px);bottom:clamp(230px,34vh,380px)} }
-#chan svg{display:block;width:100%;height:auto;overflow:visible;filter:blur(.3px)}
+#chan svg{display:block;width:100%;height:auto;overflow:visible;filter:blur(.45px) drop-shadow(0 0 6px rgba(150,205,255,.20))}
 #chan .stk{stroke-dasharray:240;stroke-dashoffset:240}
 #chan.on .stk{animation:draw 1.1s cubic-bezier(.33,.02,.24,1) forwards}
 #chan.on .s1{animation-delay:.05s}
