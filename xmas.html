@@ -295,15 +295,11 @@ out float fdZ;      // 本片深度
 // v(0)=0、v(1)=0 → 起止速度都为 0，接上苞期的静止不会出现速度台阶；
 // 幂次 .78 < 1 让峰值速度落在前三分之一，「初期快、后期慢」，全程不过冲（不做机械回弹）。
 float bloomCurveD(float t0, float t, float dur){
+  // 一条不回头的曲线：起止速度都是 0，峰值速度落在前三分之一，尾段拉得很长。
+  // 上一版的"卡一下 + 过冲回弹"是表演，不是生长——顺滑就是不许有第二个特征点。
   float u = clamp((t - t0) / dur, 0., 1.);
   float s = u * u * (3. - 2. * u);
-  float v = pow(s, .78);
-  // 开到六成时会「顶一下」：瓣被花被片卡住、挣一下才过，匀速电机感就是这里没有的
-  v += .048 * sin(3.14159 * u) * sin(6.28318 * u);
-  // 到位之后轻轻过冲再回落（惯性），停得死是机械臂的第一特征
-  float tt = t - t0 - dur;
-  if (tt > 0.) v += .080 * exp(-tt * 2.7) * sin(tt * 9.2);
-  return v;
+  return pow(s, .74);
 }
 float bloomCurve(float t0, float t){ return bloomCurveD(t0, t, 5.8); }
 void main(){
@@ -314,7 +310,7 @@ void main(){
   float layer = fract(seed);                    // .05 外瓣 / .55 内瓣
   // 逐层错峰：茎先立、叶随后，外瓣先开，内瓣滞后 1.2s，花蕊最后伸
   float t0;
-  if (part < .5) t0 = (layer > .30 ? 5.05 : 4.00) + fl * .40;    // 花瓣：外轮先松 1.05s，内轮后翻
+  if (part < .5) t0 = (layer > .30 ? 4.42 : 4.00) + fl * .40;   // 花瓣：内轮只晚 .42s，看起来是一次连续的展开
   else if (part < 1.5) t0 = -3.4;                                // 叶：开场已就位，只随风
   else if (part < 2.5) t0 = 5.6 + fl * .40;                      // 蕊：瓣开到一半才伸
   else if (part < 3.5) t0 = .6 + fl * .40;                       // 花苞
@@ -324,17 +320,40 @@ void main(){
   // 早前用 aRest.x/.y 是逐顶点哈希 → 同一片瓣上每个顶点开度不同，整片被拉扯成锯齿/羽毛边。
   float jit = (fract(sin(seed * 12.9898) * 43758.5453) - .5) * .45;
   float hs1 = fract(sin(seed * 78.233) * 43758.5453);
-  // 每片自己的开门时长（±18%）与幅度（±4%）：六片被同一台电机同时推开，就是僵直的来源
-  float dur  = (part < .5) ? 5.8 * (.84 + .32 * hs1) : 5.8;
+  // 每片自己的开门时长（±10%）：差太多就成"排队开"，差太少就成"同一台电机"
+  float dur  = (part < .5) ? 7.4 * (.90 + .20 * hs1) : 7.4;
   float open = bloomCurveD(t0 + (part < .5 ? jit : 0.), TIME, dur);
-  if (part < .5) open *= .965 + .075 * fract(sin(seed * 39.425) * 24634.6345);
+  if (part < .5) {
+    // ★ 这一行是"自然的展开"和"机械伞"的分水岭：
+    // 整片绕底边同时转，看起来就是一把伞/一朵假花；真实的百合是尖端先松、
+    // 沿瓣轴一路往里剥，爪部最后才脱开。所以开度按 v 加权，尖端走在前面。
+    float vv = aUV.y;
+    open = min(open * mix(.55, 1.22, smoothstep(.08, .92, vv)), 1.);
+  }
   // 苞期轻颤：只在未开、且偶发时才抖一下
   if (open < .12) {
     float tick = pow(max(0., sin(TIME * .83 + seed * 5.1)), 6.);
     p += normalize(aNorm + vec3(1e-4, 0., 0.)) * sin(TIME * 6.1 + seed * 11.) * 1.6 * tick;
   }
   // 花开：从苞形旋开到盛开
-  p = mix(aRest, aPos, min(open, 1.075));   // 允许过冲 7%：clamp 会把惯性整个吃掉
+  if (part < .5) {
+    // 展开路径改成"绕爪走弧"，不再在苞形与花形之间拉直线。
+    // 直线插值的中途是两个形状的弦：瓣会像刀片一样从花心平移出来（就是"刻意展开"）。
+    // 绕爪转弧，中途是"松着卷、慢慢抬起来"，路径本身就有生命感。终点仍是 aPos，盛开形不动。
+    vec3 relR = aRest - vec3(THROAT, 0.);
+    vec3 relP = aPos  - vec3(THROAT, 0.);
+    float rR = length(vec2(length(relR.xy), relR.z));
+    float rP = length(vec2(length(relP.xy), relP.z));
+    float aR = atan(relR.z, length(relR.xy) + .001);
+    float aP = atan(relP.z, length(relP.xy) + .001);
+    float o  = clamp01(open);
+    float aa = mix(aR, aP, o);
+    float rr = mix(rR, rP, o);
+    vec2 dd  = normalize(mix(relR.xy, relP.xy, o) + vec2(1e-4, 0.));
+    p = vec3(THROAT + dd * cos(aa) * rr, sin(aa) * rr);
+  } else {
+    p = mix(aRest, aPos, clamp01(open));
+  }
   // 花瓣不只转角度：后段沿瓣轴再舒展一点长度、横向微张，曲率随 mix 自然放松
   if (part < .5) {
     float late = smoothstep(.62, 1., open);
@@ -352,7 +371,7 @@ void main(){
   p.y += sin(TIME * .23 + .8) * 3.4 * h * h;
   // 开瓣反冲：花瓣挣开那一下把整枝顶得侧一下再回弹（open(1-open) 在开到一半时最大）
   float rec = clamp01(open) * (1. - clamp01(open)) * 4.;
-  p.x -= rec * 3.4 * h * h;
+  p.x -= rec * 1.6 * h * h;
   // 细节风息
   p.x += sin(TIME * .62 + p.y * .011 + seed * 1.7) * 5.4 * h * gust;
   p.y += sin(TIME * .47 + p.x * .014) * 2.6 * h * gust;
