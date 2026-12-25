@@ -500,7 +500,12 @@ void main(){
     vec3 deep = vec3(.075, .105, .045);
     vec3 warm = vec3(.395, .425, .170);
     c = mix(deep, warm, pow(t, 1.35));
-    c *= .55 + .45 * facing;
+    // 筒壁遮挡：越往深（z 越小）越暗；掠射角（正对镜头）的壁面被筒口挡掉更多
+    float deepT = smoothstep(-52., 12., pos.z);
+    c *= .40 + .60 * deepT;
+    c *= mix(.52, 1., pow(facing, .55));
+    c += vec3(.26, .32, .15) * (1. - deepT) * .12;
+    c += vec3(.34, .40, .20) * (1. - t) * (1. - deepT) * .16;
     c += vec3(.46, .52, .24) * pow(max(0., dot(H1, n)), 5.) * .055;
     c *= .86;
   } else {
@@ -589,7 +594,8 @@ void main(){
   }
   float wob = (sin(uv.x*37. + t*1.15) + sin(uv.x*16. - t*.72) + sin(uv.x*61. + t*1.7)*.6)*.0034*(.3 + bandV);
   // 真镜像：水下按等距采样水面上方同一条带，倒影才读得出花茎与花瓣
-  vec2 suv = vec2(uv.x + (rip*.007 + tap*.010)*(.4 + bandV), lineV*(1. + bandV) + wob);
+  vec2 suv = vec2(uv.x + (rip*.007 + tap*.010)*(.4 + bandV) + (uv.x - .5)*.026*(1. - bandV),
+                  lineV*(1. + bandV) + wob + bandV*bandV*.004);
   vec3 refl = vec3(0.);
   float lmin = 9., lmax = 0.;
   float blur = .0031 + bandV*.016;
@@ -619,7 +625,9 @@ void main(){
   float colMask = exp(-pow((uv.x - .5)/.40, 2.));
   // 倒影：近水面最实，越深越淡
   float fade = smoothstep(1.0, .04, bandV);
-  c += refl * vec3(.44,.56,.82) * (.10 + .17*shore) * (.34 + .56*fade) * (.26 + .70*colMask) * mix(1., .58, PORTRAIT);
+  // 菲涅尔：近水线（掠射）反射最强，越往水下越弱；再给倒影一点透视倾角
+  float fres = pow(1. - clamp(bandV, 0., 1.), 2.2);
+  c += refl * vec3(.44,.56,.82) * (.10 + .17*shore) * (.34 + .56*fade) * (.26 + .70*colMask) * mix(1., .58, PORTRAIT) * mix(.50, 1.42, fres);
   float sl = .5 + .5*sin(bandV*92. + uv.x*7. - t*1.55);
   float sliceMask = pow(sl, 3.2);
   c += slice * vec3(.54,.66,.90) * sliceMask * (.13 + .34*shore) * (.32 + .62*colMask) * fade * mix(1., .40, PORTRAIT);
@@ -906,8 +914,8 @@ void main(){
   // 软粒子：贴到花瓣/茎叶表面（约 11 设计单位内）时平滑淡出，不留硬边；
   // 落在表面之后（被遮住）的也一并淡掉，不让它浮在花上
   float dd=abs(mine-dz);
-  float nearSurf=smoothstep(0.,.020,dd);
-  float front=smoothstep(-.018,.052,mine-dz);
+  float nearSurf=smoothstep(0.,.034,dd);      // 淡出距离≈17 设计单位（粒子平均尺寸的 0.5–1 倍）
+  float front=smoothstep(-.024,.078,mine-dz);
   float vis=mix(1.,nearSurf*front,has*.95);
   dust=vec4(4.8,spike,stretch,alpha*POWER*vis);
   angle=vec2(cos(id*40.),sin(id*40.));
@@ -1460,7 +1468,7 @@ function poseFly(f, t) {
   return {
     x, y, z,
     heading,
-    flap: t * flapSpeed + f.flap + settle * 0.9,
+    flap: mix(t * flapSpeed + f.flap, Math.PI + Math.sin(t * 0.85 + f.flap) * 0.16, settle),
     alpha, scale, tint: f.tint
   };
 }
