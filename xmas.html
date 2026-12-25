@@ -305,7 +305,7 @@ void main(){
   float layer = fract(seed);                    // .05 外瓣 / .55 内瓣
   // 逐层错峰：茎先立、叶随后，外瓣先开，内瓣滞后 1.2s，花蕊最后伸
   float t0;
-  if (part < .5) t0 = (layer > .30 ? 5.1 : 4.0) + fl * .40;      // 花瓣：外层先，内层滞后 1.1s
+  if (part < .5) t0 = (layer > .30 ? 5.05 : 4.00) + fl * .40;    // 花瓣：外轮先松 1.05s，内轮后翻
   else if (part < 1.5) t0 = -3.4;                                // 叶：开场已就位，只随风
   else if (part < 2.5) t0 = 5.6 + fl * .40;                      // 蕊：瓣开到一半才伸
   else if (part < 3.5) t0 = .6 + fl * .40;                       // 花苞
@@ -333,12 +333,15 @@ void main(){
   // 风息：越高越摆，瓣尖与叶尖轻颤
   float h = clamp01(p.y / 620.);
   float gust = lilyA.z;
-  p.x += sin(TIME * .62 + p.y * .011 + seed * 1.7) * 2.8 * h * gust;
-  p.y += sin(TIME * .47 + p.x * .014) * 1.6 * h * gust;
+  p.x += sin(TIME * .62 + p.y * .011 + seed * 1.7) * 5.4 * h * gust;
+  p.y += sin(TIME * .47 + p.x * .014) * 2.6 * h * gust;
   if (part < .5) {
     float v = aUV.y;
     p *= 1. + .006 * sin(TIME * .9 + seed * 3.1);
-    p += normalize(aNorm + vec3(0., 1e-4, 0.)) * sin(TIME * 2.1 + aUV.x * 6.3 + seed * 4.) * 1.1 * v * v;
+    // 瓣尖随两股不同频率的风轻颤：振幅按 v² 涨，越靠尖越活
+    p += normalize(aNorm + vec3(0., 1e-4, 0.)) *
+         (sin(TIME * 1.42 + aUV.x * 4.1 + seed * 4.0) * 2.7 +
+          sin(TIME * 2.63 + aUV.y * 3.2 + seed * 9.3) * 1.2) * v * v;
   } else if (part > .5 && part < 1.5) {
     p += vec3(sin(TIME * 1.6 + p.y * .02), 0., 0.) * 1.6 * aUV.y * aUV.y;
   } else if (part > 2.5 && part < 3.5) {
@@ -417,7 +420,7 @@ void main(){
     c += vec3(.80, .88, .54) * trans * .225;
     // 薄处吃光：瓣尖与边缘最薄，给一层温润的透亮，压掉死白粉笔感
     float thin = smoothstep(.50, 1., v) * smoothstep(.20, .96, e2);
-    c += vec3(.92, .93, .78) * thin * .085;
+    c += vec3(.92, .93, .78) * thin * .105;
     c += ivory * pow(max(0., dot(H1, n)), 3.2) * .028;
     // 瓣缘卷向背面 → 吃到的是暗部空气色：给每片被片一圈自然的收暗，出体量
     c *= 1. - .20 * smoothstep(.66, .99, e2) * (.45 + .55 * (1. - clamp01(n.z)));
@@ -429,7 +432,7 @@ void main(){
     c += vec3(.24, .30, .42) * .095 * clamp01(-n.y);
     // 掠射边缘透天蓝冷光
     float rimE = exp(-pow((1. - facing) / .17, 2.));
-    c += vec3(.46, .70, 1.0) * rimE * .115 * (1. - .8 * (1. - smoothstep(.10, .40, v)));
+    c += vec3(.46, .70, 1.0) * rimE * .068 * (1. - .8 * (1. - smoothstep(.10, .40, v)));
     // 宽丝柔光泽 + 克制锐高光（film() 会压高光，不爆白）
     float spH = max(0., dot(H1, n));
     c += ivory * pow(spH, 9.) * .045 + ivory * pow(spH, 96.) * .062;
@@ -442,12 +445,14 @@ void main(){
     c += vec3(.99, .97, .90) * rib * .095 * grad;
     // 次级纵脉：每侧 4 条，靠 v 从喉到尖渐显
     float sec = .5 + .5 * sin(e2 * 26.5 + seed * 11.3 + v * .6);
-    float secM = smoothstep(.78, .99, sec) * smoothstep(.09, .30, e2)
+    float secM = smoothstep(.62, .97, sec) * smoothstep(.09, .30, e2)
                * smoothstep(.08, .34, v) * (1. - smoothstep(.66, .94, v));
-    c *= 1. - secM * .050;
+    c *= 1. - secM * .030;
     // 缓慢薄雾流光：整体亮度呼吸，不是表面颗粒
     float flow = vnoise(vec2(u * 2.2 + seed * 3.1, v * 1.5 - TIME * .042));
     c *= .965 + .07 * flow;
+    // 走动的一层柔光：绢在呼吸，不是静态贴图
+    c *= .968 + .044 * sin(TIME * .52 - v * 2.7 + seed * 2.2);
     // 花喉：喉底嫩黄绿 → 奶油黄 → 象牙白，柔和体积渐变，不刺眼
     // 只占瓣根 1/5，别让绿一路爬到瓣腰（那会在斜视角下变成一片绿舌头）
     float thm = 1. - smoothstep(.004, .21, v);
@@ -1165,7 +1170,8 @@ function buildLily() {
     // ── 长喇叭花型：筒状花喉（非零喉口）→ 中段柔展 → 尖端明显外翻回卷 ──
     // 以下长度均为 size=1 的单位长度，统一乘 size 落到设计空间
     const R_THROAT = 16, R_TIP = 128, Z_RIM = 18, Z_TIP = -52;
-    const tepalPoint = (u, v, phi, long, curl, wide) => {
+    const tepalPoint = (u, v, phi, long, curl, wide, tw) => {
+      const tr = tw || 0;
       const e = Math.abs(u - 0.5) * 2;
       const vv = v < 0 ? 0 : v > 1 ? 1 : v;
       let r = R_THROAT + (R_TIP - R_THROAT) * Math.pow(vv, 1.22);
@@ -1186,7 +1192,9 @@ function buildLily() {
       r += 1.1 * Math.sin(vv * Math.PI * 1.15 + phi * 3.1) * Math.pow(e, 2);   // 只留一圈低频微波浪
       z += 1.5 * Math.sin(vv * 2.1 + phi * 2.1) * (0.30 + 0.70 * (1 - e * e));
       z += (u - 0.5) * 11 * Math.pow(vv, 1.55) * Math.sin(phi * 1.7 + 0.6);   // 每片各自的卷向，破掉六片同脸
-      const ph = phi + (u - 0.5) * angW;
+      // 各自的扭转：横截面绕瓣轴轻转 + 随时间向尖端加大，六片才有六张脸
+      z += (u - 0.5) * 12 * tr * Math.pow(vv, 1.25);
+      const ph = phi + (u - 0.5) * angW + (u - 0.5) * tr * 0.55 * Math.pow(vv, 1.4);
       const rr = r * long * size;
       return [Math.cos(ph) * rr, Math.sin(ph) * rr, z * long * size];
     };
@@ -1195,16 +1203,28 @@ function buildLily() {
       { off: 0.00, long: 1.000, wide: 1.00, curl: 1.06, seed: 0.05, dz: -14 },
       { off: TAU / 6, long: 0.865, wide: 0.82, curl: 0.56, seed: 0.55, dz: 30 }
     ];
+    const h1 = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+    let pk = 0;
     for (const g of whorls) {
-      for (let i = 0; i < 3; i++) {
-        const phi = g.off + (i / 3) * TAU + (i - 1) * 0.028;
+      for (let i = 0; i < 3; i++, pk++) {
+        // 六片不再同脸：长度 ±7%、宽度 ±9%、卷度 ±18%、扭转 ±0.21rad
+        const lg = 0.93 + 0.14 * h1(pk + 1.3);
+        const wd = 0.905 + 0.19 * h1(pk + 7.7);
+        const cl = 0.82 + 0.36 * h1(pk + 13.1);
+        const tw = (h1(pk + 21.5) - 0.5) * 0.24;
+        const phi = g.off + (i / 3) * TAU + (i - 1) * 0.028 + (h1(pk + 31.9) - 0.5) * 0.028;
         const place = p => {
           const q = head(p);
           return [q[0], q[1], q[2] + g.dz * size];
         };
-        pushGrid(out, idx, 30, 76, (u, v) => tepalPoint(u, v, phi, g.long, g.curl, g.wide), 0,
+        pushGrid(out, idx, 30, 76, (u, v) => tepalPoint(u, v, phi, g.long * lg, g.curl * cl, g.wide * wd, tw), 0,
           seedBase + g.seed, place,
-          (pp) => [cx + (pp[0] - cx) * 0.45, cy + (pp[1] - cy) * 0.45, cz + (pp[2] - cz) * 0.45 + 26 * size]);
+          // 苞态不是"等比缩小"：瓣根收 0.60、瓣尖只收 0.30 —— 尖端往花轴抱住，
+          // 这样开的时候是"从苞里抽出并舒展"，不是"小花开成大花"
+          (pp, u, v) => {
+            const k = 0.30 + 0.30 * (1 - v);
+            return [cx + (pp[0] - cx) * k, cy + (pp[1] - cy) * k, cz + (pp[2] - cz) * 0.46 + 24 * size];
+          });
       }
     }
 
