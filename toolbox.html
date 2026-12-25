@@ -863,6 +863,42 @@ html:has(#p-pack.on), body:has(#p-pack.on){background:#F7F7F5}
 #p-life .lnote{font-size:11px;color:#A7ADA4;line-height:1.7;margin:12px 0 4px}
 
 
+/* ===== 小物定位表 ===== */
+#p-loc .ldesc{font-size:12px;color:#8A8794;line-height:1.7;margin:8px 0 12px}
+#p-loc .chip.on{border-color:#B79A7E;background:#F7EFE6;color:#7A5C41}
+#p-loc .locrule{background:#FFFDFA;border:1px solid #E7E3DA;border-radius:14px;padding:13px 14px;margin-bottom:12px}
+#p-loc .locri{margin-bottom:10px}
+#p-loc .locri:last-child{margin-bottom:0}
+#p-loc .locri b{display:block;font-size:12.5px;color:#5B4632;letter-spacing:.01em}
+#p-loc .locri span{display:block;font-size:11.5px;color:#8A8794;line-height:1.7;margin-top:2px}
+#p-loc .locbar{display:flex;align-items:center;gap:10px;font-size:11.5px;color:#8A8794;margin:2px 0 7px}
+#p-loc .locbar b{color:#7A5C41;font-weight:700}
+#p-loc .lreset{margin-left:auto;border:1px solid var(--line);background:#fff;color:#8A8794;
+  font-size:11px;border-radius:999px;padding:4px 10px;font-family:inherit;cursor:pointer}
+#p-loc .locprog{height:4px;border-radius:999px;background:#EFEAE2;overflow:hidden;margin-bottom:12px}
+#p-loc .locprog i{display:block;height:100%;width:0;border-radius:999px;background:#B79A7E;transition:width .3s}
+#p-loc .locsearch{margin-bottom:10px}
+#p-loc .locrow{display:flex;align-items:flex-start;gap:10px;background:#FFFDFA;border:1px solid #E7E3DA;
+  border-radius:13px;padding:11px 12px;margin-top:8px}
+#p-loc .locrow.done{background:#F6F7F1;border-color:#DDE3D2}
+#p-loc .locmain{flex:1;min-width:0}
+#p-loc .locn{font-size:13px;font-weight:700;color:#2B2A2E;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#p-loc .loctag{font-size:9.5px;color:#8B7B68;background:#F4EDE4;border-radius:999px;padding:2px 6px;font-weight:400;flex:none}
+#p-loc .locp{font-size:12px;color:#7A5C41;line-height:1.65;margin-top:4px;word-break:break-all}
+#p-loc .locp em{font-style:normal;color:#C0B4A5;margin-right:3px}
+#p-loc .locm{font-size:11px;color:#9B958B;line-height:1.65;margin-top:3px}
+#p-loc .locacts{display:flex;flex-direction:column;gap:6px;flex:none}
+#p-loc .locck{border:1px solid #DCE6DE;background:#fff;color:#6E8F76;font-size:10.5px;
+  border-radius:999px;padding:5px 10px;font-family:inherit;cursor:pointer;white-space:nowrap}
+#p-loc .locck.on{background:#EAF3EC;border-color:#8FBF9E;color:#3F6B4A}
+#p-loc .locedit{border:1px solid #E7E3DA;background:#fff;color:#A79C8D;font-size:10.5px;
+  border-radius:999px;padding:5px 10px;font-family:inherit;cursor:pointer;white-space:nowrap}
+#p-loc .locfind{margin-top:16px;background:#FBF7F1;border:1px solid #EFE7DB;border-radius:13px;padding:12px 14px}
+#p-loc .lfh{font-size:12px;font-weight:700;color:#7A5C41}
+#p-loc .lfsteps{margin:7px 0 0;padding-left:17px;font-size:11.5px;line-height:1.9;color:#6B6259}
+#p-loc .locnote{font-size:11px;color:#A7ADA4;line-height:1.7;margin:12px 0 4px}
+
+
 /* ===== 搜索中枢 ===== */
 #p-search .ldesc{font-size:12px;color:#8A8794;line-height:1.7;margin:8px 0 12px}
 #p-search .sbox{display:flex;gap:8px;margin-bottom:10px}
@@ -973,7 +1009,13 @@ html:has(#p-pack.on), body:has(#p-pack.on){background:#F7F7F5}
     <button class="card" data-go="life" type="button" data-kw="生活 小妙招 巧劲 收纳 清洁 护肤 省钱 出行 效率">
       <div class="ico"><svg viewBox="0 0 24 24"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 2.6a6.2 6.2 0 0 0-3.6 11.3c.6.4 1 1 1 1.7v1h5.2v-1c0-.7.4-1.3 1-1.7A6.2 6.2 0 0 0 12 2.6z"/></svg></div>
       <span class="ctag life">生活</span>
-      <div class="cbody"><div class="ct">生活小妙招</div><div class="cd">18 条巧劲，六段写法，试过就打勾</div></div>
+      <div class="cbody"><div class="ct">生活小妙招</div><div class="cd">20 条巧劲，六段写法，试过就打勾</div></div>
+      <span class="arrow">→</span>
+    </button>
+    <button class="card" data-go="loc" type="button" data-kw="小物 定位 找不到 粘毛器 钥匙 耳机 指甲刀 丢 收纳 固定位置 归位">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+      <span class="ctag life">生活</span>
+      <div class="cbody"><div class="ct">小物定位表</div><div class="cd">32 件常丢小东西，每件指定一个家</div></div>
       <span class="arrow">→</span>
     </button>
     <button class="card" data-go="search" type="button" data-kw="搜索 搜索引擎 百度 必应 知乎 找资料 查 报错">
@@ -1415,6 +1457,51 @@ html:has(#p-pack.on), body:has(#p-pack.on){background:#F7F7F5}
   <div id="llist"></div>
   <div class="lwarn">⚠️ 84 消毒液（次氯酸钠）和洁厕灵（酸性）绝对不能混，混了直接放氯气。用完一种，开窗通风 30 分钟以上再用另一种。这两样东西也别和洗衣液、酒精一起倒。</div>
   <div class="lnote">部分条目来自你之前存档的抖音小妙招（@然小非、@毛毛肚肚），其余是通用生活常识；没有把握的数字一律没写。「试过」只存在这台手机上。</div>
+</section>
+
+<section class="page" id="p-loc">
+  <div class="topbar">
+    <button class="back" data-go="home" type="button">←</button>
+    <span class="ptitle">小物定位表</span>
+    <span class="ptip">WHERE IS IT</span>
+  </div>
+  <p class="ldesc">小东西丢，九成不是忘性大，是它没有固定的家。这张表给每样常丢的东西指定一个固定位置——找不到就先查表，别急着翻抽屉。</p>
+
+  <div class="locrule">
+    <div class="locri"><b>① 按「用的地方」放，不按类别放</b><span>换衣服时才用的粘毛器就放衣柜旁，擦眼镜的布就放书桌前。接近用它的地点，你才不用记。</span></div>
+    <div class="locri"><b>② 一个东西只有一个家</b><span>出现第二个位置，就等于没有位置。备用那份放收纳盒，别散在外面。</span></div>
+    <div class="locri"><b>③ 用完 5 秒内归位</b><span>「先放这儿待会儿收」，是小东西失踪的头号原因。宁可多走两步，也别临时放。</span></div>
+  </div>
+
+  <div class="locbar">
+    <span>已归位 <b id="locDone">0</b> / <span id="locTotal">0</span> 件</span>
+    <button class="lreset" id="locReset" type="button">重置记录</button>
+  </div>
+  <div class="locprog"><i id="locProg"></i></div>
+
+  <div class="locsearch"><input class="ipt" id="locQ" type="text" placeholder="搜小物：钥匙、耳机、粘毛器…" autocomplete="off"></div>
+  <div class="filters" id="locFilter">
+    <button class="chip on" data-lc2="all" type="button">全部</button>
+    <button class="chip" data-lc2="桌面" type="button">桌面</button>
+    <button class="chip" data-lc2="衣柜" type="button">衣柜</button>
+    <button class="chip" data-lc2="床铺" type="button">床铺</button>
+    <button class="chip" data-lc2="书包" type="button">书包</button>
+    <button class="chip" data-lc2="电子" type="button">电子</button>
+    <button class="chip" data-lc2="洗漱" type="button">洗漱</button>
+    <button class="chip" data-lc2="杂物" type="button">杂物</button>
+  </div>
+  <div id="locList"></div>
+
+  <div class="locfind">
+    <div class="lfh">真找不到，按这个顺序来</div>
+    <ol class="lfsteps">
+      <li>先看这张表，确认它该在哪一格</li>
+      <li>再看桌面那个「临时区」小盒——当天随手一扔的东西都在这</li>
+      <li>只翻三处：外套口袋、书包每个隔层、床缝和被子下面</li>
+      <li>还没有就记一笔「丢·日期」。同一件东西丢两次，说明位置设错了，换个更顺手的地方重设</li>
+    </ol>
+  </div>
+  <div class="locnote">位置按六人间宿舍的常见布局设定，和你实际不一样就点「改位置」自己改，改完存在这台手机上。打勾的意思是「这件已经放到它该在的地方了」，可以当每周清点用。</div>
 </section>
 
 <section class="page" id="p-search">
@@ -2058,8 +2145,116 @@ function doSearch(){
   if (c) c.addEventListener('click', function(){ try{ localStorage.removeItem('box.search.v1'); }catch(e){} renderSearch(); });
 })();
 
+/* ============ 小物定位表 ============ */
+var LOCDATA = [
+  {n:'粘毛器',            c:'衣柜', p:'衣柜门内侧挂钩',            m:'换衣服时才会用，站在衣柜前就能拿到，用完顺手挂回'},
+  {n:'围巾 / 腰带',       c:'衣柜', p:'衣柜门后一排挂钩',          m:'和粘毛器同一排，出门前顺手拿，不会再揉进衣服堆里'},
+  {n:'备用衣架',          c:'衣柜', p:'衣柜右侧挂杆最末端',        m:'单独占一小段杆，用的时候不用在一堆衣架里翻'},
+  {n:'针线包',            c:'衣柜', p:'衣柜抽屉角落的小铁盒',      m:'和备用扣子放一起，衣服掉扣子当场就能补'},
+  {n:'备用袜子 / 内衣',   c:'衣柜', p:'衣柜上层收纳盒（贴标签）',  m:'贴「袜」「内衣」两张标签，不用每次翻箱倒柜'},
+  {n:'樟脑 / 防潮袋',     c:'衣柜', p:'衣柜最上层角落',            m:'放高处，避开贴身衣物，也提醒你换季时该补新的'},
+  {n:'剪刀',              c:'桌面', p:'书桌笔筒最右一格',          m:'插在笔筒里比塞抽屉强，剪刀进抽屉就属于「永久失踪」'},
+  {n:'笔 / 签字笔',       c:'桌面', p:'桌面笔筒，同时在用的不超过 5 支', m:'笔多到一把的时候反而找不到能写的，控制数量最有效'},
+  {n:'胶带',              c:'桌面', p:'书桌左侧小盒（跟剪刀同盒）', m:'剪刀和胶带永远一起用，放在同一个盒子里少走一趟'},
+  {n:'订书机 / 订书钉',   c:'桌面', p:'书架第二层右侧固定那块',    m:'放在伸手可及的高度，别放最顶层'},
+  {n:'便签纸',            c:'桌面', p:'书架边缘立着放',            m:'立着比平叠好抽，抽一张不会带出一叠'},
+  {n:'回形针 / 橡皮筋',   c:'桌面', p:'书桌小铁盒分格的一格',      m:'一格只放一种，混在一起就再也分不出来了'},
+  {n:'眼镜布',            c:'桌面', p:'台灯底座旁边',              m:'擦眼镜时才用，放在眼镜常在的位置附近'},
+  {n:'充电头 / 插排',     c:'桌面', p:'插排旁的小收纳盒',          m:'插头别散在桌上，缠线找插头最耗时间'},
+  {n:'读卡器 / 转接头',   c:'桌面', p:'书桌小铁盒第二格',          m:'和回形针同一盒，但不同格，小到看不见的东西必须分格'},
+  {n:'眼罩 / 耳塞',       c:'床铺', p:'枕边挂袋（挂在床栏上）',    m:'睡前才用，放枕边挂袋比放枕头下面好找'},
+  {n:'床头充电线',        c:'床铺', p:'床栏挂钩上，线尾朝下',      m:'固定挂点，线就不会掉到床缝里'},
+  {n:'台灯遥控 / 开关',   c:'床铺', p:'床头小挂袋最外一格',        m:'半夜不用摸黑找，固定在伸手就到的位置'},
+  {n:'体温计 / 创可贴',   c:'床铺', p:'床头小药盒',                m:'生病时没力气找东西，常用药必须固定在床边'},
+  {n:'校园卡',            c:'书包', p:'书包最外层内袋（固定那一格）', m:'只放卡，不放别的，刷卡时不用翻整包'},
+  {n:'钥匙',              c:'书包', p:'书包侧袋的挂扣上',          m:'挂扣比口袋稳，到宿舍顺手挂门后'},
+  {n:'充电宝',            c:'书包', p:'书包主仓内侧小网袋',        m:'网袋一眼能看见，不用在衣服和书之间摸'},
+  {n:'纸巾',              c:'书包', p:'书包前袋',                  m:'前袋拿取最快，别和书本混装'},
+  {n:'U 盘 / 证书',       c:'书包', p:'书包内胆夹层（拉链那层）',  m:'重要小件单独一层，考前不用翻箱'},
+  {n:'耳机',              c:'电子', p:'耳机盒里，盒子固定书桌右上角', m:'耳机最怕「随手放床上」，盒子是它的家'},
+  {n:'指甲刀',            c:'洗漱', p:'洗漱包外侧小袋',            m:'外侧袋一眼看到，不会在瓶瓶罐罐里翻'},
+  {n:'耳勺 / 小镊子',     c:'洗漱', p:'洗漱包内侧拉链袋',          m:'这类尖头小物必须装袋，散放容易扎到别的东西'},
+  {n:'剃须刀 / 修眉刀',   c:'洗漱', p:'洗漱篮里立着放',            m:'立着放干得快，也不容易在篮底被压坏'},
+  {n:'雨伞',              c:'杂物', p:'门后挂钩',                  m:'出门才会用，放门口挂钩才是真的顺路'},
+  {n:'备用电池',          c:'杂物', p:'书桌抽屉透明分格盒（贴标签）', m:'透明是关键，看不见就等于没有'},
+  {n:'拆快递小刀',        c:'杂物', p:'门口鞋架旁小盒',            m:'拆快递在门口发生，刀就该在门口'},
+  {n:'常备药',            c:'杂物', p:'书桌抽屉里的小药盒',        m:'和体温计分开也行，但要有固定一处'}
+];
+var locCat = 'all', locQ = '';
+var LKEY = 'box.loc.v1', LPKEY = 'box.locpos.v1';
+function locState(){ try{ return JSON.parse(localStorage.getItem(LKEY)||'{}')||{}; }catch(e){ return {}; } }
+function locSave(o){ try{ localStorage.setItem(LKEY, JSON.stringify(o)); }catch(e){} }
+function locPosMap(){ try{ return JSON.parse(localStorage.getItem(LPKEY)||'{}')||{}; }catch(e){ return {}; } }
+function locPosSave(o){ try{ localStorage.setItem(LPKEY, JSON.stringify(o)); }catch(e){} }
+function locEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function renderLoc(){
+  var box = document.getElementById('locList'); if(!box) return;
+  var done = locState(), pos = locPosMap();
+  var q = locQ.replace(/\s+/g,'').toLowerCase();
+  var list = LOCDATA.map(function(it,i){ return {it:it,i:i}; })
+    .map(function(o){ o.p = pos[o.i] || o.it.p; return o; })
+    .filter(function(o){
+      if (locCat !== 'all' && o.it.c !== locCat) return false;
+      if (!q) return true;
+      return (o.it.n + o.p + o.it.m + o.it.c).toLowerCase().indexOf(q) >= 0;
+    });
+  box.innerHTML = list.map(function(o){
+    var it = o.it, i = o.i, on = !!done[i];
+    return '<div class="locrow' + (on ? ' done' : '') + '">' +
+      '<div class="locmain">' +
+        '<div class="locn">' + locEsc(it.n) + '<span class="loctag">' + locEsc(it.c) + '</span></div>' +
+        '<div class="locp"><em>📍</em>' + locEsc(o.p) + '</div>' +
+        '<div class="locm">' + locEsc(it.m) + '</div>' +
+      '</div>' +
+      '<div class="locacts">' +
+        '<button class="locck' + (on ? ' on' : '') + '" data-lock="' + i + '" type="button">' + (on ? '✓ 已归位' : '打勾') + '</button>' +
+        '<button class="locedit" data-loedit="' + i + '" type="button">改位置</button>' +
+      '</div></div>';
+  }).join('') || '<div class="lnote">没搜到这件小物，换个词试试；也可以在下方「真找不到」那段里按顺序翻一遍。</div>';
+  var total = document.getElementById('locTotal'); if (total) total.textContent = LOCDATA.length;
+  var ct = document.getElementById('locDone');
+  var n = Object.keys(done).filter(function(k){ return done[k]; }).length;
+  if (ct) ct.textContent = n;
+  var bar = document.getElementById('locProg');
+  if (bar) bar.style.width = Math.round(n / LOCDATA.length * 100) + '%';
+  box.querySelectorAll('[data-lock]').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      var i = b.getAttribute('data-lock'), o = locState();
+      if (o[i]) delete o[i]; else o[i] = true;
+      locSave(o); renderLoc();
+    });
+  });
+  box.querySelectorAll('[data-loedit]').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      var i = b.getAttribute('data-loedit'), o = locPosMap();
+      var old = o[i] || LOCDATA[i].p;
+      var nv = window.prompt('这件东西以后固定放哪？（留空恢复默认）', old);
+      if (nv === null) return;
+      nv = nv.trim();
+      if (nv) o[i] = nv; else delete o[i];
+      locPosSave(o); renderLoc();
+    });
+  });
+}
+(function(){
+  var f = document.getElementById('locFilter');
+  if (f) f.addEventListener('click', function(e){
+    var b = e.target.closest('[data-lc2]'); if (!b) return;
+    locCat = b.getAttribute('data-lc2');
+    f.querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('on', c === b); });
+    renderLoc();
+  });
+  var q = document.getElementById('locQ');
+  if (q) q.addEventListener('input', function(){ locQ = q.value || ''; renderLoc(); });
+  var r = document.getElementById('locReset');
+  if (r) r.addEventListener('click', function(){ locSave({}); renderLoc(); });
+})();
+
+
 /* ============ 导航 ============ */
-var PAGES = ['home','shelf','pack','chat','fix','void','stain','pdd','kitchen','life','search','memo','warm'];
+var PAGES = ['home','shelf','pack','chat','fix','void','stain','pdd','kitchen','life','loc','search','memo','warm'];
 function go(v){
   PAGES.forEach(function(k){
     var el = document.getElementById(k === 'home' ? 'home' : 'p-' + k);
@@ -2070,6 +2265,7 @@ function go(v){
   if (v === 'void') renderVoid();
   if (v === 'pdd'){ hpRender(); coolRender(); coolCheck(); }
   if (v === 'life') renderLife();
+  if (v === 'loc') renderLoc();
   if (v === 'search') renderSearch();
   try{ history.replaceState(null, '', '#' + v); }catch(e){}
 }
