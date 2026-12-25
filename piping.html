@@ -707,6 +707,13 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
   </div>
 
   <div class="card">
+    <h3 class="ct">画图题 · 六类图<span class="n">一图一清单</span></h3>
+    <p class="muted">老师把「简答（画图）」单列成题型。课件里可能让画的图就这六类，每类给三样：<b>必标</b>、<b>画法顺序</b>、<b>最容易扣的分</b>。点开看。</p>
+    <div id="draw-list"></div>
+    <p class="muted" style="margin-top:9px;font-size:11px">图形要求出自课件对应节；「必标 / 扣分点」是按课件要点归纳的，属推断自拟。水压图那类以本页上方五步为准。</p>
+  </div>
+
+  <div class="card">
     <h3 class="ct">四类风险 · 判据</h3>
     <div class="typerow"><b>汽化</b><span class="chip r">p &lt; p<sub>sat</sub></span></div>
     <p class="note">水温对应的饱和压力以下就汽化；常压下高温水最容易在系统最高点、泵吸入口发生。</p>
@@ -2725,6 +2732,44 @@ $("#k-cards").addEventListener("click", function(e){
   save(); renderKCards();
 });
 
+
+/* ================= 画图题六类 ================= */
+var DRAW = [
+ {n:33, t:"系统水压图", must:"静水压线（水平）· 动水压线（降→抬→降）· 定压点 · 泵进口与出口 · 最不利环路 · 末端资用压头",
+  step:"①立坐标 ②画静压线 ③画动压线 ④标关键点 ⑤查五条边界（本页上方五步逐条打勾）",
+  bad:"漏画回水段；把定压点画到泵出口侧；五条边界一条不判"},
+ {n:23, t:"速度三角形", must:"u（圆周方向）· w（相对，切于叶片）· v（绝对，合成）；α、β 角；v<sub>u</sub> 分速",
+  step:"先画 u 的方向线 → 按 β<sub>2</sub> 画 w → 首尾相接合成 v → 标角度与 v<sub>u2</sub>",
+  bad:"把 u 画成径向；漏标 v<sub>u2</sub>；忘了 α<sub>1</sub>=90° 时 v<sub>u1</sub>=0"},
+ {n:25, t:"泵 / 风机 H-Q 性能曲线", must:"三条走势——前向上升、径向近平、后向下降；N-Q 走势（前向随 Q 上升，易超载）",
+  step:"先立坐标（Q 横轴、H 纵轴）→ 按 β<sub>2</sub> 定走势 → 标出高效区",
+  bad:"把前向画成下降（方向画反，这是最致命的一处）"},
+ {n:27, t:"管网特性曲线与工作点", must:"P = P<sub>st</sub> + SL²；S 决定陡度、P<sub>st</sub> 决定起点；两线交点即工况点",
+  step:"画泵/风机曲线 → 画管网特性曲线 → 求交点 → 判断交点是否落在下降段",
+  bad:"不标 P<sub>st</sub> 起点；交点在驼峰左侧还判「稳定」"},
+ {n:28, t:"串并联曲线合成", must:"并联——同 H 加 Q；串联——同 Q 加 H；合成曲线与原曲线、新工况点的位置关系",
+  step:"先画单台曲线 → 按「同 H 加 Q」或「同 Q 加 H」逐点相加 → 与管网特性求新交点",
+  bad:"并联画成加 H（最高频的错）；合成完不比较新工况点"},
+ {n:17, t:"管网系统图（轴测图）", must:"拓扑（枝状/环状）· 流向箭头 · 动力设备 · 末端装置 · 阀门 · 标高",
+  step:"先定拓扑 → 管段编号 → 标流向 → 注设备与标高",
+  bad:"不标流向；同程/异程标反；管段不编号，后面算阻力没处对"}
+];
+function renderDraw(){
+  var box = $("#draw-list"); if(!box) return;
+  box.innerHTML = DRAW.map(function(d,i){
+    return '<details class="ks" style="border:1px solid #EDE7DC;border-radius:9px;margin-bottom:7px;background:#FFF">'+
+      '<summary style="padding:8px 10px;cursor:pointer;display:flex;gap:8px;align-items:baseline">'+
+        '<span class="kcn">§'+d.n+'</span>'+
+        '<span style="font-size:13px;font-weight:700;color:#1C1B19;flex:1">'+(i+1)+'. '+d.t+'</span>'+
+      '</summary>'+
+      '<div style="padding:0 11px 10px;font-size:12px;line-height:1.65;color:#2B2A27">'+
+        '<div style="border-top:1px dotted #EDE7DC;padding-top:7px"><b style="color:#8A8378;font-size:11px">必标　</b>'+d.must+'</div>'+
+        '<div style="margin-top:5px"><b style="color:#8A8378;font-size:11px">顺序　</b>'+d.step+'</div>'+
+        '<div style="margin-top:5px;color:#8B4A3A"><b style="color:#B5715E;font-size:11px">易扣　</b>'+d.bad+'</div>'+
+      '</div></details>';
+  }).join("");
+}
+
 /* ================= 考前 60 秒 ================= */
 var Q6 = {
   nums:[
@@ -2818,6 +2863,7 @@ renderBig();
 renderEXT();
 renderQA();
 renderFormula();
+renderDraw();
 renderQuiz();
 renderCk();
 renderWrong();
