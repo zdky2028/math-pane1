@@ -59,27 +59,22 @@ in vec4 dust;
 in vec2 angle;
 out vec4 color;
 void main(){
- vec2 p=(gl_PointCoord-.5)*dust.x;
- p=mat2(angle.x,-angle.y,angle.y,angle.x)*p;
- vec2 q=p/vec2(dust.z,1.);
- float d=dot(q,q);
- float e=exp(-d)+.047*exp(-.249*d);
- float spike=0.;
- if(dust.y>.001){
-   vec2 b=abs(mat2(.8525,-.5227,.5227,.8525)*p);
-   float beam=exp(-min(b.x,b.y)*3.08-max(b.x,b.y)*.42);
-   spike=dust.y*(.41*beam+.102*exp(-length(p)*.51)+.056*exp(-length(p)*.255));
- }
- vec3 c=gleam.rgb*(e+spike);
- c+=vec3(.11,.236,.18)*min(1.,dust.w*.28)*e*e;
- color=vec4(c*dust.w,0.);
+  vec2 p=(gl_PointCoord-.5)*2.;            // -1..1
+  p.y/=max(dust.z,.62);                     // 纵向轻压 → 横向柔椭圆
+  float r=length(p);
+  vec2 sp=mat2(angle.x,-angle.y,angle.y,angle.x)*p;
+  float core=exp(-r*r*7.2);                 // 紧致柔核
+  float halo=exp(-r*r*2.0)*.24;             // 外晕
+  float bx=abs(sp.x),by=abs(sp.y);
+  float beam=(exp(-by*12.)*exp(-bx*2.0)+exp(-bx*10.)*exp(-by*2.4))*.5;   // 轻十字衍射芒
+  float spike=0.;
+  if(dust.y>.0005) spike=dust.y*(beam*1.1+exp(-r*3.2)*.5);
+  float tail=exp(-length(vec2((sp.x+.52)*1.9,sp.y*2.6))*2.2)*.20;        // 短彗尾，不是流星长条
+  float e=core+halo+spike+tail*(.5+.5*max(0.,1.-r));
+  vec3 c=gleam.rgb*e;
+  c+=vec3(.10,.19,.15)*e*e*.7;
+  color=vec4(c*dust.w,0.);
 }`;
-
-
-
-
-
-
 
 const quadVS = `out vec2 uv;
 void main(){
@@ -358,7 +353,7 @@ void main(){
   vec3 n = normalize(norm);
   vec3 V = vec3(0., 0., 1.);
   vec3 bent = cross(dFdy(pos), dFdx(pos));
-  n = normalize(n + .32 * bent * inversesqrt(max(dot(bent, bent), 1.e-9)));
+  n = normalize(n + .17 * bent * inversesqrt(max(dot(bent, bent), 1.e-9)));
   if (dot(n, V) < 0.) n = -n;                       // 薄材质双面
   float facing = clamp01(dot(n, V));
 
@@ -369,7 +364,7 @@ void main(){
   vec3 c;
   if (part < .5) {
     // ── 花瓣：薄绢 ──
-    float throat = 1. - smoothstep(.02, .44, v);
+    float throat = 1. - smoothstep(.02, .36, v);
     // 材质空间三层噪声（不随视口/焦距变）
     vec2 drift = vec2(.052 * TIME, -.040 * TIME);
     vec2 f = vec2(u * 7.5, v * 6.2) + vec2(seed * 4.7, seed * 2.3);
@@ -383,7 +378,7 @@ void main(){
     float diff  = max(0., dot(L1, M));
     float gloss = pow(max(0., dot(H1, M)), 9.);
     float sharp = pow(max(0., dot(H1, M)), 32.);
-    float velvet = min(1.04, .72 * pow(diff, 2.4) + .46 * gloss + .06 * sharp);   // 封顶，防瓣尖爆白
+    float velvet = min(1.04, .88 * pow(diff, 2.4) + .22 * gloss + .030 * sharp);   // 封顶，防瓣尖爆白
 
     // 体内透光：按花瓣厚度分三段（喉最厚最暖 → 瓣中薄透 → 瓣尖冷蓝）
     float thick = 1. - v;
@@ -405,29 +400,29 @@ void main(){
     // 薄绢：先给一层象牙白底光（薄材质不会全黑），再让多瓣光拉开明暗
     float shade = .22 + .62 * velvet;
     vec3 light = ivory * shade * (1.02 + .5 * facing) * .92;
-    light += ivory * cap * .075;
+    light += ivory * cap * .050;
     light += vec3(.92, .87, .74) * base * .085;
-    light += warm * pearlThroat * (.13 + .17 * throat) * (.86 + .28 * (silk - .5));
-    light += warm * pearlMid * .11;
+    light += warm * pearlThroat * (.17 + .21 * throat) * (.86 + .28 * (silk - .5));
+    light += warm * pearlMid * .15;
     light += cool * pearlTip * .15;
-    light += cool * (rimG * .145 + scatter * .045 + exp(-pow((facing - .26) / .20, 2.)) * .055);
+    light += cool * (rimG * .115 + scatter * .042 + exp(-pow((facing - .26) / .20, 2.)) * .050);
     light += warm * tap * .16;
     light *= density;
 
     // 上方受光、下方压暗，给六被片分出体积；喉口轻 AO
-    float up = clamp01((pos.y - THROAT.y) / 150. + .5);
+    float up = clamp01((pos.y - THROAT.y) / 260. + .5);
     light *= (.74 + .30 * up) * (.84 + .16 * smoothstep(0., .22, v));
 
     // 中脉、纵纹、细绒（只压不亮）
     float midrib = exp(-pow((u - .5) * 21., 2.));
     float veins = .5 + .5 * sin((u - .5) * 96. + v * 3.4 + seed * 6.);
     float veinMask = smoothstep(.58, .96, veins) * smoothstep(.06, .30, v) * (1. - smoothstep(.70, .94, v));
-    light *= 1. - midrib * .105 - veinMask * .060 + (microN - .5) * .06;
+    light *= 1. - midrib * .12 - veinMask * .055 + (microN - .5) * .07;
 
     // 花喉：内嫩黄绿 → 奶油黄 → 象牙白，带体积，不爆白
-    vec3 throatCol = mix(vec3(.56, .64, .13), vec3(.88, .84, .52), smoothstep(0., .30, v));
+    vec3 throatCol = mix(vec3(.62, .68, .24), vec3(.90, .86, .56), smoothstep(0., .30, v));
     float inThroat = (.74 + .26 * smoothstep(.05, .55, facing)) * (.88 + .12 * sin(TIME * .8));
-    light = mix(light, throatCol * inThroat, throat * .66);
+    light = mix(light, throatCol * inThroat, throat * .52);
 
     // 内瓣赭褐小斑
     float inner = step(.4, fract(seed));
@@ -537,53 +532,75 @@ uniform vec4 param;
 uniform vec4 lakeXf;   // x=水面线在场景纹理中的 v
 out vec4 color;
 void main(){
-  // uv.y=1 为水天交界（向下减小→深度增大）
-  float depth=1.-uv.y;
-  // 斜向风纹（两条慢速波列），非同心圆
-  float t=TIME;
-  float w1=sin(uv.x*46. + depth*30. - t*0.85)*0.5;
-  float w2=sin(uv.x*23. - depth*54. + t*0.62)*0.5;
-  float rip=(w1+w2)*0.5;
-  // 点击：落粉点小圆纹
+  // uv.y=1 是水面线，0 是水底
+  float bandV = clamp(1.-uv.y, 0., 1.);
+  float t = TIME;
+  float lineV = max(lakeXf.x, .02);
+  // 两条慢速斜风纹（非同心圆）
+  float w1 = sin(uv.x*46. + bandV*30. - t*.85)*.5;
+  float w2 = sin(uv.x*23. - bandV*54. + t*.62)*.5;
+  float rip = (w1 + w2)*.5;
+  // 点击落粉的水纹
   float tap = 0.;
-  if(lilyA.w > 0.001){
-    vec2 c0=vec2(.5,.06);
-    float d=length((uv-c0)*vec2(2.4,1.));
-    tap=sin(d*90.-t*7.)*exp(-d*7.)*lilyA.w*.5;
+  if(lilyA.w > .001){
+    vec2 c0 = vec2(.5, .03);
+    float d = length((uv - c0)*vec2(2.4, 1.));
+    tap = sin(d*90. - t*7.)*exp(-d*7.)*lilyA.w*.5;
   }
-  float lineV=max(lakeXf.x,0.02);
-  float dist=depth*(0.55+0.45*depth);
-  float wob=(sin(uv.x*37.+t*1.15)+sin(uv.x*16.-t*0.72)+sin(uv.x*61.+t*1.7)*.6)*.0035*(0.25+depth);
-  vec2 suv=vec2(uv.x + (rip*0.006 + tap*0.01)*(0.3+depth), lineV*(1.+dist*2.6) + wob);
+  float wob = (sin(uv.x*37. + t*1.15) + sin(uv.x*16. - t*.72) + sin(uv.x*61. + t*1.7)*.6)*.0034*(.3 + bandV);
+  // 真镜像：水下按等距采样水面上方同一条带，倒影才读得出花茎与花瓣
+  vec2 suv = vec2(uv.x + (rip*.007 + tap*.010)*(.4 + bandV), lineV*(1. + bandV) + wob);
   vec3 refl = vec3(0.);
-  // 反向采样场景，多点模糊成镜面碎片
-  float blur = 0.0035 + depth*0.016;   // 收小模糊，让倒影读得出花形
+  float lmin = 9., lmax = 0.;
+  float blur = .0018 + bandV*.010;
   for(int i=0;i<8;i++){
-    float a=float(i)*0.7854 + rip*0.20;
-    float rr = (i%2==0) ? 1.0 : .55;
-    vec2 o=vec2(cos(a)*blur*2.4*rr, sin(a)*blur*.75*rr);
-    refl += texture(tex0, clamp(suv+o,vec2(0.002),vec2(0.998))).rgb;
+    float a = float(i)*.7854 + rip*.20;
+    float rr = (i%2==0) ? 1. : .55;
+    vec2 o = vec2(cos(a)*blur*2.0*rr, sin(a)*blur*.52*rr);
+    vec3 sm = texture(tex0, clamp(suv + o, vec2(.002), vec2(.998))).rgb;
+    refl += sm;
+    float l = (sm.r + sm.g + sm.b)*.3333;
+    lmin = min(lmin, l); lmax = max(lmax, l);
   }
-  refl *= 0.125;
+  refl *= .125;
+  // 镜面碎片：把花头竖向拉开、再横切成一片片，水面上碎成亮片
+  vec3 slice = vec3(0.);
+  for(int i=0;i<4;i++){
+    float a = float(i)*1.5708;
+    vec2 o = vec2(cos(a)*.016, sin(a)*.006);
+    slice += texture(tex0, clamp(vec2(uv.x + rip*.015, lineV*(1. + bandV*1.70)) + o, vec2(.002), vec2(.998))).rgb;
+  }
+  slice *= .25;
 
-  // 水色本体：近岸冷银、深处钴蓝，带一层薄雾
-  float shore = 1.-clamp01(depth);
-  vec3 deepC = vec3(.024,.066,.132);
-  vec3 nearC = vec3(.062,.125,.225);
-  vec3 c = mix(deepC, nearC, pow(shore, 1.35));
-  c += vec3(.06,.11,.19) * exp(-depth*2.8) * .55;
-  // 倒影叠上去（低增益，避免整片死黑）
-  c += refl * vec3(.54,.66,.84) * (.64 + .78*shore) * mix(1., .62, PORTRAIT);   // 倒影增益适中，竖屏再收
-  // 纵向柔光柱
-  float col1=exp(-pow((uv.x-.50- rip*.006)/.10,2.));
-  float col2=exp(-pow((uv.x-.33- rip*.008)/.055,2.));
-  c += vec3(.34,.50,.74)*(col1*.52+col2*.28)*(.45+.55*shore)*mix(1., .58, PORTRAIT);
-  // 碎银波峰
-  float crest = pow(clamp01(rip*.5+.5), 16.);
-  c += vec3(.70,.85,1.0)*crest*(.14+.26*shore)*(.6+.4*sin(t*.7+uv.x*20.));
+  float shore = 1. - bandV;
+  vec3 c = mix(vec3(.020,.056,.118), vec3(.058,.118,.216), pow(shore, 1.35));
+  c += vec3(.05,.10,.18)*exp(-bandV*2.8)*.55;
+
+  float colMask = exp(-pow((uv.x - .5)/.40, 2.));
+  // 倒影：近水面最实，越深越淡
+  float fade = smoothstep(.95, .12, bandV);
+  c += refl * vec3(.50,.60,.84) * (.15 + .24*shore) * (.40 + .60*fade) * (.28 + .72*colMask) * mix(1., .60, PORTRAIT);
+  float sl = .5 + .5*sin(bandV*92. + uv.x*7. - t*1.55);
+  float sliceMask = pow(sl, 5.);
+  c += slice * vec3(.58,.70,.92) * sliceMask * (.30 + .70*shore) * (.35 + .65*colMask) * fade * mix(1., .42, PORTRAIT);
+
+  // 碎银：倒影的亮边 + 横向波脊，切成一条条细闪
+  float edge  = clamp01((lmax - lmin)*2.2);
+  float ridge = pow(.5 + .5*sin(bandV*26. - t*.95 + rip*2. + uv.x*1.6), 3.);
+  float glint = smoothstep(.935, 1., noise(vec2(uv.x*88., bandV*130. - t*1.7)));
+  float silver = edge*(.55 + .75*ridge) + pow(clamp01(lmax*1.2), 2.)*ridge*.85 + glint*(.55 + .45*ridge);
+  c += vec3(.74,.88,1.0)*silver*(.34 + .62*shore)*fade*(.30+.70*colMask)*mix(1., .55, PORTRAIT);
+
+  // 纵向光柱：三道，越靠水面越亮
+  float vfade = exp(-bandV*1.5);
+  float col1 = exp(-pow((uv.x - .500 - rip*.006)/.105, 2.));
+  float col2 = exp(-pow((uv.x - .335 - rip*.008)/.052, 2.));
+  float col3 = exp(-pow((uv.x - .675 + rip*.007)/.044, 2.));
+  c += vec3(.38,.54,.80)*(col1*.92 + col2*.36 + col3*.26)*vfade*mix(1., .68, PORTRAIT);
+
   // 水天交界一线冷光
-  c += vec3(.50,.70,.94)*exp(-depth*60.)*.42;
-  color=vec4(c*POWER,0.);
+  c += vec3(.50,.70,.94)*exp(-bandV*52.)*.28;
+  color = vec4(c*POWER, 0.);
 }`;
 
 // ━━━ 蝶：白纱薄翼，保留翼室 / 翅脉 ━━━
@@ -604,8 +621,8 @@ void main(){
   float side = aPose.w < 0. ? -1. : 1.;
   float siz = abs(aPose.w);
   float open = abs(sin(aState.x));
-  float span = .24 + .76 * open;
-  float L = 30. * siz;
+  float span = .46 + .54 * open;
+  float L = 45. * siz;
   float x = side * u * L * span;
   float y = (v - .40) * L * .98 + open * .05 * L;
   float z = cos(aState.x) * u * L * .40;      // 拍翼时翼面向后掠
@@ -720,11 +737,9 @@ void main(){
   vd = min(vd, sdSeg(p, vec2(.575,.520), vec2(.815,.610)));
   vd = min(vd, sdSeg(p, vec2(.300,.430), vec2(.360,.200)));
   vd = min(vd, sdSeg(p, vec2(.365,.500), vec2(.575,.560)));  // 横脉
-  vd = min(vd, sdSeg(p, vec2(.300,.430), vec2(.505,.335)));
-  vd = min(vd, sdSeg(p, vec2(.300,.430), vec2(.445,.205)));
   vd = min(vd, sdSeg(p, vec2(.700,.600), vec2(.865,.445)));
-  float vw = .0055 + .0085 * (1. - t);
-  float vein = 1. - smoothstep(vw, vw * 2.4, vd);
+  float vw = .0105 + .0135 * (1. - t);
+  float vein = 1. - smoothstep(vw, vw * 2.2, vd);
 
   // 翼室：每个扇区亮度与透光度微差
   float sector = floor((ang + 3.15) / .42);
@@ -735,9 +750,9 @@ void main(){
   vec3 ivory = vec3(.950,.940,.900);
   vec3 ice   = vec3(.800,.885,1.000);
   vec3 cream = vec3(.965,.950,.820);
-  vec3 base = mix(ivory, ice, smoothstep(.10, .95, t) * .46);
+  vec3 base = mix(ivory, ice, smoothstep(.10, .95, t) * .30);
   base = mix(base, cream, (1. - t) * .42 + state.w * .12);
-  base *= .94 + .10 * cellH;                    // 翼室微差
+  base *= .90 + .20 * cellH;                    // 翼室微差
   // 逆光透暖黄绿：翼薄处更透
   float thin = smoothstep(.02, .26, d);
   float back = .5 + .5 * sin(state.x * 2.);     // 扇翼相位带来的透光起伏
@@ -745,26 +760,29 @@ void main(){
   base = mix(base, base + warm * (.14 + .10 * back), thin * .55);
   // 翅脉颜色：淡焦糖棕 ↔ 冷灰蓝
   vec3 vcol = mix(vec3(.440,.340,.215), vec3(.300,.360,.440), .5 + .5 * sin(ang * 2.6 + cellH));
-  base = mix(base, vcol, vein * (.30 + .16 * (1. - t)));
+  base = mix(base, vcol, vein * (.36 + .18 * (1. - t)));
 
   // 边缘反光：象牙白→冷银，克制不做霓虹
-  float rim = 1. - smoothstep(.0, .055, d);
+  float rim = (1. - smoothstep(.0, .040, d)) * (.35 + .65*smoothstep(.30, .80, t));
   vec3 rimCol = mix(vec3(.870,.930,1.000), vec3(.960,.975,.895), .5 + .5 * sin(ang * 3.1));
-  base += rimCol * rim * .22;
+  base += rimCol * rim * .44;
+  // 白纱斜掠的高光带：薄处更亮
+  float sheen = pow(clamp01(1. - abs(t - .44) * 2.4), 3.) * (.55 + .45 * sin(ang * 2.2 + 1.1));
+  base += vec3(.985,.995,.965) * sheen * .13 * thin;
 
   // 细薄绢纹（极轻）
   base *= 1. + (micro - .5) * .045;
 
   // ── 合成 ──
-  float haze = mix(.42, 1., wdepth);            // 远蝶压低，形成层次
-  float a = mask * state.z * mix(.88, .46, t);
+  float haze = mix(.60, 1., wdepth);            // 远蝶压低，形成层次
+  float a = mask * state.z * mix(.64, .44, t);
   a = max(a, rim * mask * state.z * .80);
   a = max(a, body * state.z * .88);
-  a += antM * state.z * .55;
+  a += antM * state.z * .34;
   a *= haze * wocc;
-  vec3 c = base * (.80 + .30 * rim);
-  c = mix(c, vec3(.170,.200,.255), body * .86);
-  c = mix(c, vec3(.860,.900,.950), antM * .80);
+  vec3 c = base * (.58 + .22 * rim);
+  c = mix(c, vec3(.330,.375,.440), body * .55);
+  c = mix(c, vec3(.820,.870,.930), antM * .52);
   c *= haze;
   color = vec4(c * a, 0.);
 }`;
@@ -782,51 +800,51 @@ void main(){
   float t=TIME;
   float id=aSeed.w;
   float px,py,pz,size,alpha,spike,warm,stretch;
-  const vec2 FLOWER=vec2(26.,470.);
+  const vec2 FLOWER=vec2(26.,423.);
 
   if(kind<0.5){
     // 绕花风轨：疏朗的三圈斜椭圆，不闭合、不拼心
-    float lane=step(.5,fract(id*7.31));
-    float spd=mix(.055,.105,fract(id*3.7))*(lane>.5?1.:-1.);
-    float a=id*6.2831+t*spd;
-    float rr=mix(210.,430.,fract(id*5.3))+sin(t*.31+id*9.)*16.;
+    float lane=step(.5,fract(id*7.31+aSeed.x*3.7));
+    float spd=mix(.055,.105,fract(id*3.7+aSeed.y))*(lane>.5?1.:-1.);
+    float a=fract(id*3.11+aSeed.z)*6.2831+t*spd;   // 角向打散，不排成环
+    float rr=mix(300.,545.,fract(id*5.3+aSeed.y*1.7))+sin(t*.31+id*9.)*18.;
     float ecc=mix(.50,.72,fract(id*2.9));
     px=FLOWER.x+cos(a)*rr;
-    py=FLOWER.y-30.+sin(a)*rr*ecc+sin(t*.4+id*4.)*14.;
+    py=FLOWER.y-8.+sin(a)*rr*ecc+sin(t*.4+id*4.)*14.;
     pz=-60.+sin(a*1.3+id)*90.;
-    size=mix(1.5,3.4,fract(id*11.));
-    alpha=.22+.30*fract(id*13.);
-    spike=.030+.030*fract(id*23.);
+    size=mix(2.0,3.6,fract(id*11.));
+    alpha=.13+.26*fract(id*13.);
+    spike=.005+.008*fract(id*23.);
     warm=step(.55,fract(id*17.));
-    stretch=mix(1.1,1.9,fract(id*19.));
+    stretch=mix(1.02,1.24,fract(id*19.));
   } else if(kind<1.5){
     // 花粉：从花药附近散出，随风斜上飘散
     float life=fract(t*.055+id);
     float pick=floor(id*6.);
-    float aa=(pick/6.)*6.2831+.30;
-    float rad=26.+16.*cos(aa*2.);
-    px=FLOWER.x+cos(aa)*rad+sin(t*.42+id*20.)*10.*life+life*70.*(fract(id*23.)-.35);
-    py=FLOWER.y+34.-life*210.+sin(t*.7+id*30.)*8.;
-    pz=18.+life*40.;
-    size=mix(1.0,2.4,fract(id*29.));
-    alpha=sin(3.14159*life)*.42;
-    spike=.018;
+    float aa=(pick/6.)*6.2831+.30+aSeed.x*.55;
+    float rad=92.+18.*cos(aa*2.);
+    px=FLOWER.x+cos(aa)*rad+sin(t*.42+id*20.)*12.*life+life*78.*(fract(id*23.)-.35);
+    py=FLOWER.y+sin(aa)*rad*.86-life*250.+sin(t*.7+id*30.)*9.;
+    pz=66.+life*46.;
+    size=mix(1.3,2.7,fract(id*29.));
+    alpha=sin(3.14159*life)*.40;
+    spike=.010;
     warm=1.;
-    stretch=1.0;
+    stretch=1.06;
   } else {
     // 点击：花药一圈散粉
     float age=AGE;
     if(age<0.||age>3.){gl_Position=vec4(2.,2.,2.,1.);dust=vec4(0.);gleam=vec4(0.);angle=vec2(1.,0.);return;}
     float a=id*6.2831;
-    float sp=mix(30.,95.,fract(id*31.));
+    float sp=mix(60.,165.,fract(id*31.));
     px=FLOWER.x+cos(a)*sp*age;
-    py=FLOWER.y+34.+sin(a)*sp*age*.62-age*age*22.;
+    py=FLOWER.y+18.+sin(a)*sp*age*.62-age*age*26.;
     pz=20.+sin(a*2.)*26.;
-    size=mix(1.3,2.8,fract(id*37.));
-    alpha=(1.-age/3.)*.62;
-    spike=.045;
+    size=mix(1.7,3.1,fract(id*37.));
+    alpha=(1.-age/3.)*.58;
+    spike=.014;
     warm=.75;
-    stretch=1.2;
+    stretch=1.12;
   }
   // 深度遮挡吸收
   float occl=mix(.42,1.,clamp01((pz+90.)/220.));
@@ -845,7 +863,7 @@ void main(){
   dust=vec4(4.8,spike,stretch,alpha*POWER*vis);
   angle=vec2(cos(id*40.),sin(id*40.));
   gl_Position=pr;
-  gl_PointSize=max(2.,size*lilyXf.x*3.6*stretch);
+  gl_PointSize=max(2.,size*lilyXf.x*3.2*stretch);
 }`;
 
 const U = {};
@@ -996,7 +1014,7 @@ function tepalPoint(u, v, L, W, curl) {
   const rib = W * 0.055 * Math.exp(-e * e * 24) * smooth(0.08, 0.42, v);
   const arch = L * 0.085 * Math.sin(Math.min(1, v) * Math.PI * 0.84);
   const fold = L * 0.16 * curl * Math.pow(bend, 1.55);     // 向瓣背反卷（+z），不再卷向花心
-  const wave = W * 0.085 * Math.sin(v * Math.PI * 5.4 + 1.15) * Math.pow(e, 3.1);
+  const wave = W * 0.062 * Math.sin(v * Math.PI * 4.2 + 1.15) * Math.pow(e, 3.1);
   return [x, y, cup + rib + arch + fold + wave];
 }
 
@@ -1038,8 +1056,8 @@ function buildLily() {
     const budPose = shrink([cx, cy, cz], 0.21, 0.30);
 
     const tepals = [
-      { n: 3, off: 0.0,  L: 176, W: 35, splay: -0.12, curl: 1.0,  seed: 0.05, dz: -8 },
-      { n: 3, off: 0.52, L: 160, W: 32, splay: -0.02, curl: 0.70, seed: 0.55, dz: 8 }
+      { n: 3, off: 0.0,  L: 176, W: 50, splay: -0.12, curl: 1.0,  seed: 0.05, dz: -8 },
+      { n: 3, off: 0.52, L: 164, W: 44, splay: -0.02, curl: 0.70, seed: 0.55, dz: 8 }
     ];
     for (const g of tepals) {
       for (let i = 0; i < g.n; i++) {
@@ -1059,9 +1077,9 @@ function buildLily() {
     // 花丝：自喉口放射并向镜头前伸，顶端焦糖棕花药
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * TAU + 0.3;
-      const len = (96 + 14 * Math.cos(a * 3)) * size;
+      const len = (124 + 15 * Math.cos(a * 3)) * size;
       const fil = (u, v) => {
-        const th = u * TAU, r = (1.0 + 0.5 * (1 - v)) * size;
+        const th = u * TAU, r = (1.15 + 0.7 * (1 - v)) * size;
         const rad = 0.50 * len * v, zz = 0.42 * len * v;
         return [Math.cos(a) * rad + Math.cos(th) * r, Math.sin(a) * rad + Math.sin(th) * r, zz];
       };
@@ -1069,23 +1087,23 @@ function buildLily() {
       const tipR = 0.50 * len, tipZ = 0.42 * len;
       const anth = (u, v) => {
         const th = u * TAU, ph = v * Math.PI;
-        return [Math.cos(a) * tipR + Math.sin(ph) * Math.cos(th) * 11.5 * size,
-                Math.sin(a) * tipR + Math.sin(ph) * Math.sin(th) * 4.6 * size,
-                tipZ + Math.cos(ph) * 4.0 * size];
+        return [Math.cos(a) * tipR + Math.sin(ph) * Math.cos(th) * 9.6 * size,
+                Math.sin(a) * tipR + Math.sin(ph) * Math.sin(th) * 4.0 * size,
+                tipZ + Math.cos(ph) * 3.4 * size];
       };
       pushGrid(out, idx, 12, 8, anth, 2, 2.6, head, budPose);
     }
     // 雌蕊：中心短柱 + 三裂柱头，先于花药位于最前
     const pist = (u, v) => {
       const th = u * TAU, r = 2.2 * size * (1 - 0.25 * v);
-      return [Math.cos(th) * r, Math.sin(th) * r, 34 * size * v];
+      return [Math.cos(th) * r, Math.sin(th) * r, 40 * size * v];
     };
     pushGrid(out, idx, 6, 8, pist, 2, 2.2, head, budPose);
     const stig = (u, v) => {
       const th = u * TAU, ph = v * Math.PI;
-      const rr = 7.0 * size * (1 + 0.26 * Math.cos(th * 3));
+      const rr = 8.6 * size * (1 + 0.26 * Math.cos(th * 3));
       return [Math.sin(ph) * Math.cos(th) * rr, Math.sin(ph) * Math.sin(th) * rr,
-              34 * size + Math.cos(ph) * 3.6 * size];
+              40 * size + Math.cos(ph) * 4.2 * size];
     };
     pushGrid(out, idx, 15, 8, stig, 2, 2.4, head, budPose);
   }
@@ -1138,27 +1156,24 @@ function buildLily() {
     ]);
   }
 
-  // ── 排布：一枝高挑，主花偏上，次花略低，第三朵半开 ──
-  const mainX = 26, mainY = 486;
-  const secondX = -108, secondY = 388;
-  const thirdX = 118, thirdY = 408;
+  // ── 排布：主花放大占画面高度一半以上，茎收短微弯，次花从左右探出 ──
+  const mainX = 26, mainY = 390;
+  const secondX = -232, secondY = 236;
 
-  flower(mainX, mainY, 12, 1.0, -0.10, 0.0);
-  flower(secondX, secondY, -34, 0.74, 0.30, 1.0);
-  flower(thirdX, thirdY, 26, 0.58, -0.46, 2.0);
+  flower(mainX, mainY, 12, 1.98, -0.10, 0.0);
+  flower(secondX, secondY, 80, 0.66, 0.78, 1.0);
 
-  bud(96, 520, 6, 104, 0.24, 0.3);
-  bud(-34, 452, -14, 82, -0.30, 1.7);
+  bud(300, 336, -46, 78, -0.42, 2.0);
 
-  stem(2, -58, mainX - 6, mainY - 10, 6.4, 4.6, -18, 0);
-  stem(mainX - 24, 300, secondX + 6, secondY - 6, 4.2, 3.0, -26, 1);
-  stem(mainX + 6, 356, thirdX - 4, thirdY - 8, 3.4, 2.4, 20, 2);
+  stem(2, -58, mainX - 8, mainY - 8, 6.6, 4.4, -26, 0);
+  stem(-6, 236, secondX + 14, secondY + 8, 5.4, 3.0, -26, 1);
+  stem(30, 292, 296, 330, 2.6, 1.6, 28, 3);
 
-  leaf(-6, 96, 4, 316, 30, 2.60, 0.30, 0.2);
-  leaf(-4, 168, -6, 268, 26, -2.72, -0.22, 1.4);
-  leaf(6, 232, 8, 236, 22, 0.62, 0.36, 2.6);
-  leaf(10, 292, -4, 204, 19, -0.55, -0.30, 3.8);
-  leaf(-2, 44, 2, 246, 23, 1.72, 0.42, 4.4);
+  leaf(-6, 40, 6, 200, 24, 2.62, 0.30, 0.2);
+  leaf(-12, 96, -8, 170, 21, -2.70, -0.22, 1.4);
+  leaf(10, 150, 6, 150, 19, 0.60, 0.36, 2.6);
+  leaf(16, 210, -6, 130, 16, -0.58, -0.30, 3.8);
+  leaf(-2, 20, 2, 160, 18, 1.70, 0.42, 4.4);
 
   computeNormals(out, idx, LILY_STRIDE);
 
@@ -1246,13 +1261,13 @@ function updatePhase(t, age) {
 let lakeXfV = 0.23;
 let depthMap = null;
 const DUSK_LILY = 0.34;   // 晴空权重
-const FLOWER = { x: 26, y: 470 };
+const FLOWER = { x: 26, y: 423 };
 let wingMesh = null, wingInst = null, wingData = null, flies = [];
 const FLY_N = 24;
 // 栖落点：主花与次花的瓣尖、披针叶尖，设计空间坐标
 const LAND = [
-  { x: 74, y: 505 }, { x: -14, y: 498 }, { x: -66, y: 424 },
-  { x: 152, y: 430 }, { x: 58, y: 236 }, { x: -44, y: 292 }
+  { x: 30, y: 624 }, { x: 232, y: 522 }, { x: -178, y: 520 },
+  { x: 236, y: 318 }, { x: -184, y: 326 }, { x: 22, y: 214 }
 ];
 
 function buildWings() {
@@ -1290,15 +1305,15 @@ function buildWings() {
     flies.push({
       side,
       a0: rr() * TAU,
-      r0: 420 + rr() * 260,
-      r1: 150 + rr() * 90,
+      r0: 480 + rr() * 300,
+      r1: 300 + rr() * 150,
       ecc: 0.46 + rr() * 0.20,
       spin: (0.40 + rr() * 0.30) * side,
       yOff: -70 + rr() * 130,
       appear: 4.2 + rr() * 4.4,
       landAt: 9.6 + rr() * 3.2,
       land: rr() < 0.5,
-      scale: 0.58 + rr() * 0.60,
+      scale: 0.52 + rr() * 0.52,
       flap: rr() * TAU,
       flapSpd: 5.6 + rr() * 5.2,          // 各蝶快慢不同
       tint: rr() < 0.34 ? 1 : 0,
@@ -1401,12 +1416,12 @@ function renderLily(t, age) {
   U.cam = [f.scale, FOCUS, f.yaw, f.pitch];
   U.clock = [t, age, 0, 0];
   // body = [风息相位, 竖屏权重, 花喉中心 x, y]
-  U.body = [lilyTime.breeze, f.portrait, FLOWER.x, FLOWER.y + 42];
+  U.body = [lilyTime.breeze, f.portrait, FLOWER.x, FLOWER.y + 20];
   U.raster = [f.ratio, f.water, f.push, HDR ? 1 : 0.5];
-  // 百合投影：原点在水面线中心，按可用高度取稳
+  // 百合投影：原点在水面线中心；花头按「高度占画面一半以上 + 不超出画宽」双向夹住
   const waterY = f.oy + (f.water - CY) * f.scale;
   const top = f.h * 0.05;
-  const s = min((waterY - top) / 690, (0.78 * f.w) / 360);
+  const s = min((waterY - top) / 690, (0.88 * f.w) / 522);
   U.lilyXf = [s, f.w * 0.5, waterY, 0];
   lakeXfV = Math.max(0.03, 1 - waterY / f.h);
   U.lakeXf = [lakeXfV, 0, 0, 0];
@@ -1492,7 +1507,7 @@ function resize() {
   f.scale = min(w / mix(1672, 1010, f.portrait), h / 941);
   f.ox = w * mix(CX / 1672, 0.5, f.portrait);
   f.oy = h * mix(CY / 941, 0.43, f.portrait);
-  f.water = mix(763, 832, f.portrait);
+  f.water = mix(763, 905, f.portrait);
   const goal = QUALITY === 'ultra' ? 2.2 : low ? 1.36 : 1.8;
   const factor = clip(min(goal, sqrt(budget / (w * h))) * pow(0.8, qualityShift), 1, 2.25);
   const sw = round(w * factor),
