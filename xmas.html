@@ -351,8 +351,11 @@ void main(){
   }
   // 花苞外壳：开度一上来直接整片挪出画外（半透明淡出会留下一层发光的绿纱蒙在花心）
   if (part > 5.5) {
-    p.y -= 1400. * smoothstep(.26, .52, open);
-    p.x -= 1400. * smoothstep(.26, .52, open);
+    // 旧做法是把外壳整片平移到画外，结果在 0.26~0.52 之间它会从花心斜着飘过去
+    // —— 用户看到的"有个花瓣飘过去"就是它。改成朝花轴收缩：像苞片被花瓣顶开的收回，
+    // 全程留在花心，不会横穿画面。
+    float s6 = smoothstep(.20, .58, open);
+    p.xy = THROAT + (p.xy - THROAT) * mix(1., .10, s6);
   }
   pos = p;
   norm = aNorm;
@@ -570,7 +573,7 @@ void main(){
     c *= .66 + .34 * facing;
     c += vec3(.46, .62, .34) * pow(max(0., dot(H1, n)), 8.) * .10;
     // 外壳跟着花瓣开度退场（uv4.x = 该朵花的 open），盛放前期不能还蒙在花心
-    color = vec4(c * POWER, (1. - smoothstep(.26, .70, clamp01(uv4.x))) * .985);
+    color = vec4(c * POWER, (1. - smoothstep(.18, .46, clamp01(uv4.x))) * .985);
     return;
   } else if (part > 4.5) {
     // ── 花喉内壁：喇叭深处的暖黄绿，越深越暗（不是发光球）──
@@ -962,7 +965,7 @@ void main(){
   fnrm=n;
   float a=aS.z*smoothstep(0.,.07,life)*(1.-smoothstep(.84,1.,life));
   a*=smoothstep(56.,124.,wp.y);          // 离水线还有一段就化掉，免得水里多出一排倒影
-  a*=smoothstep(.55,.95,OPEN);           // 花还没开就不该有瓣在飘
+  a*=smoothstep(.55,.95,OPEN)*smoothstep(8.6,11.5,TIME);   // 花没开完就不该有瓣在飘（早飘会读成碎屑）
   falpha=a;
   vec4 pr=lilyProject(wp);
   vec2 suv=clamp(pr.xy/pr.w*.5+.5,vec2(.002),vec2(.998));
