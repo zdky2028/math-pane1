@@ -2,717 +2,1956 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07182E">
-<title>万蝶寻花 · 晴空百合</title>
+<title>万蝶寻花 · 流光 · 晴空百合</title>
 <style>
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;margin:0}
-  body{overflow:hidden;background:#07182E;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-  #stage{position:fixed;inset:0;width:100%;height:100%;display:block}
-  #word{
-    position:fixed;right:max(6%,34px);bottom:max(7%,calc(env(safe-area-inset-bottom) + 26px));
-    text-align:right;pointer-events:none;opacity:0;transition:opacity 2.6s ease;
-    font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",serif;
-    color:#EAF2FF;text-shadow:0 0 24px rgba(120,190,255,.35);
-  }
-  #word.on{opacity:.92}
-  #word .m{font-size:19px;letter-spacing:.42em;text-indent:.42em}
-  #word .s{margin-top:10px;font-size:10.5px;letter-spacing:.26em;color:#9FBBD8;opacity:.8}
-  @media (max-width:680px){
-    #word{left:0;right:0;text-align:center;bottom:max(5%,calc(env(safe-area-inset-bottom) + 18px))}
-    #word .m{font-size:13px;letter-spacing:.34em;text-indent:.34em}
-  }
+*{box-sizing:border-box}
+html,body,canvas{display:block;margin:0;width:100%;height:100%;overflow:hidden;background:#07182E}
+body{overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{touch-action:manipulation;outline:none}
+#notice{position:fixed;inset:0;color:#dfe9f7;background:#07182E;padding:10vw;text-align:center;place-items:center;font:18px/1.9 "Songti SC",SimSun,serif}
+#notice:not([hidden]){display:grid}
+#listen{position:fixed;left:max(env(safe-area-inset-left),clamp(13px,2.05vw,40px));bottom:max(env(safe-area-inset-bottom),clamp(14px,3.1vh,38px));height:42px;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 16px 0 13px;border:1px solid rgba(255,215,229,.18);border-radius:32px;background:rgba(19,8,20,.48);color:#e6effc;font:400 13px/1.3 "Microsoft YaHei","PingFang SC",sans-serif;letter-spacing:.1em;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;touch-action:manipulation;opacity:0;transition:opacity .63s,background .25s;outline-offset:4px}
+#listen[hidden],#listen[aria-pressed=true] .off,#listen[aria-pressed=false] .on{display:none}
+#listen.seen,#listen:focus-visible{opacity:.92}
+@media(hover:hover){#listen.seen:hover{opacity:1;background:rgba(69,19,46,.6)}}
+#listen svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.55;fill:none;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
-<canvas id="stage" aria-label="晴空下的白百合，蝴蝶绕花而落。轻触屏幕，蝶群惊起。"></canvas>
-<div id="word"><div class="m">风起时，花正好。</div><div class="s" id="sign"></div></div>
-
+<canvas id="stage" aria-label="万蝶寻花 · 晴空百合。轻触画面惊起蝶群，R 重播，M 声音，C 配色。"></canvas>
+<button type="button" id="listen" aria-label="开启声音并从头播放" aria-pressed="false">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M16 8q3.7 4 0 8m3-11q6.2 7 0 14"/><path class="off" d="m16.5 9.5 5 5m0-5-5 5"/></svg>
+<span>有声重播</span></button>
+<div id="notice" hidden></div>
 <script>
 'use strict';
-(() => {
-  // ═════ 可改 ═════
-  const CFG = {
-    line: '圣诞快乐',
-    sign: '风起时，花正好。',
-    flies: 15
+// ─── 在这里改祝福和播放设置，保存为 UTF-8 ───
+const SOUND_LEVEL = .86;  // 网页总音量 0 到 1
+const SOUND = true;      // 是否启用音效
+const COLORWAY = "lily";    // 晴空百合：唯一色板
+const NAME = "";
+const MESSAGE = "风起时，花正好。";
+const INTRO_SECONDS = 14;   // 开场至稳定心跳的时长，设为 0 可直接进入成心
+const QUALITY = "auto";    // "auto"、"high"、"ultra" 或 "mobile"
+// ────────────────────────────────────────────
+(()=>{
+try {
+
+
+
+const downFS = `in vec2 uv;
+uniform sampler2D tex0;
+uniform vec4 param;
+out vec4 color;
+void main(){
+ vec2 s=param.xy;
+ vec3 sum=texture(tex0,uv+s).rgb+texture(tex0,uv-s).rgb+
+          texture(tex0,uv+s*vec2(-1,1)).rgb+texture(tex0,uv+s*vec2(1,-1)).rgb;
+ vec3 c=sum*.25;
+ if(param.z>.5)c*=.30+.70*smoothstep(.47,1.47,energyOf(c)/POWER);
+ color=vec4(c,0);
+}`;
+
+const dustFS = `in vec4 gleam;
+in vec4 dust;
+in vec2 angle;
+out vec4 color;
+void main(){
+ vec2 p=(gl_PointCoord-.5)*dust.x;
+ p=mat2(angle.x,-angle.y,angle.y,angle.x)*p;
+ vec2 q=p/vec2(dust.z,1.);
+ float d=dot(q,q);
+ float e=exp(-d)+.047*exp(-.249*d);
+ float spike=0.;
+ if(dust.y>.001){
+   vec2 b=abs(mat2(.8525,-.5227,.5227,.8525)*p);
+   float beam=exp(-min(b.x,b.y)*3.08-max(b.x,b.y)*.42);
+   spike=dust.y*(.41*beam+.102*exp(-length(p)*.51)+.056*exp(-length(p)*.255));
+ }
+ vec3 c=gleam.rgb*(e+spike);
+ c+=vec3(.11,.236,.18)*min(1.,dust.w*.28)*e*e;
+ color=vec4(c*dust.w,0.);
+}`;
+
+
+
+
+
+
+
+const quadVS = `out vec2 uv;
+void main(){
+  vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
+  uv=p;gl_Position=vec4(p*2.-1.,0,1);
+}`;
+
+const shared = `uniform vec4 view,cam,clock,body,raster,lilyA,growing,landing,routeTime;
+#define TIME clock.x
+#define AGE clock.y
+#define OPEN clock.z
+#define BEAT clock.w
+#define WIND body.x        // 风息相位（0..1）
+#define PORTRAIT body.y    // 竖屏权重
+#define THROAT body.zw     // 花喉中心（设计空间）
+#define RES raster.x
+#define SCALE cam.x
+#define FOCAL cam.y
+#define POWER raster.w
+const float PI=3.14159265359, TAU=6.28318530718;
+const vec2 CENTER=vec2(796.,365.);
+float sq(float a){return a*a;}
+float clamp01(float x){return clamp(x,0.,1.);}
+float gauss(float a){return exp(-a*a);}
+float impulse(vec3 rel,float sigma) {
+ vec3 delta=(rel+vec3(836.,365.,0.)-landing.xyz)*vec3(1.,1.,.62);
+ return gauss((length(delta)-438.*(TIME-landing.w))/sigma)
+     *smoothstep(landing.w-.052,landing.w+.076,TIME);
+}
+vec2 spin(vec2 v,float a){float s=sin(a),c=cos(a);return mat2(c,s,-s,c)*v;}
+vec3 fromScreen(vec2 v,float z){return vec3((v-CENTER)*(1.-z/FOCAL),z);}
+vec2 artXY(vec2 uv){return (vec2(uv.x,1.-uv.y)*view.zw-view.xy)/SCALE+CENTER;}
+vec2 screenUV(vec2 xy){vec2 p=((xy-CENTER)*SCALE+view.xy)/view.zw;return vec2(p.x,1.-p.y);}
+vec4 project(vec3 p){
+  p.xz=spin(p.xz,cam.z); p.yz=spin(p.yz,cam.w);
+  float w=max(.04,1.-p.z/FOCAL);
+  vec2 rel=(p.xy*SCALE+(view.xy-view.zw*.5)*w)*vec2(2.,-2.)/view.zw;
+  return vec4(rel,-p.z/FOCAL*.04,w);
+}
+float hash12(vec2 p){
+ vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.11369,.13787));
+ p3+=dot(p3,p3.yzx+19.19);return fract((p3.x+p3.y)*p3.z);
+}
+float noise(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash12(i),hash12(i+vec2(1,0)),f.x),mix(hash12(i+vec2(0,1)),hash12(i+vec2(1,1)),f.x),f.y);
+}`;
+
+
+
+const upFS = `in vec2 uv;
+uniform sampler2D tex0;
+uniform vec4 param;
+out vec4 color;
+void main(){
+ vec2 s=param.xy;
+ vec3 c=texture(tex0,uv).rgb*4.;
+ c+=texture(tex0,uv+s*vec2(1,0)).rgb*2.;
+ c+=texture(tex0,uv-s*vec2(1,0)).rgb*2.;
+ c+=texture(tex0,uv+s*vec2(0,1)).rgb*2.;
+ c+=texture(tex0,uv-s*vec2(0,1)).rgb*2.;
+ c+=texture(tex0,uv+s).rgb+texture(tex0,uv-s).rgb+
+    texture(tex0,uv+s*vec2(-1,1)).rgb+texture(tex0,uv+s*vec2(1,-1)).rgb;
+ color=vec4(c*(param.z*.0625),0.);
+}`;
+
+
+
+
+
+
+// ━━━ core.js ━━━
+// 所有空间坐标以焦平面上的设计像素为单位。x 右、y 下、z 指向镜头。
+const canvas = document.getElementById('stage');
+const warn = message => {
+  const el = document.getElementById('notice');
+  el.textContent = message;
+  el.hidden = false;
+};
+const gl = canvas.getContext('webgl2', {
+  alpha: false,
+  premultipliedAlpha: false,
+  antialias: false,
+  depth: false,
+  stencil: false,
+  preserveDrawingBuffer: false,
+  powerPreference: 'high-performance'
+});
+if (!gl) {
+  warn('此作品需要 WebGL 2。请开启浏览器的硬件加速，或换用支持 WebGL 2 的浏览器。');
+  return;
+}
+const HDR =
+  !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
+const DEG = Math.PI / 180,
+  PI = Math.PI,
+  TAU = 2 * PI,
+  FOCUS = 2460,
+  CX = 796,
+  CY = 365;
+const { sin, cos, pow, exp, sqrt, min, max, abs, hypot, atan2, floor, round } = Math;
+const sat = x => min(1, max(0, x)),
+  clip = (v, a, b) => min(b, max(a, v)),
+  mix = (a, b, t) => a + (b - a) * t;
+function smooth(a, b, x) {
+  let t = sat((x - a) / (b - a));
+  return t * t * (3 - 2 * t);
+}
+const bell = x => exp(-x * x),
+  frac = x => x - floor(x),
+  wrap = x => frac(x + 0.5) - 0.5;
+function rng(n) {
+  return () => {
+    n = (n + 0x6d2b79f5) | 0;
+    let t = n;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  // ══════════════
+}
+const normal = r => sqrt(-2 * Math.log(max(r(), 1e-8))) * cos(TAU * r());
+const lerp3 = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+function bez(a, b, c, d, t) {
+  const s = 1 - t;
+  return a * (s * s * s) + b * (3 * s * s * t) + c * (3 * s * t * t) + d * t * t * t;
+}
+function cubic(a, b, c, d, t) {
+  return [bez(a[0], b[0], c[0], d[0], t), bez(a[1], b[1], c[1], d[1], t), bez(a[2], b[2], c[2], d[2], t)];
+}
+// 开场与归位交叠。近景沿旧版的空间航线提前转向，翼拍和起落保留实时相位。
+const FORMED = 14, RISE = 0, AXIS = 796;
+const frame = {
+  width: 1672,
+  height: 941,
+  ratio: 1,
+  scale: 1,
+  ox: CX,
+  oy: CY,
+  portrait: 0,
+  w: 1672,
+  h: 941,
+  t: 10,
+  touch: -10,
+  px: CX,
+  py: CY,
+  dx: 0,
+  dy: 0,
+  push: 0,
+  fold: 0,
+  beat: 0,
+  size: 1,
+  tipX: 762,
+  tipY: 713,
+  yaw: 0,
+  pitch: 0,
+  skin: 1,
+  water: 763
+};
+// ━━━ paletteGL：晴空百合色板（保亮度换色相）━━━
+const paletteGL = `
+uniform vec4 tones;      // x=暮蓝/晴昼, y=暖黄绿偏移, z=倾角, w=流光
+#define DUSK tones.x
+float energyOf(vec3 c){ return max(c.r,max(c.g,c.b)); }
 
-  const TAU = Math.PI * 2;
-  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-  const rnd = (a, b) => a + Math.random() * (b - a);
+// 天空：晴空钴蓝 → 暮蓝深青
+vec3 skyTone(float h, float glow){
+  vec3 day = mix(vec3(.052,.168,.402), vec3(.028,.092,.212), h);
+  vec3 dusk= mix(vec3(.020,.062,.148), vec3(.008,.026,.062), h);
+  vec3 c = mix(day, dusk, DUSK);
+  return c + vec3(.030,.062,.108)*glow*(1.-.35*DUSK);
+}
+// 花瓣：象牙白受光 / 暖黄绿透光 / 天蓝掠射
+vec3 petalTone(float light, float trans, float rim){
+  vec3 base = vec3(.94,.92,.85);                      // 亮部白
+  vec3 sss  = vec3(.72,.86,.34);                      // 背光黄绿
+  vec3 edge = vec3(.42,.68,.98);                      // 冷蓝 rim
+  vec3 c = base*light + sss*trans*.62;
+  c = mix(c, edge*(light*.55+.30), clamp01(rim));
+  return c;
+}
+// 叶与苞：深翠蜡质
+vec3 leafTone(float light, float rim){
+  vec3 c = mix(vec3(.022,.068,.038), vec3(.20,.42,.26), light);
+  return c + vec3(.10,.22,.30)*rim*.35;
+}
+// ── 百合设计空间投影：原点在水面线中心，+y 向上，单位=画幅设计框 ──
+uniform vec4 lilyXf;   // x=每设计单位像素, y=原点屏幕x, z=水面线屏幕y, w=备用
+vec2 lilyScreen(vec3 p){ return vec2(lilyXf.y + p.x*lilyXf.x, lilyXf.z - p.y*lilyXf.x); }
+vec4 lilyProject(vec3 p){
+  vec2 s = lilyScreen(p);
+  return vec4(s.x*2./view.z - 1., 1. - s.y*2./view.w, 0., 1.);
+}
+`;
 
-  const canvas = document.getElementById('stage');
-  const ctx = canvas.getContext('2d', { alpha: false });
-  const word = document.getElementById('word');
-  document.querySelector('#word .m').textContent = CFG.line;
-  if (CFG.sign) document.getElementById('sign').textContent = CFG.sign;
-  else document.getElementById('sign').style.display = 'none';
+// ━━━ 深度图：花体 z 写成灰度，给蝶与花粉做纹理遮挡（替代硬件深度缓冲）━━━
+const lilyDepthFS = `
+in vec3 pos;
+in vec3 norm;
+in vec4 uv4;
+out vec4 color;
+void main(){
+  float z = clamp((pos.z + 260.) / 520., 0., 1.);
+  color = vec4(z, 0., 0., 1.);
+}`;
 
-  let W = 1, H = 1, dpr = 1, mobile = false;
-  const bloomCv = document.createElement('canvas');
-  const bctx = bloomCv.getContext('2d');
-  let waterY = 0, fx = 0, fy = 0, R = 1, AK = 1;
-
-  function resize() {
-    const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
-    mobile = Math.min(w, h) <= 680 || matchMedia('(pointer:coarse)').matches;
-    const budget = mobile ? 2.4e6 : 6.8e6;
-    dpr = Math.min(devicePixelRatio || 1, Math.sqrt(budget / (w * h)), mobile ? 2.4 : 2);
-    W = w; H = h;
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    canvas.style.width = w + 'px';
-    canvas.style.height = h + 'px';
-    const bs = mobile ? 6 : 5;
-    bloomCv.width = Math.max(2, Math.round(w / bs));
-    bloomCv.height = Math.max(2, Math.round(h / bs));
-    layout();
+// ━━━ 百合：薄绢花瓣材质（次表面透光 / 双级光泽 / 冷蓝 rim / 微纹理）━━━
+const lilyVS = `
+layout(location=0) in vec3 aPos;     // 盛开
+layout(location=1) in vec3 aRest;    // 未开
+layout(location=2) in vec3 aNorm;
+layout(location=3) in vec4 aUV;      // u,v, part(0瓣 1叶 2蕊 3苞 4茎), seed
+out vec3 pos;
+out vec3 norm;
+out vec4 uv4;
+void main(){
+  vec3 p = aPos;
+  float part = aUV.z;
+  float seed = aUV.w;
+  float fl = floor(seed + .001);
+  float open = fl < .5 ? lilyA.x : (fl < 1.5 ? lilyA.y : lilyA.y * .88);
+  // 花开：从苞形旋开到盛开
+  p = mix(aRest, aPos, clamp01(open));
+  // 风息：越高越摆，瓣尖与叶尖轻颤
+  float h = clamp01(p.y / 620.);
+  float gust = lilyA.z;
+  p.x += sin(TIME * .62 + p.y * .011 + seed * 1.7) * 2.8 * h * gust;
+  p.y += sin(TIME * .47 + p.x * .014) * 1.6 * h * gust;
+  if (part < .5) {
+    float v = aUV.y;
+    p *= 1. + .006 * sin(TIME * .9 + seed * 3.1);
+    p += normalize(aNorm + vec3(0., 1e-4, 0.)) * sin(TIME * 2.1 + aUV.x * 6.3 + seed * 4.) * 1.1 * v * v;
+  } else if (part > .5 && part < 1.5) {
+    p += vec3(sin(TIME * 1.6 + p.y * .02), 0., 0.) * 1.6 * aUV.y * aUV.y;
+  } else if (part > 2.5 && part < 3.5) {
+    p *= 1. + .010 * sin(TIME * .55 + seed * 2.2);   // 花苞微胀
   }
+  pos = p;
+  norm = aNorm;
+  uv4 = aUV;
+  gl_Position = lilyProject(p);
+}`;
 
-  function layout() {
-    const landscape = W > H;
-    waterY = H * (landscape ? 0.755 : 0.775);
-    R = Math.min(W * (landscape ? 0.163 : 0.372), H * (landscape ? 0.200 : 0.195));
-    fx = W * (landscape ? 0.500 : 0.5);
-    fy = H * (landscape ? 0.335 : 0.360);
-    buildPetals(); buildBuds(); buildLeaves(); buildFlies(); buildDust(); initRipple();
-  }
+const lilyFS = `
+in vec3 pos;
+in vec3 norm;
+in vec4 uv4;
+out vec4 color;
 
-  // ══════════ 花瓣 ══════════
-  const PETAL_N = 6;
-  let petals = [];
-  function buildPetals() {
-    petals = [];
-    for (let i = 0; i < PETAL_N; i++) {
-      const a = (i / PETAL_N) * TAU - Math.PI / 2 + 0.06 + (i % 2 ? 0.055 : -0.035) + (Math.random() - 0.5) * 0.05;
-      const outer = i % 2 === 0;
-      petals.push({
-        a, outer,
-        len: outer ? 1.0 : 0.88,
-        wide: outer ? 1.0 : 0.70,
-        curl: outer ? 1.0 : 0.62,
-        phase: rnd(0, TAU),
-        z: Math.sin(a),
-        spots: outer ? 0 : 6
-      });
-    }
-    petals.sort((p, q) => p.z - q.z);
-  }
+float hash21(vec2 p){
+  vec3 p3 = fract(vec3(p.xyx) * vec3(.1031, .11369, .13787));
+  p3 += dot(p3, p3.yzx + 19.19);
+  return fract((p3.x + p3.y) * p3.z);
+}
+float vnoise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3. - 2. * f);
+  return mix(mix(hash21(i), hash21(i + vec2(1., 0.)), f.x),
+             mix(hash21(i + vec2(0., 1.)), hash21(i + vec2(1., 1.)), f.x), f.y);
+}
 
-  // 花瓣轮廓：狭长、边缘微波、尖端外卷
-  function petalOutline(w, curl) {
-    const N = 40;
-    const left = [], right = [];
-    for (let i = 0; i <= N; i++) {
-      const u = i / N;
-      let hw = w * Math.pow(Math.sin(Math.pow(u, 0.58) * Math.PI), 1.15);
-      hw *= 1 - 0.26 * u * u;
-      const wave = 1 + 0.045 * Math.sin(u * 9.5 + 1.7) * smooth(0.25, 0.9, u);
-      hw *= wave;
-      const flip = smooth(0.74, 1.0, u) * curl * w * 0.40;
-      const y = -u + smooth(0.82, 1.0, u) * curl * 0.030;
-      left.push([-hw + flip, y]);
-      right.push([hw + flip, y]);
-    }
-    return { left, right, tip: [curl * w * 0.38, -1 + curl * 0.030] };
-  }
+void main(){
+  vec3 n = normalize(norm);
+  vec3 V = vec3(0., 0., 1.);
+  if (dot(n, V) < 0.) n = -n;                       // 薄材质双面
+  float part = uv4.z;
+  float seed = uv4.w;
+  float u = uv4.x, v = uv4.y;
 
-  function drawPetal(p, t, open) {
-    const a = p.a;
-    const persp = 0.90 + 0.24 * Math.sin(a);
-    const breeze = Math.sin(t * 0.85 + p.phase) * 0.014 + Math.sin(t * 1.62 + p.phase * 1.9) * 0.007;
-    const L = R * p.len * persp * (0.48 + 0.52 * open) * (1 + breeze);
-    const Wd = R * 0.258 * p.wide;
-    const o = petalOutline(1, p.curl);
+  // 主光：左上晴空天光；辅光：花喉暖光
+  vec3 L1 = normalize(vec3(-.46, .74, .56));
+  vec3 L2 = normalize(vec3(.34, -.22, .86));
+  float dif  = max(0., dot(n, L1));
+  float wrap = clamp01((dot(n, L1) + .58) / 1.58);   // 包裹式柔漫反射
+  float back = clamp01(dot(-n, L1));                 // 背光量
+  float rim  = pow(1. - clamp01(dot(n, V)), 2.9);
 
-    ctx.save();
-    ctx.translate(fx, fy);
-    ctx.rotate(a);
-    ctx.translate(0, R * 0.055 * (1 - open));
-    ctx.scale(Wd, L);
+  // 双级光泽：宽丝光 + 克制锐高光
+  vec3 H = normalize(L1 + V);
+  float specSoft = pow(max(0., dot(n, H)), 18.) * .11;
+  float specHard = pow(max(0., dot(n, H)), 150.) * .060;
+  float spec2 = pow(max(0., dot(n, normalize(L2 + V))), 64.) * .05;
 
-    ctx.beginPath();
-    ctx.moveTo(o.left[0][0], o.left[0][1]);
-    for (let i = 1; i < o.left.length; i++) ctx.lineTo(o.left[i][0], o.left[i][1]);
-    for (let i = o.right.length - 1; i >= 0; i--) ctx.lineTo(o.right[i][0], o.right[i][1]);
-    ctx.closePath();
+  vec3 c;
+  if (part < .5) {
+    // ── 花瓣：薄绢 ──
+    float throat = 1. - smoothstep(.02, .46, v);
+    float midrib = exp(-pow((u - .5) * 23., 2.));
+    float micro  = vnoise(vec2(u * 54., v * 26.)) * .5 + vnoise(vec2(u * 130., v * 64.)) * .5;
+    // 沿材质空间缓流的细光雾（慢、弱）
+    float mist = vnoise(vec2(u * 6. + TIME * .045, v * 4.2 - TIME * .028)) - .5;
 
-    const g = ctx.createLinearGradient(0, 0, 0, -1);
-    if (p.outer) {
-      g.addColorStop(0, 'rgba(203,222,138,0.975)');
-      g.addColorStop(0.10, 'rgba(231,238,176,0.975)');
-      g.addColorStop(0.28, 'rgba(248,245,214,0.975)');
-      g.addColorStop(0.54, 'rgba(255,250,238,0.978)');
-      g.addColorStop(0.82, 'rgba(251,250,246,0.982)');
-      g.addColorStop(1, 'rgba(238,246,253,0.986)');
-    } else {
-      g.addColorStop(0, 'rgba(196,216,134,0.96)');
-      g.addColorStop(0.09, 'rgba(226,234,170,0.96)');
-      g.addColorStop(0.26, 'rgba(245,242,208,0.97)');
-      g.addColorStop(0.52, 'rgba(253,250,240,0.975)');
-      g.addColorStop(0.84, 'rgba(250,249,244,0.98)');
-      g.addColorStop(1, 'rgba(236,245,252,0.985)');
-    }
-    ctx.fillStyle = g;
-    ctx.globalAlpha = AK * (p.outer ? 1 : 0.97);
-    ctx.fill();
+    vec3 base = petalTone(.60 + .40 * wrap + dif * .18, 0., 0.);
+    // 背光透暖黄绿：基部薄、尖端更透
+    float trans = back * (.30 + .70 * throat) * (1. - .35 * v);
+    c = base + vec3(.72, .86, .40) * trans * .58;
+    // 冷蓝天光掠射边
+    c = mix(c, vec3(.52, .72, .96) * (wrap * .55 + .42), rim * .46);
+    // 两级光泽（偏象牙白）
+    c += vec3(.98, .95, .88) * (specSoft + specHard + spec2);
+    // 中脉与微纹理
+    c *= 1. - midrib * .05 + micro * .045 + mist * .05;
 
-    // 瓣根透出花喉暖光（次表面）
-    const warm = ctx.createRadialGradient(0, -0.06, 0, 0, -0.06, 0.62);
-    warm.addColorStop(0, 'rgba(226,238,158,0.42)');
-    warm.addColorStop(0.55, 'rgba(232,240,180,0.14)');
-    warm.addColorStop(1, 'rgba(232,240,180,0)');
-    ctx.fillStyle = warm;
-    ctx.fill();
+    // 花喉：内透嫩的黄绿到奶油黄，带体积纵深，参与 Bloom
+    float breathe = 1. + .07 * sin(TIME * .82);
+    vec3 throatCol = mix(vec3(.70, .82, .34), vec3(1.02, .96, .72), smoothstep(0., .34, v));
+    float throatLit = (.60 + .70 * wrap) * breathe * (1. - .35 * exp(-v * 9.));
+    c = mix(c, throatCol * throatLit, throat * .92);
 
-    // 瓣尖掠射天光
-    const tip = ctx.createRadialGradient(o.tip[0], -0.97, 0, o.tip[0], -0.97, 0.50);
-    tip.addColorStop(0, 'rgba(196,228,255,0.42)');
-    tip.addColorStop(0.55, 'rgba(200,230,255,0.10)');
-    tip.addColorStop(1, 'rgba(198,230,255,0)');
-    ctx.fillStyle = tip;
-    ctx.fill();
-
-    ctx.strokeStyle = 'rgba(150,196,220,0.22)';
-    ctx.lineWidth = 0.035;
-    ctx.beginPath();
-    ctx.moveTo(0, -0.04);
-    for (let i = 1; i <= 8; i++) {
-      const u = i / 8;
-      ctx.lineTo(Math.sin(u * 3.1) * 0.05 + u * u * 0.10, -u * 0.94);
-    }
-    ctx.stroke();
-
-    if (p.spots) {
-      ctx.fillStyle = 'rgba(138,75,56,0.22)';
-      for (let i = 0; i < p.spots; i++) {
-        const u = 0.09 + Math.random() * 0.20;
-        const x = (Math.random() - 0.5) * 0.8 * Math.sin(u * Math.PI * 0.9);
-        ctx.beginPath();
-        ctx.ellipse(x, -u, 0.012 + Math.random() * 0.006, 0.008, 0, 0, TAU);
-        ctx.fill();
+    c *= .78;                                          // 留出高光余量，避免过曝
+    // 内瓣中下部赭褐小斑点
+    float inner = step(.4, fract(seed));
+    if (inner > .5 && v > .09 && v < .44) {
+      vec2 cell = vec2(floor(u * 19.), floor(v * 52.));
+      float h = hash21(cell + seed * 7.3);
+      if (h > .78) {
+        vec2 f = fract(vec2(u * 19., v * 52.)) - .5;
+        float d = length(f * vec2(1., 1.7));
+        float sp = (1. - smoothstep(.10, .33, d)) * smoothstep(.09, .17, v) * (1. - smoothstep(.33, .44, v));
+        c = mix(c, vec3(.30, .13, .075), sp * .55);
       }
     }
-    ctx.restore();
-    ctx.globalAlpha = 1;
-  }
-
-  // ══════════ 花喉 / 蕊 ══════════
-  function drawThroat() {
-    const r = R * 0.30;
-    const g = ctx.createRadialGradient(fx, fy - r * 0.05, 0, fx, fy - r * 0.05, r * 1.7);
-    g.addColorStop(0, 'rgba(246,240,198,0.98)');
-    g.addColorStop(0.38, 'rgba(222,232,156,0.86)');
-    g.addColorStop(1, 'rgba(210,224,150,0)');
-    ctx.globalAlpha = AK;
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.ellipse(fx, fy - r * 0.04, r * 1.95, r * 1.32, 0, 0, TAU);
-    ctx.fill();
-    // 花喉内凹的暗部
-    const d = ctx.createRadialGradient(fx, fy - r * 0.03, r * 0.10, fx, fy - r * 0.03, r * 0.86);
-    d.addColorStop(0, 'rgba(58,78,38,0.20)');
-    d.addColorStop(1, 'rgba(58,78,38,0)');
-    ctx.fillStyle = d;
-    ctx.beginPath();
-    ctx.ellipse(fx, fy - r * 0.03, r * 0.86, r * 0.66, 0, 0, TAU);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-  }
-
-  function drawStamen(t) {
-    const sway = Math.sin(t * 1.05) * 0.018;
-    const bx = fx, by = fy - R * 0.02;
-    ctx.globalAlpha = AK;
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * TAU - Math.PI / 2 + 0.28 + sway;
-      const L = R * (0.40 + 0.09 * Math.cos(a));
-      const ex = fx + Math.cos(a) * L * 0.56;
-      const ey = by + Math.sin(a) * L * 0.60 - L * 0.46;
-
-      ctx.strokeStyle = 'rgba(230,238,208,0.80)';
-      ctx.lineWidth = Math.max(0.7, R * 0.0075);
-      ctx.beginPath();
-      ctx.moveTo(bx + Math.cos(a) * R * 0.045, by + Math.sin(a) * R * 0.035);
-      ctx.quadraticCurveTo(bx + Math.cos(a) * L * 0.26, by + Math.sin(a) * L * 0.22 - L * 0.34, ex, ey);
-      ctx.stroke();
-
-      const sz = Math.max(1.5, R * 0.038);
-      const ang = Math.atan2(ey - by, ex - bx) + Math.PI / 2;
-      ctx.save();
-      ctx.translate(ex, ey);
-      ctx.rotate(ang);
-      const g = ctx.createLinearGradient(-sz, 0, sz, 0);
-      g.addColorStop(0, 'rgba(96,58,34,0.18)');
-      g.addColorStop(0.32, 'rgba(138,75,56,0.92)');
-      g.addColorStop(0.68, 'rgba(122,74,42,0.92)');
-      g.addColorStop(1, 'rgba(96,58,34,0.18)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, sz, sz * 0.40, 0, 0, TAU);
-      ctx.fill();
-      ctx.restore();
-    }
-    const tx = fx - R * 0.045, ty = fy - R * 0.62;
-    ctx.strokeStyle = 'rgba(226,236,204,0.85)';
-    ctx.lineWidth = Math.max(0.9, R * 0.011);
-    ctx.beginPath();
-    ctx.moveTo(fx - R * 0.01, fy - R * 0.03);
-    ctx.quadraticCurveTo(fx + R * 0.05, fy - R * 0.34, tx, ty);
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(216,228,186,0.92)';
-    for (let i = -1; i <= 1; i++) {
-      ctx.beginPath();
-      ctx.ellipse(tx + i * R * 0.030, ty - Math.abs(i) * R * 0.014, R * 0.027, R * 0.018, i * 0.6, 0, TAU);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  // ══════════ 苞 / 叶 / 茎 ══════════
-  let buds = [], leaves = [];
-  function buildBuds() {
-    buds = [
-      { dx: -0.62, dy: 0.46, len: 0.70, rot: -0.46, t: 0, front: 0 },
-      { dx: -0.34, dy: 0.66, len: 0.50, rot: -0.30, t: 1, front: 1 },
-      { dx: 0.60, dy: 0.54, len: 0.44, rot: 0.40, t: 2, front: 0 }
-    ];
-  }
-  function buildLeaves() {
-    leaves = [
-      { rot: -1.72, len: 0.86, wide: 0.055, bend: 0.52, t: 0, front: 0, dy: 0.96 },
-      { rot: -1.10, len: 0.72, wide: 0.047, bend: 0.34, t: 1, front: 1, dy: 1.10 },
-      { rot: 1.86, len: 0.80, wide: 0.050, bend: -0.44, t: 2, front: 0, dy: 1.02 },
-      { rot: 1.24, len: 0.64, wide: 0.044, bend: -0.28, t: 3, front: 1, dy: 1.16 }
-    ];
-  }
-
-  function drawBud(b, t) {
-    const x = fx + b.dx * R, y = fy + b.dy * R;
-    const sway = Math.sin(t * 0.8 + b.t * 1.7) * 0.028;
-    const L = R * b.len, Wd = R * 0.088;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(b.rot + sway);
-    ctx.globalAlpha = AK;
-    for (const s of [-1, 1]) {
-      const g = ctx.createLinearGradient(0, 0, 0, -L);
-      g.addColorStop(0, 'rgba(28,66,42,0.96)');
-      g.addColorStop(0.5, 'rgba(66,104,56,0.96)');
-      g.addColorStop(1, 'rgba(108,144,82,0.94)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(s * Wd * 1.15, -L * 0.28, s * Wd * 0.80, -L * 0.78, s * Wd * 0.05, -L);
-      ctx.quadraticCurveTo(s * Wd * 0.50, -L * 0.52, 0, 0);
-      ctx.fill();
-    }
-    ctx.strokeStyle = 'rgba(196,226,172,0.26)';
-    ctx.lineWidth = Math.max(0.6, R * 0.005);
-    ctx.beginPath();
-    ctx.moveTo(-Wd * 0.30, -L * 0.12);
-    ctx.quadraticCurveTo(-Wd * 0.46, -L * 0.56, -Wd * 0.12, -L * 0.90);
-    ctx.stroke();
-    ctx.restore();
-    ctx.globalAlpha = 1;
-  }
-
-  function drawLeaf(lf, t) {
-    const sway = Math.sin(t * 0.66 + lf.t * 2.1) * 0.040;
-    ctx.save();
-    ctx.translate(fx, fy + R * lf.dy);
-    ctx.rotate(lf.rot + sway);
-    ctx.globalAlpha = AK;
-    const L = R * lf.len, Wd = R * lf.wide;
-    const g = ctx.createLinearGradient(0, 0, 0, -L);
-    g.addColorStop(0, lf.front ? 'rgba(22,54,34,0.94)' : 'rgba(18,46,30,0.88)');
-    g.addColorStop(0.55, lf.front ? 'rgba(52,92,58,0.94)' : 'rgba(42,80,50,0.90)');
-    g.addColorStop(1, 'rgba(96,136,74,0.90)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.bezierCurveTo(Wd, -L * 0.28, Wd * 0.70 + lf.bend * R * 0.24, -L * 0.78, lf.bend * R * 0.30, -L);
-    ctx.bezierCurveTo(-Wd * 0.70 + lf.bend * R * 0.24, -L * 0.78, -Wd, -L * 0.28, 0, 0);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(158,196,128,0.20)';
-    ctx.lineWidth = Math.max(0.5, R * 0.004);
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(lf.bend * R * 0.14, -L * 0.56, lf.bend * R * 0.30, -L);
-    ctx.stroke();
-    ctx.restore();
-    ctx.globalAlpha = 1;
-  }
-
-  function drawStem() {
-    const topY = fy + R * 0.52;
-    const g = ctx.createLinearGradient(fx, topY, fx, waterY + 4);
-    g.addColorStop(0, 'rgba(78,116,62,0.96)');
-    g.addColorStop(1, 'rgba(30,66,44,0.98)');
-    ctx.strokeStyle = g;
-    ctx.lineWidth = Math.max(1.8, R * 0.030);
-    ctx.beginPath();
-    ctx.moveTo(fx, topY);
-    ctx.bezierCurveTo(fx + R * 0.20, topY + R * 0.42, fx - R * 0.22, waterY - R * 0.55, fx - R * 0.05, waterY + 3);
-    ctx.stroke();
-  }
-
-  // ══════════ 蝶 ══════════
-  let flies = [];
-  function buildFlies() {
-    flies = [];
-    for (let i = 0; i < CFG.flies; i++) {
-      const land = Math.random() < 0.30;
-      flies.push({
-        land,
-        r0: rnd(1.9, 3.8),
-        r1: land ? rnd(0.96, 1.28) : rnd(1.45, 3.1),
-        a0: Math.random() * TAU,
-        spin: (Math.random() < 0.5 ? -1 : 1) * rnd(0.40, 0.85),
-        yOff: rnd(-0.55, 0.55),
-        landA: rnd(-Math.PI, Math.PI),
-        landY: rnd(-0.34, 0.30),
-        scale: rnd(0.45, 1.30),
-        flap: Math.random() * TAU,
-        flapSpeed: rnd(6.5, 10.5),
-        appear: rnd(1.4, 4.4),
-        warm: Math.random() < 0.12,
-        alpha: rnd(0.55, 0.95)
-      });
-    }
-  }
-
-  function drawFly(f, t) {
-    const born = smooth(f.appear, f.appear + 1.5, t);
-    if (born <= 0.004) return;
-    let x, y, ang, landed = false;
-
-    if (f.land && t > f.appear + 3.6) {
-      const settle = smooth(f.appear + 3.6, f.appear + 5.4, t);
-      x = fx + Math.cos(f.landA) * R * f.r1;
-      y = fy + f.landY * R;
-      ang = f.landA + 0.5;
-      x += Math.sin(t * 1.35 + f.flap) * R * 0.008 * (1 - settle * 0.5);
-      y += Math.cos(t * 1.15 + f.flap) * R * 0.006;
-      landed = settle > 0.5;
+  } else if (part < 1.5) {
+    // ── 叶：深翠蜡质，叶脉微显 ──
+    float vein = exp(-pow((u - .5) * 9., 2.)) * .5 + exp(-abs(sin(v * 22. + u * 3.)) * 6.) * .12;
+    c = leafTone(wrap * .9, rim);
+    c += vec3(.06, .12, .10) * (specSoft + specHard * .6);
+    c *= 1. - vein * .22;
+  } else if (part < 2.5) {
+    // ── 花丝 / 花药 / 柱头 ──
+    float anther = step(2.5, seed);
+    if (anther > .5) {
+      // 哑光焦糖棕，粉绒颗粒，极弱暖散射
+      float grain = vnoise(vec2(u * 90., v * 62.));
+      vec3 a = vec3(.38, .22, .11) * (.78 + .55 * wrap);
+      a += vec3(.20, .12, .07) * (specSoft * .6 + specHard * .35);
+      a *= .88 + .24 * grain;
+      c = a;
     } else {
-      const r = lerp(f.r0, f.r1, smooth(0, 7, t - f.appear)) * R;
-      const a = f.a0 + (t - f.appear) * f.spin;
-      x = fx + Math.cos(a) * r;
-      y = fy + Math.sin(a) * r * 0.50 + f.yOff * R * 0.42 + Math.sin(t * 0.8 + f.flap) * R * 0.07;
-      ang = a + Math.PI / 2;
+      vec3 ivory = vec3(.90, .88, .70);
+      c = ivory * (.34 + .62 * wrap) + vec3(.62, .74, .40) * back * .25;
+      c += vec3(.98, .96, .90) * (specSoft * 1.2 + specHard * .7);
+      c = mix(c, vec3(.44, .66, .96) * .7, rim * .45);
     }
-
-    const flap = Math.sin(t * f.flapSpeed + f.flap);
-    const sc = R * 0.108 * f.scale * born;
-    const col = f.warm ? '248,244,214' : '250,252,255';
-
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(ang);
-    ctx.globalAlpha = f.alpha * born * (landed ? 0.9 : 0.70 + 0.30 * Math.abs(flap));
-    ctx.globalCompositeOperation = 'lighter';
-
-    const span = 0.28 + 0.72 * Math.abs(flap);
-    for (const s of [-1, 1]) {
-      ctx.save();
-      ctx.scale(s * span, 1);
-      const g = ctx.createRadialGradient(sc * 0.85, -sc * 0.28, 0, sc * 0.85, -sc * 0.28, sc * 1.7);
-      g.addColorStop(0, 'rgba(' + col + ',0.92)');
-      g.addColorStop(0.34, 'rgba(' + col + ',0.52)');
-      g.addColorStop(0.72, 'rgba(' + col + ',0.16)');
-      g.addColorStop(1, 'rgba(' + col + ',0)');
-      ctx.fillStyle = g;
-      // 上翅：前缘拉长，翅尖上挑
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(sc * 0.30, -sc * 1.42, sc * 2.05, -sc * 1.30, sc * 1.92, -sc * 0.30);
-      ctx.bezierCurveTo(sc * 1.84, sc * 0.12, sc * 0.86, sc * 0.20, 0, 0);
-      ctx.fill();
-      // 下翅：小而圆，带一点尾突
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(sc * 0.52, sc * 0.22, sc * 1.16, sc * 0.50, sc * 1.02, sc * 0.94);
-      ctx.bezierCurveTo(sc * 0.92, sc * 1.26, sc * 0.66, sc * 0.84, sc * 0.30, sc * 0.34);
-      ctx.quadraticCurveTo(sc * 0.12, sc * 0.16, 0, 0);
-      ctx.fill();
-      // 翼脉：细、克制
-      ctx.strokeStyle = 'rgba(206,224,246,0.26)';
-      ctx.lineWidth = Math.max(0.35, sc * 0.035);
-      for (let k = 0; k < 3; k++) {
-        const q = 0.34 + k * 0.24;
-        ctx.beginPath();
-        ctx.moveTo(sc * 0.10, -sc * 0.05);
-        ctx.quadraticCurveTo(sc * (0.55 + k * 0.28), -sc * (1.05 - k * 0.20), sc * (1.55 - k * 0.18), -sc * (0.42 - k * 0.10));
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-    ctx.fillStyle = 'rgba(' + col + ',0.80)';
-    ctx.beginPath();
-    ctx.ellipse(0, 0, sc * 0.09, sc * 0.46, 0, 0, TAU);
-    ctx.fill();
-    ctx.restore();
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
+  } else if (part < 3.5) {
+    // ── 花苞：青绿蜡质，微胀 ──
+    c = mix(vec3(.16, .34, .13), vec3(.48, .62, .34), wrap * .95);
+    c += vec3(.60, .74, .52) * (specSoft * .55 + specHard * .35);
+    c = mix(c, vec3(.42, .64, .94) * .62, rim * .40);
+  } else {
+    // ── 茎：深翠，低光泽 ──
+    c = mix(vec3(.10, .22, .12), vec3(.30, .44, .26), wrap * .92);
+    c += vec3(.50, .66, .52) * specSoft * .5;
+    c = mix(c, vec3(.36, .56, .88) * .55, rim * .30);
   }
 
-  // ══════════ 花粉 ══════════
-  let dust = [];
-  function buildDust() {
-    dust = [];
-    const n = mobile ? 80 : 150;
-    for (let i = 0; i < n; i++) dust.push(newDust(true));
+  // 远层的暮蓝空气色吸收
+  float fog = smoothstep(180., -120., pos.z);
+  c = mix(c, vec3(.045, .085, .155), fog * .35);
+
+  c *= POWER * .92;
+  color = vec4(c, 1.);
+}`;
+
+// ━━━ finishFS：暮蓝深青空气色 + film 高光压缩 + 颗粒 ━━━
+const finishFS = `in vec2 uv;
+uniform sampler2D tex0,tex1,tex2;
+uniform vec4 param;
+uniform vec4 lakeXf;   // x=水面线在场景纹理中的 v
+out vec4 color;
+vec3 film(vec3 c){
+ c=max(c,vec3(0.));
+ return c*inversesqrt(sqrt(1.+c*c*c*c));
+}
+void main(){
+ vec3 b=texture(tex1,uv).rgb/POWER;
+ vec2 d=param.xy;
+ vec3 l=(texture(tex0,uv+d).rgb+texture(tex0,uv-d).rgb+
+         texture(tex0,uv+d*vec2(1,-1)).rgb+texture(tex0,uv+d*vec2(-1,1)).rgb)*(.25/POWER);
+ vec2 xy=artXY(uv);
+ float r2=dot((xy-CENTER)/vec2(880,620),(xy-CENTER)/vec2(880,620));
+ // Bloom 混冷银白，绝不混粉紫
+ vec3 c=l+b*vec3(.30,.36,.44);
+ // 天空：上亮下暮，暗部为暮蓝深青空气色
+ float h=clamp01((xy.y-40.)/760.);
+ float glow=exp(-1.25*r2)*smoothstep(0.,5.,TIME);
+ vec3 sky=skyTone(h,glow);
+ // 水面区域底色压深
+ float below=smoothstep(raster.y-2.,raster.y+40.,xy.y);
+ sky=mix(sky,vec3(.010,.030,.062)*(1.-.35*h),below*.85);
+ c+=sky;
+ // 水镜：把 lake 的反向采样结果合成回水面带
+ float bandTop=max(lakeXf.x,0.02);
+ if(uv.y<bandTop){
+   float q=clamp(uv.y/bandTop,0.,1.);
+   vec3 wl=texture(tex2,vec2(uv.x,q)).rgb/POWER;
+   float edge=smoothstep(.0,.06,q)*(1.-.45*smoothstep(.90,1.,q));
+   c=mix(c, c*.22+wl, edge*.94);
+   c+=vec3(.16,.26,.42)*exp(-abs(q-1.)*36.)*mix(1.,.6,PORTRAIT);   // 交界一线冷光
+ }
+ c=film(c);
+ float grain=hash12(gl_FragCoord.xy)-.5;
+ c+=grain*(.008+.010*c.b);
+ color=vec4(c,1.);
+}`;
+
+// ━━━ waterFS：反向采样 + 纵向光柱 + 碎银 + 斜向风纹 + 点击小圆纹 ━━━
+const waterFS = `in vec2 uv;
+uniform sampler2D tex0;
+uniform vec4 param;
+uniform vec4 lakeXf;   // x=水面线在场景纹理中的 v
+out vec4 color;
+void main(){
+  // uv.y=1 为水天交界（向下减小→深度增大）
+  float depth=1.-uv.y;
+  // 斜向风纹（两条慢速波列），非同心圆
+  float t=TIME;
+  float w1=sin(uv.x*46. + depth*30. - t*0.85)*0.5;
+  float w2=sin(uv.x*23. - depth*54. + t*0.62)*0.5;
+  float rip=(w1+w2)*0.5;
+  // 点击：落粉点小圆纹
+  float tap = 0.;
+  if(lilyA.w > 0.001){
+    vec2 c0=vec2(.5,.06);
+    float d=length((uv-c0)*vec2(2.4,1.));
+    tap=sin(d*90.-t*7.)*exp(-d*7.)*lilyA.w*.5;
   }
-  function newDust(spread) {
-    return {
-      life: spread ? Math.random() : 0,
-      speed: rnd(0.045, 0.14),
-      px: rnd(-0.55, 0.55),
-      py: rnd(-0.30, 0.16),
-      drift: rnd(-0.22, 0.22),
-      size: rnd(0.5, 1.7),
-      warm: Math.random() < 0.68,
-      ph: Math.random() * TAU
+  float lineV=max(lakeXf.x,0.02);
+  float dist=depth*(0.55+0.45*depth);
+  float wob=(sin(uv.x*37.+t*1.15)+sin(uv.x*16.-t*0.72)+sin(uv.x*61.+t*1.7)*.6)*.0035*(0.25+depth);
+  vec2 suv=vec2(uv.x + (rip*0.006 + tap*0.01)*(0.3+depth), lineV*(1.+dist*2.6) + wob);
+  vec3 refl = vec3(0.);
+  // 反向采样场景，多点模糊成镜面碎片
+  float blur = 0.006 + depth*0.030;
+  for(int i=0;i<8;i++){
+    float a=float(i)*0.7854 + rip*0.20;
+    float rr = (i%2==0) ? 1.0 : .55;
+    vec2 o=vec2(cos(a)*blur*2.4*rr, sin(a)*blur*.75*rr);
+    refl += texture(tex0, clamp(suv+o,vec2(0.002),vec2(0.998))).rgb;
+  }
+  refl *= 0.125;
+
+  // 水色本体：近岸冷银、深处钴蓝，带一层薄雾
+  float shore = 1.-clamp01(depth);
+  vec3 deepC = vec3(.024,.066,.132);
+  vec3 nearC = vec3(.062,.125,.225);
+  vec3 c = mix(deepC, nearC, pow(shore, 1.35));
+  c += vec3(.06,.11,.19) * exp(-depth*2.8) * .55;
+  // 倒影叠上去（低增益，避免整片死黑）
+  c += refl * vec3(.52,.64,.82) * (.46 + .60*shore) * mix(1., .58, PORTRAIT);   // 倒影增益适中，竖屏再收
+  // 纵向柔光柱
+  float col1=exp(-pow((uv.x-.50- rip*.006)/.10,2.));
+  float col2=exp(-pow((uv.x-.33- rip*.008)/.055,2.));
+  c += vec3(.34,.50,.74)*(col1*.46+col2*.24)*(.45+.55*shore)*mix(1., .55, PORTRAIT);
+  // 碎银波峰
+  float crest = pow(clamp01(rip*.5+.5), 16.);
+  c += vec3(.66,.82,.98)*crest*(.10+.20*shore)*(.6+.4*sin(t*.7+uv.x*20.));
+  // 水天交界一线冷光
+  c += vec3(.50,.70,.94)*exp(-depth*60.)*.42;
+  color=vec4(c*POWER,0.);
+}`;
+
+// ━━━ 蝶：白纱薄翼，保留翼室 / 翅脉 ━━━
+const wingVS = `
+layout(location=0) in vec2 aWing;      // 翼面参数
+layout(location=1) in vec4 aPose;      // x,y,z, 侧别*尺寸
+layout(location=2) in vec4 aState;     // flap, heading, alpha, tint(0 冷 1 暖)
+uniform sampler2D tex0;                // 花体深度图（纹理遮挡）
+out vec2 wuv;
+out vec4 state;
+out vec3 wpos;
+out float wdepth;
+out float wocc;
+void main(){
+  // 翼面参数略超出 0..1，给触须与尾突留出空间
+  float u = mix(-.12, 1.04, aWing.x);
+  float v = mix(-.16, 1.08, aWing.y);
+  float side = aPose.w < 0. ? -1. : 1.;
+  float siz = abs(aPose.w);
+  float open = abs(sin(aState.x));
+  float span = .24 + .76 * open;
+  float L = 30. * siz;
+  float x = side * u * L * span;
+  float y = (v - .40) * L * .98 + open * .05 * L;
+  float z = cos(aState.x) * u * L * .40;      // 拍翼时翼面向后掠
+  float h = aState.y;
+  vec3 p = vec3(x * cos(h) - y * sin(h), x * sin(h) + y * cos(h), z);
+  p += aPose.xyz;
+  wuv = vec2(u, v);
+  state = aState;
+  wpos = p;
+  wdepth = clamp((aPose.z + 200.) / 400., 0., 1.);   // 0 远 1 近
+  vec4 pr = lilyProject(p);
+  vec2 suv = clamp(pr.xy / pr.w * .5 + .5, vec2(.002), vec2(.998));
+  float dz = texture(tex0, suv).r;
+  float mine = clamp((p.z + 260.) / 520., 0., 1.);
+  float has = 1. - step(.985, dz);
+  wocc = mix(1., smoothstep(-.02, .09, mine - dz), has * .82);
+  gl_Position = pr;
+}`;
+
+// ━━━ 蝶翼：非对称修长前翅（外缘带尖）+ 圆润带尾突后翅；翼室、多级分叉翅脉、触须、边缘反光 ━━━
+const wingFS = `
+in vec2 wuv;
+in vec4 state;
+in vec3 wpos;
+in float wdepth;
+in float wocc;
+out vec4 color;
+
+float sdSeg(vec2 p, vec2 a, vec2 b){
+  vec2 pa = p - a, ba = b - a;
+  float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0., 1.);
+  return length(pa - ba * h);
+}
+float insidePoly(vec2 p, vec2 poly[13], int n){
+  float c = 0.;
+  for (int i = 0; i < 13; i++){
+    if (i >= n) break;
+    vec2 a = poly[i], b = poly[(i + 1) % 13];
+    if (((a.y > p.y) != (b.y > p.y)) &&
+        (p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y + 1e-6) + a.x)) c = 1. - c;
+  }
+  return c;
+}
+float edgeDist(vec2 p, vec2 poly[13], int n){
+  float d = 1e5;
+  for (int i = 0; i < 13; i++){
+    if (i >= n) break;
+    d = min(d, sdSeg(p, poly[i], poly[(i + 1) % 13]));
+  }
+  return d;
+}
+float h21(vec2 p){
+  vec3 q = fract(vec3(p.xyx) * vec3(.1031, .11369, .13787));
+  q += dot(q, q.yzx + 19.19);
+  return fract((q.x + q.y) * q.z);
+}
+
+void main(){
+  vec2 p = wuv;
+
+  // 前翅：修长、外缘收出尖角
+  const vec2 fore[13] = vec2[13](
+    vec2(.030,.455), vec2(.100,.600), vec2(.220,.745), vec2(.400,.860),
+    vec2(.600,.930), vec2(.780,.950), vec2(.905,.880), vec2(.995,.700),
+    vec2(.930,.555), vec2(.740,.430), vec2(.520,.370), vec2(.280,.325),
+    vec2(.075,.310)
+  );
+  // 后翅：圆润，底缘带一枚小尾突
+  const vec2 hind[13] = vec2[13](
+    vec2(.040,.300), vec2(.200,.312), vec2(.380,.272), vec2(.500,.200),
+    vec2(.572,.115), vec2(.625,-.055), vec2(.520,.058), vec2(.400,.090),
+    vec2(.240,.130), vec2(.100,.180), vec2(.030,.240), vec2(.030,.240),
+    vec2(.030,.240)
+  );
+
+  float inF = insidePoly(p, fore, 13);
+  float inH = insidePoly(p, hind, 13);
+  float dF = edgeDist(p, fore, 13);
+  float dH = edgeDist(p, hind, 13);
+  float inside = max(inF, inH);
+  float d = min(dF, dH);
+
+  // 翼体遮罩（抗锯齿软边）
+  float mask = inside > .5 ? smoothstep(.0, .022, d) : 0.;
+
+  // 体节：贴翼根的细长纺锤
+  float body = 1. - smoothstep(.62, 1., length(vec2((p.x + .006) / .046, (p.y - .395) / .270)));
+
+  // 触须：两段折线 + 端部小球
+  float ant = sdSeg(p, vec2(.005,.560), vec2(.105,.845));
+  ant = min(ant, sdSeg(p, vec2(.105,.845), vec2(.230,1.010)));
+  ant = min(ant, length(p - vec2(.252,1.032)) - .020);
+  float antM = 1. - smoothstep(.007, .017, ant);
+
+  if (max(max(mask, body * .95), antM * .8) < .012) discard;
+
+  vec2 R = vec2(.045,.398);
+  float rl = length(p - R);
+  float t = clamp(rl / .95, 0., 1.);
+  float ang = atan(p.y - R.y, p.x - R.x);
+
+  // ── 翅脉：主脉 + 二级分叉 + 横脉（成翼室）──
+  float vd = 1e5;
+  vd = min(vd, sdSeg(p, R, vec2(.990,.706)));   // 前缘主脉
+  vd = min(vd, sdSeg(p, R, vec2(.905,.570)));
+  vd = min(vd, sdSeg(p, R, vec2(.640,.392)));
+  vd = min(vd, sdSeg(p, R, vec2(.300,.336)));
+  vd = min(vd, sdSeg(p, R, vec2(.545,.140)));   // 后翅主脉
+  vd = min(vd, sdSeg(p, R, vec2(.225,.158)));
+  vd = min(vd, sdSeg(p, vec2(.470,.535), vec2(.615,.880)));  // 二级分叉
+  vd = min(vd, sdSeg(p, vec2(.330,.500), vec2(.400,.905)));
+  vd = min(vd, sdSeg(p, vec2(.575,.520), vec2(.815,.610)));
+  vd = min(vd, sdSeg(p, vec2(.300,.430), vec2(.360,.200)));
+  vd = min(vd, sdSeg(p, vec2(.365,.500), vec2(.575,.560)));  // 横脉
+  vd = min(vd, sdSeg(p, vec2(.300,.430), vec2(.505,.335)));
+  vd = min(vd, sdSeg(p, vec2(.300,.430), vec2(.445,.205)));
+  vd = min(vd, sdSeg(p, vec2(.700,.600), vec2(.865,.445)));
+  float vw = .0055 + .0085 * (1. - t);
+  float vein = 1. - smoothstep(vw, vw * 2.4, vd);
+
+  // 翼室：每个扇区亮度与透光度微差
+  float sector = floor((ang + 3.15) / .42);
+  float cellH = h21(vec2(sector, 3.7));
+  float micro = h21(floor(p * 44.));
+
+  // ── 材质 ──
+  vec3 ivory = vec3(.950,.940,.900);
+  vec3 ice   = vec3(.800,.885,1.000);
+  vec3 cream = vec3(.965,.950,.820);
+  vec3 base = mix(ivory, ice, smoothstep(.10, .95, t) * .46);
+  base = mix(base, cream, (1. - t) * .42 + state.w * .12);
+  base *= .94 + .10 * cellH;                    // 翼室微差
+  // 逆光透暖黄绿：翼薄处更透
+  float thin = smoothstep(.02, .26, d);
+  float back = .5 + .5 * sin(state.x * 2.);     // 扇翼相位带来的透光起伏
+  vec3 warm = vec3(.620,.820,.420);
+  base = mix(base, base + warm * (.14 + .10 * back), thin * .55);
+  // 翅脉颜色：淡焦糖棕 ↔ 冷灰蓝
+  vec3 vcol = mix(vec3(.440,.340,.215), vec3(.300,.360,.440), .5 + .5 * sin(ang * 2.6 + cellH));
+  base = mix(base, vcol, vein * (.30 + .16 * (1. - t)));
+
+  // 边缘反光：象牙白→冷银，克制不做霓虹
+  float rim = 1. - smoothstep(.0, .055, d);
+  vec3 rimCol = mix(vec3(.870,.930,1.000), vec3(.960,.975,.895), .5 + .5 * sin(ang * 3.1));
+  base += rimCol * rim * .22;
+
+  // 细薄绢纹（极轻）
+  base *= 1. + (micro - .5) * .045;
+
+  // ── 合成 ──
+  float haze = mix(.42, 1., wdepth);            // 远蝶压低，形成层次
+  float a = mask * state.z * mix(.88, .46, t);
+  a = max(a, rim * mask * state.z * .80);
+  a = max(a, body * state.z * .88);
+  a += antM * state.z * .55;
+  a *= haze * wocc;
+  vec3 c = base * (.80 + .30 * rim);
+  c = mix(c, vec3(.170,.200,.255), body * .86);
+  c = mix(c, vec3(.860,.900,.950), antM * .80);
+  c *= haze;
+  color = vec4(c * a, 0.);
+}`;
+
+// ━━━ 尘：软核 + 轻衍射芒 + 彗尾；淡金/黄绿花粉与冷蓝微尘绕花风轨 ━━━
+const dustVS = `
+layout(location=0) in vec4 aSeed;   // 随机种子
+uniform vec4 dustCfg;               // x=类型(0绕花风轨 1花粉 2点击散粉)
+uniform sampler2D tex0;             // 花体深度图（纹理遮挡）
+out vec4 gleam;
+out vec4 dust;
+out vec2 angle;
+void main(){
+  float kind=dustCfg.x;
+  float t=TIME;
+  float id=aSeed.w;
+  float px,py,pz,size,alpha,spike,warm,stretch;
+  const vec2 FLOWER=vec2(26.,470.);
+
+  if(kind<0.5){
+    // 绕花风轨：疏朗的三圈斜椭圆，不闭合、不拼心
+    float lane=step(.5,fract(id*7.31));
+    float spd=mix(.055,.105,fract(id*3.7))*(lane>.5?1.:-1.);
+    float a=id*6.2831+t*spd;
+    float rr=mix(210.,430.,fract(id*5.3))+sin(t*.31+id*9.)*16.;
+    float ecc=mix(.50,.72,fract(id*2.9));
+    px=FLOWER.x+cos(a)*rr;
+    py=FLOWER.y-30.+sin(a)*rr*ecc+sin(t*.4+id*4.)*14.;
+    pz=-60.+sin(a*1.3+id)*90.;
+    size=mix(1.5,3.4,fract(id*11.));
+    alpha=.22+.30*fract(id*13.);
+    spike=.030+.030*fract(id*23.);
+    warm=step(.55,fract(id*17.));
+    stretch=mix(1.1,1.9,fract(id*19.));
+  } else if(kind<1.5){
+    // 花粉：从花药附近散出，随风斜上飘散
+    float life=fract(t*.055+id);
+    float pick=floor(id*6.);
+    float aa=(pick/6.)*6.2831+.30;
+    float rad=26.+16.*cos(aa*2.);
+    px=FLOWER.x+cos(aa)*rad+sin(t*.42+id*20.)*10.*life+life*70.*(fract(id*23.)-.35);
+    py=FLOWER.y+34.-life*210.+sin(t*.7+id*30.)*8.;
+    pz=18.+life*40.;
+    size=mix(1.0,2.4,fract(id*29.));
+    alpha=sin(3.14159*life)*.42;
+    spike=.018;
+    warm=1.;
+    stretch=1.0;
+  } else {
+    // 点击：花药一圈散粉
+    float age=AGE;
+    if(age<0.||age>3.){gl_Position=vec4(2.,2.,2.,1.);dust=vec4(0.);gleam=vec4(0.);angle=vec2(1.,0.);return;}
+    float a=id*6.2831;
+    float sp=mix(30.,95.,fract(id*31.));
+    px=FLOWER.x+cos(a)*sp*age;
+    py=FLOWER.y+34.+sin(a)*sp*age*.62-age*age*22.;
+    pz=20.+sin(a*2.)*26.;
+    size=mix(1.3,2.8,fract(id*37.));
+    alpha=(1.-age/3.)*.62;
+    spike=.045;
+    warm=.75;
+    stretch=1.2;
+  }
+  // 深度遮挡吸收
+  float occl=mix(.42,1.,clamp01((pz+90.)/220.));
+  vec3 cool=vec3(.56,.74,.98);
+  vec3 gold=vec3(.96,.88,.56);
+  vec3 green=vec3(.74,.88,.46);
+  vec3 tint=mix(cool,mix(gold,green,fract(id*41.)),warm);
+  gleam=vec4(tint*occl,1.);
+  vec4 pr=lilyProject(vec3(px,py,pz));
+  // 纹理遮挡：比花体更远的粒子被花身吃掉，不靠硬件深度
+  vec2 suv=clamp(pr.xy/pr.w*.5+.5,vec2(.002),vec2(.998));
+  float dz=texture(tex0,suv).r;
+  float mine=clamp((pz+260.)/520.,0.,1.);
+  float has=1.-step(.985,dz);
+  float vis=mix(1.,smoothstep(-.02,.09,mine-dz),has*.88);
+  dust=vec4(4.8,spike,stretch,alpha*POWER*vis);
+  angle=vec2(cos(id*40.),sin(id*40.));
+  gl_Position=pr;
+  gl_PointSize=max(2.,size*lilyXf.x*3.6*stretch);
+}`;
+
+const U = {};
+// ━━━ common：风息相位，不含心跳 ━━━
+function common(t, action) {
+  const f = frame;
+  f.t = t;
+  f.touch = action;
+  f.fold = 0;
+  f.beat = 0;
+  f.size = 1;
+  // 极轻镜头漂移（风的呼吸，不是心跳）
+  f.yaw = 0.0030 * Math.sin(t * 0.31) + 0.0011 * Math.sin(t * 0.53);
+  f.pitch = 0.0020 * Math.sin(t * 0.43);
+  f.tipX = CX;
+  f.tipY = CY;
+}
+
+function program(vs, fs, include = true) {
+  function shader(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(
+      s,
+      '#version 300 es\nprecision highp float;\nprecision highp int;\n' +
+        (include ? shared + '\n' + paletteGL + '\n' : '') +
+        src
+    );
+    gl.compileShader(s);
+    return s;
+  }
+  let v = shader(gl.VERTEX_SHADER, vs),
+    f = shader(gl.FRAGMENT_SHADER, fs);
+  const p = gl.createProgram();
+  gl.attachShader(p, v);
+  gl.attachShader(p, f);
+  gl.linkProgram(p);
+
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    const log = gl.getShaderInfoLog(v) + '\n' + gl.getShaderInfoLog(f) + '\n' + gl.getProgramInfoLog(p);
+    console.error(log);
+    throw new Error(log);
+  }
+  gl.deleteShader(v);
+  gl.deleteShader(f);
+  const u = {};
+  for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+    const name = gl.getActiveUniform(p, i).name;
+    u[name] = gl.getUniformLocation(p, name);
+  }
+  return function use(samplers = [], extra = null) {
+    gl.useProgram(p);
+    for (const k in u) {
+      const param = U[k];
+      if (param) gl.uniform4fv(u[k], param);
+    }
+    if (extra) for (const k in extra) if (u[k]) gl.uniform4fv(u[k], extra[k]);
+    for (let j = 0; j < samplers.length; j++) {
+      gl.activeTexture(gl.TEXTURE0 + j);
+      gl.bindTexture(gl.TEXTURE_2D, samplers[j].tex);
+      gl.uniform1i(u['tex' + j], j);
+    }
+  };
+}
+function buffer(data, sizes, first = 0, div = 0) {
+  const b = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, data, div ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+  let stride = sizes.reduce((a, b) => a + b, 0) * 4,
+    offset = 0;
+  sizes.forEach((size, i) => {
+    gl.enableVertexAttribArray(i + first);
+    gl.vertexAttribPointer(i + first, size, gl.FLOAT, false, stride, offset);
+    gl.vertexAttribDivisor(i + first, div);
+    offset += size * 4;
+  });
+  return b;
+}
+function stream(b, a, n) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, a, 0, n);
+}
+function addLight() {
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+}
+function over() {
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+}
+
+// ━━━ orbits.js ━━━
+// 两条轨迹各有一对随时间转向的三维半轴。先求透视投影的极值，再拟合安全构图区。
+// 这样弧面可以独立俯仰、转向、错身，视点和心体全程不参与转动。
+// ━━━ 百合几何：六花被片长喇叭形、反卷尖、花喉、花蕊、花苞、叶、茎 ━━━
+// 设计坐标系：原点在水面线中心，+y 向上，单位与画幅设计框（1672×941）一致。
+// 顶点：盛开的 pos(3) + 未开的 rest(3) + 法线(3) + uv4(4) = 13 float
+function computeNormals(out, idx, stride) {
+  const n = out.length / stride;
+  const acc = new Float64Array(n * 3);
+  for (let i = 0; i < idx.length; i += 3) {
+    const a = idx[i] * stride, b = idx[i + 1] * stride, c = idx[i + 2] * stride;
+    const ux = out[b] - out[a], uy = out[b + 1] - out[a + 1], uz = out[b + 2] - out[a + 2];
+    const vx = out[c] - out[a], vy = out[c + 1] - out[a + 1], vz = out[c + 2] - out[a + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    for (const k of [idx[i], idx[i + 1], idx[i + 2]]) {
+      acc[k * 3] += nx; acc[k * 3 + 1] += ny; acc[k * 3 + 2] += nz;
+    }
+  }
+  for (let i = 0; i < n; i++) {
+    const l = Math.hypot(acc[i * 3], acc[i * 3 + 1], acc[i * 3 + 2]) || 1;
+    out[i * stride + 6] = acc[i * 3] / l;
+    out[i * stride + 7] = acc[i * 3 + 1] / l;
+    out[i * stride + 8] = acc[i * 3 + 2] / l;
+  }
+}
+
+function lilRot(a, b, c) {
+  const ca = Math.cos(a), sa = Math.sin(a);
+  const cb = Math.cos(b), sb = Math.sin(b);
+  const cc = Math.cos(c), sc = Math.sin(c);
+  return p => {
+    let [x, y, z] = p;
+    let t = ca * x - sa * y, u = sa * x + ca * y;
+    x = t; y = u;
+    t = cb * x + sb * z; u = -sb * x + cb * z;
+    x = t; z = u;
+    t = cc * y - sc * z; u = sc * y + cc * z;
+    y = t; z = u;
+    return [x, y, z];
+  };
+}
+
+// 单枚花被片：局部 +y 是瓣轴，v=0 在花喉，v=1 是反卷的尖
+function tepalPoint(u, v, L, W, curl) {
+  const bell = Math.pow(Math.sin(Math.pow(v, 0.58) * Math.PI * 0.985), 0.82);
+  const w = W * bell * (0.30 + 0.70 * Math.min(1, v * 4.2));
+  const x = (u - 0.5) * 2 * w;
+  const back = Math.pow(Math.max(0, (v - 0.56) / 0.44), 1.85);
+  const y = L * (0.97 * v - 0.40 * back * curl);
+  const cup = -Math.pow((u - 0.5) * 2, 2) * W * 0.30 * Math.sin(Math.PI * Math.min(1, v * 1.25));
+  const wave = Math.sin(v * 8.4 + u * 3.7) * 0.85 * Math.pow(Math.abs(u - 0.5) * 2, 2.2);
+  const z = cup + wave + back * L * 0.30 * curl;
+  return [x, y, z];
+}
+
+const LILY_STRIDE = 13;
+function pushGrid(out, idx, NU, NV, fn, part, seed, transform, rest) {
+  const base = out.length / LILY_STRIDE;
+  for (let j = 0; j <= NV; j++)
+    for (let i = 0; i <= NU; i++) {
+      const u = i / NU, v = j / NV;
+      let p = fn(u, v);
+      if (transform) p = transform(p);
+      const q = rest ? rest(p, u, v) : p;
+      out.push(p[0], p[1], p[2], q[0], q[1], q[2], 0, 1, 0, u, v, part, seed);
+    }
+  for (let j = 0; j < NV; j++)
+    for (let i = 0; i < NU; i++) {
+      const k = base + i + j * (NU + 1);
+      idx.push(k, k + 1, k + NU + 1, k + NU + 1, k + 1, k + NU + 2);
+    }
+}
+
+let lilyMesh = null;
+function buildLily() {
+  const out = [], idx = [];
+  const shrink = (c, k, ky) => p => [
+    c[0] + (p[0] - c[0]) * k,
+    c[1] + (p[1] - c[1]) * (ky === undefined ? k : ky),
+    c[2] + (p[2] - c[2]) * k
+  ];
+
+  // ── 一朵花：6 花被片围绕倾斜花轴张开（3 外 3 内）+ 6 花丝花药 + 三裂柱头 ──
+  function flower(cx, cy, cz, size, rotZ, seedBase) {
+    const tilt = 0.92;                       // 花轴朝天仰起并略向镜头倾倒
+    const spinF = lilRot(0, 0, -0.35);
+    const c = [cx, cy, cz];
+    const head = p => {
+      const q = lilRot(tilt, 0, rotZ)(p);
+      return [q[0] + cx, q[1] + cy, q[2] + cz];
     };
-  }
-  function drawDust(t, dt) {
-    ctx.globalCompositeOperation = 'lighter';
-    for (const d of dust) {
-      d.life += dt * d.speed;
-      if (d.life > 1) Object.assign(d, newDust(false));
-      const life = d.life;
-      const px = fx + (d.px + d.drift * life + Math.sin(t * 0.55 + d.ph) * 0.06) * R;
-      const py = fy + (d.py - life * 1.55) * R;
-      const a = Math.sin(Math.PI * clamp(life, 0, 1)) * 0.42;
-      if (a <= 0.012) continue;
-      const sz = d.size * (mobile ? 1.0 : 1.35);
-      const col = d.warm ? '232,226,164' : '188,222,255';
-      const g = ctx.createRadialGradient(px, py, 0, px, py, sz * 2.8);
-      g.addColorStop(0, 'rgba(' + col + ',' + a + ')');
-      g.addColorStop(0.45, 'rgba(' + col + ',' + a * 0.35 + ')');
-      g.addColorStop(1, 'rgba(' + col + ',0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(px, py, sz * 2.8, 0, TAU);
-      ctx.fill();
+    const budPose = shrink(c, 0.20, 0.42);
+
+    const tepals = [
+      { n: 3, off: 0.0, beta: 1.20, L: 186, W: 37, curl: 1.0, seed: 0.05, inner: false },
+      { n: 3, off: 0.52, beta: 0.98, L: 168, W: 32, curl: 0.74, seed: 0.55, inner: true }
+    ];
+    for (const g of tepals) {
+      for (let i = 0; i < g.n; i++) {
+        const phi = (i / g.n) * TAU + g.off;
+        const L = g.L * size, W = g.W * size;
+        const place = p => {
+          const splay = lilRot(0, 0, g.beta)(p);       // 先离轴张开
+          const around = lilRot(0, phi, 0)(splay);     // 再绕花轴分布
+          return head(around);
+        };
+        pushGrid(out, idx, 15, 30, (u, v) => tepalPoint(u, v, L, W, g.curl), 0,
+          seedBase + g.seed, place, budPose);
+      }
     }
-    ctx.globalCompositeOperation = 'source-over';
+
+    // 花丝：细、微透，从喉口向上前方散开
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * TAU + 0.3;
+      const len = (44 + 8 * Math.cos(a * 3)) * size;
+      const fil = (u, v) => {
+        const th = u * TAU, r = (0.85 + 0.60 * (1 - v)) * size;
+        const rad = 0.55 * len * v;
+        return [Math.cos(a) * rad + Math.cos(th) * r, v * len, Math.sin(a) * rad * 0.7 + Math.sin(th) * r];
+      };
+      pushGrid(out, idx, 5, 8, fil, 2, 2.0, head, budPose);
+      const tip = [Math.cos(a) * 0.55 * len, len, Math.sin(a) * 0.55 * len * 0.7];
+      const anth = (u, v) => {
+        const th = u * TAU, ph = v * Math.PI;
+        const ex = Math.sin(ph) * Math.cos(th) * 10.5 * size;
+        const ey = Math.cos(ph) * 4.2 * size;
+        const ez = Math.sin(ph) * Math.sin(th) * 3.6 * size;
+        return [tip[0] + ex, tip[1] + ey, tip[2] + ez];
+      };
+      pushGrid(out, idx, 12, 8, anth, 2, 2.6, head, budPose);
+    }
+    // 雌蕊：略粗，顶端三裂柱头
+    const pist = (u, v) => {
+      const th = u * TAU, r = 2.0 * size * (1 - 0.3 * v);
+      return [Math.cos(th) * r, 74 * size * v, 3 * size * v + Math.sin(th) * r];
+    };
+    pushGrid(out, idx, 5, 10, pist, 2, 2.2, head, budPose);
+    const stig = (u, v) => {
+      const th = u * TAU, ph = v * Math.PI;
+      const rr = 6.4 * size * (1 + 0.26 * Math.cos(th * 3));
+      return [Math.sin(ph) * Math.cos(th) * rr, 74 * size + Math.cos(ph) * 3.4 * size,
+              4 * size + Math.sin(ph) * Math.sin(th) * rr];
+    };
+    pushGrid(out, idx, 15, 8, stig, 2, 2.4, head, budPose);
   }
 
-  // ══════════ 天空 / 水 ══════════
-  function drawSky() {
-    const g = ctx.createLinearGradient(0, 0, 0, waterY);
-    g.addColorStop(0, '#0E3070');
-    g.addColorStop(0.42, '#123A78');
-    g.addColorStop(0.78, '#0A2450');
-    g.addColorStop(1, '#07182E');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, waterY + 1);
-
-    const g2 = ctx.createRadialGradient(fx + R * 0.15, fy - R * 0.25, 0, fx + R * 0.15, fy - R * 0.25, Math.max(W, H) * 0.66);
-    g2.addColorStop(0, 'rgba(148,200,255,0.13)');
-    g2.addColorStop(0.42, 'rgba(96,158,224,0.05)');
-    g2.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g2;
-    ctx.fillRect(0, 0, W, waterY + 1);
+  // ── 花苞：青绿长苞 ──
+  function bud(cx, cy, cz, len, rotZ, seed) {
+    const place = lilRot(0, 0, rotZ);
+    const c = [cx, cy, cz];
+    const f = (u, v) => {
+      const th = u * TAU;
+      const r = 13.5 * Math.pow(Math.sin(Math.pow(v, 0.80) * Math.PI * 0.97), 0.62) * (1 - 0.30 * v);
+      return [Math.cos(th) * r, v * len, Math.sin(th) * r];
+    };
+    pushGrid(out, idx, 16, 22, f, 3, seed, p => {
+      const q = place(p);
+      return [q[0] + cx, q[1] + cy, q[2] + cz];
+    }, shrink(c, 0.62, 0.34));
   }
 
-  let ripple = [];
-  function initRipple() {
-    ripple = [];
-    for (let i = 0; i < (mobile ? 30 : 54); i++) {
-      ripple.push({ y: rnd(0.03, 1), len: rnd(0.10, 0.50), x: rnd(-0.2, 1.2), a: rnd(0.04, 0.17), sp: rnd(0.008, 0.042), ph: Math.random() * TAU });
+  // ── 叶：深翠细长披针形 ──
+  function leaf(cx, cy, cz, len, wide, rotZ, tiltX, seed) {
+    const place = lilRot(tiltX, 0, rotZ);
+    const c = [cx, cy, cz];
+    const f = (u, v) => {
+      const w = wide * Math.pow(Math.sin(Math.pow(v, 0.62) * Math.PI), 0.86) * (0.35 + 0.65 * Math.min(1, v * 4));
+      const x = (u - 0.5) * 2 * w;
+      const y = v * len * 0.92;
+      const z = -Math.pow((u - 0.5) * 2, 2) * wide * 0.34 + Math.sin(v * 3.1) * wide * 0.16;
+      return [x, y, z];
+    };
+    pushGrid(out, idx, 7, 22, f, 1, seed, p => {
+      const q = place(p);
+      return [q[0] + cx, q[1] + cy, q[2] + cz];
+    }, shrink(c, 0.5, 0.26));
+  }
+
+  // ── 茎：细、微弯 ──
+  function stem(x0, y0, x1, y1, r0, r1, bend, seed) {
+    const f = (u, v) => {
+      const th = u * TAU;
+      const x = mix(x0, x1, v) + Math.sin(v * Math.PI) * bend;
+      const y = mix(y0, y1, v);
+      const r = mix(r0, r1, v);
+      return [x + Math.cos(th) * r, y, Math.sin(th) * r];
+    };
+    pushGrid(out, idx, 8, 26, f, 4, seed, null, (p, u, v) => [
+      mix(x0, x1, v * 0.55) + Math.sin(v * 0.55 * Math.PI) * bend * 0.5 + (p[0] - mix(x0, x1, v)) * 0.85,
+      mix(y0, y0 + (y1 - y0) * 0.42, v),
+      p[2] * 0.85
+    ]);
+  }
+
+  // ── 排布：一枝高挑，主花偏上，次花略低，第三朵半开 ──
+  const mainX = 26, mainY = 486;
+  const secondX = -108, secondY = 388;
+  const thirdX = 118, thirdY = 408;
+
+  flower(mainX, mainY, 12, 1.0, -0.10, 0.0);
+  flower(secondX, secondY, -34, 0.74, 0.30, 1.0);
+  flower(thirdX, thirdY, 26, 0.58, -0.46, 2.0);
+
+  bud(96, 520, 6, 104, 0.24, 0.3);
+  bud(-34, 452, -14, 82, -0.30, 1.7);
+
+  stem(2, -58, mainX - 6, mainY - 10, 6.4, 4.6, -18, 0);
+  stem(mainX - 24, 300, secondX + 6, secondY - 6, 4.2, 3.0, -26, 1);
+  stem(mainX + 6, 356, thirdX - 4, thirdY - 8, 3.4, 2.4, 20, 2);
+
+  leaf(-6, 96, 4, 316, 30, 2.60, 0.30, 0.2);
+  leaf(-4, 168, -6, 268, 26, -2.72, -0.22, 1.4);
+  leaf(6, 232, 8, 236, 22, 0.62, 0.36, 2.6);
+  leaf(10, 292, -4, 204, 19, -0.55, -0.30, 3.8);
+  leaf(-2, 44, 2, 246, 23, 1.72, 0.42, 4.4);
+
+  computeNormals(out, idx, LILY_STRIDE);
+
+  // 半透明薄绢不靠深度缓冲：按三角面平均 z 由远及近排序，保证 over 混合正确
+  const tri = [];
+  for (let i = 0; i < idx.length; i += 3) {
+    const a = idx[i], b = idx[i + 1], c = idx[i + 2];
+    const z = (out[a * LILY_STRIDE + 2] + out[b * LILY_STRIDE + 2] + out[c * LILY_STRIDE + 2]) / 3;
+    tri.push([z, a, b, c]);
+  }
+  tri.sort((p, q) => p[0] - q[0]);          // z 小=远，先画
+  idx.length = 0;
+  for (const t of tri) idx.push(t[1], t[2], t[3]);
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  buffer(new Float32Array(out), [3, 3, 3, 4]);
+  const ib = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  lilyMesh = { vao, count: idx.length, verts: out.length / LILY_STRIDE };
+}
+
+function renderLilyDepth() {
+  if (!depthMap) return;
+  dest(depthMap);
+  gl.clearColor(1, 1, 1, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.BLEND);
+  gl.blendEquation(gl.MIN);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  gl.bindVertexArray(lilyMesh.vao);
+  depthProgram();
+  gl.drawElements(gl.TRIANGLES, lilyMesh.count, gl.UNSIGNED_INT, 0);
+  gl.bindVertexArray(null);
+  gl.blendEquation(gl.FUNC_ADD);
+  gl.disable(gl.BLEND);
+  dest(scene);
+}
+
+function drawLily() {
+  gl.disable(gl.DEPTH_TEST);
+  gl.depthMask(false);
+  gl.disable(gl.CULL_FACE);
+  over();
+  gl.bindVertexArray(lilyMesh.vao);
+  lilyProgram();
+  gl.drawElements(gl.TRIANGLES, lilyMesh.count, gl.UNSIGNED_INT, 0);
+  gl.bindVertexArray(null);
+}
+
+// ━━━ 场景装配：风息相位 + 蝶群 + 粒子 + 帧绘制 ━━━
+const layers = {
+  lily: COLORWAY === 'lily' ? 1 : 0,
+  slope: 1.1, tilt: -0.1, flow: 0.9,
+  volume: true, dust: true, butterflies: true, lake: true
+};
+let paletteStart = layers.lily, paletteGoal = layers.lily, changedAt = -10;
+
+let lilyProgram, wingProgram, dustProgram, depthProgram;
+let lilyTime = { open: 0, open2: 0, breeze: 1, tap: 0 };
+
+function initLily() {
+  lilyProgram = program(lilyVS, lilyFS);
+  depthProgram = program(lilyVS, lilyDepthFS);
+  wingProgram = program(wingVS, wingFS);
+  dustProgram = program(dustVS, dustFS);
+  frame.push = 0;
+  buildLily();
+  buildWings();
+  buildDust();
+}
+
+// ── 风息与花开相位 ──
+function updatePhase(t, age) {
+  lilyTime.open = smooth(1.6, 6.6, t);
+  lilyTime.open2 = smooth(4.2, 9.4, t);
+  lilyTime.breeze = 0.72 + 0.28 * sin(t * 0.21);
+  lilyTime.tap = age >= 0 && age < 3 ? exp(-age * 1.5) : 0;
+  U.lilyA = [lilyTime.open, lilyTime.open2, lilyTime.breeze, lilyTime.tap];
+}
+
+// ── 蝶群：从两侧绕花三匝，分批栖落瓣尖 / 叶尖 / 花苞旁 ──
+let lakeXfV = 0.23;
+let depthMap = null;
+const DUSK_LILY = 0.34;   // 晴空权重
+const FLOWER = { x: 26, y: 470 };
+let wingMesh = null, wingInst = null, wingData = null, flies = [];
+const FLY_N = 24;
+// 栖落点：主花与次花的瓣尖、披针叶尖，设计空间坐标
+const LAND = [
+  { x: 74, y: 505 }, { x: -14, y: 498 }, { x: -66, y: 424 },
+  { x: 152, y: 430 }, { x: 58, y: 236 }, { x: -44, y: 292 }
+];
+
+function buildWings() {
+  const verts = [], idx = [];
+  const NU = 12, NV = 10;
+  for (let j = 0; j <= NV; j++)
+    for (let i = 0; i <= NU; i++) verts.push(i / NU, j / NV);
+  for (let j = 0; j < NV; j++)
+    for (let i = 0; i < NU; i++) {
+      const k = i + j * (NU + 1);
+      idx.push(k, k + 1, k + NU + 1, k + NU + 1, k + 1, k + NU + 2);
+    }
+  wingMesh = gl.createVertexArray();
+  gl.bindVertexArray(wingMesh);
+  buffer(new Float32Array(verts), [2]);
+  const ib = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  wingData = new Float32Array(FLY_N * 2 * 8);
+  wingInst = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, wingInst);
+  gl.bufferData(gl.ARRAY_BUFFER, wingData.byteLength, gl.DYNAMIC_DRAW);
+  // aPose 在 location 1，aState 在 location 2，逐实例
+  for (const [loc, off] of [[1, 0], [2, 16]]) {
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 32, off);
+    gl.vertexAttribDivisor(loc, 1);
+  }
+  gl.bindVertexArray(null);
+  wingMesh.count = idx.length;
+
+  const rr = rng(7021);
+  for (let i = 0; i < FLY_N; i++) {
+    const side = i % 2 ? 1 : -1;
+    flies.push({
+      side,
+      a0: rr() * TAU,
+      r0: 420 + rr() * 260,
+      r1: 150 + rr() * 90,
+      ecc: 0.46 + rr() * 0.20,
+      spin: (0.40 + rr() * 0.30) * side,
+      yOff: -70 + rr() * 130,
+      appear: 4.2 + rr() * 4.4,
+      landAt: 9.6 + rr() * 3.2,
+      land: rr() < 0.5,
+      scale: 0.58 + rr() * 0.60,
+      flap: rr() * TAU,
+      flapSpd: 5.6 + rr() * 5.2,          // 各蝶快慢不同
+      tint: rr() < 0.34 ? 1 : 0,
+      alpha: 0.62 + rr() * 0.38,
+      zOff: -170 + rr() * 340,            // 近远分层
+      landIdx: Math.floor(rr() * 6),
+      seed: rr()
+    });
+  }
+}
+
+function poseFly(f, t) {
+  const born = smooth(f.appear, f.appear + 1.4, t);
+  if (born <= 0.002) return null;
+  const age = t - f.appear;
+  const settle = f.land ? smooth(f.landAt, f.landAt + 2.6, t) : 0;
+  const a = f.a0 + age * f.spin * (1 - settle * 0.94);
+  const r = mix(f.r0, f.r1, smooth(0, 7, age)) * (1 - settle * 0.10);
+  let x = FLOWER.x + cos(a) * r;
+  let y = FLOWER.y - 20 + sin(a) * r * f.ecc + f.yOff * (1 - settle);
+  let z = f.zOff + sin(a * 1.2 + f.seed * 6) * 46;
+  let heading = a + (f.spin > 0 ? 1.57 : -1.57);
+  if (settle > 0.001) {
+    const tg = LAND[f.landIdx % LAND.length];
+    x = mix(x, tg.x + sin(t * 0.7 + f.flap) * 1.2, settle);
+    y = mix(y, tg.y + cos(t * 0.55 + f.flap) * 0.9, settle);
+    z = mix(z, 120 + (f.landIdx % 3) * 16, settle);
+    heading = mix(heading, -0.62 + (f.landIdx % 4) * 0.42, settle);
+  }
+  // 扇翼：近处快、远处慢；栖落后收成慢开合
+  const flapSpeed = f.flapSpd * (1 - settle * 0.82) * (0.72 + 0.5 * ((f.zOff + 170) / 340));
+  const depth = Math.max(0, Math.min(1, (z + 200) / 400));
+  const scale = f.scale * (0.84 + 0.34 * depth) * (1 - settle * 0.06);
+  const alpha = f.alpha * born * (0.46 + 0.54 * depth);
+  return {
+    x, y, z,
+    heading,
+    flap: t * flapSpeed + f.flap + settle * 0.9,
+    alpha, scale, tint: f.tint
+  };
+}
+
+function drawFlies(t) {
+  let n = 0;
+  for (const f of flies) {
+    const p = poseFly(f, t);
+    if (!p) continue;
+    for (const s of [-1, 1]) {
+      const o = n * 8;
+      wingData[o] = p.x; wingData[o + 1] = p.y; wingData[o + 2] = p.z;
+      wingData[o + 3] = p.scale * s;
+      wingData[o + 4] = p.flap; wingData[o + 5] = p.heading;
+      wingData[o + 6] = p.alpha; wingData[o + 7] = p.tint;
+      n++;
     }
   }
+  if (!n) return;
+  gl.bindVertexArray(wingMesh);
+  gl.bindBuffer(gl.ARRAY_BUFFER, wingInst);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, wingData.subarray(0, n * 8));
+  addLight();
+  wingProgram([depthMap]);
+  gl.drawElementsInstanced(gl.TRIANGLES, wingMesh.count, gl.UNSIGNED_SHORT, 0, n);
+  gl.bindVertexArray(null);
+  gl.disable(gl.BLEND);
+}
 
-  function drawWater(t) {
-    const g = ctx.createLinearGradient(0, waterY, 0, H);
-    g.addColorStop(0, '#2C5C90');
-    g.addColorStop(0.16, '#1A4674');
-    g.addColorStop(0.55, '#0D2A4C');
-    g.addColorStop(1, '#061529');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, waterY, W, H - waterY);
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, waterY, W, H - waterY);
-    ctx.clip();
-    ctx.translate(fx, waterY);
-    ctx.scale(1, -0.50);
-    ctx.translate(-fx, -waterY);
-    ctx.filter = 'blur(1.4px)';
-    AK = 0.24;
-    drawStem();
-    drawFlowerBody(t);
-    AK = 1;
-    ctx.filter = 'none';
-    ctx.restore();
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, waterY, W, H - waterY);
-    ctx.clip();
-    ctx.globalCompositeOperation = 'lighter';
-    for (const r of ripple) {
-      const y = waterY + r.y * (H - waterY);
-      const x = (((r.x + t * r.sp) % 1.5) - 0.25) * W;
-      const len = r.len * W * 0.55;
-      const fl = 0.55 + 0.45 * Math.sin(t * 0.8 + r.ph);
-      const gg = ctx.createLinearGradient(x, y, x + len, y);
-      gg.addColorStop(0, 'rgba(196,226,255,0)');
-      gg.addColorStop(0.5, 'rgba(206,232,255,' + (r.a * fl) + ')');
-      gg.addColorStop(1, 'rgba(196,226,255,0)');
-      ctx.strokeStyle = gg;
-      ctx.lineWidth = Math.max(0.6, (H - waterY) * 0.006);
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + len, y);
-      ctx.stroke();
-    }
-    ctx.restore();
-    ctx.globalCompositeOperation = 'source-over';
-
-    // 纵向柔光柱（花与天的倒影立柱）
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, waterY, W, H - waterY);
-    ctx.clip();
-    ctx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 3; i++) {
-      const cx0 = fx + R * (-0.55 + i * 0.55) + Math.sin(t * 0.35 + i) * R * 0.10;
-      const wdt = R * (0.28 + i * 0.10);
-      const gg = ctx.createLinearGradient(cx0, waterY, cx0, H);
-      gg.addColorStop(0, 'rgba(176,214,255,0.045)');
-      gg.addColorStop(0.55, 'rgba(150,198,246,0.016)');
-      gg.addColorStop(1, 'rgba(140,190,240,0)');
-      ctx.fillStyle = gg;
-      ctx.beginPath();
-      ctx.moveTo(cx0 - wdt * 0.45, waterY);
-      ctx.lineTo(cx0 + wdt * 0.45, waterY);
-      ctx.lineTo(cx0 + wdt * 1.35, H);
-      ctx.lineTo(cx0 - wdt * 1.35, H);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.restore();
-    ctx.globalCompositeOperation = 'source-over';
-
-    const line = ctx.createLinearGradient(0, waterY - 3, 0, waterY + 9);
-    line.addColorStop(0, 'rgba(186,220,255,0)');
-    line.addColorStop(0.45, 'rgba(206,230,255,0.34)');
-    line.addColorStop(1, 'rgba(186,220,255,0)');
-    ctx.fillStyle = line;
-    ctx.fillRect(0, waterY - 3, W, 12);
+// ── 粒子：绕花风轨 + 花粉 + 点击散粉 ──
+let dustVAO = null, dustCount = 0;
+function buildDust() {
+  const N = 620;
+  const seeds = new Float32Array(N * 4);
+  const rr = rng(917);
+  for (let i = 0; i < N; i++) {
+    seeds[i * 4] = rr(); seeds[i * 4 + 1] = rr(); seeds[i * 4 + 2] = rr(); seeds[i * 4 + 3] = i / N;
   }
+  dustVAO = gl.createVertexArray();
+  gl.bindVertexArray(dustVAO);
+  buffer(seeds, [4]);
+  gl.bindVertexArray(null);
+  dustCount = N;
+}
 
-  // ══════════ 花体 ══════════
-  function drawFlowerBody(t) {
-    const open = smooth(0.35, 4.0, t);
-    for (const lf of leaves) if (!lf.front) drawLeaf(lf, t);
-    drawBud(buds[0], t);
-    drawBud(buds[2], t);
+function drawDust(kind, size) {
+  gl.bindVertexArray(dustVAO);
+  addLight();
+  dustProgram([depthMap], { dustCfg: [kind, size, 0, 0] });
+  gl.drawArrays(gl.POINTS, 0, dustCount);
+  gl.bindVertexArray(null);
+  gl.disable(gl.BLEND);
+}
 
-    const half = Math.floor(petals.length / 2);
-    for (let i = 0; i < half; i++) drawPetal(petals[i], t, open);
-    drawThroat();
-    drawStamen(t);
-    for (let i = half; i < petals.length; i++) drawPetal(petals[i], t, open);
+// ── 帧绘制：scene → 水面 → 金字塔 → film ──
+function renderLily(t, age) {
+  updatePhase(t, age);
+  const f = frame;
+  // DUSK_LILY：晴空权重（0=正午钴蓝，1=暮色）。花喉黄绿与暖白由 petalTone/喉部独立控制，不受此值压暗。
+  U.tones = [layers.lily * DUSK_LILY, layers.slope, layers.tilt, layers.flow];
+  U.view = [f.ox, f.oy, f.w, f.h];
+  U.cam = [f.scale, FOCUS, f.yaw, f.pitch];
+  U.clock = [t, age, 0, 0];
+  // body = [风息相位, 竖屏权重, 花喉中心 x, y]
+  U.body = [lilyTime.breeze, f.portrait, FLOWER.x, FLOWER.y + 42];
+  U.raster = [f.ratio, f.water, f.push, HDR ? 1 : 0.5];
+  // 百合投影：原点在水面线中心，按可用高度取稳
+  const waterY = f.oy + (f.water - CY) * f.scale;
+  const top = f.h * 0.05;
+  const s = min((waterY - top) / 690, (0.78 * f.w) / 360);
+  U.lilyXf = [s, f.w * 0.5, waterY, 0];
+  lakeXfV = Math.max(0.03, 1 - waterY / f.h);
+  U.lakeXf = [lakeXfV, 0, 0, 0];
 
-    drawBud(buds[1], t);
-    for (const lf of leaves) if (lf.front) drawLeaf(lf, t);
+  dest(scene);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  // 半透明流光不参与硬件深度：关掉深度测试与写入，遮挡交给深度图纹理
+  gl.disable(gl.DEPTH_TEST);
+  gl.depthMask(false);
+  gl.disable(gl.CULL_FACE);
+
+  renderLilyDepth();        // 花体深度贴图，供蝶与花粉做遮挡
+  over();                   // 花瓣薄绢：标准 over
+  drawLily();
+
+  if (layers.lake) reflectLily();
+  if (layers.dust) drawDust(0, 1.0);        // 远层风轨
+  if (layers.dust) drawDust(1, 1.0);        // 花粉
+  if (layers.butterflies) drawFlies(t);
+  if (lilyTime.tap > 0.001) drawDust(2, 1.2);
+  finish();
+}
+
+// 水面：反向采样 scene 到 lake，再合成回 scene 底部
+function reflectLily() {
+  gl.disable(gl.BLEND);          // 水面整幅覆盖，禁止与上一帧残留叠加
+  pass(lake, lakeProgram, [scene], { param: [0, 0, 0, 0], lakeXf: [lakeXfV, 0, 0, 0] });
+  dest(scene);
+}
+
+function tick(t, a = -10) {
+  common(t, a);
+  renderLily(t, a);
+}
+
+const quad = gl.createVertexArray();
+const downProgram = program(quadVS, downFS),
+  upProgram = program(quadVS, upFS),
+  finalProgram = program(quadVS, finishFS),
+  lakeProgram = program(quadVS, waterFS);
+let targets = [],
+  scene,
+  bloom,
+  lake;
+let qualityShift = 0;
+function target(w, h) {
+  w = round(w);
+  h = round(h);
+  const tex = gl.createTexture(),
+    fb = gl.createFramebuffer();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, HDR ? gl.RGBA16F : gl.RGBA8, w, h);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+    throw Error('浏览器不支持此帧缓冲');
+  let t = { w, h, tex, fb };
+  targets.push(t);
+  return t;
+}
+function resize() {
+  const f = frame,
+    ww = max(2, innerWidth),
+    hh = max(2, innerHeight),
+    aspect = ww / hh;
+  const low =
+    QUALITY === 'mobile' || (QUALITY === 'auto' && (ww <= 680 || matchMedia('(pointer:coarse)').matches));
+  const budget = QUALITY === 'ultra' ? 14.8e6 : low ? 3.35e6 : 8.5e6;
+  const dpr = min(devicePixelRatio || 1, sqrt(budget / (ww * hh)), low ? 3 : 2.5);
+  const w = (canvas.width = max(2, round(ww * dpr))),
+    h = (canvas.height = max(2, round(hh * dpr)));
+  f.w = w;
+  f.h = h;
+  f.width = ww;
+  f.height = hh;
+  // 竖屏重排近景与星环，心形在两种构图中始终使用同一等比尺度。
+  f.portrait = 1 - smooth(0.93, 1.74, aspect);
+  f.scale = min(w / mix(1672, 1010, f.portrait), h / 941);
+  f.ox = w * mix(CX / 1672, 0.5, f.portrait);
+  f.oy = h * mix(CY / 941, 0.43, f.portrait);
+  f.water = mix(763, 832, f.portrait);
+  const goal = QUALITY === 'ultra' ? 2.2 : low ? 1.36 : 1.8;
+  const factor = clip(min(goal, sqrt(budget / (w * h))) * pow(0.8, qualityShift), 1, 2.25);
+  const sw = round(w * factor),
+    sh = round(h * factor);
+  f.ratio = sw / w;
+  f.skin = low ? 0.85 : 1;
+  for (const q of targets) {
+    gl.deleteTexture(q.tex);
+    gl.deleteFramebuffer(q.fb);
   }
-
-  // ══════════ 循环 ══════════
-  let last = 0, startAt = 0, said = false;
-
-  function frame(ms) {
-    if (!startAt) startAt = ms;
-    const t = (ms - startAt) / 1000;
-    const dt = Math.min(0.05, last ? t - last : 0.016);
-    last = t;
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
-    ctx.filter = 'none';
-
-    drawSky();
-    drawStem();
-
-    // 次花位置（横竖屏自适应，避免竖屏贴边）
-    const land2 = W > H;
-    const sc2 = land2 ? 0.52 : 0.46;
-    const tx2 = fx - R * (land2 ? 1.42 : 1.02), ty2 = fy + R * (land2 ? 0.62 : 1.06);
-
-    // 次花的茎
-    (() => {
-      const ty2s = ty2;
-      const g = ctx.createLinearGradient(tx2, ty2s, tx2, waterY + 3);
-      g.addColorStop(0, 'rgba(64,100,56,0.80)');
-      g.addColorStop(1, 'rgba(26,58,40,0.85)');
-      ctx.strokeStyle = g;
-      ctx.lineWidth = Math.max(1.0, R * 0.017);
-      ctx.beginPath();
-      ctx.moveTo(tx2, ty2s);
-      ctx.bezierCurveTo(tx2 - R * 0.10, ty2s + R * 0.4, tx2 + R * 0.14, waterY - R * 0.5, tx2 + R * 0.04, waterY + 3);
-      ctx.stroke();
-    })();
-
-    // 次花：整体变换（略小、略后）
-    ctx.save();
-    ctx.translate(tx2, ty2);
-    ctx.scale(sc2, sc2);
-    ctx.translate(-fx, -fy);
-    AK = 0.64;
-    drawFlowerBody(t);
-    AK = 1;
-    ctx.restore();
-
-    drawFlowerBody(t);
-    drawWater(t);
-    for (const f of flies) drawFly(f, t);
-    drawDust(t, dt);
-
-    // 柔光（Bloom 近似）
-    bctx.clearRect(0, 0, bloomCv.width, bloomCv.height);
-    bctx.drawImage(canvas, 0, 0, bloomCv.width, bloomCv.height);
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = mobile ? 0.10 : 0.14;
-    ctx.filter = 'brightness(0.92) contrast(2.05) blur(' + (mobile ? 2.4 : 3.2) + 'px)';
-    ctx.drawImage(bloomCv, 0, 0, canvas.width, canvas.height);
-    ctx.filter = 'none';
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
-
-    if (!said && t > 3.4) { said = true; word.classList.add('on'); }
-    requestAnimationFrame(frame);
+  targets = [];
+  scene = target(sw, sh);
+  const left = max(0, f.oy + (f.water - CY - 9) * f.scale);
+  const surf = max(2, Math.ceil((h - left) * f.ratio));
+  lake = target(sw, surf);
+  const start = clip(f.scale, 0.72, 1.5) * f.skin * max(0.64, 1 - qualityShift * 0.16);
+  const bh = max(4, min(sh * 0.7, round(((0.55 * h) / (start / f.skin)) * f.skin)));
+  if (depthMap) {
+    gl.deleteTexture(depthMap.tex);
+    gl.deleteFramebuffer(depthMap.fb);
   }
+  depthMap = target(max(64, round(sw / 2)), max(64, round(sh / 2)));
+  bloom = Array.from({ length: 6 }, (_, i) =>
+    target(max(3, (bh * w) / h / (1 << i)), max(3, bh / (1 << i)))
+  );
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+function dest(t) {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, t ? t.fb : null);
+  gl.viewport(0, 0, t ? t.w : frame.w, t ? t.h : frame.h);
+}
+function pass(t, use, src, param) {
+  dest(t);
+  gl.bindVertexArray(quad);
+  use(src, { param });
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+function pyramid(levels, glow, front = null) {
+  gl.disable(gl.BLEND);
+  let src = scene;
+  for (let i = 0; i < levels; i++) {
+    const q = bloom[i],
+      d = i === 0 ? 0.26 : 0.29;
+    pass(q, downProgram, [src], [d / q.w, d / q.h, i === 0 && glow ? 1 : 0, 0]);
+    src = q;
+  }
+}
+function finish() {
+  pyramid(bloom.length, true);
+  addLight();
+  for (let i = bloom.length - 1; i > 0; i--) {
+    const a = bloom[i],
+      b = bloom[i - 1];
+    pass(b, upProgram, [a], [0.88 / a.w, 0.88 / a.h, [0, 1.07, 0.98, 0.95, 0.9, 0.78][i], 0]);
+  }
+  gl.disable(gl.BLEND);
+  const delta = frame.ratio > 1.15 ? 0.247 : 0;
+  pass(null, finalProgram, [scene, bloom[0], lake], [delta / frame.w, delta / frame.h, 0, 0]);
+}
 
-  document.addEventListener('pointerdown', () => {
-    for (const f of flies) {
-      f.appear = Math.min(f.appear, 0.15 + Math.random() * 0.8);
-      f.a0 = Math.random() * TAU;
-      f.r0 = rnd(1.7, 3.2);
-      f.r1 = f.land ? rnd(0.96, 1.3) : rnd(1.2, 2.4);
-      f.spin = (Math.random() < 0.5 ? -1 : 1) * rnd(0.55, 1.15);
-      f.flap = Math.random() * TAU;
+// ━━━ sound.js ━━━
+// 声音只做风、水、极轻的吉他泛音与蝶翼擦响，不含心跳低频。
+// 浏览器需要手势时，左下角按钮直接从第一帧开启有声版。M 只改音量，R 从头重播。
+function soundDirector() {
+  const button = document.getElementById('listen');
+  const caption = button.querySelector('span');
+  const Api = window.AudioContext || window.webkitAudioContext;
+  let ctx = null,
+    master = null,
+    windGain = null,
+    waterGain = null,
+    airGain = null,
+    windFilter = null,
+    waterFilter = null,
+    started = false,
+    blocked = true,
+    muted = !SOUND,
+    dead = false,
+    hide = 0,
+    nextPluck = 0,
+    nextGust = 0,
+    lastShow = 0;
+  const volume = clip(Number(SOUND_LEVEL) || 0, 0, 1);
+
+  function show(ms = 2350) {
+    if (dead || window.__QA === true) return;
+    lastShow = performance.now();
+    button.classList.add('seen');
+    clearTimeout(hide);
+    hide = setTimeout(() => button.classList.remove('seen'), ms);
+  }
+  function update() {
+    const on = !muted && !blocked;
+    caption.textContent = blocked ? '有声重播' : on ? '音效已开' : '音效已关';
+    button.setAttribute('aria-pressed', String(on));
+    button.setAttribute('aria-label', blocked ? '开启声音并从头播放' : on ? '静音' : '打开声音');
+    button.setAttribute('aria-keyshortcuts', 'M');
+  }
+  function failed(reason) {
+    dead = true;
+    button.hidden = true;
+    console.warn('当前浏览器无法播放音效', reason?.message || reason);
+  }
+  // 一段 8 秒的循环噪声床：风声取低频，水声取中高频。
+  function noiseBed(seconds, brown) {
+    const n = Math.floor(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      let last = 0;
+      const rand = rng(3311 + ch * 977);
+      for (let i = 0; i < n; i++) {
+        const white = rand() * 2 - 1;
+        if (brown) {
+          last = (last + 0.019 * white) / 1.019;
+          data[i] = last * 3.1;
+        } else data[i] = white;
+      }
+      // 首尾交叉淡化，循环处不留爆点
+      const fade = Math.floor(ctx.sampleRate * 0.35);
+      for (let i = 0; i < fade; i++) {
+        const k = i / fade;
+        data[i] *= k;
+        data[n - 1 - i] *= k;
+      }
     }
-  }, { passive: true });
+    return buf;
+  }
+  function build() {
+    master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(ctx.destination);
 
-  let rt = 0;
-  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 180); });
+    const wind = ctx.createBufferSource();
+    wind.buffer = noiseBed(8, true);
+    wind.loop = true;
+    windFilter = ctx.createBiquadFilter();
+    windFilter.type = 'lowpass';
+    windFilter.frequency.value = 330;
+    windFilter.Q.value = 0.6;
+    windGain = ctx.createGain();
+    windGain.gain.value = 0.5;
+    wind.connect(windFilter).connect(windGain).connect(master);
+    wind.start();
 
-  resize();
-  requestAnimationFrame(frame);
+    const water = ctx.createBufferSource();
+    water.buffer = noiseBed(8, false);
+    water.loop = true;
+    waterFilter = ctx.createBiquadFilter();
+    waterFilter.type = 'bandpass';
+    waterFilter.frequency.value = 1750;
+    waterFilter.Q.value = 0.85;
+    waterGain = ctx.createGain();
+    waterGain.gain.value = 0.055;
+    water.connect(waterFilter).connect(waterGain).connect(master);
+    water.start();
+
+    const air = ctx.createBufferSource();
+    air.buffer = noiseBed(6, false);
+    air.loop = true;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 5200;
+    airGain = ctx.createGain();
+    airGain.gain.value = 0.02;
+    air.connect(hp).connect(airGain).connect(master);
+    air.start();
+    started = true;
+  }
+  // 极轻的吉他泛音：两根正弦叠五度，衰减短，随机稀疏。
+  function pluck(when, degree) {
+    const scale = [0, 2, 4, 7, 9, 12, 14, 16];
+    const hz = 196 * Math.pow(2, scale[degree % scale.length] / 12);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(0.055, when + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + 2.9);
+    const body = ctx.createBiquadFilter();
+    body.type = 'lowpass';
+    body.frequency.setValueAtTime(3000, when);
+    body.frequency.exponentialRampToValueAtTime(760, when + 2.2);
+    for (const [mult, amp] of [[1, 1], [2.01, 0.34], [3.02, 0.12]]) {
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = hz * mult;
+      const a = ctx.createGain();
+      a.gain.value = amp;
+      o.connect(a).connect(body);
+      o.start(when);
+      o.stop(when + 3.1);
+    }
+    body.connect(g).connect(master);
+  }
+  function whisper(when, strength) {
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBed(0.5, false);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1500, when);
+    bp.frequency.exponentialRampToValueAtTime(3400, when + 0.3);
+    bp.Q.value = 1.4;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(0.05 * strength, when + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + 0.55);
+    src.connect(bp).connect(g).connect(master);
+    src.start(when);
+    src.stop(when + 0.6);
+  }
+  function unlock() {
+    if (dead) return;
+    if (!ctx) {
+      if (!Api) return failed('没有 AudioContext');
+      ctx = new Api();
+      try {
+        build();
+      } catch (e) {
+        return failed(e);
+      }
+    }
+    if (ctx.state !== 'running') ctx.resume().catch(failed);
+    if (blocked) {
+      blocked = false;
+      update();
+      if (elapsed < 0.5) show(2030);
+    }
+    if (!started) build();
+    nextPluck = elapsed + 1.2;
+    nextGust = elapsed + 3.4;
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setTargetAtTime(muted ? 0 : volume * 0.9, ctx.currentTime, 0.4);
+    show();
+  }
+  function toggle() {
+    if (dead) return;
+    if (blocked || !ctx) {
+      muted = false;
+      return unlock();
+    }
+    muted = !muted;
+    master.gain.setTargetAtTime(muted ? 0 : volume * 0.9, ctx.currentTime, 0.22);
+    update();
+    show();
+  }
+  function reset() {
+    if (!ctx || !started) return;
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setTargetAtTime(0, ctx.currentTime, 0.14);
+    setTimeout(() => {
+      if (!ctx || dead) return;
+      master.gain.setTargetAtTime(muted ? 0 : volume * 0.9, ctx.currentTime, 0.6);
+    }, 620);
+    nextPluck = elapsed + 2.2;
+    nextGust = elapsed + 4.0;
+  }
+  function frame() {
+    if (dead || !ctx || ctx.state !== 'running' || paused || !started) return;
+    const now = ctx.currentTime;
+    // 风息随开场与点击起伏：摊开时最明显，稳态后压低
+    const open = smooth(0.5, 6.2, elapsed);
+    const tap = elapsed - touchAt;
+    const gust = tap >= 0 && tap < 3 ? exp(-tap * 1.5) : 0;
+    windGain.gain.setTargetAtTime(0.30 + 0.34 * open + 0.42 * gust, now, 0.5);
+    windFilter.frequency.setTargetAtTime(240 + 210 * open + 260 * gust, now, 0.6);
+    waterGain.gain.setTargetAtTime(0.028 + 0.05 * smooth(2.2, 8, elapsed), now, 0.8);
+    airGain.gain.setTargetAtTime(0.012 + 0.03 * gust, now, 0.5);
+    if (elapsed >= nextPluck) {
+      const rand = rng(10 + roundNumber * 37 + Math.floor(elapsed * 3));
+      pluck(now + 0.02 + rand() * 0.06, Math.floor(rand() * 8));
+      nextPluck = elapsed + 2.4 + rand() * 3.6;
+    }
+    if (elapsed >= nextGust) {
+      whisper(now + 0.02, 0.7);
+      nextGust = elapsed + 4.5 + Math.random() * 4.0;
+    }
+  }
+  function visibility() {
+    if (!ctx || dead) return;
+    if (paused) {
+      if (ctx.state === 'running') ctx.suspend().catch(() => {});
+    } else if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  }
+  button.addEventListener('click', e => {
+    e.preventDefault();
+    toggle();
+  });
+  button.hidden = !Api;
+  update();
+  show(3600);
+  return {
+    toggle,
+    unlock,
+    reset,
+    frame,
+    visibility,
+    state: () => ({ dead, blocked, muted, volume, running: !!ctx && ctx.state === 'running' })
+  };
+}
+
+// ━━━ runtime.js ━━━
+// 页面只维护一个以秒为单位的时钟。切换标签暂停，缩放和旋转仅改变相机及帧缓冲。
+const duration = Number.isFinite(+INTRO_SECONDS) ? max(0, +INTRO_SECONDS) : FORMED;
+const automatic = window.__QA !== true;
+let elapsed = 0,
+  lastTime = null,
+  stamp = 0,
+  requested = false,
+  runId = 0,
+  resizeWanted = false,
+  paused = document.hidden;
+let touchAt = -100,
+  queue = null,
+  roundNumber = 0;
+frame.px = CX;
+let point = { x: CX, y: CY, weight: 0 },
+  finger = null;
+let perfDelta = 0,
+  perfCount = 0,
+  perfWarm = 0;
+function scriptTime(t) {
+  return duration === 0 ? t + FORMED : t < duration ? (FORMED * t) / duration : t - duration + FORMED;
+}
+function changeColor() {
+  paletteStart = layers.lily;
+  paletteGoal = paletteGoal ? 0 : 1;
+  changedAt = elapsed;
+}
+function playTouch(x, y, when = elapsed) {
+  frame.px = x; frame.py = y;
+  touchAt = when; roundNumber++; queue = null;
+  for (const f of flies) {
+    f.appear = min(f.appear, elapsed - 0.2);
+    f.landAt = elapsed + 2.6 + f.seed * 2.2;
+    f.a0 += 0.9;
+    f.r0 = max(f.r0, f.r1 * 1.5);
+  }
+}
+function focusPoint(e) {
+  const rect = canvas.getBoundingClientRect();
+  const f = frame;
+  return {
+    x: CX + (((e.clientX - rect.left) * f.w) / rect.width - f.ox) / f.scale,
+    y: CY + (((e.clientY - rect.top) * f.h) / rect.height - f.oy) / f.scale
+  };
+}
+function mouseOff() {
+  point.weight = 0;
+}
+canvas.addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse') {
+    point = { ...focusPoint(e), weight: 1 };
+  }
+});
+canvas.addEventListener('pointerdown', e => {
+  if (!e.isPrimary || e.button !== 0) return;
+  finger = { x: e.clientX, y: e.clientY, id: e.pointerId };
+});
+canvas.addEventListener('pointerup', e => {
+  if (!finger || e.pointerId !== finger.id) return;
+  if (hypot(e.clientX - finger.x, e.clientY - finger.y) < 26) {
+    const p = focusPoint(e);
+    tap(p.x, p.y);
+  }
+  finger = null;
+});
+canvas.addEventListener('pointercancel', () => {
+  finger = null;
+  mouseOff();
+});
+canvas.addEventListener('pointerleave', mouseOff);
+window.addEventListener('blur', mouseOff);
+window.addEventListener('keydown', e => {
+  if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target === document.getElementById('listen') && (e.key === 'Enter' || e.key === ' ')) return;
+  if (e.code === 'KeyM' || e.key === 'm' || e.key === 'M') {
+    sound.toggle();
+    e.preventDefault();
+    return;
+  }
+  if (e.code === 'KeyC' || e.key === 'c' || e.key === 'C') {
+    changeColor();
+    e.preventDefault();
+    return;
+  }
+  if (e.key === 'Enter') {
+    sound.unlock();
+    tap(AXIS, CY);
+    e.preventDefault();
+  }
+  if (e.code === 'KeyR' || e.key === 'r' || e.key === 'R') {
+    replay();
+    sound.unlock();
+    e.preventDefault();
+  }
+});
+function replay() {
+  sound.reset();
+  changedAt = -10;
+  paletteStart = layers.lily = paletteGoal;
+  elapsed = 0;
+  lastTime = null;
+  touchAt = -100;
+  queue = null;
+  roundNumber = 0;
+  frame.push = 0;
+  finger = null;
+  mouseOff();
+  if (!automatic) tick(scriptTime(0));
+}
+function advance(dt) {
+  elapsed += dt;
+  layers.lily = mix(paletteStart, paletteGoal, smooth(changedAt, changedAt + 1.135, elapsed));
+  if (queue && elapsed >= duration + 1) playTouch(queue.x, queue.y, duration + 1);
+  const rate = 1 - exp(-dt * 14);
+  if (frame.push < 0.02) {
+    frame.dx = point.x;
+    frame.dy = point.y;
+  }
+  frame.dx = mix(frame.dx, point.x, rate);
+  frame.dy = mix(frame.dy, point.y, rate);
+  frame.push = mix(frame.push, point.weight, 1 - exp(-dt * (point.weight ? 7.7 : 4.2)));
+  const age = elapsed - touchAt;
+  tick(scriptTime(elapsed), age >= 8 ? -10 : age);
+  sound.frame();
+}
+function requestNext() {
+  if (!requested && !paused && automatic) {
+    requested = true;
+    runId = requestAnimationFrame(display);
+  }
+}
+function display(now) {
+  requested = false;
+  if (paused) return;
+  const dt = lastTime === null ? 0 : max(0, (now - lastTime) * 0.001);
+  lastTime = now;
+  stamp++;
+  if (resizeWanted) {
+    resizeWanted = false;
+    resize();
+    mouseOff();
+    perfCount = perfWarm = perfDelta = 0;
+  }
+  advance(min(0.075, dt));
+  // 在连续慢帧下才调整过采样和光晕，不删蝶、不抽帧、不减少心缘星尘。
+  if (QUALITY === 'auto' && qualityShift < 3 && dt > 0 && dt < 0.21 && perfWarm++ > 75) {
+    perfDelta += dt;
+    perfCount++;
+    if (perfCount >= 148) {
+      const ms = (1000 * perfDelta) / perfCount;
+      if (ms > (frame.skin < 1 ? 35.8 : 21.4) && (frame.ratio > 1.04 || qualityShift < 2)) {
+        qualityShift++;
+        resizeWanted = true;
+      }
+      perfDelta = perfCount = 0;
+    }
+  }
+  requestNext();
+}
+function relayout() {
+  if (automatic) {
+    resizeWanted = true;
+    requestNext();
+  } else {
+    resize();
+    tick(frame.t, frame.touch);
+  }
+}
+window.addEventListener('resize', relayout, { passive: true });
+document.addEventListener('visibilitychange', () => {
+  paused = document.hidden;
+  sound.visibility();
+  lastTime = null;
+  if (paused) {
+    cancelAnimationFrame(runId);
+    requested = false;
+    mouseOff();
+  } else requestNext();
+});
+canvas.addEventListener('webglcontextlost', e => {
+  e.preventDefault();
+  paused = true;
+  sound.visibility();
+  cancelAnimationFrame(runId);
+  warn('显卡上下文暂时中断，正在等待浏览器恢复。');
+});
+canvas.addEventListener('webglcontextrestored', () => location.reload());
+resize();
+initLily();
+const sound = soundDirector();
+tick(scriptTime(0));
+requestNext();
+} catch (failure) {
+  console.error(failure);
+  const notice = document.getElementById('notice');
+  notice.textContent = '当前浏览器未能初始化图形效果。请开启硬件加速，或用支持 WebGL 2 的浏览器打开。';
+  notice.hidden = false;
+}
 })();
+</script>
+<div id="verse" aria-hidden="true"></div>
+<style>
+#verse{position:fixed;left:0;right:0;top:max(7%,52px);text-align:center;
+  font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",serif;font-weight:300;
+  font-size:16px;letter-spacing:.42em;text-indent:.42em;color:rgba(228,240,254,.82);
+  text-shadow:0 0 18px rgba(124,178,255,.20);pointer-events:none;opacity:0;transition:opacity 2.8s ease}
+#verse.on{opacity:1}
+@media (max-width:680px){#verse{font-size:13px;top:max(6%,44px)}}
+</style>
+<script>
+setTimeout(function(){var v=document.getElementById('verse'),t='风起时，花正好。';
+if(v&&t){v.textContent=t;v.classList.add('on');}},3400);
 </script>
 </body>
 </html>
