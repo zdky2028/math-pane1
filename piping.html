@@ -299,6 +299,7 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
 /* ---------- 答题库 ---------- */
 .segrow{display:flex;gap:7px;margin-top:11px}
 .segrow .seg{flex:1;font-size:11.5px;padding-left:2px;padding-right:2px}
+.segrow.four .seg{font-size:10.5px;letter-spacing:-.2px}
 .bighd{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .bign{font-family:"Songti SC",serif;font-size:17px;font-weight:700;color:var(--green);line-height:1}
 .bighd b{font-size:14.5px;font-weight:600}
@@ -601,17 +602,19 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
   <div class="card tint">
     <div class="eyebrow">ANSWER · 答题库</div>
     <h2 class="lead" style="font-size:19px">简答靠模板，大题靠路径</h2>
-    <p class="muted">三块分开准备：<b>大题</b>= 一道题问好几问的综合性计算（30 分）；<b>拓展题</b>= 老师给的主观送分题（20 分）；<b>简答</b>= 7 道模板题。答案全部从课件里摘的。</p>
-    <div class="segrow">
+    <p class="muted">四块分开准备：<b>大题</b>= 一道题问好几问的综合性计算（30 分）；<b>拓展题</b>= 老师给的主观送分题（20 分）；<b>简答</b>= 7 道模板题；<b>原题</b>= 老师点名的 7-11、7-12，题干照录 + 逐问解题路径。答案全部从课件里摘的。</p>
+    <div class="segrow four">
       <button class="seg on" data-say="big">大题 30 分</button>
       <button class="seg" data-say="ext">拓展 20 分</button>
       <button class="seg" data-say="qa">简答 25 题</button>
+      <button class="seg" data-say="qz">原题 7-11·12</button>
     </div>
   </div>
 
   <div id="say-big"></div>
   <div id="say-ext" style="display:none"></div>
   <div id="say-qa" style="display:none"></div>
+  <div id="say-qz" style="display:none"></div>
 </section>
 
 <!-- ================= 4 公式手册 ================= -->
@@ -2090,6 +2093,56 @@ function renderQA(){
   }).join("");
 }
 
+
+/* ================= 原题专区 · 7-11 / 7-12 ================= */
+var QH=[
+{no:'7-11', t:'三个用户并联、一户开大阀的母题', tag:'教材 294 页 · 习题图 7-4 · 老师点名连问',
+ stem:'设计流量 Q<sub>Ⅰ</sub>=Q<sub>Ⅱ</sub>=Q<sub>Ⅲ</sub>=100 m³/h 时：ΔP<sub>AA1</sub>=ΔP<sub>A1A2</sub>=ΔP<sub>A2A3</sub>=20 kPa；ΔP<sub>B3B2</sub>=ΔP<sub>B2B1</sub>=ΔP<sub>B1B</sub>=20 kPa；ΔP<sub>A3B3</sub>=80 kPa。<br>（1）画出此管网的压力分布图；（2）用户Ⅱ开大阀 2，把自己的流量 Q<sub>Ⅱ</sub> 增加到 150 m³/h，此时 ΔP<sub>A2B2</sub>=100 kPa，管网的压力分布图将怎样变化？并计算Ⅰ、Ⅲ的水力失调度；（3）计算用户Ⅲ的水力稳定性，提出增大用户水力稳定性的措施。<br><b>结构：</b>供水干管 A—A1—A2—A3，回水干管 B3—B2—B1—B，用户Ⅰ/Ⅱ/Ⅲ 分别接在 1/2/3 处（三个用户并联，越靠后管路越长）。',
+ steps:[
+  '先把每段折成阻抗：<b>S = ΔP / Q²</b>。三段干管虽然都写 20 kPa，但过的流量不同（AA1 走 300、A1A2 走 200、A2A3 走 100），所以是三个不同的 S，不能当成同一个数。',
+  '定总压差：沿最长的一条路 A→A1→A2→A3→B3→B2→B1→B 逐段相加 = 20×3 + 80 + 20×3 = <b>200 kPa</b>，这就是设计工况下 A、B 之间的作用压差。',
+  '反推各用户支路的压差：Ⅰ 的 ΔP = 200 − 20 − 20 = <b>160 kPa</b>（S = 16）；Ⅱ 的 ΔP = 200 − 20×2 − 20×2 = <b>120 kPa</b>（S = 12）；Ⅲ 的 ΔP = 80 kPa（S = 8）。三组数代回去正好自洽，这一步做完水压图就有底了。',
+  '第 1 问画图：从 A 出发，供水线一路下台阶，A1、A2、A3 每处降 20 kPa；回水线从 B3 起往上抬，B2、B1、B 每处升 20 kPa。每个用户两端的高差 = 它自己的支路阻力：Ⅰ 最陡（160）、Ⅱ 居中（120）、Ⅲ 最平（80）。',
+  '第 2 问先算 Ⅲ（离泵最远、数据最全）：ΔP<sub>A2B2</sub> = ΔP<sub>A2A3</sub> + ΔP<sub>Ⅲ</sub> + ΔP<sub>B3B2</sub> = (2+8+2)·Q<sub>Ⅲ</sub>² = 12Q<sub>Ⅲ</sub>² = 100 kPa ⇒ <b>Q<sub>Ⅲ</sub> ≈ 91.3 m³/h</b>，失调度 x = 91.3/100 ≈ <b>0.91</b>。',
+  '再算 Ⅰ：ΔP<sub>A1B1</sub> = 0.5(Q<sub>Ⅱ</sub>+Q<sub>Ⅲ</sub>)² + 100 + 0.5(Q<sub>Ⅱ</sub>+Q<sub>Ⅲ</sub>)² = 158.2 kPa = 16·Q<sub>Ⅰ</sub>² ⇒ <b>Q<sub>Ⅰ</sub> ≈ 99.4 m³/h</b>，x ≈ <b>0.99</b>。',
+  '水压图怎么变（定性这几分一定要写）：干管总流量从 300 增到约 341，干管压降跟着变大 → <b>A1、A2 的点压力抬高</b>；回水干管压降同样变大 → <b>B2、B1 的点压力降低</b>；A2−B2 的压差反而从 120 掉到 100（阀开得比压差掉的更多，所以流量还是升了）。',
+  '第 3 问稳定性：y = 1/x = Q<sub>设计</sub>/Q<sub>实际</sub> ≈ 100/91.3 ≈ <b>1.10</b>，x、y 越接近 1 越稳。措施四条：① 加大用户支路自身阻力的占比（末端留阻力、支管别放大）；② 减小外网干管的压降占比（干管放大、少拐弯）；③ 装平衡阀 / 自力式压差控制阀；④ 合理选泵与分区，别让干管压降吃掉太多资用压力。'
+ ],
+ key:'三句话：<b>S = ΔP/Q²</b>；<b>同一压降、流量不同 ⇒ 阻抗不同</b>；<b>一户开大 ⇒ 干管压降变大 ⇒ 其他户可用压差变、流量漂移</b>。',
+ trap:'两个坑：① 三段 20 kPa 不是同一个阻抗；② 别以为「开大阀 = 支路压差变大」，本例支路压差是<b>下降</b>的（120→100），只有流量是升的。上面 91.3 / 99.4 / 1.10 是我按 ΔP=SQ² 反算的一组数，可以自己代回去核，教材标准答案以老师课堂版为准。'},
+
+{no:'7-12', t:'泵 + 管网、节流 vs 变频的两问对比', tag:'教材 294 页 · 习题图 7-5 · 两道大题原型',
+ stem:'设计流量 Q<sub>Ⅰ</sub>=Q<sub>Ⅱ</sub>=Q<sub>Ⅲ</sub>=240 m³/h 时，各管段流动阻力：ΔH<sub>AA1</sub>=ΔH<sub>A1A2</sub>=ΔH<sub>A2A3</sub>=5 mH<sub>2</sub>O；ΔH<sub>B3B2</sub>=ΔH<sub>B2B1</sub>=ΔH<sub>B1B</sub>=5 mH<sub>2</sub>O；ΔH<sub>AB</sub>=10 mH<sub>2</sub>O；ΔH<sub>A3B3</sub>=10 mH<sub>2</sub>O。水泵转速 1450 r/min，性能表：500 m³/h→54.5 mH<sub>2</sub>O→72%；720→50→80%；900→42→80%。<br>（1）负荷减小，三个用户都关小阀门把流量降到 167 m³/h，求此时水泵的工况点、消耗的功率，各用户支路阻抗分别增加了多少，并计算阀门上的功率损耗；（2）若阀门开度不变、靠水泵变频把三个用户都降到 167 m³/h，求转速和消耗的功率；（3）若控制水泵进出口压差恒定（P<sub>2</sub>−P<sub>1</sub>=50 mH<sub>2</sub>O）来控制转速……<br><b>结构：</b>与 7-11 同一套三用户并联拓扑，A、B 之间是泵站（ΔH<sub>AB</sub> 是站内阻力）。',
+ steps:[
+  '先按 <b>S = ΔH/Q²</b> 折阻抗。三段干管同样 5 mH<sub>2</sub>O，但过的流量是 720 / 480 / 240，所以是三个不同的 S —— 这是本题第一个坎，把三段当成一个数后面全错。',
+  '设计点先自检一次，做完能立刻判断对不对：ΔH<sub>AB</sub> 10 + 供水 5×3 + 回水 5×3 + 用户支路 10 = <b>50 mH<sub>2</sub>O</b>，正好等于泵表 720 m³/h 那档扬程 50、效率 80%。说明表里第 2 列就是设计工况点，泵与管网是匹配好的。',
+  '第 1 问：新总流量 = 167×3 = <b>501 m³/h</b>，各干管按比例缩（AA1 走 501、A1A2 走 334、A2A3 走 167），逐段用 S·Q² 重算再相加，得管网所需总扬程；和泵曲线求交（表里 500 档是 54.5，插值约 54）⇒ 新工况点约 <b>501 m³/h、54 mH<sub>2</sub>O、η≈72%</b>。',
+  '功率用 <b>N = Q·H / (367·η)</b>：Q 用 m³/h、H 用 mH<sub>2</sub>O、η 用小数，出来的就是 kW。设计点代入 ≈ 720×50/(367×0.80) ≈ <b>122.6 kW</b>，新工况点代入 ≈ <b>103 kW</b>，差的约 19 kW 就是关小阀省下的。',
+  '支路阻抗增加了多少：新阻抗 = 新工况下用户支路分到的压差 ÷ 167²，再减去原阻抗 10/240² = 0.000174，差值就是阀门加进来的那部分；单位写成 mH<sub>2</sub>O/(m³/h)²，三个用户各算一份。',
+  '阀门上的功率损耗：阀门压降 = 支路总压差 − 阀前原有支路阻力，再乘该支路流量，三个用户相加。注意这一项和上面省的 19 kW 不是一个意思：一个说泵少给了多少，一个说这些压头压在阀上白扔了多少。',
+  '第 2 问：阀门不动 ⇒ 阻抗不变 ⇒ 新工况点仍落在同一条 H = SQ² 抛物线上，这就是<b>相似工况</b>。三个比例一次写全：Q∝n、H∝n²、N∝n³。转速 n = 1450 × 501/720 ≈ <b>1010 r/min</b>，功率按三次方缩到原来的约 33.7%。',
+  '第 3 问：压差恒定 50 mH<sub>2</sub>O <b>不是</b>相似工况。这时泵必须在 (501, 50) 这一点上工作，得把泵的 H-Q 曲线按转速换算法缩放到过这一点再求转速；管网需要的扬程和泵给的 50 之间那个差额，会全部落在阀门上——这就是定压差控制的代价：省电有限，但稳定性好。'
+ ],
+ key:'一句话对比：<b>阀门节流</b> = 阻抗变大、工况点沿泵曲线左移、多余压头变成阀上损耗；<b>变频调速</b> = 阻抗不变、工况点沿相似抛物线下滑、功率按 n³ 降。',
+ trap:'三个坑：① 三段 5 mH<sub>2</sub>O 不是同一个阻抗；② 比功率时别忘效率也在变（500 档 72%、720 档 80%）；③ 第 3 问不能硬套三次方比例，压差固定就不是相似工况。文中数字为按公式反算、供你核对，正式答案以老师课堂版为准。'}
+];
+
+function renderQH(){
+  var h='<div class="card"><div class="eyebrow">ORIGINAL · 原题专区</div>'+
+    '<h2 class="lead" style="font-size:17px">老师点名的两道原题</h2>'+
+    '<p class="muted">题干按教材 <b>294 页</b>照录（习题图 7-4 / 7-5 的拓扑见每条里的「结构」）。下面的步骤是解题路径，其中的数值标了来历：凡是写「约」的都是我按 ΔP=SQ² 反算的，属<b>推断 · 可核对</b>，代回去能验；教材标准答案以老师课堂版为准。</p></div>';
+  h += QH.map(function(q){
+    return '<div class="card">'+
+      '<div class="bighd"><span class="bign" style="font-size:14px">'+q.no+'</span><b>'+q.t+'</b><span class="bgtag">'+q.tag+'</span></div>'+
+      '<div class="bigsig"><b>题干 · 照录：</b>'+q.stem+'</div>'+
+      '<ol class="bstep">'+q.steps.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>'+
+      '<div class="bigkey"><b>记这几条 · </b>'+q.key+'</div>'+
+      '<div class="bigtrap"><b>坑 · </b>'+q.trap+'</div>'+
+    '</div>';
+  }).join('');
+  document.getElementById('say-qz').innerHTML=h;
+}
+
 /* 答题库两段切换 */
 document.addEventListener("click", function(ev){
   var b = ev.target.closest("[data-say]");
@@ -2098,7 +2151,7 @@ document.addEventListener("click", function(ev){
   [].forEach.call(document.querySelectorAll("[data-say]"), function(x){
     x.classList.toggle("on", x === b);
   });
-  ["big","ext","qa"].forEach(function(k){
+  ["big","ext","qa","qz"].forEach(function(k){
     var el = document.getElementById("say-" + k);
     if(el) el.style.display = (v === k) ? "" : "none";
   });
@@ -2862,6 +2915,7 @@ initTFSim();
 renderBig();
 renderEXT();
 renderQA();
+renderQH();
 renderFormula();
 renderDraw();
 renderQuiz();
