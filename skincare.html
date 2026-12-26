@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>净面打卡 | 洗脸与护肤</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070a14'/%3E%3Cpath d='M16 5c4.6 4.4 7.4 8.2 7.4 12.1A7.4 7.4 0 0 1 16 24.5a7.4 7.4 0 0 1-7.4-7.4C8.6 13.2 11.4 9.4 16 5z' fill='%23ffb3cd'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#04060d">
+<style>
+:root{
+  --bg:#04060d; --ink:#e6ecf8; --ink2:#aab6cd; --ink3:#79849d;
+  --line:rgba(130,160,230,.16); --line2:rgba(130,160,230,.32);
+  --glass:rgba(14,20,38,.66);
+  --blue:#6ea8ff; --purple:#a98bff; --teal:#4fd6c4; --gold:#ffcf7a;
+  --rose:#ffb3cd; --rose2:#ff7fa6;
+  --shadow:0 22px 55px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  background:var(--bg);color:var(--ink);font-size:15.5px;line-height:1.8;
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background-image:
+    radial-gradient(1000px 620px at 10% -6%,rgba(78,110,255,.15),transparent 62%),
+    radial-gradient(860px 560px at 92% 2%,rgba(255,120,180,.10),transparent 60%),
+    linear-gradient(180deg,#05070f,#060a14 50%,#04060d);
+  background-attachment:fixed;-webkit-font-smoothing:antialiased;
+  padding-bottom:40px;
+}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.65}
+.wrap{position:relative;z-index:2;max-width:720px;margin:0 auto;padding:0 16px}
+
+/* 顶栏 */
+header{position:sticky;top:0;z-index:100;background:rgba(5,8,17,.84);
+  backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:center;gap:12px;padding:12px 16px;max-width:720px;margin:0 auto}
+.logo{width:36px;height:36px;border-radius:11px;flex:none;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(150deg,rgba(255,150,190,.28),rgba(110,168,255,.18));
+  border:1px solid rgba(255,170,200,.35);color:#ffd6e4;box-shadow:0 0 22px rgba(255,140,180,.18) inset}
+h1{font-size:15.5px;margin:0;font-weight:600;letter-spacing:.4px}
+.hrow small{display:block;font-size:10.5px;color:var(--ink3);letter-spacing:1.4px}
+.hstat{margin-left:auto;font-size:11.5px;color:var(--ink2);display:flex;gap:12px;white-space:nowrap}
+.hstat b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* 卡片 */
+.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;
+  box-shadow:var(--shadow);backdrop-filter:blur(12px);margin:14px 0}
+.card h2{font-size:13px;margin:0 0 12px;font-weight:600;letter-spacing:2px;color:#cfd9ef;
+  display:flex;align-items:center;gap:8px}
+.card h2 em{font-style:normal;font-size:10.5px;letter-spacing:1.4px;color:var(--ink3);font-weight:400}
+
+/* 今日总览 */
+.today{display:flex;align-items:center;gap:18px}
+.ring{width:104px;height:104px;flex:none;border-radius:50%;position:relative;display:grid;place-items:center;
+  background:conic-gradient(var(--rose2) 0deg, var(--rose2) 0deg, rgba(255,255,255,.07) 0deg);
+  transition:background .5s ease;box-shadow:0 0 34px rgba(255,120,170,.16)}
+.ring::after{content:"";position:absolute;inset:9px;border-radius:50%;background:#0a0f1c;border:1px solid var(--line)}
+.ring span{position:relative;z-index:2;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.ring span i{font-style:normal;font-size:12px;color:var(--ink3);font-weight:400}
+.tmeta{flex:1;min-width:0}
+.tmeta .tline{font-size:14px;color:#dfe7f6;margin-bottom:4px}
+.tmeta .tsub{font-size:12px;color:var(--ink3);line-height:1.65}
+.chip{display:inline-block;font-size:11px;padding:2px 9px;border-radius:999px;border:1px solid var(--line2);
+  color:var(--ink2);margin-top:8px}
+.chip.on{color:#ffe3ec;border-color:rgba(255,140,180,.5);background:rgba(255,120,170,.12)}
+
+/* 清单 */
+.grp{margin-bottom:6px}
+.ghd{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:1.6px;color:#b9c6df;margin:14px 0 8px}
+.ghd .dot{width:6px;height:6px;border-radius:50%;background:var(--blue);box-shadow:0 0 10px var(--blue)}
+.ghd.pm .dot{background:var(--purple);box-shadow:0 0 10px var(--purple)}
+.ghd.wk .dot{background:var(--teal);box-shadow:0 0 10px var(--teal)}
+.ghd b{font-weight:600;color:#e8eefb}
+.ghd span{margin-left:auto;font-size:11px;letter-spacing:0;color:var(--ink3)}
+.item{display:flex;align-items:flex-start;gap:12px;padding:12px 13px;margin:8px 0;border-radius:14px;
+  border:1px solid var(--line);background:rgba(255,255,255,.025);cursor:pointer;transition:.18s;min-height:56px}
+.item:active{transform:scale(.995)}
+.item .box{width:23px;height:23px;flex:none;border-radius:7px;border:1.5px solid var(--line2);margin-top:1px;
+  display:grid;place-items:center;font-size:13px;color:transparent;transition:.18s}
+.item .txt{flex:1;min-width:0}
+.item .txt b{display:block;font-size:14.5px;font-weight:500;color:#e9effb}
+.item .txt i{display:block;font-style:normal;font-size:11.5px;color:var(--ink3);line-height:1.6;margin-top:2px}
+.item.done{border-color:rgba(255,140,180,.42);background:linear-gradient(120deg,rgba(255,120,170,.12),rgba(110,168,255,.06))}
+.item.done .box{background:linear-gradient(140deg,var(--rose),var(--rose2));border-color:transparent;color:#3a0f22}
+.item.done .txt b{color:#fff}
+.item.wkdone{border-color:rgba(79,214,196,.45);background:linear-gradient(120deg,rgba(79,214,196,.12),rgba(110,168,255,.05))}
+.item.wkdone .box{background:linear-gradient(140deg,#7ce7d8,var(--teal));border-color:transparent;color:#062a26}
+
+/* 日历 */
+.calhd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.calhd .m{font-size:13px;letter-spacing:1px;color:#cfd9ef}
+.calhd .btn{margin-left:auto}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;font-size:10.5px;color:var(--ink3);text-align:center;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cell{aspect-ratio:1/1;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.02);
+  display:grid;place-items:center;font-size:12px;color:var(--ink3);position:relative;font-variant-numeric:tabular-nums}
+.cell.blank{border:none;background:none}
+.cell.l1{background:rgba(255,140,180,.12);border-color:rgba(255,140,180,.22);color:#f4dbe5}
+.cell.l2{background:rgba(255,140,180,.26);border-color:rgba(255,140,180,.36);color:#ffe9f1}
+.cell.l3{background:linear-gradient(140deg,rgba(255,150,190,.55),rgba(255,110,160,.42));
+  border-color:rgba(255,170,205,.6);color:#fff;font-weight:600;box-shadow:0 0 16px rgba(255,120,170,.25)}
+.cell.today{outline:1.5px solid rgba(174,205,255,.75);outline-offset:1px}
+.legend{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:10.5px;color:var(--ink3)}
+.legend i{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid var(--line)}
+
+/* 速查 */
+details{background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
+summary{list-style:none;cursor:pointer;padding:12px 14px;font-size:13px;color:#cfd9ef;display:flex;align-items:center;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary .arw{margin-left:auto;color:var(--ink3);font-size:11px;transition:.2s}
+details[open] summary .arw{transform:rotate(90deg)}
+.dbody{padding:0 14px 14px;font-size:12.5px;color:var(--ink2);line-height:1.9}
+.dbody ol{margin:6px 0 10px;padding-left:18px}
+.dbody li{margin:3px 0}
+.dbody b{color:#e9effb}
+.dbody .warn{color:#ffc9a3}
+.btn{font-family:inherit;font-size:12px;color:var(--ink2);background:rgba(255,255,255,.045);
+  border:1px solid var(--line);border-radius:9px;padding:6px 12px;cursor:pointer;transition:.18s}
+.btn:hover{color:#fff;border-color:rgba(130,170,255,.5)}
+.btn.danger:hover{color:#ffd7d7;border-color:rgba(255,122,122,.5);background:rgba(255,122,122,.1)}
+.foot{text-align:center;font-size:10.5px;color:#5f6a83;letter-spacing:.6px;margin:18px 0 6px}
+.tip{font-size:11.5px;color:var(--ink3);line-height:1.7;margin:8px 0 0}
+@media (max-width:400px){ .ring{width:92px;height:92px} .ring span{font-size:21px} }
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<header>
+  <div class="hrow">
+    <div class="logo">✦</div>
+    <div>
+      <h1>净面打卡</h1>
+      <small>SKIN ROUTINE</small>
+    </div>
+    <div class="hstat">
+      <span>连续 <b id="hStreak">0</b> 天</span>
+      <span>累计 <b id="hTotal">0</b> 天</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- 今日 -->
+  <div class="card">
+    <h2>今天 <em id="hDate"></em></h2>
+    <div class="today">
+      <div class="ring" id="ring"><span><b id="ringNum">0</b><i>/6</i></span></div>
+      <div class="tmeta">
+        <div class="tline" id="tline">早间三项还没开始</div>
+        <div class="tsub" id="tsub">早上只用清水；晚上一次洁面，洗完一分钟内保湿。</div>
+        <span class="chip" id="chipWeek">本周清点未做</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 早 -->
+  <div class="card">
+    <h2>早间 <em>MORNING · 只用清水</em></h2>
+    <div id="amList"></div>
+  </div>
+
+  <!-- 晚 -->
+  <div class="card">
+    <h2>晚间 <em>NIGHT · 洁面一次</em></h2>
+    <div id="pmList"></div>
+  </div>
+
+  <!-- 每周 -->
+  <div class="card">
+    <h2>每周 <em>WEEKLY</em></h2>
+    <div id="wkList"></div>
+    <p class="tip">周日做一次：这周有没有出现「洗完紧绷 / 下午更油 / 下巴冒闭口」，出现就回头看哪一步做过头了。</p>
+  </div>
+
+  <!-- 日历 -->
+  <div class="card">
+    <div class="calhd">
+      <span class="m" id="calMonth"></span>
+      <button class="btn" id="btnReset" type="button">重置本月</button>
+    </div>
+    <div class="week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+    <div class="grid" id="cal"></div>
+    <div class="legend">
+      <span>浅</span><i style="background:rgba(255,140,180,.12)"></i>
+      <i style="background:rgba(255,140,180,.26)"></i>
+      <i style="background:linear-gradient(140deg,rgba(255,150,190,.55),rgba(255,110,160,.42))"></i>
+      <span>深 · 满 6 项</span>
+    </div>
+  </div>
+
+  <!-- 速查 -->
+  <div class="card">
+    <h2>流程速查 <em>CHEATSHEET</em></h2>
+
+    <details>
+      <summary>早上 · 清水版（约 1 分钟）<span class="arw">›</span></summary>
+      <div class="dbody">
+        <ol>
+          <li>先洗手</li>
+          <li>温水，手肘内侧试：温热不烫（32–35℃）</li>
+          <li>水往脸上拍洗 20–30 秒，T 区指腹轻抹两下，不搓</li>
+          <li>洗脸巾轻按吸干，不来回搓</li>
+          <li><b>1 分钟内</b>涂保湿</li>
+          <li>出门前 15 分钟涂防晒，一元硬币量，带到耳后和脖子</li>
+        </ol>
+      </div>
+    </details>
+
+    <details>
+      <summary>晚上 · 洁面版（约 2 分钟）<span class="arw">›</span></summary>
+      <div class="dbody">
+        <ol>
+          <li>先洗手 → 温水打湿脸</li>
+          <li>黄豆大小洁面（约 1cm）</li>
+          <li><b>手心加水起泡 10 秒</b>，不要直接糊脸</li>
+          <li>T 区 → 两颊 → 下颌 → 脖子，指腹画圈 15–20 秒</li>
+          <li>温水冲 20 秒，重点：发际线、下颌线、鼻翼两侧</li>
+          <li>洗脸巾按干 → <b>1 分钟内</b>保湿</li>
+        </ol>
+        <p>白天涂了防晒，晚上这次必须做；普通氨基酸洁面就能洗掉，不用另外卸妆。</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>什么时候多加一次<span class="arw">›</span></summary>
+      <div class="dbody">
+        <ol>
+          <li><b>出汗很多</b>：清水冲 30 秒，不加洁面</li>
+          <li><b>游泳后</b>：先清水冲 30 秒去氯，再洁面一次，然后马上保湿</li>
+          <li><b>一天洗面奶最多两次</b>，想加第三次用清水</li>
+          <li>早上起来 T 区油得厉害，可在早上补黄豆大小只洗 T 区，两颊清水带过</li>
+        </ol>
+      </div>
+    </details>
+
+    <details>
+      <summary>合格标准 &amp; 常见错误<span class="arw">›</span></summary>
+      <div class="dbody">
+        <p><b>合格：</b>洗完 3 分钟内不紧绷、不刺痒、不假滑；下午出油比之前少；四周后同光线拍照脸没那么黄。</p>
+        <p class="warn"><b>不要做：</b>热水烫脸 · 洁面直接糊脸 · 洗完自然风干 · 毛巾搓脸 · 一天洗三次 · 频繁换洁面 · 用花洒直接冲脸（水温太高） · 冷热交替收缩毛孔（假的）。</p>
+      </div>
+    </details>
+  </div>
+
+  <p class="foot">数据只存在这台设备 · 换手机不自动同步</p>
+</div>
+
+<script>
+/* ===== 星空底 ===== */
+(function(){
+  const c=document.getElementById('stars'),x=c.getContext('2d');
+  let w,h,st=[];
+  function init(){
+    w=c.width=innerWidth*devicePixelRatio; h=c.height=innerHeight*devicePixelRatio;
+    c.style.width=innerWidth+'px'; c.style.height=innerHeight+'px';
+    const n=Math.min(160,Math.round(innerWidth*innerHeight/9000));
+    st=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,r:(Math.random()*1.3+.35)*devicePixelRatio,
+      a:Math.random()*.6+.25,s:Math.random()*.02+.004}));
+  }
+  function draw(){
+    x.clearRect(0,0,w,h);
+    for(const s of st){ s.a+=s.s; const al=.25+.45*Math.abs(Math.sin(s.a));
+      x.beginPath(); x.arc(s.x,s.y,s.r,0,6.2832);
+      x.fillStyle='rgba(200,220,255,'+al.toFixed(3)+')'; x.fill(); }
+    requestAnimationFrame(draw);
+  }
+  init(); draw();
+  addEventListener('resize',()=>{init();});
+})();
+
+/* ===== 打卡数据 ===== */
+const KEY='skin.v1';
+const AM=[
+  {id:'am1',t:'清水洗脸',d:'温水拍洗 20–30 秒，T 区轻抹两下，不用洁面'},
+  {id:'am2',t:'按干 + 保湿',d:'洗脸巾轻按吸干，1 分钟内涂保湿'},
+  {id:'am3',t:'防晒',d:'出门前 15 分钟，一元硬币量，带到耳后和脖子'}
+];
+const PM=[
+  {id:'pm1',t:'氨基酸洁面',d:'黄豆大小，手心起泡 10 秒再上脸'},
+  {id:'pm2',t:'冲洗干净',d:'温水冲 20 秒，发际线 / 下颌线 / 鼻翼沟'},
+  {id:'pm3',t:'按干 + 保湿',d:'按干后 1 分钟内涂保湿'}
+];
+const WM=[
+  {id:'wk1',t:'每周清点一次',d:'查：洗完紧绷？下午更油？下巴冒闭口？'}
+];
+const ALL=[...AM,...PM];
+
+let S=load();
+function load(){
+  try{ const o=JSON.parse(localStorage.getItem(KEY)); if(o&&o.days) return o; }catch(e){}
+  return {days:{},weeks:{}};
+}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function ymd(d){ const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+function todayKey(){ return ymd(new Date()); }
+function weekKey(d){ const t=new Date(d); const day=(t.getDay()+6)%7; t.setDate(t.getDate()-day);
+  return 'W'+ymd(t); }
+function dayData(k){ if(!S.days[k]) S.days[k]={am:{},pm:{}}; return S.days[k]; }
+function doneCount(k){ const d=S.days[k]; if(!d) return 0;
+  return AM.filter(i=>d.am&&d.am[i.id]).length + PM.filter(i=>d.pm&&d.pm[i.id]).length; }
+
+/* ===== 渲染清单 ===== */
+function listHTML(arr,slot,kind){
+  return arr.map(i=>{
+    const done = kind==='wk' ? !!S.weeks[weekKey(new Date())] : !!(dayData(todayKey())[slot]||{})[i.id];
+    const cls = done ? (kind==='wk'?'item wkdone':'item done') : 'item';
+    return '<div class="'+cls+'" data-id="'+i.id+'" data-slot="'+(slot||'')+'" data-kind="'+kind+'">'
+      +'<div class="box">✓</div><div class="txt"><b>'+i.t+'</b><i>'+i.d+'</i></div></div>';
+  }).join('');
+}
+function renderLists(){
+  document.getElementById('amList').innerHTML=listHTML(AM,'am','day');
+  document.getElementById('pmList').innerHTML=listHTML(PM,'pm','day');
+  document.getElementById('wkList').innerHTML=listHTML(WM,'','wk');
+}
+document.addEventListener('click',e=>{
+  const it=e.target.closest('.item'); if(!it) return;
+  const {id,slot,kind}=it.dataset;
+  if(kind==='wk'){ const wk=weekKey(new Date());
+    if(S.weeks[wk]) delete S.weeks[wk]; else S.weeks[wk]=true;
+  }else{
+    const d=dayData(todayKey());
+    d[slot]=d[slot]||{};
+    if(d[slot][id]) delete d[slot][id]; else d[slot][id]=true;
+  }
+  save(); renderAll();
+});
+
+/* ===== 总览 ===== */
+function renderToday(){
+  const k=todayKey(), n=doneCount(k);
+  const ring=document.getElementById('ring');
+  const deg=Math.round(n/6*360);
+  ring.style.background='conic-gradient(var(--rose2) '+deg+'deg, rgba(255,255,255,.07) '+deg+'deg)';
+  document.getElementById('ringNum').textContent=n;
+
+  const d=new Date();
+  document.getElementById('hDate').textContent=d.getMonth()+1+' 月 '+d.getDate()+' 日';
+  const dn=S.days[k]||{am:{},pm:{}};
+  const amN=AM.filter(i=>dn.am&&dn.am[i.id]).length;
+  const pmN=PM.filter(i=>dn.pm&&dn.pm[i.id]).length;
+
+  let line, sub;
+  if(n===6){ line='今天的 6 项全部完成 ✦'; sub='别加量，保持这个节奏就好。'; }
+  else if(amN<3 && pmN===0){ line='早间 ' + amN + '/3，还没开始或没勾完'; sub='早上只用清水，一分钟就能完成。'; }
+  else if(pmN<3){ line='晚间 ' + pmN + '/3，还差 ' + (3-pmN) + ' 项'; sub='洗完记得 1 分钟内保湿。'; }
+  else { line='早间完成，晚间待做'; sub='晚上一次洁面，洗掉防晒和油脂。'; }
+  document.getElementById('tline').textContent=line;
+  document.getElementById('tsub').textContent=sub;
+
+  const wk=weekKey(new Date());
+  const cw=document.getElementById('chipWeek');
+  if(S.weeks[wk]){ cw.textContent='本周清点已完成'; cw.classList.add('on'); }
+  else { cw.textContent='本周清点未做'; cw.classList.remove('on'); }
+
+  // 连续 / 累计
+  let streak=0, cur=new Date();
+  const tk=todayKey();
+  if(doneCount(tk)<6) cur.setDate(cur.getDate()-1);
+  while(true){ const kk=ymd(cur); if(doneCount(kk)===6){ streak++; cur.setDate(cur.getDate()-1); } else break; }
+  const total=Object.keys(S.days).filter(kk=>doneCount(kk)===6).length;
+  document.getElementById('hStreak').textContent=streak;
+  document.getElementById('hTotal').textContent=total;
+}
+
+/* ===== 日历 ===== */
+function renderCal(){
+  const now=new Date(), y=now.getFullYear(), m=now.getMonth();
+  document.getElementById('calMonth').textContent=y+' 年 '+(m+1)+' 月';
+  const first=new Date(y,m,1);
+  const offset=(first.getDay()+6)%7;
+  const days=new Date(y,m+1,0).getDate();
+  let html='';
+  for(let i=0;i<offset;i++) html+='<div class="cell blank"></div>';
+  for(let d=1;d<=days;d++){
+    const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const n=doneCount(k);
+    let lv=''; if(n>=6) lv='l3'; else if(n>=4) lv='l2'; else if(n>=1) lv='l1';
+    const today=(k===todayKey())?' today':'';
+    html+='<div class="cell '+lv+today+'">'+d+'</div>';
+  }
+  document.getElementById('cal').innerHTML=html;
+}
+
+function renderAll(){ renderLists(); renderToday(); renderCal(); }
+
+document.getElementById('btnReset').addEventListener('click',()=>{
+  if(!confirm('清空本月打卡记录？（只清本月，之前的月份保留）')) return;
+  const now=new Date(), y=now.getFullYear(), m=now.getMonth();
+  Object.keys(S.days).forEach(k=>{
+    const [yy,mm]=k.split('-');
+    if(+yy===y && (+mm-1)===m) delete S.days[k];
+  });
+  Object.keys(S.weeks).forEach(k=>{
+    if(k.indexOf('W'+y+'-'+String(m+1).padStart(2,'0'))===0) delete S.weeks[k];
+  });
+  save(); renderAll();
+});
+
+renderAll();
+setInterval(()=>{ // 跨天自动切换
+  const k=todayKey(); if(k!==S._last){ S._last=k; save(); renderAll(); }
+},60000);
+S._last=todayKey();
+</script>
+</body>
+</html>
