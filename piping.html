@@ -300,6 +300,8 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
 .segrow{display:flex;gap:7px;margin-top:11px}
 .segrow .seg{flex:1;font-size:11.5px;padding-left:2px;padding-right:2px}
 .segrow.four .seg{font-size:10.5px;letter-spacing:-.2px}
+.segrow.five{flex-wrap:wrap}
+.segrow.five .seg{flex:1 1 30%;font-size:10.5px;letter-spacing:-.2px}
 .bighd{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .bign{font-family:"Songti SC",serif;font-size:17px;font-weight:700;color:var(--green);line-height:1}
 .bighd b{font-size:14.5px;font-weight:600}
@@ -381,6 +383,26 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
 .diagbox .dr{font-size:12px;line-height:1.7;color:#3A5C4E}
 
 /* ---------- 考前 60 秒 ---------- */
+.dual2{display:block}
+@media (min-width:900px){ .dual2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start} }
+.dual2 .card{margin-bottom:10px}
+.dh{font-size:12px;font-weight:700;letter-spacing:1.4px;color:#2F5D50;margin:0 0 8px}
+.fml{background:#FBF8EF;border:1px solid #E8E2D2;border-left:3px solid #2F5D50;border-radius:8px;padding:9px 11px;margin:0 0 9px}
+.fml .eq{font-size:13.5px;font-weight:600;color:#1F1D18;margin-bottom:5px;line-height:1.6}
+.fml .meta{font-size:11px;line-height:1.65;color:#5A5548}
+.fml .pg{font-size:10.5px;color:#8A8477;margin-top:4px}
+.chip{display:inline-block;font-size:10px;padding:1px 7px;border-radius:20px;border:1px solid #D8D2C2;color:#5A5548;margin-left:6px;vertical-align:1px}
+.chip.q{background:#EAF3EE;border-color:#BBD3C4;color:#2F5D50}
+.chip.i{background:#FBF3E4;border-color:#E6D3AE;color:#8A6A2A}
+.chip.t{background:#EEF1F6;border-color:#C9D3E2;color:#3E5570}
+.dst{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.dst button{font:inherit;font-size:11px;padding:5px 10px;border-radius:8px;border:1px solid #E2DED2;background:#FFFDF8;color:#4A463C}
+.dst button.on{background:#2F5D50;color:#FFF;border-color:#2F5D50}
+.dst button.gh{color:#8A4A3A;border-color:#E3CFC7}
+.dual .kbody{padding-top:2px}
+.subseg{display:flex;gap:7px;margin:0 0 12px}
+.subseg button{flex:1;font:inherit;font-size:11.5px;padding:8px 4px;border-radius:9px;border:1px solid #E2DED2;background:#FFFDF8;color:#4A463C;letter-spacing:-.1px}
+.subseg button.on{background:#2F5D50;color:#FFF;border-color:#2F5D50;font-weight:600}
 #quick{display:none;position:fixed;inset:0;z-index:9000;background:#FFF;color:#111;overflow:auto;padding:0}
 #quick.on{display:block}
 #quick .qwrap{max-width:720px;margin:0 auto;padding:20px 18px 40px}
@@ -458,6 +480,11 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
 
 <!-- ================= 1 考情 ================= -->
 <section class="page on" id="p-home">
+  <div class="subseg">
+    <button class="seg on" data-go="home">考情总览</button>
+    <button class="seg" data-go="map">课程地图</button>
+  </div>
+
   <div class="cols">
     <div class="card full" style="border-left:3px solid var(--green)">
       <div class="eyebrow">EXAM OPS · 考情作战台</div>
@@ -471,6 +498,7 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
       <div class="btnrow">
         <button class="btn pri" data-go="know">进知识精读</button>
         <button class="btn" data-go="map">看课程地图</button>
+        <button class="btn" data-go="know" onclick="setTimeout(function(){var b=document.querySelector('[data-kv=dual]');if(b)b.click();},120)">第6章双卡样板</button>
       </div>
     </div>
 
@@ -536,8 +564,9 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
 
     <div class="card full">
       <div class="notice" id="baknote">
-        <b>数据只存在这台设备的这个网址里。</b>换网址、清缓存、换浏览器都看不到。重要内容写完点一下导出。
+        <b>数据只存在这台设备的这个网址里。</b>换网址、清缓存、换浏览器都看不到。
         <div class="btnrow">
+          <button class="btn" data-go="me">去「我的」导出 / 重置</button>
           <button class="btn pri" id="btn-export">导出备份</button>
           <button class="btn" id="btn-import">导入备份</button>
           <input type="file" id="file-import" accept=".json,application/json" hidden>
@@ -549,6 +578,11 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
 
 <!-- ================= 2 课程地图 ================= -->
 <section class="page" id="p-map">
+  <div class="subseg">
+    <button class="seg" data-go="home">考情总览</button>
+    <button class="seg on" data-go="map">课程地图</button>
+  </div>
+
   <div class="card">
     <div class="eyebrow">COURSE MAP · 课程地图</div>
     <h2 class="lead" style="font-size:19px">六章一条线：认识管网 → 会算 → 会选设备 → 会调</h2>
@@ -576,8 +610,10 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
 <div class="kvbar">
     <button class="kvb on" data-kv="list">要点清单</button>
     <button class="kvb" data-kv="card">知识卡片 · 34 节</button>
+    <button class="kvb" data-kv="dual">第6章 · 双卡样板</button>
   </div>
   <div id="k-cards" style="display:none"></div>
+  <div id="k-dual" style="display:none"></div>
   <div class="kbar">
     <div class="kin">
       <input type="search" id="k-q" placeholder="搜知识点：喘振 / 阀权度 / 终限流速 …">
@@ -597,16 +633,70 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
   <div class="kempty" id="k-empty">这个词在课件里没对上，换个说法试试（比如「喘振」「疏水器」「终限流速」）。</div>
 </section>
 
-<!-- ================= 4 答题库 ================= -->
+<!-- ================= 5 复习区（错题 / 抽卡 / 60 秒） ================= -->
+<section class="page" id="p-review">
+  <div class="card">
+    <div class="eyebrow">REVIEW · 复习</div>
+    <h2 class="lead" style="font-size:18px">错的回炉，别只看对的</h2>
+    <p class="muted">抽卡只从已核对的数字、判断、陷阱里抽，不现场编题；错题答错一次就自动躺进来。</p>
+    <div class="btnrow">
+      <button class="btn pri" id="btn-rand">随机抽一题</button>
+      <button class="btn" id="btn-sixty">考前 60 秒速查</button>
+    </div>
+  </div>
+
+  <div class="card" id="quizbox">
+    <h3 class="ct">随机抽卡<span class="n" id="rand-note">点上面按钮</span></h3>
+    <div class="muted" style="font-size:11px;margin:-2px 0 6px">只从数字速查（19）· 判断（7）· 陷阱库（7）三处抽，不另出新题。</div>
+    <div id="rand-out" class="muted">还没抽。</div>
+  </div>
+
+  <div class="card">
+    <h3 class="ct">错题本<span class="n" id="wrong-n">0 条</span></h3>
+    <div id="wrong-list" class="muted">答错自动收进来，存在本机。</div>
+    <div class="btnrow"><button class="btn gh" id="btn-clear-wrong">清空错题本</button></div>
+  </div>
+</section>
+
+<!-- ================= 6 我的 · 数据 ================= -->
+<section class="page" id="p-me">
+  <div class="card">
+    <div class="eyebrow">DATA · 我的</div>
+    <h2 class="lead" style="font-size:18px">这份数据只在这台设备里</h2>
+    <p class="muted">学习状态、星级、错题都存在浏览器本地（键 <b>piping_v1</b>）。换网址、清缓存、换浏览器都会看不到，所以重要进度顺手导一份。</p>
+    <div class="btnrow">
+      <button class="btn pri" onclick="document.getElementById('btn-export').click()">导出备份</button>
+      <button class="btn" onclick="document.getElementById('btn-import').click()">导入备份</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3 class="ct">重置与隔离</h3>
+    <p class="muted">重置只清本机这份状态，不影响课件与页面本身；导出的 JSON 可以拿回来。</p>
+    <div class="btnrow"><button class="btn gh" id="btn-reset-all">清空全部学习状态</button></div>
+  </div>
+  <div class="card">
+    <h3 class="ct">云同步 · 占位<span class="n">还没接</span></h3>
+    <p class="muted">要做多人/多设备同步，得先有后端或网盘授权。现在这里只是占位说明：<b>密钥一律不写进这个公开仓库</b>，接的时候走配置项。</p>
+  </div>
+</section>
+
+<!-- ================= 7 答题库 ================= -->
 <section class="page" id="p-say">
+  <div class="subseg">
+    <button class="seg" data-go="quiz">题型自测</button>
+    <button class="seg on" data-go="say">答题库</button>
+    <button class="seg" data-go="formula">公式速查</button>
+  </div>
+
   <div class="card tint">
     <div class="eyebrow">ANSWER · 答题库</div>
     <h2 class="lead" style="font-size:19px">简答靠模板，大题靠路径</h2>
-    <p class="muted">四块分开准备：<b>大题</b>= 一道题问好几问的综合性计算（30 分）；<b>拓展题</b>= 老师给的主观送分题（20 分）；<b>简答</b>= 7 道模板题；<b>原题</b>= 老师点名的 7-11、7-12，题干照录 + 逐问解题路径。答案全部从课件里摘的。</p>
-    <div class="segrow four">
+    <p class="muted">五块分开准备：<b>大题</b>= 一道题问好几问的综合性计算（30 分）；<b>拓展题</b>= 老师给的主观送分题（20 分）；<b>简答</b>= 7 道模板题；<b>课件例题</b>= 上课讲过的例 7-2、7-3 这类原题，题干照录 + 课件解法逐行；<b>原题</b>= 老师点名的 7-11、7-12。答案全部从课件里摘的。</p>
+    <div class="segrow five">
       <button class="seg on" data-say="big">大题 30 分</button>
       <button class="seg" data-say="ext">拓展 20 分</button>
       <button class="seg" data-say="qa">简答 25 题</button>
+      <button class="seg" data-say="exm">课件例题</button>
       <button class="seg" data-say="qz">原题 7-11·12</button>
     </div>
   </div>
@@ -614,11 +704,18 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
   <div id="say-big"></div>
   <div id="say-ext" style="display:none"></div>
   <div id="say-qa" style="display:none"></div>
+  <div id="say-exm" style="display:none"></div>
   <div id="say-qz" style="display:none"></div>
 </section>
 
 <!-- ================= 4 公式手册 ================= -->
 <section class="page" id="p-formula">
+  <div class="subseg">
+    <button class="seg" data-go="quiz">题型自测</button>
+    <button class="seg" data-go="say">答题库</button>
+    <button class="seg on" data-go="formula">公式速查</button>
+  </div>
+
   <div class="card tint">
     <div class="eyebrow">FORMULA · 公式手册</div>
     <h2 class="lead" style="font-size:19px">只收课件里出现过的式子</h2>
@@ -637,6 +734,11 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
 
 <!-- ================= 5 曲线实验室 ================= -->
 <section class="page" id="p-lab">
+  <div class="subseg">
+    <button class="seg on" data-go="lab">泵与管网曲线</button>
+    <button class="seg" data-go="press">水压图训练</button>
+  </div>
+
   <div class="card">
     <div class="eyebrow">CURVE LAB · 交互曲线</div>
     <h2 class="lead" style="font-size:18px">动一下滑块，看工作点怎么跑</h2>
@@ -680,6 +782,11 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
 
 <!-- ================= 6 水压图 ================= -->
 <section class="page" id="p-press">
+  <div class="subseg">
+    <button class="seg" data-go="lab">泵与管网曲线</button>
+    <button class="seg on" data-go="press">水压图训练</button>
+  </div>
+
   <div class="card">
     <div class="eyebrow">PRESSURE DIAGRAM · 水压图</div>
     <h2 class="lead" style="font-size:18px">静水压线一条水平，动水压线一路下坡</h2>
@@ -733,20 +840,16 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
 
 <!-- ================= 7 自测 ================= -->
 <section class="page" id="p-quiz">
+  <div class="subseg">
+    <button class="seg on" data-go="quiz">题型自测</button>
+    <button class="seg" data-go="say">答题库</button>
+    <button class="seg" data-go="formula">公式速查</button>
+  </div>
+
   <div class="card">
     <div class="eyebrow">SELF-TEST · 自测</div>
     <h2 class="lead" style="font-size:18px">题目全部按课件内容出</h2>
-    <p class="muted">多选、判断、简答、综合四类，对应你告诉我的题型结构。答错自动进错题本。</p>
-    <div class="btnrow">
-      <button class="btn pri" id="btn-rand">随机抽一题</button>
-      <button class="btn" id="btn-sixty">考前 60 秒速查</button>
-    </div>
-  </div>
-
-  <div class="card" id="quizbox">
-    <h3 class="ct">随机抽卡<span class="n" id="rand-note">点上面按钮</span></h3>
-    <div class="muted" style="font-size:11px;margin:-2px 0 6px">只从数字速查（19）· 判断（7）· 陷阱库（7）三处抽，不另出新题。</div>
-    <div id="rand-out" class="muted">还没抽。</div>
+    <p class="muted">多选、判断、简答、综合四类，对应你告诉我的题型结构。答错自动进<b>复习区</b>的错题本。</p>
   </div>
 
   <div class="card">
@@ -793,11 +896,6 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
     </div>
   </div>
 
-  <div class="card">
-    <h3 class="ct">错题本<span class="n" id="wrong-n">0 条</span></h3>
-    <div id="wrong-list" class="muted">答错自动收进来，存在本机。</div>
-    <div class="btnrow"><button class="btn gh" id="btn-clear-wrong">清空错题本</button></div>
-  </div>
 </section>
 
 </main>
@@ -805,13 +903,11 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
 <nav class="tabbar">
   <div class="tbin">
     <button class="tb on" data-p="home"><span class="ic">◎</span>考情</button>
-    <button class="tb" data-p="map"><span class="ic">⋔</span>地图</button>
     <button class="tb" data-p="know"><span class="ic">▤</span>知识</button>
-    <button class="tb" data-p="say"><span class="ic">✍</span>答题</button>
-    <button class="tb" data-p="formula"><span class="ic">∑</span>公式</button>
-    <button class="tb" data-p="lab"><span class="ic">∿</span>曲线</button>
-    <button class="tb" data-p="press"><span class="ic">▥</span>水压</button>
+    <button class="tb" data-p="lab"><span class="ic">∿</span>实验室</button>
     <button class="tb" data-p="quiz"><span class="ic">✎</span>自测</button>
+    <button class="tb" data-p="review"><span class="ic">⟲</span>复习</button>
+    <button class="tb" data-p="me"><span class="ic">◍</span>我的</button>
   </div>
 </nav>
 
@@ -831,6 +927,7 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
   </div>
 </div>
 
+<script src="data_piping.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1998,13 +2095,17 @@ function toast(t){
   clearTimeout(toastTm); toastTm = setTimeout(function(){ el.classList.remove("on"); }, 1900);
 }
 
+var TABOF={home:"home",map:"home",know:"know",lab:"lab",press:"lab",say:"quiz",formula:"quiz",quiz:"quiz",review:"review",me:"me"};
 function go(p){
   $$(".page").forEach(function(el){ el.classList.toggle("on", el.id === "p-"+p); });
   if(location.hash !== "#"+p){ try{ history.replaceState(null,"","#"+p); }catch(e){ location.hash = p; } }
-  $$(".tb").forEach(function(b){ b.classList.toggle("on", b.dataset.p === p); });
+  var zone = TABOF[p] || p;
+  $$(".tb").forEach(function(b){ b.classList.toggle("on", b.dataset.p === zone); });
+  $$(".subseg button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-go") === p); });
   window.scrollTo({top:0,behavior:"instant"});
   if(p==="lab") drawLab();
   if(p==="press") drawPress();
+  if(p==="review"){ renderWrong(); if($("#rand-out") && !$("#rand-out").dataset.done) {} }
 }
 $$(".tb").forEach(function(b){ b.addEventListener("click", function(){ go(b.dataset.p); }); });
 document.addEventListener("click", function(e){
@@ -2094,6 +2195,60 @@ function renderQA(){
 }
 
 
+
+/* ================= 课件例题 · 例7-2 / 例7-3 ================= */
+var EXM=[
+{no:'例 7-2', t:'管网特性 + 阀门节流 + 变速调节，一题三问的母题', tag:'教材 285 页 · 课件 7.5 第 17 页',
+ stem:'已知水泵性能曲线如图 7-5-6。管路阻抗 S = 76000 mH<sub>2</sub>O/(m³/s)²，静扬程 H<sub>st</sub> = 19 m，转速 n = 2900 r/min。试求：<br>（1）水泵的流量 Q、扬程 H、效率 η 及轴功率 N；<br>（2）用<b>阀门调节</b>使流量减少 25%，求此时水泵的流量、扬程、轴功率和阀门消耗的功率；<br>（3）用<b>变速调节</b>使流量减少 25%，转速应调至多少？',
+ steps:[
+  '第 1 步先把管网特性方程写出来：<b>H = H<sub>st</sub> + SQ² = 19 + 76000Q²</b>。S 的单位是 mH<sub>2</sub>O/(m³/s)²，所以 Q 必须用 <b>m³/s</b>，代 m³/h 进去全题报废。',
+  '列表描点：Q = 0 / 2 / 4 / 6 / 8 / 10（×10⁻³ m³/s）→ H = 19 / 19.30 / 20.22 / 21.74 / 23.86 / 26.60 m。',
+  '管网特性曲线与泵的 Q-H 曲线交于 A 点，这就是第 1 问答案：<b>Q<sub>A</sub> = 8.5×10⁻³ m³/s、H<sub>A</sub> = 24.5 m、η<sub>A</sub> = 65%</b>。',
+  '轴功率：<b>N = γQH/η</b>，γ = 9.807 kN/m³ ⇒ N<sub>A</sub> = 9.807×0.0085×24.5/0.65 ≈ <b>3.14 kW</b>。',
+  '（2）阀门调节：Q<sub>B</sub> = (1−0.25)×8.5 = <b>6.38×10⁻³ m³/s</b>；沿<b>原转速</b>的 Q-H 曲线查到 B 点：<b>H<sub>B</sub> = 28.8 m、η<sub>B</sub> = 65%</b> ⇒ N<sub>B</sub> = 9.807×0.00638×28.8/0.65 ≈ <b>2.77 kW</b>。',
+  '从 B 作垂线交管网特性曲线于 C 点：H<sub>C</sub> = 19 + 76000×0.00638² ≈ <b>22.09 m</b>。阀门多吃的压头 ΔH = H<sub>B</sub> − H<sub>C</sub> = 28.8 − 22.09 = <b>6.71 m</b>；阀门上白扔的功率 ΔN = γQ<sub>B</sub>ΔH/η<sub>B</sub> = 9.807×0.00638×6.71/0.65 ≈ <b>0.65 kW</b>。',
+  '（3）变速调节要让工况点从 A 挪到 C：过 C 作相似工况抛物线 <b>H = kQ²</b>，k = H<sub>C</sub>/Q<sub>C</sub>² = 22.09/0.00638² = <b>542693</b> mH<sub>2</sub>O/(m³/s)²；按它列表 Q = 6 / 6.38 / 7 / 8 → H = 19.55 / 22.09 / 26.61 / 34.75 m。',
+  '这条抛物线与泵 Q-H 曲线交于 D 点：<b>Q<sub>D</sub> = 7.2×10⁻³ m³/s</b>；由 n′/n = Q<sub>C</sub>/Q<sub>D</sub> ⇒ n′ = 2900×0.00638/0.0072 ≈ <b>2570 r/min</b>。'
+ ],
+ key:'一条主线：<b>管网特性定 A 点 → 阀门调节沿泵曲线跑到 B（压头变热，0.65 kW 白扔）→ 变速调节沿相似抛物线落到 C（压头根本不用产生，所以省电）</b>。同一个「流量减 25%」，两条路的功率差就出在那 6.71 m 上。',
+ trap:'两个坑：① 单位，S 配的是 m³/s；② C 和 D 不是一个点 —— C 在管网特性线上（要去的目标工况），D 在泵的新转速曲线上（相似换算的交点），别混着写。'},
+
+{no:'例 7-3', t:'叶轮切削：先用比转数判「能不能切」', tag:'教材 286 页 · 课件 7.5 同组例题',
+ stem:'上题中水泵直径 200 mm，如果用<b>切削叶轮</b>方法使流量减少 25%，问应切削多少？',
+ steps:[
+  '切削之前先判机型：算比转数。取效率最高点 F：Q<sub>F</sub> = 7×10⁻³ m³/s、H<sub>F</sub> = 28 m，<b>n<sub>s</sub> = 3.65·n·√Q / H<sup>0.75</sup></b> = 3.65×2900×√0.007 / 28<sup>0.75</sup> ≈ <b>73</b>。',
+  'n<sub>s</sub> ≈ 73 属<b>低比转数</b>水泵 ⇒ 用<b>第一切削定律</b>：Q′/Q = D′/D，H′/H = (D′/D)²。从这条定律能看出：切削后仍是 H = kQ² 的形式，所以「切削抛物线」和变速的相似抛物线是同一形状。',
+  '目标流量与例 7-2 第 3 问相同（减 25%，6.38×10⁻³ m³/s），所以过 C 点的那条抛物线还是 k = 542693，与泵 Q-H 曲线交于同一点 <b>Q<sub>D</sub> = 7.2×10⁻³ m³/s</b>。',
+  '代第一切削定律：D′/D = Q<sub>C</sub>/Q<sub>D</sub> = 6.38/7.2 ≈ <b>0.886</b> ⇒ 切削后直径约 177 mm，<b>应切削约 23 mm</b>（约为原直径的 11%）。',
+  '答题时补一句判断：切削量一般控制在 10%~20%（低比转数可放宽），切多了效率掉得快、还可能引起汽蚀；这也是「要变流量，先考虑变速、再考虑切削、最后才是节流」的理由。'
+ ],
+ key:'顺序记牢：<b>算比转数 → 定切削定律（低比转数用第一定律：Q∝D、H∝D²）→ 过目标工况作抛物线求交点 → D′/D = Q<sub>目标</sub>/Q<sub>交点</sub></b>。',
+ trap:'坑在「先判再算」：比转数高的泵要用第二切削定律（Q∝D²、H∝D²… 关系不同），直接套第一定律会算错。另外末步 23 mm 是我按第一切削定律补的 —— 你拍的课件那页到「采用第一切削定…」就截断了，正式答案以课件原页为准。'}
+];
+var EXL = [
+ {s:'7.5 枝状管网的动力调节', p:'教材 285–286', it:'例 7-2（阀门 vs 变速）、例 7-3（叶轮切削）'},
+ {s:'7.5 枝状管网的动力调节', p:'课件第 18 页', it:'定速泵 + 变速泵并联运行的调节（三条泵曲线怎么落点）'}
+];
+
+function renderEXM(){
+  var h='<div class="card"><div class="eyebrow">COURSE EXAMPLE · 课件例题</div>'+
+    '<h2 class="lead" style="font-size:17px">上课讲过的例题，原样收进来</h2>'+
+    '<p class="muted">这一块只收课件里带【例】的原题。<b>题干按教材页照录</b>，步骤按课件解法走，数字可以逐行代回验算（γ 取 9.807、单位 m³/s）。凡是我自己补的末步，都单独标了出来。</p></div>';
+  h += EXM.map(function(q){
+    return '<div class="card">'+
+      '<div class="bighd"><span class="bign" style="font-size:14px">'+q.no+'</span><b>'+q.t+'</b><span class="bgtag">'+q.tag+'</span></div>'+
+      '<div class="bigsig"><b>题干 · 照录：</b>'+q.stem+'</div>'+
+      '<ol class="bstep">'+q.steps.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>'+
+      '<div class="bigkey"><b>记这几条 · </b>'+q.key+'</div>'+
+      '<div class="bigtrap"><b>坑 · </b>'+q.trap+'</div>'+
+    '</div>';
+  }).join('');
+  h += '<div class="card"><div class="bighd"><b>课件例题索引</b><span class="bgtag">按节记，翻课件对着看</span></div>'+
+    '<ol class="bstep">'+EXL.map(function(x){return '<li><b>'+x.s+'</b>（'+x.p+'）：'+x.it+'</li>';}).join('')+'</ol>'+
+    '<p class="muted" style="margin-top:8px">这个索引我按课件逐节扫过一遍，只列带【例】的原题；没登的节就是没有例题。</p></div>';
+  document.getElementById('say-exm').innerHTML=h;
+}
+
 /* ================= 原题专区 · 7-11 / 7-12 ================= */
 var QH=[
 {no:'7-11', t:'三个用户并联、一户开大阀的母题', tag:'教材 294 页 · 习题图 7-4 · 老师点名连问',
@@ -2151,7 +2306,7 @@ document.addEventListener("click", function(ev){
   [].forEach.call(document.querySelectorAll("[data-say]"), function(x){
     x.classList.toggle("on", x === b);
   });
-  ["big","ext","qa","qz"].forEach(function(k){
+  ["big","ext","qa","exm","qz"].forEach(function(k){
     var el = document.getElementById("say-" + k);
     if(el) el.style.display = (v === k) ? "" : "none";
   });
@@ -2763,18 +2918,114 @@ function renderKCards(){
   });
   $("#k-cards").innerHTML = h;
 }
+
+/* ================= 双卡样板 · 第6章（数据来自 data_piping.js） ================= */
+function chipOf(c){ var k=(c||"").indexOf("原话")===0?"q":(c||"").indexOf("推断")===0?"i":"t"; return '<span class="chip '+k+'">'+c+'</span>'; }
+function renderDual(){
+  var box=$("#k-dual"); if(!box) return;
+  if(typeof PIPING_DATA==="undefined"){ box.innerHTML='<div class="card"><p class="muted">数据文件 data_piping.js 没加载上，检查同目录下有没有这个文件。</p></div>'; return; }
+  var D=PIPING_DATA;
+  var h='<div class="card"><div class="eyebrow">DUAL TRACK · 双卡样板</div>'+
+    '<h2 class="lead" style="font-size:17px">硬资产照搬，软内容消化</h2>'+
+    '<p class="muted">这一区是<b>样板</b>：只做了'+D.sample+'（课件第 27–32 节）。每节两张卡——<b>硬资产卡</b>是公式、图、例题、数字的原样与页码，<b>消化卡</b>是我用自己的话压出的题眼、对比、易错、踩分点。数据放在独立的 <b>data_piping.js</b> 里，页面只管显示。</p>'+
+    '<div class="legend" style="margin-top:10px">'+D.legend.map(function(x){return '<span class="it">'+chipOf(x.k)+' '+x.d+'</span>';}).join('')+'</div>'+
+    '<p class="muted" style="margin-top:8px">数据版本 '+D.version+' · 其余章节还在旧版「要点清单 / 知识卡片」里，验收这一章没问题我再照同样规矩铺开。</p></div>';
+
+  D.chapters.forEach(function(ch){
+    h+='<div class="card"><div class="bighd"><b>'+ch.name+' · '+ch.title+'</b><span class="bgtag">'+ch.secs.length+' 节 · 双卡</span></div>'+
+       '<p class="muted" style="margin-top:6px">'+ch.note+'</p></div>';
+    ch.secs.forEach(function(x){
+      h+='<details class="ks dual"><summary><span class="ksn">'+x.n+'</span><span class="kst">'+x.t+'</span>'+
+         chipOf(x.cr)+'<span class="ksg read" style="font-size:10px">'+x.pages+'</span></summary>'+
+         '<div class="kbody"><div class="dual2">';
+
+      /* --- 硬资产卡 --- */
+      h+='<div class="card"><div class="dh">硬资产 · 原样保真</div>';
+      if(x.formulas && x.formulas.length){
+        h+='<div class="muted" style="font-size:10.5px;margin:0 0 5px">公式 / 符号 / 单位 / 适用条件</div>';
+        x.formulas.forEach(function(f){
+          h+='<div class="fml"><div class="eq">'+f.tex+'</div>'+
+             '<div class="meta"><b>符号</b>：'+f.sym+'<br><b>单位</b>：'+f.unit+'<br><b>适用</b>：'+f.cond+'</div>'+
+             '<div class="pg">'+f.page+'</div></div>';
+        });
+      }
+      if(x.figures && x.figures.length){
+        h+='<div class="muted" style="font-size:10.5px;margin:8px 0 5px">图 · 读图说明（轴 / 趋势 / 关键点）</div>';
+        x.figures.forEach(function(g){
+          h+='<div class="fml"><div class="eq">'+g.cap+'</div>'+
+             '<div class="meta"><b>轴</b>：'+g.axes+'<br><b>趋势</b>：'+g.trend+'<br><b>关键</b>：'+g.key+'</div>'+
+             '<div class="pg">'+g.page+'</div></div>';
+        });
+      }
+      if(x.examples && x.examples.length){
+        h+='<div class="muted" style="font-size:10.5px;margin:8px 0 5px">例题 / 原题（原题 + 原步骤）</div>';
+        x.examples.forEach(function(q){
+          h+='<div class="fml"><div class="eq">'+q.no+'：'+q.q+'</div>'+
+             '<div class="meta"><b>已知</b>：'+q.given+'<br><b>步骤</b>：'+q.steps+'<br><b>答</b>：'+q.ans+'<br><b>易错</b>：'+q.pit+'</div>'+
+             '<div class="pg">'+q.page+'</div></div>';
+        });
+      }
+      if(x.constants && x.constants.length){
+        h+='<div class="muted" style="font-size:10.5px;margin:8px 0 5px">数字 / 常数</div>';
+        x.constants.forEach(function(c){
+          h+='<div class="fml"><div class="eq">'+c.name+'：<b>'+c.val+'</b> <span class="muted">'+c.unit+'</span></div>'+
+             '<div class="meta">'+c.note+'</div><div class="pg">'+c.page+'</div></div>';
+        });
+      }
+      h+='</div>';
+
+      /* --- 消化卡 --- */
+      var d=x.digest;
+      h+='<div class="card"><div class="dh">消化 · 我自己的话</div>'+
+         '<div class="bigsig"><b>一句话定位</b>：'+d.oneLine+'</div>'+
+         '<p style="font-size:12px;line-height:1.7;margin:8px 0 0">'+d.plain+'</p>'+
+         '<div class="fml" style="margin-top:9px"><div class="meta"><b>题眼 / 题干信号</b>：'+d.trigger+'</div></div>'+
+         '<div class="fml"><div class="meta"><b>对比 / 口诀</b>：'+d.compare+'</div></div>'+
+         '<div class="bigtrap"><b>易错 · </b>'+d.mistakes.join('；')+'</div>'+
+         '<div class="bigkey"><b>简答踩分点</b><br>'+d.answerPoints.map(function(a){return a;}).join('<br>')+'</div>'+
+         '</div>';
+
+      h+='</div>';  /* dual2 */
+      var st=(S.dv && S.dv[x.n]) || {s:0,f:0};
+      h+='<div class="dst" data-n="'+x.n+'">'+
+         '<button data-act="s" data-v="1" class="'+(st.s===1?"on":"")+'">★</button>'+
+         '<button data-act="s" data-v="2" class="'+(st.s===2?"on":"")+'">★★</button>'+
+         '<button data-act="s" data-v="3" class="'+(st.s===3?"on":"")+'">★★★</button>'+
+         '<button data-act="f" data-v="1" class="'+(st.f===1?"on":"")+'">待复习</button>'+
+         '<button data-act="f" data-v="2" class="'+(st.f===2?"on":"")+'">已掌握</button></div>';
+      h+='</div></details>';
+    });
+  });
+  box.innerHTML=h;
+}
 function setKnowView(v){
-  var list = (v === "list");
+  var list = (v === "list"), card = (v === "card"), dual = (v === "dual");
   $$("#p-know > *").forEach(function(el){
-    if(el.classList.contains("kvbar") || el.id === "k-cards") return;
+    if(el.classList.contains("kvbar")) return;
+    if(el.id === "k-cards"){ el.style.display = card ? "" : "none"; return; }
+    if(el.id === "k-dual"){ el.style.display = dual ? "" : "none"; return; }
     el.style.display = list ? "" : "none";
   });
-  $("#k-cards").style.display = list ? "none" : "";
   $$(".kvb").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-kv") === v); });
-  if(!list && !$("#k-cards").innerHTML) renderKCards();
+  if(card && !$("#k-cards").innerHTML) renderKCards();
+  if(dual && !$("#k-dual").innerHTML) renderDual();
 }
 $$(".kvb").forEach(function(b){
   b.addEventListener("click", function(){ setKnowView(b.getAttribute("data-kv")); });
+});
+$("#k-dual").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest(".dst button") : null;
+  if(!b) return;
+  var n = b.parentNode.getAttribute("data-n"), act = b.getAttribute("data-act"), v = parseInt(b.getAttribute("data-v"),10);
+  S.dv = S.dv || {}; S.dv[n] = S.dv[n] || {s:0,f:0};
+  if(act==="s"){ S.dv[n].s = (S.dv[n].s===v)?0:v; } else { S.dv[n].f = (S.dv[n].f===v)?0:v; }
+  save(); renderDual();
+});
+var _br = $("#btn-reset-all");
+if(_br) _br.addEventListener("click", function(){
+  if(!confirm("清空本机全部学习状态（星级、错题、勾选）？导出的备份文件不受影响。")) return;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  location.reload();
 });
 $("#k-cards").addEventListener("click", function(e){
   var t = e.target.closest ? e.target.closest("[data-st]") : null;
@@ -2916,6 +3167,7 @@ renderBig();
 renderEXT();
 renderQA();
 renderQH();
+renderEXM();
 renderFormula();
 renderDraw();
 renderQuiz();
