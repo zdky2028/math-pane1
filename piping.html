@@ -498,7 +498,7 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
       <div class="btnrow">
         <button class="btn pri" data-go="know">进知识精读</button>
         <button class="btn" data-go="map">看课程地图</button>
-        <button class="btn" data-go="know" onclick="setTimeout(function(){var b=document.querySelector('[data-kv=dual]');if(b)b.click();},120)">第6章双卡样板</button>
+        <button class="btn" data-go="know" onclick="setTimeout(function(){var b=document.querySelector('[data-kv=dual]');if(b)b.click();},120)">双卡样板（6·7章）</button>
       </div>
     </div>
 
@@ -610,7 +610,7 @@ mark{background:#FBEFC9;color:inherit;border-radius:2px;padding:0 1px}
 <div class="kvbar">
     <button class="kvb on" data-kv="list">要点清单</button>
     <button class="kvb" data-kv="card">知识卡片 · 34 节</button>
-    <button class="kvb" data-kv="dual">第6章 · 双卡样板</button>
+    <button class="kvb" data-kv="dual">双卡 · 第6-7章</button>
   </div>
   <div id="k-cards" style="display:none"></div>
   <div id="k-dual" style="display:none"></div>
@@ -2927,9 +2927,9 @@ function renderDual(){
   var D=PIPING_DATA;
   var h='<div class="card"><div class="eyebrow">DUAL TRACK · 双卡样板</div>'+
     '<h2 class="lead" style="font-size:17px">硬资产照搬，软内容消化</h2>'+
-    '<p class="muted">这一区是<b>样板</b>：只做了'+D.sample+'（课件第 27–32 节）。每节两张卡——<b>硬资产卡</b>是公式、图、例题、数字的原样与页码，<b>消化卡</b>是我用自己的话压出的题眼、对比、易错、踩分点。数据放在独立的 <b>data_piping.js</b> 里，页面只管显示。</p>'+
+    '<p class="muted">这一区按章推进：目前做完了 '+D.chapters.map(function(c){return c.name;}).join('、')+'（共 '+D.chapters.reduce(function(a,c){return a+c.secs.length;},0)+' 节）。每节两张卡——<b>硬资产卡</b>是公式、图、例题、数字的原样与页码，<b>消化卡</b>是我用自己的话压出的题眼、对比、易错、踩分点。数据放在独立的 <b>data_piping.js</b> 里，页面只管显示。</p>'+
     '<div class="legend" style="margin-top:10px">'+D.legend.map(function(x){return '<span class="it">'+chipOf(x.k)+' '+x.d+'</span>';}).join('')+'</div>'+
-    '<p class="muted" style="margin-top:8px">数据版本 '+D.version+' · 其余章节还在旧版「要点清单 / 知识卡片」里，验收这一章没问题我再照同样规矩铺开。</p></div>';
+    '<p class="muted" style="margin-top:8px">数据版本 '+D.version+' · 剩下第 2–5 章还在旧版「要点清单 / 知识卡片」里，一章一章照同样规矩铺。</p></div>';
 
   D.chapters.forEach(function(ch){
     h+='<div class="card"><div class="bighd"><b>'+ch.name+' · '+ch.title+'</b><span class="bgtag">'+ch.secs.length+' 节 · 双卡</span></div>'+
